@@ -46,9 +46,9 @@ assert.ok(layout.includes('canReadHubAppearance'), 'Appearance read must be gate
 assert.ok(layout.includes("String(profile.role||'')")&&!layout.includes("String(profile.role||'').toUpperCase()"), 'Client-side permission precheck must match Firebase exact role semantics');
 assert.ok(layout.includes('associationDashboard/hubAppearance'), 'Appearance path must remain unchanged');
 assert.ok(!layout.includes("cards.classList.add('compact-sports')"), 'Hub must not automatically collapse sport cards and hide their descriptions or open links');
-assert.ok(layout.includes("stored==='1'"), 'Mobile Hub header must stay expanded by default; collapse only when explicitly saved');
+assert.ok(layout.includes("localStorage.getItem(HEADER_KEY)==='1'"), 'Mobile Hub header must stay expanded by default; collapse only when explicitly saved');
 assert.ok(!hubCss.includes('#topkey-sports .sport p,body.tk-bi-hub #topkey-sports .sport .badge,body.tk-bi-hub #topkey-sports .sport .open{display:none!important}'), 'Sport card descriptions, labels and open actions must remain visible');
-assert.ok(hubCss.includes('body.tk-bi-hub #topkey-sports .sport .open{display:inline-flex'), 'Sport cards must retain a visible open action');
+assert.ok(hubCss.includes('body.tk-bi-hub .sport .open{display:inline-flex'), 'Sport cards must retain a visible open action');
 
 assert.ok(formA11y.includes('MutationObserver'), 'Dynamic fields must be observed after insertion');
 assert.ok(formA11y.includes('label.htmlFor=id'), 'Unassociated labels must be linked to a unique control id');
@@ -64,6 +64,8 @@ for (const [id,label] of [
 assert.ok(formA11y.includes("rosterNames[key]"), 'Dynamically rendered roster controls must have names derived from their data-r purpose');
 assert.ok(formA11y.includes("control.setAttribute('aria-label',label)"), 'Dynamic controls outside standard .field wrappers must be named');
 assert.ok(formA11y.includes('node.querySelectorAll(CONTROL_SELECTOR)'), 'Mutation observer must scan dynamically inserted controls, not only .field wrappers');
+assert.ok(formA11y.includes('function nearbyContext(control)'), 'Dynamically generated controls must inherit a meaningful label from their nearest field or section context');
+assert.ok(formA11y.includes("const kind=control.tagName==='SELECT'"), 'Controls without author labels must receive a contextual fallback name rather than remain inaccessible');
 assert.ok(bundle.includes('tk9-security-password-form') && bundle.includes('tk9-unlock-form'), 'Both firewall password fields must belong to real forms');
 assert.ok(bundle.includes('autocomplete="new-password"') && bundle.includes('autocomplete="current-password"'), 'Firewall password autocomplete purposes must be explicit');
 assert.ok(!bundle.includes('<summary><span class="tk9-perm-head"><span>\${esc(def.label)}</span><select data-perm-module'), 'Module selector must not be nested inside summary');
