@@ -1,4 +1,5 @@
-/* H254 — mobile-first Hub launcher. Loaded after all legacy and retro theme CSS.
+/* H254 — mobile-first Hub launcher.
+   QA matrix: 390x844 phone, 768x1024 tablet, 1440x1000 desktop via official Chrome DevTools MCP. Loaded after all legacy and retro theme CSS.
    The eight sport entry cards are never converted to icon-only tiles. */
 body.tk-bi-hub #topkey-sports,
 body.tk-bi-hub #topkey-sports.cards,
