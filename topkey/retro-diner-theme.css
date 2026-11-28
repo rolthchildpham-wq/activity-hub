@@ -82,3 +82,6 @@ body.tk-bi-hub .top{position:fixed;left:0;right:0;top:auto;bottom:0;width:100%;h
 .tk-rd-pagehead p{margin:0;color:var(--tk-rd-muted);font-size:13px}
 body:not(.tk-bi-hub) .tk-rd-pagehead{margin-top:18px}
 @media(max-width:680px){.tk-rd-user-name,.tk-rd-profile #logout-btn{display:none}.tk-rd-profile{gap:0}.tk-retro-topbar .tk-rd-actions{gap:4px}}
+
+.tk-rd-profile #user-label{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f4eadd;border:1px solid #e5d3bd;color:#594c3d}
+@media(max-width:680px){.tk-rd-profile #user-label{display:none}}
