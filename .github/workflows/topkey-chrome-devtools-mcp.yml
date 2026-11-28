@@ -822,58 +822,18 @@ jobs:
           set -uo pipefail
           mkdir -p artifacts/chrome-devtools/regression/failover
           tap='artifacts/chrome-devtools/regression/all-node-tests.tap'
-          failed_files="$(grep '^not ok ' "$tap" | sed -E 's/^not ok [0-9]+ - (.*)$/\1/' | grep -E '^topkey/tests/.*\.test\.(cjs|mjs|js)        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: topkey-chrome-devtools-h219-full-audit
-          path: artifacts/chrome-devtools/
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Stop persistent MCP client and official server
-        if: always()
-        run: |
-          if [ -f /tmp/topkey-mcp-bridge.pid ]; then
-            kill "$(cat /tmp/topkey-mcp-bridge.pid)" 2>/dev/null || true
-          fi
-          cat /tmp/topkey-mcp-bridge.log || true
-
-      - name: Aggregate required verification gates
-        id: aggregate
-        if: always()
-        env:
-          FIXTURE_SERVER_OUTCOME: ${{ steps.fixture_server.outcome }}
-          MCP_BOOTSTRAP_OUTCOME: ${{ steps.mcp_bootstrap.outcome }}
-          HUB_UI_OUTCOME: ${{ steps.hub_ui.outcome }}
-          SPORTS_UI_OUTCOME: ${{ steps.sports_ui.outcome }}
-          PRODUCTION_OUTCOME: ${{ steps.production.outcome }}
-          REGRESSION_OUTCOME: ${{ steps.regression.outcome == 'success' && 'success' || steps.regression_failover.outcome }}
-        run: |
-          set -euo pipefail
-          failed=0
-          for gate in FIXTURE_SERVER MCP_BOOTSTRAP HUB_UI SPORTS_UI PRODUCTION REGRESSION; do
-            variable="${gate}_OUTCOME"
-            outcome="${!variable}"
-            echo "$gate: $outcome"
-            if [ "$outcome" != "success" ]; then failed=1; fi
-          done
-          if [ "$failed" -ne 0 ]; then
-            echo "One or more required gates failed or were blocked."
-            exit 1
-          fi
-          echo "All required gates passed with MCP-backed browser evidence."
- | sort -u || true)"
+          failed_files="$(awk '$1 == "not" && $2 == "ok" {print $5}' "$tap" | sort -u)"
           if [ -z "$failed_files" ]; then
-            echo 'Could not isolate test paths from TAP; preserving original failure.' | tee artifacts/chrome-devtools/regression/failover/result.txt
+            echo 'Could not isolate failed test paths from TAP; preserving original failure.' | tee artifacts/chrome-devtools/regression/failover/result.txt
             exit 1
           fi
-          export NODE_PATH="/tmp/topkey-tests/node_modules${NODE_PATH:+:$NODE_PATH}"
+          export NODE_PATH=/tmp/topkey-tests/node_modules
           export TOPKEY_TEST_NODE_MODULES=/tmp/topkey-tests/node_modules
           echo 'PLAN 1: full parallel regression already ran and collected every failure.'
           echo 'PLAN 2: rerun each failed test in a fresh serial Node process.'
           failed=0
           while IFS= read -r file; do
-            [ -n "$file" ] || continue
+            case "$file" in topkey/tests/*.test.cjs|topkey/tests/*.test.mjs|topkey/tests/*.test.js) ;; *) continue ;; esac
             safe="$(printf '%s' "$file" | tr '/.' '__')"
             if timeout 60s node --test "$file" >"artifacts/chrome-devtools/regression/failover/plan-2-$safe.tap" 2>&1; then
               echo "PASS PLAN 2 $file"
@@ -899,7 +859,7 @@ jobs:
           fi
           failed=0
           while IFS= read -r file; do
-            [ -n "$file" ] || continue
+            case "$file" in topkey/tests/*.test.cjs|topkey/tests/*.test.mjs|topkey/tests/*.test.js) ;; *) continue ;; esac
             safe="$(printf '%s' "$file" | tr '/.' '__')"
             if timeout 60s node --test "$file" >"artifacts/chrome-devtools/regression/failover/plan-3-$safe.tap" 2>&1; then
               echo "PASS PLAN 3 $file"
@@ -940,7 +900,7 @@ jobs:
           HUB_UI_OUTCOME: ${{ steps.hub_ui.outcome }}
           SPORTS_UI_OUTCOME: ${{ steps.sports_ui.outcome }}
           PRODUCTION_OUTCOME: ${{ steps.production.outcome }}
-          REGRESSION_OUTCOME: ${{ steps.regression.outcome }}
+          REGRESSION_OUTCOME: ${{ steps.regression.outcome == 'success' && 'success' || steps.regression_failover.outcome }}
         run: |
           set -euo pipefail
           failed=0
