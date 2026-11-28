@@ -21,7 +21,7 @@ function scan(node=document){
  if(node!==document&&node?.nodeType!==1)return 0;
  let linked=0;
  if(node.matches?.('.field')&&linkField(node))linked++;
- node.querySelectorAll?.('.field').forEach(field=>{if(linkField(field))linked++});
+ node.querySelectorAll('.field').forEach(field=>{if(linkField(field))linked++});
  return linked;
 }
 function start(){
