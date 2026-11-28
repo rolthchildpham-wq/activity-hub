@@ -15,7 +15,7 @@ for(const sport of ['football','volleyball','running','handmade','shuttle','cook
 assert(links.some(x=>x[1].includes('sports/vnext/badminton.html')),'Badminton link must use shared VNext launcher');
 assert(links.some(x=>x[1].includes('sports/diy-vlog/index.html')),'Vlog link missing');
 assert.match(flow,/closest\?\.\('a\.sport'\)/,'Hub authentication routing missing');
-assert.match(hub,/classList\.add\('compact-sports'\)/,'Existing compact Hub layout missing');
+assert.doesNotMatch(hub,/classList\.add\('compact-sports'\)/,'Sport cards must not be automatically compacted or have their descriptions/actions hidden');
 assert.match(html,/id="executive-dashboard"/);
 assert.match(html,/executive-sport-insights\.js/);
 assert.match(html,/id="system-admin-launch"/);
@@ -24,6 +24,9 @@ assert.doesNotMatch(html,/id="sport-management"|sport-management-launch\.(?:js|c
 assert.match(html,/canva-ui-system\.css\?v=canva-ui-v\d+-202611\d+/);
 assert(!html.includes('hub-single-row.css')&&!html.includes('hub-compact-h130.css'),'Legacy Hub skins must not load');
 assert.match(css,/grid-template-columns:repeat\(8,minmax\(0,1fr\)\)/);
+assert.match(css,/body\.tk-bi-hub \.sport\{[^}]*min-height:230px/,'Sport cards must retain full-size layout');
+assert.match(css,/body\.tk-bi-hub \.sport p\{margin:0 0 18px/,'Sport descriptions must remain visible');
+assert.match(css,/body\.tk-bi-hub \.sport \.open\{display:inline-flex/,'Sport open action must remain visible');
 assert.match(css,/max-width:100%/);
 assert.match(css,/flex-wrap:nowrap/);
 assert.match(css,/overflow-x:auto/);
