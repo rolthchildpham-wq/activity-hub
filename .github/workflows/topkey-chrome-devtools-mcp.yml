@@ -1,12 +1,11 @@
 name: TOPKEY Chrome DevTools MCP full UI verification
 
 on:
-  workflow_call:
   workflow_dispatch:
   pull_request:
     branches: [main]
   push:
-    branches: [rebuild/sports-hub-ecc-unified, fix/sports-hub-route-integrity, fix/hub-navigation-semantics-v2, feat/retro-diner-sports-hub-ui-20261128, fix/h254-mobile-sport-cards-responsive-20261128]
+    branches: [rebuild/sports-hub-ecc-unified, fix/sports-hub-route-integrity, fix/hub-navigation-semantics-v2, feat/retro-diner-sports-hub-ui-20261128]
   workflow_run:
     workflows: ["TOPKEY EdgeOne Git-provider readiness"]
     types: [completed]
