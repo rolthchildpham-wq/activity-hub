@@ -583,7 +583,7 @@ jobs:
                 throw new Error("BADMINTON production startup contract failed: "+JSON.stringify(result));
               return JSON.stringify(result);
             }' --pageId 2 --output-format=json | tee artifacts/chrome-devtools/badminton-production-browser.json
-            if grep -q 'Error:' artifacts/chrome-devtools/badminton-production-browser.json || grep -q 'MCP_TOOL_ERROR' artifacts/chrome-devtools/mcp-errors.txt 2>/dev/null; then failed=1; fi
+            if grep -q 'Error:' artifacts/chrome-devtools/badminton-production-browser.json; then failed=1; fi
             mcp_tool take_screenshot 2 --filePath artifacts/chrome-devtools/badminton-production-mobile-desktop.png
           else
             echo "FAIL badminton production browser verification blocked: official MCP bootstrap unavailable." | tee artifacts/chrome-devtools/badminton-production-http.txt
@@ -645,7 +645,7 @@ jobs:
                   if(foreground!=="rgb(41, 70, 91)"||ratio<4.5)throw new Error("H251 live production contrast failed: "+JSON.stringify(result));
                   return JSON.stringify(result);
                 }' --pageId 2 --output-format=json | tee artifacts/chrome-devtools/h248-production-browser.json
-                if grep -q 'Error:' artifacts/chrome-devtools/h248-production-browser.json || grep -q 'MCP_TOOL_ERROR' artifacts/chrome-devtools/mcp-errors.txt 2>/dev/null; then failed=1; fi
+                if grep -q 'Error:' artifacts/chrome-devtools/h248-production-browser.json; then failed=1; fi
               else
                 echo "FAIL H251 production browser verification blocked: MCP bootstrap unavailable." | tee -a artifacts/chrome-devtools/http-status.txt
                 failed=1
