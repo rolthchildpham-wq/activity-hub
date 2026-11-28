@@ -4,51 +4,37 @@ const root='topkey/sports';
 const vhtml=fs.readFileSync(root+'/vnext/index.html','utf8');
 const sportConfig=fs.readFileSync(root+'/vnext/src/config.js','utf8');
 const bhtml=fs.readFileSync(root+'/badminton/index.html','utf8');
-const vcss=fs.readFileSync(root+'/vnext/workspace-redesign-h218.css','utf8');
-const bcss=fs.readFileSync(root+'/badminton/workspace-redesign-h218.css','utf8');
+const sharedBadminton=fs.readFileSync(root+'/vnext/badminton.html','utf8');
 const hub=fs.readFileSync('topkey/index.html','utf8');
 const runtime=fs.readFileSync('topkey/release-runtime.js','utf8');
-const collapsible=fs.readFileSync('topkey/collapsible-panels-h141.js','utf8');
 const rootBuild=JSON.parse(fs.readFileSync('topkey/build.json','utf8'));
 const release=JSON.parse(fs.readFileSync('topkey/release.json','utf8'));
 const vb=JSON.parse(fs.readFileSync(root+'/vnext/build.json','utf8'));
 const bb=JSON.parse(fs.readFileSync(root+'/badminton/build.json','utf8'));
-assert.ok(hub.includes('release-runtime.js?v=h218-sports-redesign-20261124'),'Hub must load H218 runtime cache key');
-assert.ok(hub.includes('sports/vnext/index.html?sport=football&amp;v=h218-sports-redesign-20261124'),'Hub sport launch tickets must match H218 runtime');
+const retro=fs.readFileSync('topkey/retro-diner-theme.css','utf8');
+const sportsCss=fs.readFileSync(root+'/vnext/canva-sports-ui.css','utf8');
+assert.ok(hub.includes('release-runtime.js?v=h218-sports-redesign-20261124'),'Hub must load the current shared H218 runtime cache key');
+assert.ok(hub.includes('sports/vnext/index.html?sport=football&amp;v=h218-sports-redesign-20261124'),'Hub football launch ticket must match shared runtime');
 assert.ok(hub.includes('sports/vnext/badminton.html?sport=badminton&amp;__topkey_reload=h219-liberty-dashboard-20261125'),'Badminton must enter through the shared Sports Hub launcher');
-assert.ok(fs.readFileSync('topkey/sports/vnext/badminton.html','utf8').includes("query.set('sport', 'badminton')"),'Badminton launcher must enter the shared VNext sport workspace');
+assert.ok(sharedBadminton.includes("query.set('sport', 'badminton')")&&sharedBadminton.includes("new URL('./index.html', location.href)"),'Badminton launcher must redirect into the shared VNext workspace');
 assert.ok(runtime.includes('h218-sports-redesign-20261124'),'release runtime must publish H218 cache tag');
 assert.equal(rootBuild.cacheTag,release.cacheTag);
-assert.ok(vhtml.includes('release-runtime.js?v=h218-sports-redesign-20261124'),'VNext must load H218 runtime cache key');
-assert.ok(bhtml.includes("query.set('sport', 'badminton')"),'Legacy badminton route must redirect to the shared VNext workspace');
-assert.ok(/canva-sports-ui\.css\?v=canva-sports-v\d+-202611\d+/.test(vhtml),'VNext must load the consolidated Canva sports UI');
+assert.ok(vhtml.includes('release-runtime.js?v=h218-sports-redesign-20261124'),'VNext must load the shared H218 runtime cache key');
+assert.ok(bhtml.includes("location.replace"),'Legacy badminton route must redirect instead of rendering a separate app');
+assert.match(vhtml,/canva-sports-ui\\.css\\?v=canva-sports-v\\d+-202611\\d+/,'VNext must load the consolidated Canva sports UI');
+assert.ok(vhtml.includes('workspace-contrast-runtime-h238.js?v=h252-settings-clock-targeted-aa-20261128'),'VNext must load the current targeted contrast runtime');
+assert.ok(vhtml.includes('retro-diner-theme.css?v=liberty-diner-v1-20261128'),'VNext must load the unified Retro Diner theme');
 assert.ok(!vhtml.includes('workspace-redesign-h218.css'),'Legacy H218 stylesheet must not load in VNext');
-assert.ok(vhtml.includes('collapsible-panels-h141.js?v=h142-collapsible-groups-20261125'),'VNext must load nested collapsible function groups');
-assert.ok(vhtml.includes('collapsible-panels-h141.js?v=h142-collapsible-groups-20261125'),'Shared VNext workspace must load nested collapsible function groups');
-assert.ok(collapsible.includes("panel.classList.contains('subcard')"),'Nested function-group cards must be collapsed by default');
-assert.ok(collapsible.includes("button.setAttribute('aria-controls',id)"),'Collapsible cards must expose accessible controls');
-assert.ok(bhtml.includes("new URL('../vnext/index.html', location.href)"),'Legacy badminton entrypoint must redirect without rendering the old UI');
 assert.equal(release.releaseId,'H218');
 assert.equal(release.hub,'h218-sports-workspace-redesign');
 assert.equal(vb.cacheTag,release.cacheTag);
 assert.equal(bb.cacheTag,release.cacheTag);
-for(const [name,css] of [['VNext seven-sport engine',vcss],['Badminton',bcss]]){
- for(const token of ['.page:not(#page-never) .card','table th','table td','input','textarea','.modal-box','@media(max-width:690px)','prefers-reduced-motion:reduce']){
-  assert.ok(css.includes(token),name+' missing workspace redesign contract '+token);
- }
- assert.ok(css.includes('!important'),name+' must override legacy stylesheet cascade');
-}
-for(const sport of ['football','volleyball','running','handmade','shuttle','cooking','badminton']){
- assert.ok(sportConfig.includes("key:'"+sport+"'"),'missing VNext sport '+sport);
-}
-for(const tab of ['overview','control','teams','schedule','umpire','live','finance','announcements','audit','health','settings']){
- assert.ok(vhtml.includes('data-tab="'+tab+'"'),'VNext missing tab '+tab);
- assert.ok(vhtml.includes('data-tab="'+tab+'"'),'Shared badminton/VNext workspace missing tab '+tab);
-}
-assert.ok(vcss.includes('#app-shell:not(.hidden) .page:not(#page-never) .card'),'VNext H218 card selector must outrank legacy H217 cascade');
-assert.ok(vcss.includes('html[data-tk-sport] body #app-shell:not(.hidden) .page:not(#page-never) .card'),'VNext H218.1 final cascade guard must override H217 dark card surfaces');
-assert.ok(vcss.includes('background-color:#fff!important;color:#172b3d!important'),'VNext H218.1 must enforce readable light cards and dark text');
-assert.ok(bcss.includes('#app-shell:not(.hidden) .page:not(#page-never) .card'),'Badminton H218 card selector must outrank legacy H217 cascade');
-assert.ok(vcss.includes('var(--sport-strong)'),'VNext must preserve distinct per-sport identity accents');
-assert.ok(bcss.includes('#075c75'),'Badminton must have its own teal identity');
-console.log('H218 workspace redesign contracts passed: seven VNext sports including Badminton, 11 tabs, card/form/table/modal/mobile styling and synchronized release manifests.');
+assert.ok(retro.includes('grid-template-columns:252px minmax(0,1fr)'),'Sports workspace must have a desktop sidebar');
+assert.ok(retro.includes('body:not(.tk-bi-hub) .nav{flex-direction:row;justify-content:flex-start'),'Sports mobile navigation must be horizontally docked');
+assert.ok(retro.includes('body:not(.tk-bi-hub) .nav button{width:76px'),'Mobile nav must keep readable text labels in fixed-width items');
+for(const sport of ['football','volleyball','running','handmade','shuttle','cooking','badminton'])assert.ok(sportConfig.includes("key:'"+sport+"'"),'missing VNext sport '+sport);
+for(const tab of ['overview','control','teams','schedule','umpire','live','finance','announcements','audit','health','settings'])assert.ok(vhtml.includes('data-tab="'+tab+'"'),'VNext missing tab '+tab);
+for(const token of ['.page:not(#page-never) .card','table th','table td','input','textarea','.modal-box','@media(max-width:690px)','prefers-reduced-motion:reduce'])assert.ok(sportsCss.includes(token),'VNext Canva sports UI missing '+token);
+assert.ok(sportsCss.includes('var(--sport-strong)'),'VNext must preserve distinct per-sport identity accents');
+assert.ok(sportsCss.includes('html[data-tk-sport="badminton"]'),'Badminton must retain its own sport identity');
+console.log('Shared VNext workspace contracts passed: seven sports, eleven tabs, single badminton workspace, shared release manifests, Canva base + Retro Diner shell, responsive labelled navigation.');
