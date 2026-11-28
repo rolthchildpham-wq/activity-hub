@@ -389,6 +389,28 @@ jobs:
                   .filter(el=>getComputedStyle(el).display!=="none").length,
                 writeAttempts:window.__TOPKEY_QA_WRITE_ATTEMPTS,firebaseDisabled:window.__TOPKEY_QA_FIREBASE_DISABLED,firebaseReady:T.Data?.ready===true,dashboardFixture,
                 fixture:"UI_ONLY_NO_DATABASE_WRITES"};
+               await new Promise(resolve=>setTimeout(resolve,180));
+               const controls=[...document.querySelectorAll('input:not([type="hidden"]),select,textarea')]
+                 .filter(el=>!['button','submit','reset','image'].includes(String(el.type||'').toLowerCase()));
+               const hasAccessibleName=el=>{
+                 if([...el.labels||[]].some(label=>String(label.textContent||'').trim()))return true;
+                 if(String(el.getAttribute('aria-label')||'').trim())return true;
+                 return String(el.getAttribute('aria-labelledby')||'').split(/\s+/).filter(Boolean)
+                   .some(id=>!!document.getElementById(id));
+               };
+               const missingNames=controls.filter(el=>!hasAccessibleName(el)).slice(0,20).map(el=>({
+                 tag:el.tagName,type:el.type||'',id:el.id||'',name:el.name||'',
+                 placeholder:el.getAttribute('placeholder')||'',field:el.closest('.field')?.className||''
+               }));
+               const nestedSummary=[...document.querySelectorAll('summary select,summary input,summary button,summary textarea,summary a')]
+                 .map(el=>({tag:el.tagName,text:(el.textContent||'').trim().slice(0,40)}));
+               const passwordIssues=[...document.querySelectorAll('input[type="password"]')]
+                 .filter(el=>!el.form||!el.autocomplete)
+                 .map(el=>({id:el.id||'',form:el.form?.id||'',autocomplete:el.autocomplete||''}));
+               result.accessibilityAudit={controlCount:controls.length,missingNameCount:missingNames.length,
+                 missingNames,nestedSummaryCount:nestedSummary.length,nestedSummary,passwordIssues};
+               if(missingNames.length||nestedSummary.length||passwordIssues.length)
+                 throw new Error("H253 accessibility audit failed: "+JSON.stringify(result.accessibilityAudit));
               if(sport==="badminton"){
                 const profileSelect=document.querySelector("#rules-form select[name=badmintonFormatProfile]");
                 result.badmintonFormatOptions=profileSelect?[...profileSelect.options].map(option=>option.value):[];
