@@ -31,6 +31,9 @@ assert.ok(scheduleRuntime.includes("const ROOT = 'body';"),'H243 runtime must co
 assert.ok(scheduleRuntime.includes('characterData:true'),'H245 runtime must inspect wrapper text content');
 assert.ok(!scheduleRuntime.includes("const settingsClock = node.tagName === 'B'"),'H252 must not force dark ink on every bold settings label');
 assert.ok(scheduleRuntime.includes("const settingsDarkSurface = node.closest('#page-settings')"),'H248 must force light text on every dynamically rendered dark settings surface');
+assert.ok(scheduleRuntime.includes("if (luminance(bg) < 0.25)"),'H253 must correct inherited dark ink on dark navy sport dashboard surfaces');
+assert.ok(scheduleRuntime.includes("node.style.setProperty('color','#f8fbff','important')"),'H253 must restore WCAG AA light foreground on dark surfaces');
+assert.ok(scheduleRuntime.includes("contrast(fg,bg) < 4.5"),'H253 must preserve already-readable text and correct only failing dark-surface contrast');
 assert.ok(scheduleRuntime.includes("window.__TOPKEY_WORKSPACE_CONTRAST_H251={"),'H248 runtime must expose its versioned verification handle');
 assert.ok(scheduleRuntime.includes('new MutationObserver(schedule)'),'H244 runtime must track dynamic workspace content');
 assert.ok(scheduleContrast.includes('#tk79-prize-editor :is(div,p,small,label,strong,b,span,em,li,td,th)'), 'H247 must preserve readable text inside the dark prize editor');
