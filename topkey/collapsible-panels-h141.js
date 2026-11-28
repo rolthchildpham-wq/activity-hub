@@ -60,7 +60,7 @@
     // live score panels, player courts, KPIs, modals, or login/auth forms.
     const root=document.getElementById('app-shell')||document.querySelector('main.wrap');
     if (!root) return;
-    const candidates=root.querySelectorAll('.page .card:not(.kpi),.page .subcard,.tk-bi-hub .panel,.tk-bi-hub .exec-dashboard');
+    const candidates=root.querySelectorAll('.page .subcard,[data-tk141-collapsible="true"]');
     candidates.forEach((panel,index)=>{
       if (panel.dataset.tk141Foldable || panel.closest('.modal,.court,.control-card,.login,#public-spectator,#public-register')) return;
       const heading=[...panel.children].find(child=>/^H[234]$/.test(child.tagName)) || [...panel.children].find(child=>child.classList?.contains('split'))?.querySelector('h2,h3,h4');
@@ -74,17 +74,17 @@
       const title=heading.textContent.trim().slice(0,60)||'thẻ';
       button.setAttribute('aria-controls',id);
       button.setAttribute('aria-label','Thu gọn thẻ '+title);
-      button.textContent='▴ Thu gọn';
+      button.textContent='▴ Thu gọn · '+title;
       const setFold=(folded,persist=true)=>{
         panel.classList.toggle('tk141-panel-folded',folded);
         button.setAttribute('aria-expanded',String(!folded));
         button.setAttribute('aria-label',(folded?'Mở rộng':'Thu gọn')+' thẻ '+title);
-        button.textContent=folded?'▾ Mở rộng':'▴ Thu gọn';
+        button.textContent=(folded?'▾ Mở rộng':'▴ Thu gọn')+' · '+title;
         if(persist)storage.set(key,folded?'1':'0');
       };
       button.addEventListener('click',()=>setFold(!panel.classList.contains('tk141-panel-folded')));
       panel.prepend(button);
-      setFold(storage.get(key)==='1'||(storage.get(key)===null&&panel.classList.contains('subcard')),false);
+      // Default every panel to expanded. A prior explicit user choice may still be restored.\n      setFold(storage.get(key)==='1',false);
     });
   }
   function init() {
