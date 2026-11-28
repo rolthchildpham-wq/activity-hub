@@ -472,23 +472,28 @@ jobs:
               const page=document.getElementById("page-settings");
               const fixture=document.createElement("section");
               fixture.className="subcard";
+              fixture.id="qa-accordion-fixture-"+Math.random().toString(36).slice(2);
               fixture.innerHTML="<h3>Chrome QA accordion fixture</h3><p>Temporary UI-only content. No business data.</p>";
               page.appendChild(fixture);
               await wait(250);
               if(!window.TopkeyCollapsibleH141)throw new Error("Collapsible runtime not initialized");
               const toggle=fixture.querySelector(":scope > .tk141-panel-toggle");
-              if(!toggle)throw new Error("Nested card did not receive a toggle");
-              const initial=fixture.classList.contains("tk141-panel-folded");
+              if(!toggle)throw new Error("Explicit subcard did not receive a toggle");
+              const defaultExpanded=!fixture.classList.contains("tk141-panel-folded");
+              if(!defaultExpanded)throw new Error("Subcard must be expanded by default");
+              if(!toggle.textContent.includes("Chrome QA accordion fixture"))
+                throw new Error("Toggle label must retain the panel title");
               toggle.click();await wait();
-              const changed=fixture.classList.contains("tk141-panel-folded")!==initial;
-              if(!changed||toggle.getAttribute("aria-expanded")!==String(initial))
-                throw new Error("Nested card did not change state");
+              const folded=fixture.classList.contains("tk141-panel-folded");
+              if(!folded||toggle.getAttribute("aria-expanded")!=="false"||
+                 !toggle.textContent.includes("Chrome QA accordion fixture"))
+                throw new Error("Folded panel must retain title and accessible state");
               toggle.click();await wait();
-              const restored=fixture.classList.contains("tk141-panel-folded")===initial;
-              if(!restored)throw new Error("Nested card did not restore original state");
+              const restored=!fixture.classList.contains("tk141-panel-folded")&&toggle.getAttribute("aria-expanded")==="true";
+              if(!restored)throw new Error("Panel did not restore expanded state");
               fixture.remove();
               if(window.__TOPKEY_QA_WRITE_ATTEMPTS!==0)throw new Error("Accordion fixture attempted a data write");
-              return JSON.stringify({collapseExpand:"PASS",restored:true,ariaExpanded:"accessible",writeAttempts:window.__TOPKEY_QA_WRITE_ATTEMPTS,fixture:"UI_ONLY"});
+              return JSON.stringify({defaultExpanded,collapseExpand:"PASS",titleVisibleWhenFolded:true,restored:true,ariaExpanded:"accessible",writeAttempts:window.__TOPKEY_QA_WRITE_ATTEMPTS,fixture:"UI_ONLY"});
             }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools/$sport-accordion.json"
             if grep -q 'Error:' "artifacts/chrome-devtools/$sport-accordion.json"; then failed=1; fi
             if ! grep -q 'collapseExpand' "artifacts/chrome-devtools/$sport-accordion.json"; then failed=1; fi
