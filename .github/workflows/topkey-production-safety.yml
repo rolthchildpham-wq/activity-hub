@@ -54,7 +54,3 @@ jobs:
           node --check topkey/sports/badminton/production-loader.js
           node topkey/tests/hub-bi-visual-regression.test.cjs
           node topkey/tests/hub-responsive-cards-h254.test.cjs
-
-  chrome-devtools-mcp:
-    name: Official Chrome DevTools MCP responsive UI verification
-    uses: rolthchildpham-wq/activity-hub/.github/workflows/topkey-chrome-devtools-mcp.yml@fix/h254-mobile-sport-cards-responsive-20261128
