@@ -116,14 +116,16 @@ body.tk-bi-hub .exec-calendar-day :is(span,small){min-width:0;overflow-wrap:anyw
  body.tk-bi-hub .exec-calendar-event{font-size:9px;padding:2px}
 }
 
-/* Compact seven-sport launcher: single row on desktop, contained horizontal rail on smaller screens. */
-body.tk-bi-hub #topkey-sports.cards,body.tk-bi-hub #topkey-sports.cards.compact-sports{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;width:100%;max-width:100%;min-width:0;margin:0 0 14px;padding:0;overflow:visible}
-body.tk-bi-hub #topkey-sports.cards .sport,body.tk-bi-hub #topkey-sports.cards.compact-sports .sport{min-width:0;min-height:78px;height:78px;padding:9px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:12px}
-body.tk-bi-hub #topkey-sports .sport .emoji{font-size:24px;line-height:1;margin:0}
-body.tk-bi-hub #topkey-sports .sport h3{width:100%;max-width:100%;margin:0;font-size:clamp(10px,.8vw,12px);line-height:1.22;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.tk-bi-hub #topkey-sports .sport p,body.tk-bi-hub #topkey-sports .sport .badge,body.tk-bi-hub #topkey-sports .sport .open{display:none!important}
-@media(max-width:1100px){body.tk-bi-hub #topkey-sports.cards,body.tk-bi-hub #topkey-sports.cards.compact-sports{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:6px;scrollbar-width:thin}body.tk-bi-hub #topkey-sports.cards .sport{flex:0 0 clamp(110px,16vw,152px);width:auto;scroll-snap-align:start}}
-@media(max-width:650px){body.tk-bi-hub #topkey-sports.cards .sport{flex-basis:114px;min-height:64px;height:64px}body.tk-bi-hub #topkey-sports .sport .emoji{font-size:21px}body.tk-bi-hub #topkey-sports .sport h3{font-size:11px}}
+/* Full-access sport launcher: keep every card label, description, version and open action visible. */
+body.tk-bi-hub #topkey-sports.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;max-width:100%;min-width:0;margin:0 0 18px;padding:0;overflow:visible}
+body.tk-bi-hub #topkey-sports.cards .sport{min-width:0;min-height:220px;height:auto;padding:20px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;border-radius:15px}
+body.tk-bi-hub #topkey-sports .sport .emoji{font-size:30px;line-height:1.15;margin:0}
+body.tk-bi-hub #topkey-sports .sport h3{width:100%;max-width:100%;margin:4px 0;font-size:17px;line-height:1.3;text-align:left;white-space:normal;overflow:visible;text-overflow:clip}
+body.tk-bi-hub #topkey-sports .sport p{display:block!important;margin:0 0 12px;font-size:13px;line-height:1.5;white-space:normal}
+body.tk-bi-hub #topkey-sports .sport .badge{display:inline-flex!important;position:static;align-self:flex-start;max-width:100%;margin:0 0 4px;font-size:9px}
+body.tk-bi-hub #topkey-sports .sport .open{display:inline-flex!important;align-self:flex-start;margin-top:auto;min-height:38px;padding:8px 12px}
+@media(max-width:1100px){body.tk-bi-hub #topkey-sports.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){body.tk-bi-hub #topkey-sports.cards{grid-template-columns:minmax(0,1fr);gap:12px}body.tk-bi-hub #topkey-sports.cards .sport{min-height:0;height:auto;padding:16px}body.tk-bi-hub #topkey-sports .sport .emoji{font-size:28px}body.tk-bi-hub #topkey-sports .sport h3{font-size:16px}body.tk-bi-hub #topkey-sports .sport p{font-size:13px}}
 
 /* Executive dashboard runtime output — replace historical inline light-green alerts with Canva surfaces. */
 body.tk-bi-hub .exec-kpi{min-width:0;padding:14px;border:1px solid var(--tk-line);border-radius:14px;background:#102B43;color:var(--tk-ink)}
