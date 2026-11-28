@@ -34,7 +34,7 @@ assert.ok(retro.includes('body:not(.tk-bi-hub) .nav{flex-direction:row;justify-c
 assert.ok(retro.includes('body:not(.tk-bi-hub) .nav button{width:76px'),'Mobile nav must keep readable text labels in fixed-width items');
 for(const sport of ['football','volleyball','running','handmade','shuttle','cooking','badminton'])assert.ok(sportConfig.includes("key:'"+sport+"'"),'missing VNext sport '+sport);
 for(const tab of ['overview','control','teams','schedule','umpire','live','finance','announcements','audit','health','settings'])assert.ok(vhtml.includes('data-tab="'+tab+'"'),'VNext missing tab '+tab);
-for(const token of ['.page:not(#page-never) .card','table th','table td','input','textarea','.modal-box','@media(max-width:690px)','prefers-reduced-motion:reduce'])assert.ok(sportsCss.includes(token),'VNext Canva sports UI missing '+token);
+for(const token of ['.card,.panel,.subcard,.control-card,.court-card,.list-card,.checkin-row{','table th','table td','input','textarea','.modal-box','@media(max-width:700px)','prefers-reduced-motion:reduce'])assert.ok(sportsCss.includes(token),'VNext Canva sports UI missing '+token);
 assert.ok(sportsCss.includes('var(--sport-strong)'),'VNext must preserve distinct per-sport identity accents');
 assert.ok(sportsCss.includes('html[data-tk-sport="badminton"]'),'Badminton must retain its own sport identity');
 console.log('Shared VNext workspace contracts passed: seven sports, eleven tabs, single badminton workspace, shared release manifests, Canva base + Retro Diner shell, responsive labelled navigation.');
