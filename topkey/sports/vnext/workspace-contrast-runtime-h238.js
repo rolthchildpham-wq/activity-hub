@@ -52,6 +52,15 @@
           node.style.setProperty('-webkit-text-fill-color','#e4eef5','important');
           continue;
         }
+        // Legacy sport dashboards contain dark navy cards with inherited dark
+        // ink. Preserve already-readable light text; correct only failing text.
+        if (luminance(bg) < 0.25) {
+          if (contrast(fg,bg) < 4.5) {
+            node.style.setProperty('color','#f8fbff','important');
+            node.style.setProperty('-webkit-text-fill-color','#f8fbff','important');
+          }
+          continue;
+        }
         if (luminance(bg) < 0.72 || contrast(fg,bg) >= 4.5) continue;
         if (node.style.getPropertyValue('color') !== SAFE ||
             node.style.getPropertyPriority('color') !== 'important') {
