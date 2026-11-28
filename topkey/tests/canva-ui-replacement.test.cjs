@@ -16,7 +16,7 @@ assert.match(hub,/canva-ui-system\.css\?v=canva-ui-v\d+-202611\d+/);
 assert.match(sports,/canva-sports-ui\.css\?v=canva-sports-v\d+-202611\d+/);
 assert.ok(retro.includes('--tk-rd-cream:#f6f0e5')&&retro.includes('--tk-rd-navy:#182238')&&retro.includes('--tk-rd-brick:#b94735'),'Retro Diner palette tokens must be present');
 assert.ok(retro.includes('grid-template-columns:252px minmax(0,1fr)'),'Sports desktop shell must retain a labelled sidebar');
-assert.ok(retro.includes('.nav button,.nav a{display:flex;align-items:center;justify-content:flex-start'),'Sports navigation must retain text labels');
+assert.ok(retro.includes('body:not(.tk-bi-hub) .nav button,body:not(.tk-bi-hub) .nav a{display:flex;align-items:center;justify-content:flex-start'),'Sports navigation must retain text labels on both buttons and links');
 assert.ok(retro.includes('body:not(.tk-bi-hub) .nav{flex-direction:row;justify-content:flex-start'),'Sports mobile navigation must dock horizontally');
 assert.ok(retro.includes('body.tk-bi-hub .tk210-nav{display:flex;flex-direction:column'),'Hub desktop navigation must be vertical');
 assert.ok(retro.includes('body.tk-bi-hub .tk210-nav a span{display:inline}'),'Hub mobile navigation labels must remain visible');
