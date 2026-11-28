@@ -9,14 +9,16 @@ const vnextHtml = fs.readFileSync(path.join(root, 'sports/vnext/index.html'), 'u
 const layout = fs.readFileSync(path.join(root, 'hub-layout94.js'), 'utf8');
 const rules = JSON.parse(fs.readFileSync(path.join(root, 'firebase.database.rules.json'), 'utf8'));
 
-const iconTags = hubHtml.match(/<link\\b[^>]*>/gi) || [];
-const iconTag = iconTags.find(tag => /\\brel=["']icon["']/i.test(tag));
+const iconTags = hubHtml.match(/<link\b[^>]*>/gi) || [];
+const iconTag = iconTags.find(tag => tag.includes('rel="icon"') || tag.includes("rel='icon'"));
 assert.ok(iconTag, 'Hub document must declare a browser favicon, not only an apple-touch-icon');
-const iconPath = iconTag.match(/\\bhref=["']([^"']+)["']/i)?.[1]?.split('?')[0].replace(/^\\.\\//, '');
+const iconPath = iconTag.match(/href=["']([^"']+)["']/i)?.[1]?.split('?')[0].replace(/^\.\//, '');
 assert.ok(iconPath, 'Favicon link must have a local href');
 assert.ok(fs.existsSync(path.join(root, iconPath)), 'Hub favicon asset must exist: ' + iconPath);
 
-const authForm = vnextHtml.match(/<form id="login-form"[\\s\\S]*?<\\/form>/)?.[0] || '';
+const authStart = vnextHtml.indexOf('<form id="login-form"');
+const authEnd = vnextHtml.indexOf('</form>', authStart);
+const authForm = authStart >= 0 && authEnd >= 0 ? vnextHtml.slice(authStart, authEnd + 7) : '';
 assert.ok(authForm, 'VNext login form must exist');
 for (const [id, label, name, autocomplete] of [
   ['login-email', 'Email', 'email', 'username'],
@@ -28,13 +30,13 @@ for (const [id, label, name, autocomplete] of [
 }
 
 const appearanceRules = rules.rules.topkey_badminton_vnext_2026.associationDashboard['.read'];
-assert.match(appearanceRules, /role').val\\(\\) === 'ADMIN'/, 'Appearance reads remain ADMIN-only or explicit system-admin permission');
+assert.ok(appearanceRules.includes("role').val() === 'ADMIN'"), 'Appearance reads remain ADMIN-only or explicit system-admin permission');
 for (const permission of [
   'permissions/modules/systemAdmin',
   'permissions/details/systemAdmin:access'
 ]) assert.ok(appearanceRules.includes(permission), 'Expected Firebase read permission missing: ' + permission);
-assert.match(layout, /onAuthStateChanged/, 'Appearance must wait for Firebase auth state');
-assert.match(layout, /users\\/\\$\\{user\\.uid\\}/, 'Appearance must inspect the caller\'s own user profile before reading admin-only data');
-assert.match(layout, /canReadHubAppearance/, 'Appearance read must be gated by the same system-admin permission model');
-assert.match(layout, /associationDashboard\\/hubAppearance/, 'Appearance path must remain unchanged');
+assert.ok(layout.includes('onAuthStateChanged'), 'Appearance must wait for Firebase auth state');
+assert.ok(layout.includes('users/' + '$' + '{user.uid}'), 'Appearance must inspect the caller\'s own user profile before reading admin-only data');
+assert.ok(layout.includes('canReadHubAppearance'), 'Appearance read must be gated by the same system-admin permission model');
+assert.ok(layout.includes('associationDashboard/hubAppearance'), 'Appearance path must remain unchanged');
 console.log('H253 Hub favicon, Firebase appearance authorization and login accessibility contracts passed.');
