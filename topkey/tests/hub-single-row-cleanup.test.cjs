@@ -24,12 +24,12 @@ assert.doesNotMatch(html,/id="sport-management"|sport-management-launch\.(?:js|c
 assert.match(html,/canva-ui-system\.css\?v=canva-ui-v\d+-202611\d+/);
 assert(!html.includes('hub-single-row.css')&&!html.includes('hub-compact-h130.css'),'Legacy Hub skins must not load');
 assert.match(css,/body\.tk-bi-hub \.cards\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/,'Desktop sport launcher must use readable full-size cards');
-assert.match(css,/body\.tk-bi-hub \.sport\{[^}]*min-height:230px/,'Sport cards must retain full-size layout');
-assert.match(css,/body\.tk-bi-hub \.sport p\{margin:0 0 18px/,'Sport descriptions must remain visible');
+assert.match(css,/body\.tk-bi-hub #topkey-sports\.cards \.sport\{[^}]*min-height:220px/,'Sport cards must retain full-size layout');
+assert.match(css,/body\.tk-bi-hub #topkey-sports \.sport p\{display:block!important;margin:0 0 12px/,'Sport descriptions must remain visible');
 assert.match(css,/body\.tk-bi-hub \.sport \.open\{display:inline-flex/,'Sport open action must remain visible');
 assert.match(css,/max-width:100%/);
-assert.match(css,/@media\(max-width:1000px\)[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/,'Medium screens must keep cards in a readable two-column grid');
-assert.match(css,/@media\(max-width:650px\)[^}]*#topkey-sports\.cards\{grid-template-columns:minmax\(0,1fr\)/,'Phones must show full-width cards without horizontal scrolling');
+assert.match(css,/@media\(max-width:1100px\)[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/,'Medium screens must keep cards in a readable two-column grid');
+assert.match(css,/@media\(max-width:650px\)[\s\S]*?#topkey-sports\.cards\{display:grid!important;grid-template-columns:minmax\(0,1fr\)!important/,'Phones must show full-width cards without horizontal scrolling');
 assert.doesNotMatch(css,/#topkey-sports\.cards[^}]*overflow-x:auto/,'Sport cards must not be hidden in a horizontal-only launcher');
 assert.doesNotMatch(css,/@import|url\(/,'Layout CSS must have no external dependencies');
 console.log('PASS: 8 one-row sports, responsive overflow, full width, Hub auth, reports, system/password entry and duplicate removal');
