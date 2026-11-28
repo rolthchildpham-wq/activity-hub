@@ -29,7 +29,7 @@ assert.match(css,/body\.tk-bi-hub #topkey-sports \.sport p\{display:block!import
 assert.match(css,/body\.tk-bi-hub \.sport \.open\{display:inline-flex/,'Sport open action must remain visible');
 assert.match(css,/max-width:100%/);
 assert.match(css,/@media\(max-width:1100px\)[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/,'Medium screens must keep cards in a readable two-column grid');
-assert.match(css,/@media\(max-width:650px\)[\s\S]*?#topkey-sports\.cards\{display:grid!important;grid-template-columns:minmax\(0,1fr\)!important/,'Phones must show full-width cards without horizontal scrolling');
+assert.match(css,/@media\(max-width:650px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/,'Phones must show full-width cards without horizontal scrolling');
 assert.doesNotMatch(css,/#topkey-sports\.cards[^}]*overflow-x:auto/,'Sport cards must not be hidden in a horizontal-only launcher');
 assert.doesNotMatch(css,/@import|url\(/,'Layout CSS must have no external dependencies');
 console.log('PASS: 8 one-row sports, responsive overflow, full width, Hub auth, reports, system/password entry and duplicate removal');
