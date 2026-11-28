@@ -70,3 +70,15 @@ body.tk-bi-hub .top{position:fixed;left:0;right:0;top:auto;bottom:0;width:100%;h
 @media(max-width:380px){body:not(.tk-bi-hub) .nav button{font-size:9px;padding:5px 2px}body.tk-bi-hub .cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.tk-retro-topbar *{transition:none!important;animation:none!important}}
 .tk-rd-search-filtered{display:none!important}
+
+.tk-retro-topbar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:repeating-linear-gradient(90deg,#956448 0 12px,#f2dfc6 12px 24px)}
+.tk-retro-topbar{position:relative}
+.tk-rd-profile{display:flex;align-items:center;gap:7px;min-width:0}
+.tk-rd-avatar{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#ead6c2;color:#65402f;font-weight:900}
+.tk-rd-user-name{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tk-rd-ink);font-size:12px;font-weight:800}
+.tk-rd-profile #logout-btn{min-height:36px;padding:6px 9px;font-size:11px}
+.tk-rd-pagehead{display:flex;flex-direction:column;gap:3px;margin:0 0 18px;padding:2px 0 14px;border-bottom:1px solid var(--tk-rd-line)}
+.tk-rd-pagehead h1{margin:0;color:var(--tk-rd-ink);font-size:clamp(22px,2.5vw,30px);font-weight:850;letter-spacing:-.04em;line-height:1.2}
+.tk-rd-pagehead p{margin:0;color:var(--tk-rd-muted);font-size:13px}
+body:not(.tk-bi-hub) .tk-rd-pagehead{margin-top:18px}
+@media(max-width:680px){.tk-rd-user-name,.tk-rd-profile #logout-btn{display:none}.tk-rd-profile{gap:0}.tk-retro-topbar .tk-rd-actions{gap:4px}}
