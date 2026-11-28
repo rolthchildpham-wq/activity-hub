@@ -577,6 +577,24 @@ jobs:
               local status=0
               if node topkey/tests/chrome-devtools-mcp-client.mjs call "$@" 2>&1 | tee -a artifacts/chrome-devtools/mcp-tool-output.log; then return 0; else status=$?; printf 'MCP_TOOL_ERROR status=%s command=%q args=%q\\n' "$status" "$1" "${*:2}" | tee -a artifacts/chrome-devtools/mcp-errors.txt >&2; return 0; fi
             }
+            if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then
+              mcp_tool navigate_page 2 --url "$base/" | tee artifacts/chrome-devtools/hub-production-navigation.txt
+              sleep 2
+              mcp_tool evaluate_script '() => {
+                const icon=[...document.querySelectorAll("link[rel~=\\"icon\\"]")].find(link=>link.href);
+                const result={url:location.href,iconPath:icon?new URL(icon.href).pathname:null};
+                if(result.iconPath!=="/icons/topkey-192.png")throw new Error("Hub favicon production contract failed: "+JSON.stringify(result));
+                return JSON.stringify(result);
+              }' --pageId 2 --output-format=json | tee artifacts/chrome-devtools/hub-production-favicon.json
+              if grep -q "Error:" artifacts/chrome-devtools/hub-production-favicon.json; then failed=1; fi
+              mcp_tool list_console_messages 2 --output-format=json > artifacts/chrome-devtools/hub-production-console.json 2>&1
+              if grep -qi "Hub appearance.*permission_denied" artifacts/chrome-devtools/hub-production-console.json; then
+                echo "FAIL unauthorized Hub appearance read is still logged" | tee artifacts/chrome-devtools/hub-production-console-audit.txt
+                failed=1
+              else
+                echo "PASS no unauthorized Hub appearance read warning" | tee artifacts/chrome-devtools/hub-production-console-audit.txt
+              fi
+            fi
             mcp_tool navigate_page 2 --url "$base/sports/vnext/badminton.html?testlab=1&tid=__testlab_badminton_production_probe&__topkey_probe=$GITHUB_RUN_ID" | tee artifacts/chrome-devtools/badminton-production-navigation.txt
             sleep 4
             mcp_tool evaluate_script 'async () => {
@@ -612,6 +630,9 @@ jobs:
             failed=1
           fi
           paths=("/" "/sports/vnext/index.html?sport=football" "/sports/vnext/index.html?sport=volleyball" "/sports/vnext/badminton.html" "/sports/badminton/index.html" "/hub-dashboard-reference-h219.css" "/executive-dashboard.js?v=h232-live-schedule-20261126")
+          if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then
+            paths+=("/icons/topkey-192.png" "/sports/vnext/form-accessibility-runtime-h253.js?v=h253-form-a11y-20261128")
+          fi
           for path in "${paths[@]}"; do
             code="000"
             for attempt in 1 2 3 4; do
