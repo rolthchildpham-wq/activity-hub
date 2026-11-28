@@ -90,3 +90,9 @@ body:not(.tk-bi-hub) .tk-rd-pagehead{margin-top:18px}
 body:not(.tk-bi-hub) .nav button.active .tk-rd-nav-icon{color:#fff}
 body:not(.tk-bi-hub) .nav button:hover .tk-rd-nav-icon{color:var(--tk-rd-brick)}
 @media(max-width:680px){.tk-rd-nav-icon{display:block;width:auto;flex:0 0 auto;margin:0 0 3px;font-size:15px}body:not(.tk-bi-hub) .nav button{display:flex;flex-direction:column;gap:1px}}
+
+@media(max-width:680px){
+ body.tk-rd-sidebar-collapsed:not(.tk-bi-hub) .topbar{width:100%;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+ body.tk-rd-sidebar-collapsed.tk-bi-hub .top{width:100%;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+ body.tk-rd-sidebar-collapsed.tk-bi-hub main.wrap{margin:0}
+}
