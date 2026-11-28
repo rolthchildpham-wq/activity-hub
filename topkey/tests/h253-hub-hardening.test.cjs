@@ -7,6 +7,7 @@ const root = path.resolve(__dirname, '..');
 const hubHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const vnextHtml = fs.readFileSync(path.join(root, 'sports/vnext/index.html'), 'utf8');
 const layout = fs.readFileSync(path.join(root, 'hub-layout94.js'), 'utf8');
+const hubCss = fs.readFileSync(path.join(root, 'canva-ui-system.css'), 'utf8');
 const rules = JSON.parse(fs.readFileSync(path.join(root, 'firebase.database.rules.json'), 'utf8'));
 const bundle = fs.readFileSync(path.join(root, 'sports/vnext/h97-vnext.bundle.js'), 'utf8');
 const formA11y = fs.readFileSync(path.join(root, 'sports/vnext/form-accessibility-runtime-h253.js'), 'utf8');
@@ -44,6 +45,10 @@ assert.ok(layout.includes('users/' + '$' + '{user.uid}'), 'Appearance must inspe
 assert.ok(layout.includes('canReadHubAppearance'), 'Appearance read must be gated by the same system-admin permission model');
 assert.ok(layout.includes("String(profile.role||'')")&&!layout.includes("String(profile.role||'').toUpperCase()"), 'Client-side permission precheck must match Firebase exact role semantics');
 assert.ok(layout.includes('associationDashboard/hubAppearance'), 'Appearance path must remain unchanged');
+assert.ok(!layout.includes("cards.classList.add('compact-sports')"), 'Hub must not automatically collapse sport cards and hide their descriptions or open links');
+assert.ok(layout.includes("stored==='1'"), 'Mobile Hub header must stay expanded by default; collapse only when explicitly saved');
+assert.ok(!hubCss.includes('#topkey-sports .sport p,body.tk-bi-hub #topkey-sports .sport .badge,body.tk-bi-hub #topkey-sports .sport .open{display:none!important}'), 'Sport card descriptions, labels and open actions must remain visible');
+assert.ok(hubCss.includes('body.tk-bi-hub #topkey-sports .sport .open{display:inline-flex'), 'Sport cards must retain a visible open action');
 
 assert.ok(formA11y.includes('MutationObserver'), 'Dynamic fields must be observed after insertion');
 assert.ok(formA11y.includes('label.htmlFor=id'), 'Unassociated labels must be linked to a unique control id');
