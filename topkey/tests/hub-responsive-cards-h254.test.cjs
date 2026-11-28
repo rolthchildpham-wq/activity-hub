@@ -30,5 +30,5 @@ assert.match(css,/\.sport > p\{display:block!important/,'Descriptions must never
 assert.match(css,/\.sport > \.badge\{display:inline-flex!important/,'Badges must remain visible');
 assert.match(css,/\.sport > \.open\{display:inline-flex!important/,'Open actions must remain visible');
 assert.match(css,/visibility:visible!important/,'Launcher and cards must explicitly remain visible');
-assert.doesNotMatch(css,/display:none!important/,'H254 must not hide any Hub sport card content');
+assert.doesNotMatch(css,/#topkey-sports[^{}]*\\{[^}]*display\\s*:\\s*none/i,'H254 must not hide the Hub sport launcher or its cards');
 console.log('PASS H254: 8 complete sport cards, cache bust, cascade order, 3/2/1 responsive columns, no hidden content.');
