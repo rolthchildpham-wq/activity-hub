@@ -96,3 +96,39 @@ body:not(.tk-bi-hub) .nav button:hover .tk-rd-nav-icon{color:var(--tk-rd-brick)}
  body.tk-rd-sidebar-collapsed.tk-bi-hub .top{width:100%;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
  body.tk-rd-sidebar-collapsed.tk-bi-hub main.wrap{margin:0}
 }
+
+
+/* ECC contrast correction: keep the retro cream surfaces AA-readable without
+   weakening the WCAG checks or changing the sports domain components. */
+body.tk-bi-hub .sport p,
+body.tk-bi-hub .exec-card :is(p,small,.muted),
+body.tk-bi-hub .tk-bi-section-heading small{color:#665d53!important}
+body.tk-bi-hub .exec-insights-focus{background:#fffdf8!important;color:#202b3c!important}
+body.tk-bi-hub .exec-insights-focus :is(h1,h2,h3,h4,p,small,strong,b,span,li){color:#202b3c!important}
+body.tk-bi-hub .exec-insights-focus :is(.muted,.note,small){color:#665d53!important}
+body.tk-bi-hub .exec-insights-focus a{color:#963827!important}
+html[data-tk-sport] body #app-shell:not(.hidden) #h201-analytics .h201-panel{
+ background:#fffdf8!important;background-color:#fffdf8!important;color:#202b3c!important;
+ border-color:#e5dccd!important
+}
+html[data-tk-sport] body #app-shell:not(.hidden) #h201-analytics .h201-panel :is(h1,h2,h3,h4,p,small,strong,b,span,label,li){
+ color:#202b3c!important
+}
+html[data-tk-sport] body #app-shell:not(.hidden) #h201-analytics .h201-panel :is(.h201-sub,.muted,.note,small){
+ color:#665d53!important
+}
+html[data-tk-sport] body #app-shell:not(.hidden) .page .schedule-preview,
+html[data-tk-sport] body #app-shell:not(.hidden) .page .team-picker,
+html[data-tk-sport] body #app-shell:not(.hidden) .page .team-pick,
+html[data-tk-sport] body #app-shell:not(.hidden) .page .check-option,
+html[data-tk-sport] body #app-shell:not(.hidden) .page .rule-chip,
+html[data-tk-sport] body #app-shell:not(.hidden) .page .radio-row{
+ background:#fffdf8!important;background-color:#fffdf8!important;color:#202b3c!important;
+ border-color:#e5dccd!important
+}
+html[data-tk-sport] body #app-shell:not(.hidden) .page :is(.schedule-preview,.team-picker,.team-pick,.check-option,.rule-chip,.radio-row) :is(span,b,strong,small,label,p){
+ color:#202b3c!important
+}
+html[data-tk-sport] body #app-shell:not(.hidden) .page :is(.schedule-preview,.team-picker,.team-pick,.check-option,.rule-chip,.radio-row) :is(.muted,.note,small){
+ color:#665d53!important
+}
