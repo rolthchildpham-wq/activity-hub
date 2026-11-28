@@ -12,7 +12,31 @@ const knownNames={
  'tk88j-code-count':'Số lượng mã giám khảo cần tạo',
  'tk88j-link':'Liên kết chấm điểm'
 };
-function visibleText(node){return String(node?.textContent||'').replace(/\\s+/g,' ').trim()}
+function visibleText(node){return String(node?.innerText||node?.textContent||'').replace(/\s+/g,' ').trim()}
+function clean(value){return String(value||'').replace(/\s+/g,' ').replace(/[：:·•]+$/,'').trim().slice(0,120)}
+function humanize(value){return clean(String(value||'').replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' '))}
+function nearbyContext(control){
+ const direct=control.previousElementSibling;
+ if(direct&&/^(LABEL|LEGEND|SPAN|STRONG|B)$/i.test(direct.tagName)&&visibleText(direct))return clean(visibleText(direct));
+ for(let node=control.parentElement,depth=0;node&&depth<6;node=node.parentElement,depth++){
+  const label=node.querySelector?.(':scope > label,:scope > legend');
+  if(label&&visibleText(label))return clean(visibleText(label));
+  const heading=node.querySelector?.(':scope > h1,:scope > h2,:scope > h3,:scope > h4,:scope > h5,:scope > h6');
+  if(heading&&visibleText(heading))return clean(visibleText(heading));
+  const wrapper=node.matches?.('.field,.form-group,.form-row,.form-item,.control-group,.setting-row,.filter-group,[data-field-label]')?node:null;
+  if(wrapper){
+   const copy=wrapper.cloneNode(true);
+   copy.querySelectorAll(CONTROL_SELECTOR+' ,button,svg').forEach(el=>el.remove());
+   const text=clean(visibleText(copy));
+   if(text)return text;
+  }
+  const prev=node.previousElementSibling;
+  if(prev&&/^(LABEL|H[1-6]|LEGEND)$/i.test(prev.tagName)&&visibleText(prev))return clean(visibleText(prev));
+ }
+ const section=control.closest('section,.card,.panel,form');
+ const heading=section?.querySelector('h1,h2,h3,h4,h5,h6,legend');
+ return clean(visibleText(heading))||'';
+}
 function accessibleLabel(control){
  const id=control.id||'';
  if(knownNames[id])return knownNames[id];
@@ -20,19 +44,30 @@ function accessibleLabel(control){
  const key=control.getAttribute('data-r');
  if(roster&&rosterNames[key])return rosterNames[key];
  const placeholder=control.getAttribute('placeholder');
- if(placeholder)return placeholder;
+ if(placeholder)return clean(placeholder);
  const title=control.getAttribute('title');
- if(title)return title;
+ if(title)return clean(title);
  const field=control.closest('.field');
  const fieldLabel=field?.querySelector(':scope > label');
- if(fieldLabel&&visibleText(fieldLabel))return visibleText(fieldLabel);
+ if(fieldLabel&&visibleText(fieldLabel))return clean(visibleText(fieldLabel));
  const upload=control.closest('.tk76-upload,.tk79-upload');
  const uploadTitle=upload?.querySelector('b');
- if(uploadTitle&&visibleText(uploadTitle))return visibleText(uploadTitle)+' – chọn tệp';
+ if(uploadTitle&&visibleText(uploadTitle))return clean(visibleText(uploadTitle)+' – chọn tệp');
  const parent=control.parentElement;
  const siblingLabel=parent?.querySelector(':scope > label');
- if(siblingLabel&&visibleText(siblingLabel))return visibleText(siblingLabel);
- return '';
+ if(siblingLabel&&visibleText(siblingLabel))return clean(visibleText(siblingLabel));
+ const context=nearbyContext(control);
+ const identity=humanize(control.getAttribute('aria-label')||control.name||id);
+ if(context&&identity&&context.toLowerCase()!==identity.toLowerCase())return context+' – '+identity;
+ if(context)return context;
+ if(identity)return identity;
+ const container=control.closest('form,section,.card,.panel')||document.body;
+ const peers=[...container.querySelectorAll(CONTROL_SELECTOR)].filter(el=>el.type!=='hidden');
+ const ordinal=Math.max(1,peers.indexOf(control)+1);
+ const titleText=clean(visibleText(container.querySelector('h1,h2,h3,h4,h5,h6,legend')))||
+   clean(document.title)||'Biểu mẫu';
+ const kind=control.tagName==='SELECT'?'danh sách lựa chọn':control.tagName==='TEXTAREA'?'nội dung nhập':'trường nhập';
+ return titleText+' – '+kind+' '+ordinal;
 }
 function labelControl(control){
  if(control.labels?.length||control.hasAttribute('aria-label')||control.hasAttribute('aria-labelledby'))return false;
@@ -78,5 +113,5 @@ function start(){
  observer.observe(document.documentElement,{childList:true,subtree:true});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-window.TopkeyFormAccessibilityH253={version:'H253',scan};
+window.TopkeyFormAccessibilityH253={version:'H253.1',scan};
 })();
