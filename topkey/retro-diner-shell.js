@@ -15,7 +15,7 @@ ready(()=>{
  const avatar=document.createElement('span');avatar.className='tk-rd-avatar';avatar.textContent='T';profile.append(avatar);
  const existingUser=isHub?document.querySelector('.tk210-avatar'):document.querySelector('#user-label');
  const logout=isHub?null:document.querySelector('#logout-btn');
- if(existingUser){if(isHub){profile.append(existingUser)}else{const name=document.createElement('span');name.className='tk-rd-user-name';name.textContent=existingUser.textContent||'Tài khoản';profile.append(name);profile.append(existingUser)}}
+ if(existingUser){profile.append(existingUser)}
  if(logout)profile.append(logout);
  actions.append(bell,quick,profile);
  const toggle=document.createElement('button');toggle.type='button';toggle.className='tk-rd-hamburger';toggle.textContent='☰';toggle.setAttribute('aria-label','Thu gọn hoặc mở thanh điều hướng');toggle.setAttribute('aria-expanded','true');toggle.addEventListener('click',()=>{document.body.classList.toggle('tk-rd-sidebar-collapsed');toggle.setAttribute('aria-expanded',String(!document.body.classList.contains('tk-rd-sidebar-collapsed')))});
