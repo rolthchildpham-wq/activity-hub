@@ -48,6 +48,17 @@ assert.ok(layout.includes('associationDashboard/hubAppearance'), 'Appearance pat
 assert.ok(formA11y.includes('MutationObserver'), 'Dynamic fields must be observed after insertion');
 assert.ok(formA11y.includes('label.htmlFor=id'), 'Unassociated labels must be linked to a unique control id');
 assert.ok(formA11y.includes("querySelectorAll('.field')"), 'Only known field wrappers should be auto-associated');
+for (const [id,label] of [
+  ['tk76-files','Chọn hình ảnh đính kèm báo cáo'],
+  ['tk76-final-title','Tiêu đề mục hình ảnh cuối báo cáo'],
+  ['tk79-files','Chọn hình ảnh đính kèm báo cáo'],
+  ['tk79-lang','Ngôn ngữ báo cáo'],
+  ['tk79-final-title','Tiêu đề mục hình ảnh cuối báo cáo'],
+  ['tk88j-code-count','Số lượng mã giám khảo cần tạo']
+]) assert.ok(formA11y.includes("'" + id + "':'" + label + "'"), 'Dynamic control must receive a meaningful accessible name: ' + id);
+assert.ok(formA11y.includes("rosterNames[key]"), 'Dynamically rendered roster controls must have names derived from their data-r purpose');
+assert.ok(formA11y.includes("control.setAttribute('aria-label',label)"), 'Dynamic controls outside standard .field wrappers must be named');
+assert.ok(formA11y.includes('node.querySelectorAll(CONTROL_SELECTOR)'), 'Mutation observer must scan dynamically inserted controls, not only .field wrappers');
 assert.ok(bundle.includes('tk9-security-password-form') && bundle.includes('tk9-unlock-form'), 'Both firewall password fields must belong to real forms');
 assert.ok(bundle.includes('autocomplete="new-password"') && bundle.includes('autocomplete="current-password"'), 'Firewall password autocomplete purposes must be explicit');
 assert.ok(!bundle.includes('<summary><span class="tk9-perm-head"><span>\${esc(def.label)}</span><select data-perm-module'), 'Module selector must not be nested inside summary');
