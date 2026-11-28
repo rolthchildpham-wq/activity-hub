@@ -8,6 +8,8 @@ const hubHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const vnextHtml = fs.readFileSync(path.join(root, 'sports/vnext/index.html'), 'utf8');
 const layout = fs.readFileSync(path.join(root, 'hub-layout94.js'), 'utf8');
 const rules = JSON.parse(fs.readFileSync(path.join(root, 'firebase.database.rules.json'), 'utf8'));
+const bundle = fs.readFileSync(path.join(root, 'sports/vnext/h97-vnext.bundle.js'), 'utf8');
+const formA11y = fs.readFileSync(path.join(root, 'sports/vnext/form-accessibility-runtime-h253.js'), 'utf8');
 
 const iconTags = hubHtml.match(/<link\b[^>]*>/gi) || [];
 const iconTag = iconTags.find(tag => tag.includes('rel="icon"') || tag.includes("rel='icon'"));
@@ -28,15 +30,25 @@ for (const [id, label, name, autocomplete] of [
   assert.ok(authForm.includes('<input id="' + id + '" name="' + name + '"'), label + ' input must have a stable id and name');
   assert.ok(authForm.includes('autocomplete="' + autocomplete + '"'), label + ' input must retain its correct autocomplete purpose');
 }
+assert.ok(vnextHtml.includes('form-accessibility-runtime-h253.js'), 'Dynamic form-label association runtime must load on every sport workspace');
+assert.ok(vnextHtml.includes('autocomplete="new-password"'), 'New account passwords must use new-password autocomplete');
+assert.ok(vnextHtml.includes('aria-label="Tìm theo tên hoặc mã"'), 'Search input without visible label must expose an accessible name');
+assert.ok(vnextHtml.includes('aria-labelledby="confirm-title"'), 'Confirmation input must use its visible dialog title as its accessible name');
 
 const appearanceRules = rules.rules.topkey_badminton_vnext_2026.associationDashboard['.read'];
 assert.ok(appearanceRules.includes("role').val() === 'ADMIN'"), 'Appearance reads remain ADMIN-only or explicit system-admin permission');
-for (const permission of [
-  'permissions/modules/systemAdmin',
-  'permissions/details/systemAdmin:access'
-]) assert.ok(appearanceRules.includes(permission), 'Expected Firebase read permission missing: ' + permission);
+for (const permission of ['permissions/modules/systemAdmin','permissions/details/systemAdmin:access']) assert.ok(appearanceRules.includes(permission), 'Expected Firebase read permission missing: ' + permission);
 assert.ok(layout.includes('onAuthStateChanged'), 'Appearance must wait for Firebase auth state');
 assert.ok(layout.includes('users/' + '$' + '{user.uid}'), 'Appearance must inspect the caller\'s own user profile before reading admin-only data');
 assert.ok(layout.includes('canReadHubAppearance'), 'Appearance read must be gated by the same system-admin permission model');
 assert.ok(layout.includes('associationDashboard/hubAppearance'), 'Appearance path must remain unchanged');
-console.log('H253 Hub favicon, Firebase appearance authorization and login accessibility contracts passed.');
+
+assert.ok(formA11y.includes('MutationObserver'), 'Dynamic fields must be observed after insertion');
+assert.ok(formA11y.includes('label.htmlFor=id'), 'Unassociated labels must be linked to a unique control id');
+assert.ok(formA11y.includes("querySelectorAll('.field')"), 'Only known field wrappers should be auto-associated');
+assert.ok(bundle.includes('tk9-security-password-form') && bundle.includes('tk9-unlock-form'), 'Both firewall password fields must belong to real forms');
+assert.ok(bundle.includes('autocomplete="new-password"') && bundle.includes('autocomplete="current-password"'), 'Firewall password autocomplete purposes must be explicit');
+assert.ok(!bundle.includes('<summary><span class="tk9-perm-head"><span>\${esc(def.label)}</span><select data-perm-module'), 'Module selector must not be nested inside summary');
+assert.ok(!bundle.includes('<summary><span class="tk9-perm-head"><span>🔗 Liên kết & Chia sẻ</span><select'), 'Public-links selector must not be nested inside summary');
+assert.ok(!bundle.includes('<summary><span class="tk9-perm-head"><span>📊 Dashboard lãnh đạo</span><select'), 'Executive-dashboard selector must not be nested inside summary');
+console.log('H253 favicon, Firebase authorization, dynamic form labels, password forms and summary semantics contracts passed.');
