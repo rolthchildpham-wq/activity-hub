@@ -156,7 +156,7 @@ jobs:
             if [ "$root_code" = "200" ] && [ "$vnext_code" = "200" ] && [ "$badminton_code" = "200" ] &&
               grep -Fq 'canva-ui-system.css?v=canva-ui-v5-20261128' /tmp/tk-live-hub.html &&
               grep -Fq 'hub-workspace-h240.js?v=h240-single-workspace-20261127' /tmp/tk-live-hub.html &&
-              grep -Fq 'canva-sports-ui.css?v=canva-sports-v5-20261128' /tmp/tk-live-vnext.html &&
+              grep -Fq 'canva-sports-ui.css?v=canva-sports-v6-20261128' /tmp/tk-live-vnext.html &&
               grep -Fq 'production-loader.js?v=h218-sports-redesign-20261124' /tmp/tk-live-vnext.html &&
               grep -Fq 'workspace-contrast-runtime-h238.js' /tmp/tk-live-vnext.html; then
               ok=1
@@ -185,7 +185,7 @@ jobs:
           sports="badminton football volleyball running handmade shuttle cooking"
           for sport in $sports; do
             code="$(curl --silent --show-error --max-time 15 --location --output "/tmp/tk-sport-$sport.html" --write-out '%{http_code}' "$base/sports/vnext/index.html?sport=$sport&__canva_sport=$GITHUB_RUN_ID" || true)"
-            if [ "$code" != "200" ] || ! grep -Fq 'canva-sports-ui.css?v=canva-sports-v5-20261128' "/tmp/tk-sport-$sport.html"; then
+            if [ "$code" != "200" ] || ! grep -Fq 'canva-sports-ui.css?v=canva-sports-v6-20261128' "/tmp/tk-sport-$sport.html"; then
               echo "::error::Unified Canva workspace missing for sport=$sport HTTP=$code"
               exit 1
             fi
