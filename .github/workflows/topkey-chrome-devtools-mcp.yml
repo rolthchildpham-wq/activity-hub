@@ -393,7 +393,7 @@ jobs:
                const controls=[...document.querySelectorAll('input:not([type="hidden"]),select,textarea')]
                  .filter(el=>!['button','submit','reset','image'].includes(String(el.type||'').toLowerCase()));
                const hasAccessibleName=el=>{
-                 if([...el.labels||[]].some(label=>String(label.textContent||'').trim()))return true;
+                 if(Array.from(el.labels||[]).some(label=>String(label.textContent||'').trim()))return true;
                  if(String(el.getAttribute('aria-label')||'').trim())return true;
                  return String(el.getAttribute('aria-labelledby')||'').split(/\s+/).filter(Boolean)
                    .some(id=>!!document.getElementById(id));
