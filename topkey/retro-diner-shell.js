@@ -20,7 +20,7 @@ ready(()=>{
  const map={overview:'overview',control:'operations',teams:'teams',schedule:'calendar',umpire:'matches',live:'live',finance:'finance',announcements:'messages',audit:'audit',health:'health',settings:'settings'};
  const update=()=>{const active=document.querySelector('.nav [data-tab].active,.nav [data-tab][aria-current="page"]');const key=active?.dataset.tab||'overview';search.placeholder='Search '+(map[key]||'overview')+'...';search.value='';};
  if(!isHub){document.querySelector('.nav')?.addEventListener('click',e=>{if(e.target.closest('[data-tab]'))setTimeout(update,0)});update()}
- search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase();const page=isHub?root:document.querySelector('.page:not(.hidden)');if(!page)return;page.querySelectorAll('.table-wrap tbody tr').forEach(row=>row.hidden=!!q&&!row.textContent.toLocaleLowerCase().includes(q));page.querySelectorAll('.card').forEach(card=>{if(card.querySelector('.card'))return;card.dataset.tkSearchHidden=String(!!q&&!card.textContent.toLocaleLowerCase().includes(q));card.hidden=card.dataset.tkSearchHidden==='true'});});
+ search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase();const page=isHub?root:document.querySelector('.page:not(.hidden)');if(!page)return;page.querySelectorAll('.table-wrap tbody tr').forEach(row=>row.classList.toggle('tk-rd-search-filtered',!!q&&!row.textContent.toLocaleLowerCase().includes(q)));page.querySelectorAll('.card').forEach(card=>{if(card.querySelector('.card'))return;card.classList.toggle('tk-rd-search-filtered',!!q&&!card.textContent.toLocaleLowerCase().includes(q))});});
  if(isHub){document.querySelectorAll('.tk210-nav a').forEach(a=>a.title=a.textContent.trim())}
 });
 })();
