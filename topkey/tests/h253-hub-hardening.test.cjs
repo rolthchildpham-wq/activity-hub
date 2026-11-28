@@ -51,7 +51,7 @@ assert.ok(!hubCss.includes('#topkey-sports .sport p,body.tk-bi-hub #topkey-sport
 assert.ok(hubCss.includes('body.tk-bi-hub .sport .open{display:inline-flex'), 'Sport cards must retain a visible open action');
 
 assert.ok(formA11y.includes('MutationObserver'), 'Dynamic fields must be observed after insertion');
-assert.ok(formA11y.includes('label.htmlFor=id'), 'Unassociated labels must be linked to a unique control id');
+assert.ok(formA11y.includes('labels[0].htmlFor=id'), 'Unassociated labels must be linked to a unique control id');
 assert.ok(formA11y.includes("querySelectorAll('.field')"), 'Only known field wrappers should be auto-associated');
 for (const [id,label] of [
   ['tk76-files','Chọn hình ảnh đính kèm báo cáo'],
