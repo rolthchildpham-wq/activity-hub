@@ -34,6 +34,7 @@ assert.ok(vnextHtml.includes('form-accessibility-runtime-h253.js'), 'Dynamic for
 assert.ok(vnextHtml.includes('autocomplete="new-password"'), 'New account passwords must use new-password autocomplete');
 assert.ok(vnextHtml.includes('aria-label="Tìm theo tên hoặc mã"'), 'Search input without visible label must expose an accessible name');
 assert.ok(vnextHtml.includes('aria-labelledby="confirm-title"'), 'Confirmation input must use its visible dialog title as its accessible name');
+assert.ok(vnextHtml.includes('<h2 id="confirm-title">Xác nhận</h2>'), 'Confirmation dialog title must provide a non-empty accessible name');
 
 const appearanceRules = rules.rules.topkey_badminton_vnext_2026.associationDashboard['.read'];
 assert.ok(appearanceRules.includes("role').val() === 'ADMIN'"), 'Appearance reads remain ADMIN-only or explicit system-admin permission');
