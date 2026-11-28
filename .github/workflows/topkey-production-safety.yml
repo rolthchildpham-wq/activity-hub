@@ -57,4 +57,4 @@ jobs:
 
   chrome-devtools-mcp:
     name: Official Chrome DevTools MCP responsive UI verification
-    uses: ./.github/workflows/topkey-chrome-devtools-mcp.yml
+    uses: rolthchildpham-wq/activity-hub/.github/workflows/topkey-chrome-devtools-mcp.yml@fix/h254-mobile-sport-cards-responsive-20261128
