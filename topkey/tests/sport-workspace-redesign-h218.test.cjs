@@ -21,7 +21,7 @@ assert.ok(runtime.includes('h218-sports-redesign-20261124'),'release runtime mus
 assert.equal(rootBuild.cacheTag,release.cacheTag);
 assert.ok(vhtml.includes('release-runtime.js?v=h218-sports-redesign-20261124'),'VNext must load the shared H218 runtime cache key');
 assert.ok(bhtml.includes("location.replace"),'Legacy badminton route must redirect instead of rendering a separate app');
-assert.match(vhtml,/canva-sports-ui\\.css\\?v=canva-sports-v\\d+-202611\\d+/,'VNext must load the consolidated Canva sports UI');
+assert.match(vhtml,/canva-sports-ui\.css\?v=canva-sports-v\d+-202611\d+/,'VNext must load the consolidated Canva sports UI');
 assert.ok(vhtml.includes('workspace-contrast-runtime-h238.js?v=h252-settings-clock-targeted-aa-20261128'),'VNext must load the current targeted contrast runtime');
 assert.ok(vhtml.includes('retro-diner-theme.css?v=liberty-diner-v1-20261128'),'VNext must load the unified Retro Diner theme');
 assert.ok(!vhtml.includes('workspace-redesign-h218.css'),'Legacy H218 stylesheet must not load in VNext');
