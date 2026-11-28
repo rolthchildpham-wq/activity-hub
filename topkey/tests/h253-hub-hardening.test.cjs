@@ -42,6 +42,7 @@ for (const permission of ['permissions/modules/systemAdmin','permissions/details
 assert.ok(layout.includes('onAuthStateChanged'), 'Appearance must wait for Firebase auth state');
 assert.ok(layout.includes('users/' + '$' + '{user.uid}'), 'Appearance must inspect the caller\'s own user profile before reading admin-only data');
 assert.ok(layout.includes('canReadHubAppearance'), 'Appearance read must be gated by the same system-admin permission model');
+assert.ok(layout.includes("String(profile.role||'')")&&!layout.includes("String(profile.role||'').toUpperCase()"), 'Client-side permission precheck must match Firebase exact role semantics');
 assert.ok(layout.includes('associationDashboard/hubAppearance'), 'Appearance path must remain unchanged');
 
 assert.ok(formA11y.includes('MutationObserver'), 'Dynamic fields must be observed after insertion');
