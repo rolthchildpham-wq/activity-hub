@@ -8,7 +8,7 @@
 | Firebase Emulator rules tests | PASS — Phase 7 isolated staging matrix |
 | Role/permission tests | Partial — service policy and Emulator matrix covered; full route matrix pending |
 | Badminton tournament domain | Implemented — seeded draws, round robin/groups, knockout byes, scoring lock, schedule constraints, standings and CSV report |
-| Badminton event editor / end-to-end UI | Pending |
+| Badminton event editor / end-to-end UI | Implemented in PR #197; browser verification pending |
 | Responsive Chrome DevTools checks | Pending for Phase 9 changes |
 | Regression screenshots/evidence | Pending |
 | CI pass | Verify on Phase 9 PR |
