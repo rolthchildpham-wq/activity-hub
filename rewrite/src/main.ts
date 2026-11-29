@@ -1,3 +1,5 @@
+import JSZip from "jszip";
+Object.assign(window, { JSZip });
 import "./ui.css";
 import "./report-studio.css";
 import {renderReportDesigner,bindReportDesigner} from "./modules/report-studio/workspace";
