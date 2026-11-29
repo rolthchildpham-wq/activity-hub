@@ -5,6 +5,7 @@ export const isoDate=(v:string)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||Number.isNa
 import type {Event} from "./domain";
 const modules=["badminton","volleyball","football","running","shuttle","cooking","handmade"] as const;
 const statuses=["draft","active","completed"] as const;
+const asCollection=(value:unknown):unknown[]|null=>value===undefined||value===null?[]:Array.isArray(value)?value:typeof value==="object"?Object.values(value as Record<string,unknown>):null;
 const validIsoDate=(value:unknown):value is string=>{
  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
  const date=new Date(value+"T00:00:00.000Z");
@@ -18,7 +19,8 @@ export function parseEvent(value:unknown):Event|null{
     typeof record.title!=="string"||!record.title.trim()||
     typeof record.module!=="string"||!modules.includes(record.module as typeof modules[number])||
     typeof record.status!=="string"||!statuses.includes(record.status as typeof statuses[number])||
-    !validIsoDate(record.startDate)||!validIsoDate(record.endDate)||record.endDate<record.startDate||
-    !Array.isArray(record.participants)||!Array.isArray(record.matches))return null;
- return record as unknown as Event;
+    !validIsoDate(record.startDate)||!validIsoDate(record.endDate)||record.endDate<record.startDate)return null;
+ const participants=asCollection(record.participants),matches=asCollection(record.matches);
+ if(!participants||!matches)return null;
+ return {...record,participants,matches} as unknown as Event;
 }
