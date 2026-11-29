@@ -1,5 +1,4 @@
 import { defineConfig } from "vitest/config";
-import type { Plugin } from "vite";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,7 +7,7 @@ const templateRoot = fileURLToPath(new URL("../reference-assets/ppt/report-templ
 const templateNames = ["badminton", "volleyball", "football", "running", "shuttle", "cooking", "handmade"]
   .map(name => name + "-topkey-report.pptx");
 
-function reportTemplateAssets(): Plugin {
+function reportTemplateAssets() {
   return {
     name: "topkey-report-template-assets",
     configureServer(server) {
@@ -31,7 +30,7 @@ function reportTemplateAssets(): Plugin {
         copyFileSync(source, join(out, name));
       }
     }
-  };
+  } as any;
 }
 
 export default defineConfig({
