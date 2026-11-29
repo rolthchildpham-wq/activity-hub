@@ -26,7 +26,7 @@ function pageMarkup(id:ReportSectionId,d:ReportDesign,event:Event):string{
  break;
  case "appendix":body=`<h1>${sectionCopy[id]}</h1><p>Mã sự kiện: ${esc(event.id)}</p><p>Module: ${esc(event.module)} · Trạng thái: ${esc(event.status)}</p><p>Ngày tổ chức: ${esc(event.startDate)} — ${esc(event.endDate)}</p>`;
  }
- return `<article class="preview-slide preview-page" style="--report-accent:${esc(d.accent)}">${body}<footer>${esc(d.footer)} <span>${sectionCopy[id]}</span></footer></article>`;
+ return `<article class="preview-slide preview-page" style="--report-accent:${esc(d.accent)};--report-orientation:${d.orientation}">${body}<footer>${esc(d.footer)} <span>${sectionCopy[id]}</span></footer></article>`;
 }
 export function renderReportDesigner(event:Event):string{
  const d=drafts.get(event.id)??createReportDesign(event.module,event.title);drafts.set(event.id,d);
