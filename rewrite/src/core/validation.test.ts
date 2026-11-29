@@ -11,9 +11,10 @@ describe("parseEvent RTDB boundary",()=>{
   expect(parseEvent({...valid,startDate:"2026-02-31"})).toBeNull();
   expect(parseEvent({...valid,endDate:"2026-11-30"})).toBeNull();
  });
+ it("normalizes RTDB null and object collections",()=>{expect(parseEvent({...valid,participants:null,matches:{m1:{id:"m1"}}})).toMatchObject({participants:[],matches:[{id:"m1"}]});});
  it("rejects malformed identifiers and incomplete collections",()=>{
   expect(parseEvent({...valid,id:"tenant/event"})).toBeNull();
-  expect(parseEvent({...valid,matches:null})).toBeNull();
+  expect(parseEvent({...valid,matches:"not-a-collection"})).toBeNull();
   expect(parseEvent(null)).toBeNull();
  });
 });
