@@ -288,6 +288,8 @@ jobs:
           }
           mcp_tool evaluate_script 'async () => {
             const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+            document.querySelector('.tk210-nav a[href="#executive-dashboard"]')?.click();
+            await wait(120);
             const host=document.querySelector("#exec-body");
             if(!host||!window.TopkeyActivityCommand)throw new Error("Activity Command module or trusted dashboard host unavailable");
             const events=Array.from({length:30},(_,index)=>({
@@ -301,7 +303,8 @@ jobs:
             window.TopkeyActivityCommand.render(host,{calendarEvents:events});
             await wait(60);
             const command=document.querySelector(".tk-ac-command");
-            if(!command)throw new Error("Activity Command was not mounted");
+            if(!command||command.getBoundingClientRect().width===0||command.getBoundingClientRect().height===0)
+              throw new Error("Activity Command workspace is not visibly active");
             const listTab=command.querySelector("[aria-controls=\"tk-ac-list-view\"]");
             listTab?.click();await wait(80);
             const list=command.querySelector("#tk-ac-list-view");
@@ -363,10 +366,11 @@ jobs:
               const nav=root?.querySelector(".tk-ac-sport-nav");
               const list=root?.querySelector("#tk-ac-list-view");
               const result={width:innerWidth,documentWidth:document.documentElement.scrollWidth,
+                workspaceVisible:!!root&&root.getBoundingClientRect().width>0,
                 overflow:document.documentElement.scrollWidth>innerWidth+2,
                 sportNavWidth:nav?.clientWidth,sportNavScrollWidth:nav?.scrollWidth,
                 listVisible:!!list&&!list.hidden,rows:list?.querySelectorAll(".tk-ac-row").length||0};
-              if(!root||result.overflow||!result.listVisible||result.rows<2)
+              if(!root||!result.workspaceVisible||result.overflow||!result.listVisible||result.rows<2)
                 throw new Error("Activity Command responsive check failed: "+JSON.stringify(result));
               return JSON.stringify(result);
             }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools/activity-command/$label.json"
