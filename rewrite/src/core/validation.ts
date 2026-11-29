@@ -15,7 +15,7 @@ const validIsoDate=(value:unknown):value is string=>{
 export function parseEvent(value:unknown):Event|null{
  if(!value||typeof value!=="object"||Array.isArray(value))return null;
  const record=value as Record<string,unknown>;
- if(typeof record.id!=="string"||!record.id.trim()||record.id.includes("/")||
+ if(typeof record.id!=="string"||!record.id.trim()||/[.#$\\[\\]\\/\\u0000-\\u001f\\u007f]/.test(record.id)||
     typeof record.title!=="string"||!record.title.trim()||
     typeof record.module!=="string"||!modules.includes(record.module as typeof modules[number])||
     typeof record.status!=="string"||!statuses.includes(record.status as typeof statuses[number])||
