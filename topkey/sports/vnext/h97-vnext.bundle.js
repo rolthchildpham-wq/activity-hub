@@ -231,15 +231,33 @@
       const isTestTid = value => String(value || '').startsWith('__testlab_');
       const storageKey = 'topkey_' + T.SPORT.key + '_tid';
       const backupKey = storageKey + '_prod';
-      let savedTid = localStorage.getItem(storageKey) || '';
-      let prodBackup = localStorage.getItem(backupKey) || '';
-      if (isTestTid(savedTid)) { localStorage.removeItem(storageKey); savedTid = ''; }
-      if (isTestTid(prodBackup)) { localStorage.removeItem(backupKey); prodBackup = ''; }
+      // The standalone badminton engine used these keys before it was routed
+      // into the shared VNext workspace. Prefer them for badminton so the
+      // production tournament ID is carried forward instead of silently
+      // falling back to main_2026.
+      const legacyTidKeys = T.SPORT.key === 'badminton'
+        ? ['topkey_vnext_tid', 'topkey_vnext_prod_tid']
+        : [];
+      const readFirst = keys => keys.map(key => localStorage.getItem(key) || '').find(Boolean) || '';
+      const savedTidKeys = T.SPORT.key === 'badminton'
+        ? [...legacyTidKeys, storageKey, backupKey]
+        : [storageKey];
+      let savedTid = readFirst(savedTidKeys);
+      let prodBackup = readFirst([...legacyTidKeys.slice(1), backupKey]);
+      if (isTestTid(savedTid)) {
+        [storageKey, ...legacyTidKeys.slice(0, 1)].forEach(key => localStorage.removeItem(key));
+        savedTid = '';
+      }
+      if (isTestTid(prodBackup)) {
+        [backupKey, ...legacyTidKeys.slice(1)].forEach(key => localStorage.removeItem(key));
+        prodBackup = '';
+      }
       this.tid = urlTid || savedTid || prodBackup || 'main_2026';
-      if (urlTid && !isTestTid(urlTid)) {
-        localStorage.setItem(storageKey, urlTid);
-        localStorage.setItem(backupKey, urlTid);
-      } else if (savedTid && !isTestTid(savedTid)) localStorage.setItem(backupKey, savedTid);
+      if (!isTestTid(this.tid)) {
+        // Keep both key families synchronized after resolving the canonical ID.
+        // This also repairs a missing primary key when only the legacy backup exists.
+        [storageKey, backupKey, ...legacyTidKeys].forEach(key => localStorage.setItem(key, this.tid));
+      }
       this.listeners = [];
       this.pending = 0;
       this._initPromise = null;
@@ -391,9 +409,10 @@
       return snapshot.ref.getDownloadURL();
     }
   }
-  const shell=T.Data,data=new DataService();if(shell?.__platformShell){data.app=shell.app;data.db=shell.db;data.auth=shell.auth;data.ready=!!(data.db&&data.auth);data.tid=shell.tid||data.tid;}T.Data = data;
+  const shell=T.Data,data=new DataService();
+  if(shell?.__platformShell){data.app=shell.app;data.db=shell.db;data.auth=shell.auth;data.ready=!!(data.db&&data.auth);data.tid=shell.tid||data.tid;}
+  T.Data = data;
 })();
-
 ;
 
 /* H97 module src/auth.js */
@@ -1041,30 +1060,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const sportName=()=>T.SPORT?.name||'Cầu lông';
 const isAdmin=()=>T.Auth?.role?.()==='ADMIN';
 
-const LINK_FORMAT_KEY='topkey_share_url_format_h136';
-function linkFormat(){
-  try{return localStorage.getItem(LINK_FORMAT_KEY)==='full'?'full':'short'}catch{return'short'}
-}
 function withTournament(hash,extra={}){
-  // Use a short, static path for public Viewer / Registration only. A private
-  // token is still preserved; short URLs do not bypass Firebase authorization.
-  if(linkFormat()==='short'&&['spectator','register'].includes(hash)&&T.Data?.tid){
-    const sportCodes={badminton:'b',football:'f',volleyball:'v',running:'r',handmade:'h',shuttle:'s',cooking:'c'};
-    const sport=sportCodes[T.SPORT?.key];
-    const tid=String(T.Data.tid);
-    const token=String(extra.reg||'');
-    if(sport&&/^[a-zA-Z0-9_-]{1,100}$/.test(tid)&&(!token||/^[a-zA-Z0-9_-]{1,100}$/.test(token))){
-      const short=new URL('../../l/',location.href);
-      short.searchParams.set('s',sport);
-      short.searchParams.set('t',tid);
-      if(hash==='register'&&token)short.searchParams.set('k',token);
-      short.hash=hash==='spectator'?'v':'r';
-      return short.toString();
-    }
-  }
   const u=new URL(location.href);
   u.hash='';
-  u.searchParams.delete('v'); // release build tags are irrelevant to a public share link
   u.searchParams.set('tid',T.Data.tid);
   Object.entries(extra).forEach(([k,v])=>{if(v===undefined||v===null||v==='')u.searchParams.delete(k);else u.searchParams.set(k,String(v));});
   u.hash=hash;
@@ -1087,30 +1085,6 @@ function inject(){
   if($('tk14-public-links-card'))return;
   const page=$('page-settings');if(!page)return;
   const card=document.createElement('div');card.id='tk14-public-links-card';card.className='card tk14-public-links';card.innerHTML=`<div class="split"><div><h2>🔗 Liên kết công khai / Chia sẻ</h2><p class="muted">Chỉ ADMIN thấy bảng quản lý này. Link Viewer và Đăng ký có thể mở không cần đăng nhập và luôn trỏ đúng giải hiện tại.</p></div><span class="pill" id="tk14-link-tid"></span></div><div class="table-wrap"><table><thead><tr><th>Màn hình</th><th>Đối tượng</th><th>Đường link</th><th>Thao tác</th></tr></thead><tbody id="tk14-public-links-body"></tbody></table></div>`;
-  // User may choose short routing or the original direct URLs. This
-  // preference is local to the admin browser, not a public database setting.
-  let chooser=$('tk14-link-format');
-  if(!chooser){
-    const bar=document.createElement('div');
-    bar.className='tk14-format-bar';
-    bar.style.cssText='display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 14px';
-    const label=document.createElement('label');label.htmlFor='tk14-link-format';
-    label.textContent='Kiểu liên kết chia sẻ:';
-    chooser=document.createElement('select');chooser.id='tk14-link-format';
-    chooser.style.cssText='background:#102d48;color:#fff;border:1px solid #45718b;border-radius:8px;padding:9px 12px;min-height:44px';
-    for(const [value,title] of [['short','Gọn · /l/?s=…'],['full','Trực tiếp · đủ đường dẫn']]){
-      const option=document.createElement('option');option.value=value;option.textContent=title;chooser.appendChild(option);
-    }
-    chooser.value=linkFormat();
-    chooser.addEventListener('change',()=>{
-      try{localStorage.setItem(LINK_FORMAT_KEY,chooser.value)}catch{}
-      render();
-    });
-    const note=document.createElement('small');note.className='muted';
-    note.textContent='Link gọn tự chuyển đến đúng giải; giữ nguyên mã đăng ký. Link đã chia sẻ vẫn hoạt động.';
-    bar.append(label,chooser,note);
-    card.querySelector('.table-wrap')?.before(bar);
-  }
   const firstGrid=page.querySelector('.grid.g2');
   if(firstGrid)firstGrid.insertAdjacentElement('afterend',card);else page.prepend(card);
 
@@ -1148,9 +1122,8 @@ if(window.TopkeyUpgrade9){window.TopkeyUpgrade9.registrationUrl=registrationUrl;
 const baseRenderAll=App.renderAll?.bind(App);if(baseRenderAll)App.renderAll=function(){const r=baseRenderAll();render();return r;};
 const baseShowTab=App.showTab?.bind(App);if(baseShowTab)App.showTab=function(tab){const r=baseShowTab(tab);if(tab==='settings')setTimeout(render,0);return r;};
 setTimeout(()=>{render();window.TopkeyUpgrade9?.renderRegistrationQR?.();},0);
-window.TopkeyUpgrade14={render,links,spectatorUrl,registrationUrl,hubUrl,linkFormat};
+window.TopkeyUpgrade14={render,links,spectatorUrl,registrationUrl,hubUrl};
 })();
-
 ;
 
 /* H97 module src/upgrade16.js */
@@ -1661,7 +1634,7 @@ const H89I18N_SPLIT2={"hoặc":{"en":"or","zh":"或"},"là quyền riêng, khôn
 Object.assign(D,H89I18N_SPLIT2);
 const H89I18N_SPLIT3={"là quyền riêng, không phụ thuộc quyền Cài đặt của từng môn.":{"en":"is a separate permission and does not depend on each sport's Settings permission.","zh":"是独立权限，不依赖各项目的设置权限。"}};
 Object.assign(D,H89I18N_SPLIT3);
-const H89PURE={"Offline-first":{"vi":"Hoạt động ngoại tuyến","en":"Offline-first","zh":"离线优先"},"EdgeOne Ready":{"vi":"EdgeOne sẵn sàng","en":"EdgeOne Ready","zh":"EdgeOne 就绪"},"H103 · STABLE RUNTIME":{"vi":"H103 · ỔN ĐỊNH HIỆU NĂNG","en":"H103 · STABLE RUNTIME","zh":"H103 · 性能稳定"},"VNEXT · U122 · FULL PARITY":{"vi":"VNEXT · U122 · ĐỒNG BỘ ĐẦY ĐỦ","en":"VNEXT · U122 · FULL PARITY","zh":"VNEXT · U122 · 全功能一致"},"U122 · H90 · BADMINTON CONSOLIDATED":{"vi":"U122 · H89 · CẦU LÔNG HỢP NHẤT","en":"U122 · H90 · BADMINTON CONSOLIDATED","zh":"U122 · H89 · 羽毛球整合版"},"🔐 Security":{"vi":"🔐 Bảo mật","en":"🔐 Security","zh":"🔐 安全"},"Security":{"vi":"Bảo mật","en":"Security","zh":"安全"},"🧠 Smart Scheduler":{"vi":"🧠 Xếp lịch thông minh","en":"🧠 Smart Scheduler","zh":"🧠 智能排程"},"Smart Scheduler":{"vi":"Xếp lịch thông minh","en":"Smart Scheduler","zh":"智能排程"},"📴 Offline-first":{"vi":"📴 Hoạt động ngoại tuyến","en":"📴 Offline-first","zh":"📴 离线优先"},"📺 Live & BLV":{"vi":"📺 Trực tiếp & BLV","en":"📺 Live & Commentary","zh":"📺 直播与解说"},"💰 Finance & Audit":{"vi":"💰 Tài chính & Nhật ký","en":"💰 Finance & Audit","zh":"💰 财务与审计"},"Finance":{"vi":"Tài chính","en":"Finance","zh":"财务"},"Audit":{"vi":"Nhật ký","en":"Audit","zh":"审计"},"Health":{"vi":"Tình trạng hệ thống","en":"Health","zh":"系统状态"},"🧪 Production Fixture Test Lab · Upgrade122":{"vi":"🧪 Phòng kiểm thử dữ liệu giả lập · Upgrade122","en":"🧪 Production Fixture Test Lab · Upgrade122","zh":"🧪 生产模拟测试实验室 · 升级122"},"ADMIN · SANDBOX ONLY":{"vi":"QUẢN TRỊ · CHỈ MÔI TRƯỜNG THỬ","en":"ADMIN · SANDBOX ONLY","zh":"管理员 · 仅沙盒"},"🧪 DỰNG PRODUCTION FIXTURE & AUTO TEST":{"vi":"🧪 DỰNG DỮ LIỆU GIẢ LẬP & TỰ ĐỘNG KIỂM THỬ","en":"🧪 BUILD PRODUCTION FIXTURE & AUTO TEST","zh":"🧪 生成正式环境模拟数据并自动测试"},"Backup":{"vi":"Sao lưu","en":"Backup","zh":"备份"},"Firewall":{"vi":"Tường lửa","en":"Firewall","zh":"防火墙"},"Backup / Restore":{"vi":"Sao lưu / Khôi phục","en":"Backup / Restore","zh":"备份 / 恢复"},"💾 Backup / Restore":{"vi":"💾 Sao lưu / Khôi phục","en":"💾 Backup / Restore","zh":"💾 备份 / 恢复"},"Handmade":{"vi":"Thủ công","en":"Handmade","zh":"手作"},"🧶 Handmade":{"vi":"🧶 Thủ công","en":"🧶 Handmade","zh":"🧶 手作"},"DIY / Handmade":{"vi":"DIY / Thủ công","en":"DIY / Handmade","zh":"DIY / 手作"},"Tournament ID":{"vi":"Mã giải","en":"Tournament ID","zh":"赛事 ID"},"ACTIVE":{"vi":"Đang hoạt động","en":"Active","zh":"启用"},"DISABLED":{"vi":"Đã vô hiệu hóa","en":"Disabled","zh":"停用"},"ADMIN":{"vi":"Quản trị viên","en":"Administrator","zh":"管理员"},"BTC":{"vi":"Ban tổ chức","en":"Organizer","zh":"组委会"},"UMPIRE":{"vi":"Trọng tài","en":"Umpire","zh":"裁判"},"VIEWER":{"vi":"Người xem","en":"Viewer","zh":"查看者"},"LIVE_ONLY":{"vi":"Chỉ trực tiếp","en":"Live only","zh":"仅直播"},"Role":{"vi":"Vai trò","en":"Role","zh":"角色"},"System Health":{"vi":"Tình trạng hệ thống","en":"System Health","zh":"系统状态"},"BLV Audio":{"vi":"Âm thanh BLV","en":"Commentary audio","zh":"解说音频"}};
+const H89PURE={"Offline-first":{"vi":"Hoạt động ngoại tuyến","en":"Offline-first","zh":"离线优先"},"EdgeOne Ready":{"vi":"EdgeOne sẵn sàng","en":"EdgeOne Ready","zh":"EdgeOne 就绪"},"H96 · HEADER REFERENCE":{"vi":"H96 · BỐ CỤC TIÊU ĐỀ","en":"H96 · HEADER REFERENCE","zh":"H96 · 标题布局"},"VNEXT · U122 · FULL PARITY":{"vi":"VNEXT · U122 · ĐỒNG BỘ ĐẦY ĐỦ","en":"VNEXT · U122 · FULL PARITY","zh":"VNEXT · U122 · 全功能一致"},"U122 · H90 · BADMINTON CONSOLIDATED":{"vi":"U122 · H89 · CẦU LÔNG HỢP NHẤT","en":"U122 · H90 · BADMINTON CONSOLIDATED","zh":"U122 · H89 · 羽毛球整合版"},"🔐 Security":{"vi":"🔐 Bảo mật","en":"🔐 Security","zh":"🔐 安全"},"Security":{"vi":"Bảo mật","en":"Security","zh":"安全"},"🧠 Smart Scheduler":{"vi":"🧠 Xếp lịch thông minh","en":"🧠 Smart Scheduler","zh":"🧠 智能排程"},"Smart Scheduler":{"vi":"Xếp lịch thông minh","en":"Smart Scheduler","zh":"智能排程"},"📴 Offline-first":{"vi":"📴 Hoạt động ngoại tuyến","en":"📴 Offline-first","zh":"📴 离线优先"},"📺 Live & BLV":{"vi":"📺 Trực tiếp & BLV","en":"📺 Live & Commentary","zh":"📺 直播与解说"},"💰 Finance & Audit":{"vi":"💰 Tài chính & Nhật ký","en":"💰 Finance & Audit","zh":"💰 财务与审计"},"Finance":{"vi":"Tài chính","en":"Finance","zh":"财务"},"Audit":{"vi":"Nhật ký","en":"Audit","zh":"审计"},"Health":{"vi":"Tình trạng hệ thống","en":"Health","zh":"系统状态"},"🧪 Production Fixture Test Lab · Upgrade122":{"vi":"🧪 Phòng kiểm thử dữ liệu giả lập · Upgrade122","en":"🧪 Production Fixture Test Lab · Upgrade122","zh":"🧪 生产模拟测试实验室 · 升级122"},"ADMIN · SANDBOX ONLY":{"vi":"QUẢN TRỊ · CHỈ MÔI TRƯỜNG THỬ","en":"ADMIN · SANDBOX ONLY","zh":"管理员 · 仅沙盒"},"🧪 DỰNG PRODUCTION FIXTURE & AUTO TEST":{"vi":"🧪 DỰNG DỮ LIỆU GIẢ LẬP & TỰ ĐỘNG KIỂM THỬ","en":"🧪 BUILD PRODUCTION FIXTURE & AUTO TEST","zh":"🧪 生成正式环境模拟数据并自动测试"},"Backup":{"vi":"Sao lưu","en":"Backup","zh":"备份"},"Firewall":{"vi":"Tường lửa","en":"Firewall","zh":"防火墙"},"Backup / Restore":{"vi":"Sao lưu / Khôi phục","en":"Backup / Restore","zh":"备份 / 恢复"},"💾 Backup / Restore":{"vi":"💾 Sao lưu / Khôi phục","en":"💾 Backup / Restore","zh":"💾 备份 / 恢复"},"Handmade":{"vi":"Thủ công","en":"Handmade","zh":"手作"},"🧶 Handmade":{"vi":"🧶 Thủ công","en":"🧶 Handmade","zh":"🧶 手作"},"DIY / Handmade":{"vi":"DIY / Thủ công","en":"DIY / Handmade","zh":"DIY / 手作"},"Tournament ID":{"vi":"Mã giải","en":"Tournament ID","zh":"赛事 ID"},"ACTIVE":{"vi":"Đang hoạt động","en":"Active","zh":"启用"},"DISABLED":{"vi":"Đã vô hiệu hóa","en":"Disabled","zh":"停用"},"ADMIN":{"vi":"Quản trị viên","en":"Administrator","zh":"管理员"},"BTC":{"vi":"Ban tổ chức","en":"Organizer","zh":"组委会"},"UMPIRE":{"vi":"Trọng tài","en":"Umpire","zh":"裁判"},"VIEWER":{"vi":"Người xem","en":"Viewer","zh":"查看者"},"LIVE_ONLY":{"vi":"Chỉ trực tiếp","en":"Live only","zh":"仅直播"},"Role":{"vi":"Vai trò","en":"Role","zh":"角色"},"System Health":{"vi":"Tình trạng hệ thống","en":"System Health","zh":"系统状态"},"BLV Audio":{"vi":"Âm thanh BLV","en":"Commentary audio","zh":"解说音频"}};
 Object.assign(D,H89PURE);
 const H89PURE2={"Firebase Auth dùng chung":{"vi":"Xác thực Firebase dùng chung","en":"Shared Firebase authentication","zh":"共用 Firebase 身份验证"},"Đội, check-in, lịch vòng tròn, Smart Scheduler, sân/trọng tài, chấm bàn thắng, BXH, Live, tài chính và audit.":{"vi":"Đội, điểm danh, lịch vòng tròn, xếp lịch thông minh, sân/trọng tài, chấm bàn thắng, bảng xếp hạng, trực tiếp, tài chính và nhật ký.","en":"Teams, check-in, round-robin schedule, smart scheduling, venues/referees, goal scoring, standings, live operations, finance and audit.","zh":"队伍、签到、循环赛程、智能排程、场地/裁判、进球记录、排名、直播、财务与审计。"},"Mở Football VNext →":{"vi":"Mở Bóng đá VNext →","en":"Open Football VNext →","zh":"打开足球 VNext →"},"Nguyên gói Badminton VNext mới nhất: multi-court, trọng tài, nhập tỷ số nhanh tại lịch, chính sách đội bỏ cuộc/BXH, Smart Scheduler theo khung giờ VĐV, lọc nhanh màn trọng tài, STT trận theo ngày, Live/BLV và finance.":{"vi":"Gói Cầu lông VNext mới nhất: nhiều sân, trọng tài, nhập tỷ số nhanh tại lịch, chính sách đội bỏ cuộc/bảng xếp hạng, xếp lịch thông minh theo khung giờ VĐV, lọc nhanh màn trọng tài, số thứ tự trận theo ngày, trực tiếp/BLV và tài chính.","en":"Latest Badminton VNext package: multi-court, officiating, quick score entry from schedule, withdrawal/standings policy, athlete-window smart scheduler, quick umpire filtering, daily match numbering, live/commentary and finance.","zh":"最新版羽毛球 VNext：多场地、裁判、赛程快速录入比分、退赛/排名规则、按运动员时段智能排程、裁判界面快速筛选、每日比赛编号、直播/解说与财务。"},"Mở Badminton VNext →":{"vi":"Mở Cầu lông VNext →","en":"Open Badminton VNext →","zh":"打开羽毛球 VNext →"},"Best-of-5, set 25 điểm và set quyết định 15 điểm, sân/trọng tài, lịch thông minh, BXH, Live và vận hành giải.":{"vi":"Thi đấu tối đa 5 hiệp, hiệp 25 điểm và hiệp quyết định 15 điểm, sân/trọng tài, lịch thông minh, bảng xếp hạng, trực tiếp và vận hành giải.","en":"Best-of-5, 25-point sets and a 15-point deciding set, venues/referees, smart schedule, standings, live operations and tournament management.","zh":"五局三胜制、每局 25 分且决胜局 15 分、场地/裁判、智能赛程、排名、直播与赛事运营。"},"Mở Volleyball VNext →":{"vi":"Mở Bóng chuyền VNext →","en":"Open Volleyball VNext →","zh":"打开排球 VNext →"},"VĐV, cự ly, lượt chạy, làn/khu, nhập thời gian, xếp hạng thành tích, Smart Scheduler, QR đăng ký và Live.":{"vi":"VĐV, cự ly, lượt chạy, làn/khu, nhập thời gian, xếp hạng thành tích, xếp lịch thông minh, mã QR đăng ký và trực tiếp.","en":"Athletes, distances, heats, lanes/areas, time entry, performance ranking, smart scheduling, registration QR and live operations.","zh":"运动员、距离、组次、跑道/区域、成绩录入、成绩排名、智能排程、报名二维码与直播。"},"Mở Running VNext →":{"vi":"Mở Chạy bộ VNext →","en":"Open Running VNext →","zh":"打开跑步 VNext →"},"Thí sinh/đội, khu trưng bày, lượt chấm, điểm giám khảo, xếp hạng, lịch, đăng ký QR, tài chính và audit.":{"vi":"Thí sinh/đội, khu trưng bày, lượt chấm, điểm giám khảo, xếp hạng, lịch, đăng ký mã QR, tài chính và nhật ký.","en":"Contestants/teams, display areas, judging rounds, judge scores, rankings, schedule, QR registration, finance and audit.","zh":"参赛者/队伍、展示区、评分轮次、评委评分、排名、赛程、二维码报名、财务与审计。"},"Mở Handmade VNext →":{"vi":"Mở Thủ công VNext →","en":"Open Handmade VNext →","zh":"打开手作 VNext →"},"Đơn/đôi/mix, chấm set rally point, sân/trọng tài, BXH, Smart Scheduler nhiều đội, Live/BLV và finance.":{"vi":"Đơn/đôi/hỗn hợp, chấm hiệp tính điểm trực tiếp, sân/trọng tài, bảng xếp hạng, xếp lịch thông minh nhiều đội, trực tiếp/BLV và tài chính.","en":"Singles/doubles/mixed, rally-point set scoring, venues/referees, standings, multi-team smart scheduling, live/commentary and finance.","zh":"单打/双打/混合、每球得分制、场地/裁判、排名、多队智能排程、直播/解说与财务。"},"Mở Shuttlecock VNext →":{"vi":"Mở Đá cầu VNext →","en":"Open Shuttlecock VNext →","zh":"打开毽球 VNext →"},"Đội thi, bếp/khu thi, lượt chấm, điểm giám khảo, lịch thông minh, QR đăng ký, Live, tài chính và audit.":{"vi":"Đội thi, bếp/khu thi, lượt chấm, điểm giám khảo, lịch thông minh, mã QR đăng ký, trực tiếp, tài chính và nhật ký.","en":"Teams, kitchens/competition areas, judging rounds, judge scores, smart schedule, QR registration, live operations, finance and audit.","zh":"参赛队、厨房/比赛区域、评分轮次、评委评分、智能赛程、二维码报名、直播、财务与审计。"},"Mở Cooking VNext →":{"vi":"Mở Nấu ăn VNext →","en":"Open Cooking VNext →","zh":"打开烹饪 VNext →"},"Nền tảng dùng chung · ADMIN":{"vi":"Nền tảng dùng chung · Quản trị viên","en":"Shared platform · Administrator","zh":"共用平台 · 管理员"},"Firebase Email/Password + role ADMIN / BTC / UMPIRE / VIEWER / LIVE_ONLY. Không dùng mật khẩu hard-code ở Hub.":{"vi":"Firebase dùng email/mật khẩu và các vai trò Quản trị viên / Ban tổ chức / Trọng tài / Người xem / Chỉ trực tiếp. Trung tâm không dùng mật khẩu ghi cứng.","en":"Firebase email/password with Administrator / Organizer / Umpire / Viewer / Live-only roles. The Hub uses no hard-coded passwords.","zh":"Firebase 使用邮箱/密码，并支持管理员 / 组委会 / 裁判 / 查看者 / 仅直播角色。体育中心不使用硬编码密码。"},"Preview phạm vi, bảo vệ phiên đã bắt đầu/kết quả và tự tạo JSON backup trước khi xóa hàng loạt.":{"vi":"Xem trước phạm vi, bảo vệ phiên đã bắt đầu/kết quả và tự tạo bản sao lưu JSON trước khi xóa hàng loạt.","en":"Preview scope, protect started sessions/results and automatically create a JSON backup before bulk deletion.","zh":"预览范围，保护已开始的场次/结果，并在批量删除前自动创建 JSON 备份。"},"IndexedDB write queue, sync lại khi Firebase kết nối trở lại và PWA app shell.":{"vi":"Hàng đợi ghi IndexedDB, đồng bộ lại khi Firebase kết nối trở lại và bộ khung ứng dụng PWA.","en":"IndexedDB write queue, resync when Firebase reconnects, and PWA app shell.","zh":"IndexedDB 写入队列，Firebase 恢复连接后重新同步，并使用 PWA 应用外壳。"},"Camera/HLS/Embed, bảng điểm Live, TOPKEY Local BLV, Mandarin/Pinyin, FX vỗ tay offline và AI Shuttle Replay. Camera/WebRTC giữ buffer replay local; EdgeOne Makers/DeepSeek Vision chỉ nhận vài frame nhỏ khi bật AI phân loại.":{"vi":"Camera/HLS/nhúng, bảng điểm trực tiếp, BLV cục bộ TOPKEY, tiếng Trung/Pinyin, hiệu ứng vỗ tay ngoại tuyến và phát lại cầu bằng AI. Camera/WebRTC giữ bộ đệm phát lại cục bộ; EdgeOne Makers/DeepSeek Vision chỉ nhận vài khung hình nhỏ khi bật phân loại AI.","en":"Camera/HLS/embed, live scoreboard, TOPKEY local commentary, Mandarin/Pinyin, offline applause effects and AI shuttle replay. Camera/WebRTC keeps the replay buffer locally; EdgeOne Makers/DeepSeek Vision receives only a few small frames when AI classification is enabled.","zh":"Camera/HLS/嵌入、实时记分牌、TOPKEY 本地解说、普通话/拼音、离线掌声特效与 AI 羽球回放。Camera/WebRTC 的回放缓冲保留在本机；仅在开启 AI 分类时向 EdgeOne Makers/DeepSeek Vision 发送少量小尺寸画面。"},"Thu/chi, chứng từ, ZIP export, announcement, audit log, backup/restore và System Health.":{"vi":"Thu/chi, chứng từ, xuất ZIP, thông báo, nhật ký kiểm tra, sao lưu/khôi phục và tình trạng hệ thống.","en":"Income/expense, receipts, ZIP export, announcements, audit log, backup/restore and system health.","zh":"收支、凭证、ZIP 导出、公告、审计日志、备份/恢复与系统状态。"},"Chọn môn và bấm một lần: hệ thống tự dựng toàn bộ dữ liệu giả theo cấu trúc production, chạy kiểm tra regression thực tế và lưu báo cáo ngay trong kênh test riêng. Không ghi vào":{"vi":"Chọn môn và bấm một lần: hệ thống tự dựng toàn bộ dữ liệu giả theo cấu trúc vận hành thật, chạy kiểm tra hồi quy thực tế và lưu báo cáo ngay trong kênh kiểm thử riêng. Không ghi vào","en":"Choose a sport and click once: the system builds a complete production-structured fixture, runs real regression checks and saves the report in a separate test channel. It does not write to","zh":"选择项目并点击一次：系统会按正式环境结构自动生成完整测试数据，执行真实回归检查，并将报告保存到独立测试通道。不会写入"},"Tự dựng: đăng ký · roster/check-in · lịch · kết quả · vòng bảng/vòng trong/final · LIVE · BXH · tài chính · thông báo · audit · scheduler + báo cáo test.":{"vi":"Tự dựng: đăng ký · danh sách/điểm danh · lịch · kết quả · vòng bảng/vòng trong/chung kết · trực tiếp · bảng xếp hạng · tài chính · thông báo · nhật ký · xếp lịch + báo cáo kiểm thử.","en":"Auto-build: registration · roster/check-in · schedule · results · group/knockout/final · live · standings · finance · announcements · audit · scheduler + test report.","zh":"自动生成：报名 · 名单/签到 · 赛程 · 结果 · 小组赛/淘汰赛/决赛 · 直播 · 排名 · 财务 · 公告 · 审计 · 排程 + 测试报告。"},"Tài khoản Firebase Auth · Backup/Restore · Database Firewall · Vai trò tùy chỉnh · Phân quyền chi tiết. Khi mở sẽ yêu cầu đăng nhập ADMIN hoặc tài khoản được cấp quyền quản trị.":{"vi":"Tài khoản xác thực Firebase · Sao lưu/Khôi phục · Tường lửa cơ sở dữ liệu · Vai trò tùy chỉnh · Phân quyền chi tiết. Khi mở sẽ yêu cầu đăng nhập quản trị viên hoặc tài khoản được cấp quyền quản trị.","en":"Firebase authentication accounts · Backup/Restore · Database Firewall · Custom roles · Detailed permissions. Opening this area requires an administrator or delegated system-administration access.","zh":"Firebase 身份验证账号 · 备份/恢复 · 数据库防火墙 · 自定义角色 · 详细权限。打开此区域需要管理员或已获系统管理权限的账号。"},"← Sports Hub":{"vi":"← Trung tâm thể thao","en":"← Sports Hub","zh":"← 体育中心"},"🔐 Tài khoản Firebase Auth dùng chung":{"vi":"🔐 Tài khoản xác thực Firebase dùng chung","en":"🔐 Shared Firebase authentication accounts","zh":"🔐 共用 Firebase 身份验证账号"},"🔒 Trang này là khu quản trị chung. Các môn chỉ giữ cấu hình nghiệp vụ của giải; quản lý tài khoản, backup, firewall và phân quyền được gom về đây.":{"vi":"🔒 Đây là khu quản trị chung. Các môn chỉ giữ cấu hình nghiệp vụ của giải; quản lý tài khoản, sao lưu, tường lửa và phân quyền được gom về đây.","en":"🔒 This is the shared administration area. Sport pages keep tournament-specific settings only; accounts, backup, firewall and permissions are managed here.","zh":"🔒 这是统一系统管理区。各项目页面仅保留赛事业务设置；账号、备份、防火墙和权限统一在此管理。"},"ADMIN có thể bấm":{"vi":"Quản trị viên có thể bấm","en":"The administrator can press","zh":"管理员可以点击"},". ADMIN có thể bấm":{"vi":". Quản trị viên có thể bấm","en":". The administrator can press","zh":"。管理员可以点击"},"Khi chọn tài khoản, hệ thống nạp đồng thời thông tin tài khoản + môn phụ trách + toàn bộ quyền chi tiết bên dưới. Form này không tự lấy tài khoản ADMIN đang đăng nhập.":{"vi":"Khi chọn tài khoản, hệ thống nạp đồng thời thông tin tài khoản + môn phụ trách + toàn bộ quyền chi tiết bên dưới. Biểu mẫu này không tự lấy tài khoản quản trị viên đang đăng nhập.","en":"Selecting an account loads its profile, assigned sport and all detailed permissions below. This form never auto-selects the administrator currently signed in.","zh":"选择账号后，系统会同时载入账号资料、负责项目及下方全部详细权限。此表单不会自动选中当前登录的管理员账号。"},"Quản trị chung: users / roles / security / indexes / dashboard":{"vi":"Quản trị chung: người dùng / vai trò / bảo mật / chỉ mục / bảng điều khiển","en":"Shared administration: users / roles / security / indexes / dashboard","zh":"统一管理：用户 / 角色 / 安全 / 索引 / 仪表板"},"Tournament ID (để trống = toàn root môn)":{"vi":"Mã giải (để trống = toàn bộ gốc dữ liệu của môn)","en":"Tournament ID (blank = entire sport root)","zh":"赛事 ID（留空 = 整个项目根节点）"},"⬆ Restore JSON":{"vi":"⬆ Khôi phục JSON","en":"⬆ Restore JSON","zh":"⬆ 恢复 JSON"},"Export không thay đổi dữ liệu. Restore chỉ mở cho quyền":{"vi":"Xuất dữ liệu không làm thay đổi dữ liệu. Khôi phục chỉ mở cho quyền","en":"Export does not change data. Restore is available only to permission","zh":"导出不会修改数据。恢复仅向以下权限开放："},"🛡️ TƯỜNG LỬA DATABASE & CHỐNG SAO CHÉP":{"vi":"🛡️ TƯỜNG LỬA CƠ SỞ DỮ LIỆU & CHỐNG SAO CHÉP","en":"🛡️ DATABASE FIREWALL & COPY PROTECTION","zh":"🛡️ 数据库防火墙与防复制"},"Bật firewall UI":{"vi":"Bật tường lửa giao diện","en":"Enable interface firewall","zh":"启用界面防火墙"},"Mật khẩu firewall mới (để trống nếu giữ nguyên)":{"vi":"Mật khẩu tường lửa mới (để trống nếu giữ nguyên)","en":"New firewall password (blank to keep current)","zh":"新防火墙密码（留空则保持不变）"},"Tải Firebase Rules":{"vi":"Tải quy tắc Firebase","en":"Download Firebase Rules","zh":"下载 Firebase 规则"},"Chọn môn/Tournament ID rồi nạp.":{"vi":"Chọn môn/Mã giải rồi nạp.","en":"Choose sport/Tournament ID, then load.","zh":"选择项目/赛事 ID 后载入。"},"Mã role":{"vi":"Mã vai trò","en":"Role code","zh":"角色代码"},"＋ Tạo / ghi đè role":{"vi":"＋ Tạo / ghi đè vai trò","en":"＋ Create / overwrite role","zh":"＋ 创建 / 覆盖角色"},"-- Chọn role --":{"vi":"-- Chọn vai trò --","en":"-- Choose role --","zh":"-- 选择角色 --"},"💾 Lưu quyền role":{"vi":"💾 Lưu quyền vai trò","en":"💾 Save role permissions","zh":"💾 保存角色权限"},"Áp dụng cho tài khoản dùng role":{"vi":"Áp dụng cho tài khoản dùng vai trò","en":"Apply to accounts using role","zh":"应用到使用该角色的账号"},"Xóa role":{"vi":"Xóa vai trò","en":"Delete role","zh":"删除角色"},"Quản lý tập trung tên xã đoàn, tên CLB, năm thành lập, Trưởng BTC/phụ trách và trạng thái hoạt động. Mục này đã được chuyển khỏi Sports Hub.":{"vi":"Quản lý tập trung tên xã đoàn, tên CLB, năm thành lập, Trưởng Ban tổ chức/phụ trách và trạng thái hoạt động. Mục này đã được chuyển khỏi Trung tâm thể thao.","en":"Centrally manage organization name, club name, founding year, organizer/person in charge and activity status. This section was moved out of the Sports Hub.","zh":"集中管理社团名称、俱乐部名称、成立年份、组委会负责人/主管以及活动状态。此功能已从体育中心移至此处。"},"Editor chung dùng cho tài khoản đang chọn hoặc vai trò tùy chỉnh.":{"vi":"Trình chỉnh sửa chung dùng cho tài khoản đang chọn hoặc vai trò tùy chỉnh.","en":"Shared editor for the selected account or custom role.","zh":"统一编辑器用于当前所选账号或自定义角色。"},"← Về Sports Hub":{"vi":"← Về Trung tâm thể thao","en":"← Back to Sports Hub","zh":"← 返回体育中心"},"Live & BLV":{"vi":"Trực tiếp & BLV","en":"Live & Commentary","zh":"直播与解说"},"Live":{"vi":"Trực tiếp","en":"Live","zh":"直播"},"Check-in":{"vi":"Điểm danh","en":"Check-in","zh":"签到"},"Finance & Audit":{"vi":"Tài chính & Nhật ký","en":"Finance & Audit","zh":"财务与审计"},"Migration & Backup":{"vi":"Di chuyển dữ liệu & Sao lưu","en":"Migration & Backup","zh":"数据迁移与备份"},"Live Viewer":{"vi":"Trình xem trực tiếp","en":"Live Viewer","zh":"直播查看器"},"Reset set":{"vi":"Đặt lại hiệp","en":"Reset set","zh":"重置本局"},"Preset":{"vi":"Cấu hình sẵn","en":"Preset","zh":"预设"}};
 Object.assign(D,H89PURE2);
@@ -1684,7 +1657,7 @@ Object.assign(D,H89PURE6);
 
 
 const H90REF={
-'H103 · STABLE RUNTIME':{vi:'H103 · ỔN ĐỊNH HIỆU NĂNG',en:'H103 · STABLE RUNTIME',zh:'H103 · 性能稳定'},
+'H96 · HEADER REFERENCE':{vi:'H96 · BỐ CỤC TIÊU ĐỀ',en:'H96 · HEADER REFERENCE',zh:'H96 · 标题布局'},
 '⚽ LIVE CONSOLE TRỌNG TÀI BÓNG ĐÁ':{vi:'⚽ BẢNG ĐIỀU HÀNH TRỌNG TÀI BÓNG ĐÁ',en:'⚽ FOOTBALL REFEREE LIVE CONSOLE',zh:'⚽ 足球裁判实时控制台'},
 '🏐 LIVE CONSOLE TRỌNG TÀI BÓNG CHUYỀN':{vi:'🏐 BẢNG ĐIỀU HÀNH TRỌNG TÀI BÓNG CHUYỀN',en:'🏐 VOLLEYBALL REFEREE LIVE CONSOLE',zh:'🏐 排球裁判实时控制台'},
 '+1 Bàn thắng':{vi:'+1 Bàn thắng',en:'+1 Goal',zh:'+1 进球'},'+1 Điểm':{vi:'+1 Điểm',en:'+1 Point',zh:'+1 分'},
@@ -1707,7 +1680,7 @@ const H91DASH={
 '📈 Hoạt động theo CLB':{vi:'📈 Hoạt động theo câu lạc bộ',en:'📈 Activity by club',zh:'📈 俱乐部活动'},'📅 Xu hướng theo năm':{en:'📅 Yearly trend',zh:'📅 年度趋势'},'⚠ Cảnh báo lãnh đạo':{en:'⚠ Leadership alerts',zh:'⚠ 管理层提醒'},'✓ Chưa phát hiện cảnh báo nổi bật.':{en:'✓ No notable alerts detected.',zh:'✓ 暂未发现重要提醒。'},'Khoản tài chính chờ hoàn tất toàn hệ thống:':{en:'Pending financial items system-wide:',zh:'全系统待完成财务项目：'},
 '🏆 Nhà vô địch qua các giải':{en:'🏆 Champions across tournaments',zh:'🏆 历届冠军'},'Chưa có dữ liệu nhà vô địch đã chốt.':{en:'No finalized champion data yet.',zh:'暂无已确认冠军数据。'},'💰 Tài chính từng giải':{en:'💰 Finance by tournament',zh:'💰 各赛事财务'},'Giải':{en:'Tournament',zh:'赛事'},'Năm':{en:'Year',zh:'年份'},'Chờ':{en:'Pending',zh:'待处理'},'Chưa có dữ liệu.':{en:'No data yet.',zh:'暂无数据。'},'Chưa đủ dữ liệu lịch sử.':{en:'Not enough historical data yet.',zh:'历史数据不足。'},'Chưa khai báo':{en:'Not set',zh:'未设置'},
 'Chưa có snapshot lãnh đạo. ADMIN cần mở Dashboard và bấm “Cập nhật dữ liệu”.':{vi:'Chưa có bản tổng hợp lãnh đạo. Quản trị viên cần mở Bảng điều hành và bấm “Cập nhật dữ liệu”.',en:'No leadership snapshot yet. ADMIN must open the dashboard and press “Refresh data”.',zh:'暂无管理层快照。管理员需打开仪表板并点击“更新数据”。'},
-'H103 · STABLE RUNTIME':{vi:'H103 · ỔN ĐỊNH HIỆU NĂNG',en:'H103 · STABLE RUNTIME',zh:'H103 · 性能稳定'}
+'H96 · HEADER REFERENCE':{vi:'H96 · BỐ CỤC TIÊU ĐỀ',en:'H96 · HEADER REFERENCE',zh:'H96 · 标题布局'}
 };Object.assign(D,H91DASH);
 const PLACEHOLDER={
 'Ví dụ: CHECK-IN / ĐIỀU HÀNH':{en:'Example: CHECK-IN / OPERATIONS',zh:'例如：CHECK-IN / 运营'},'Ví dụ: Chỉ check-in VĐV':{en:'Example: Player check-in only',zh:'例如：仅运动员签到'},'https://...':{en:'https://...',zh:'https://...'},'Nhập tên VĐV hoặc tên đội...':{en:'Enter player or team name...',zh:'输入运动员或队伍名称...'},'VD: BẮC, VIỆT, KHÁNH LINH, Đội 8, MEN_G27...':{en:'E.g. BẮC, VIỆT, KHÁNH LINH, Team 8, MEN_G27...',zh:'例如：BẮC、VIỆT、KHÁNH LINH、队伍 8、MEN_G27...'}
@@ -1842,7 +1815,6 @@ function isSpectatorEntry(){return String(location.hash||'').toLowerCase()==='#s
 function install(){if(window.TopkeyUpgrade30?.installed)return;const saved=normalizeLang((()=>{try{return localStorage.getItem(KEY)||'vi';}catch{return'vi';}})());current=saved;const launcher=document.createElement('button');launcher.type='button';launcher.id='tk28-language-launcher';launcher.className='tk28-language-launcher';launcher.setAttribute('data-tk28-no-translate','1');launcher.setAttribute('aria-label','Language');launcher.onclick=openModal;document.body.appendChild(launcher);applyLanguage(saved,false);observe();const nativeConfirm=window.confirm.bind(window),nativeAlert=window.alert.bind(window),nativePrompt=window.prompt.bind(window);window.confirm=(msg)=>nativeConfirm(translateString(String(msg??''),current));window.alert=(msg)=>nativeAlert(translateString(String(msg??''),current));window.prompt=(msg,def)=>nativePrompt(translateString(String(msg??''),current),def);const shouldPrompt=isHubEntry()||isSpectatorEntry();if(shouldPrompt)setTimeout(openModal,80);window.addEventListener('hashchange',()=>{if(isSpectatorEntry())setTimeout(openModal,30);});window.TopkeyUpgrade30={installed:true,get language(){return current;},setLanguage:applyLanguage,openLanguagePicker:openModal,translate:(s,l=current)=>translateString(String(s??''),normalizeLang(l)),auditResidual:(root=document.body)=>{const out=[];if(!root)return out;const genericEnglish=/\b(?:Security|Smart\s+Scheduler|Backup|Restore|Firewall|Finance|Audit|Production\s+Fixture|Test\s+Lab|Sandbox|Sports\s+Hub|Check-?in|Live\s+Viewer|System\s+Health|Reset\s+set|Preset|Role|Preview|Export|Email|Copy|Open|Settings|Accounts|Sign\s+in|Logout)\b/i;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(shouldSkip(n))continue;const t=String(n.nodeValue||'').trim();if(!t)continue;let bad=false;if(current==='en')bad=/[À-ỹĐđ]|[\u3400-\u9fff]/.test(t);else if(current==='zh')bad=/[À-ỹĐđ]/.test(t)||genericEnglish.test(t);else bad=/[\u3400-\u9fff]/.test(t)||genericEnglish.test(t);if(bad)out.push(t);}return [...new Set(out)];},mode:shouldPrompt?(isHubEntry()?'hub':'spectator'):'inherit'};window.TopkeyI18n=window.TopkeyUpgrade30;window.TopkeyUpgrade29=window.TopkeyUpgrade30;}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
-
 ;
 
 /* H97 module upgrade53.js */
@@ -1966,10 +1938,8 @@ async function seed(force=false){
 }
 document.getElementById('tl122-reset').onclick=()=>seed(true).catch(e=>{console.error(e);const ds=applyLocalFixture(buildDataset(),'Cloud seed lỗi: '+(e?.message||e));runReport(null,ds).catch(()=>{})});
 document.getElementById('tl122-report').onclick=async()=>{try{if(localReport)return renderReport(localReport);if(localFixture)return runReport(null,localFixture);try{const cached=JSON.parse(localStorage.getItem(`topkey_testlab_report_${sport}_${tid}`)||'null');if(cached){localReport=cached;return renderReport(cached)}}catch{}const ref=firebase.database().ref(`${T.ROOT}/tournaments/${tid}`);try{const r=(await ref.child('testReports/latest').once('value')).val();if(r){localReport=r;renderReport(r)}else await runReport(ref)}catch(e){if(isDenied(e)){const ds=applyLocalFixture(buildDataset(),'Không đọc được báo cáo cloud');await runReport(null,ds)}else throw e}}catch(e){status('Báo cáo lỗi: '+(e?.message||e))}};
-const wait=()=>{if(!window.firebase?.apps?.length){setTimeout(wait,200);return}firebase.auth().onAuthStateChanged(()=>seed(qs.get('reset')==='1').catch(e=>{console.error(e);const ds=applyLocalFixture(buildDataset(),'Seed tự động lỗi');runReport(null,ds).catch(()=>{})}))};wait();
+const wait=()=>{if(!window.firebase?.apps?.length){setTimeout(wait,200);return}firebase.auth().onAuthStateChanged(async()=>{try{await window.TopkeyProductionLoader?.loadFeature?.('reports');await window.TopkeyProductionLoader?.loadFeature?.('testlab');await seed(qs.get('reset')==='1')}catch(e){console.error(e);const ds=applyLocalFixture(buildDataset(),'Seed / nạp báo cáo lỗi: '+(e?.message||e));runReport(null,ds).catch(()=>{})}})};wait();
 })();
-
-
 ;
 
 /* H97 module src/upgrade121.js */
@@ -2992,7 +2962,7 @@ window.TopkeyUpgrade122Hotfix85={BUILD,VERSION,HANDOFF,stamp,safeCheck,controlle
 /* H97 module src/upgrade122-hotfix86.js */
 (()=>{'use strict';
 const T=window.Topkey,App=T?.App,U=T?.U,S=T?.SPORT;if(!T||!App||!U||!S)return;
-const VERSION='2026.11.11-vnext-upgrade122-hotfix123-scale-security';
+const VERSION=window.TopkeyRelease?.version||'UNAVAILABLE_RELEASE_RUNTIME';
 const TERMINAL=new Set(['FINISHED','WALKOVER','RETIRED','DISQUALIFIED','CANCELLED']);
 const STATUS={SCHEDULED:'Chưa thi đấu',READY:'Sẵn sàng',LIVE:'Đang thi đấu',SUSPENDED:'Tạm dừng',FINISHED:'Đã kết thúc',WALKOVER:'Thắng WO',RETIRED:'Bỏ cuộc',DISQUALIFIED:'Bị loại',CANCELLED:'Đã hủy'};
 const STAGE={GROUP:'Vòng bảng',ROUND_ROBIN:'Vòng tròn',QUALIFY:'Vòng loại',QUALIFYING:'Vòng loại',QUARTERFINAL:'Tứ kết',SEMIFINAL:'Bán kết',FINAL:'Chung kết',KNOCKOUT:'Loại trực tiếp',HEAT:'Lượt',DISPLAY:'Trưng bày'};
@@ -3063,7 +3033,6 @@ function patchSeedVenue(){if(App.__tk86SeedVenue)return;App.__tk86SeedVenue=true
 patchRender();patchSeedVenue();ensureModal();ensureTeamEditModal();patchTeamUX();patchRegistrationUX();patchFinanceUX();document.getElementById('tk86-save').onclick=()=>saveQuick().catch(e=>U.toast(e?.message||String(e),'err'));
 window.TopkeyUpgrade122Hotfix86={VERSION,openQuick,scheduleMatchForRow,statusLabel:v=>label(STATUS,v),stageLabel:v=>label(STAGE,v)};
 })();
-
 ;
 
 /* H97 module src/upgrade122-hotfix88-judging.js */
