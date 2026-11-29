@@ -582,6 +582,66 @@ jobs:
             exit 1
           fi
 
+      - name: Verify Badminton Test Lab exports and IndexedDB v3 through official MCP
+        id: testlab
+        if: steps.fixture_server.outcome == 'success' && steps.mcp_bootstrap.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/chrome-devtools/testlab
+          mcp_tool(){ node topkey/tests/chrome-devtools-mcp-client.mjs call "$@" 2>&1 | tee -a artifacts/chrome-devtools/mcp-tool-output.log; }
+          base="http://127.0.0.1:4173"
+          mcp_tool navigate_page 1 --url "$base/"
+          sleep 1
+          mcp_tool evaluate_script 'async () => {
+            const version=await new Promise((resolve,reject)=>{
+              const request=indexedDB.open("topkey_badminton_vnext",3);
+              request.onupgradeneeded=()=>{
+                for(const [name,keyPath] of [["queue","id"],["receipts","id"],["cache","key"]])
+                  if(!request.result.objectStoreNames.contains(name))request.result.createObjectStore(name,{keyPath});
+              };
+              request.onsuccess=()=>{const value=request.result.version;request.result.close();resolve(value)};
+              request.onerror=()=>reject(request.error);
+            });
+            if(version!==3)throw new Error("Could not seed existing IndexedDB v3: "+version);
+            return JSON.stringify({preexistingDatabaseVersion:version,stores:["queue","receipts","cache"]});
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/testlab/indexeddb-v3-seed.json
+          tid="__testlab_u122_20261031_badminton_mcp_h255"
+          mcp_tool navigate_page 1 --url "$base/sports/vnext/index.html?sport=badminton&testlab=1&tid=$tid"
+          mcp_tool evaluate_script 'async () => {
+            const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+            for(let i=0;i<120&&(!window.TopkeyProductionLoader||!window.Topkey?.idb);i++)await wait(100);
+            if(!window.TopkeyProductionLoader||!window.Topkey?.idb)
+              throw new Error("VNext core/production loader did not initialize");
+            await window.TopkeyProductionLoader.loadFeature("reports");
+            await window.TopkeyProductionLoader.loadFeature("testlab");
+            const db=await window.Topkey.idb.open();
+            const sport="badminton",tid=new URLSearchParams(location.search).get("tid");
+            const reportKey="topkey_testlab_report_"+sport+"_"+tid;
+            let report=null;
+            for(let i=0;i<300;i++){
+              try{report=JSON.parse(localStorage.getItem(reportKey)||"null")}catch{}
+              if(report)break;
+              await wait(100);
+            }
+            const pptTemplate=window.TopkeyPptxTemplateH112?.templateFor?.(sport)==="badminton";
+            const pdfExport=typeof window.TopkeyFinalReportPdfH106?.createPdf==="function"&&typeof window.print==="function";
+            const requiredChecks=["ppt-template","pdf-export"].map(id=>report?.checks?.find(check=>check.id===id)||null);
+            const failedChecks=(report?.checks||[]).filter(check=>!check.pass&&check.severity!=="WARN").map(check=>({id:check.id,label:check.label,detail:check.detail}));
+            const result={databaseVersion:db.version,pptTemplate,pdfExport,reportSource:report?.source||null,
+              reportStatus:report?.summary?.status||null,reportFailed:report?.summary?.failed??null,
+              requiredChecks,failedChecks};
+            if(db.version!==3||!pptTemplate||!pdfExport||!report||report.source!=="LOCAL"||
+              report.summary?.failed!==0||report.summary?.status!=="PASS"||requiredChecks.some(check=>!check?.pass))
+              throw new Error("Badminton Test Lab export/IndexedDB regression failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/testlab/badminton-testlab-v3.json
+          mcp_tool take_snapshot 1 --filePath artifacts/chrome-devtools/testlab/badminton-testlab-v3.txt >/dev/null
+          mcp_tool take_screenshot 1 --filePath artifacts/chrome-devtools/testlab/badminton-testlab-v3.png
+          mcp_tool list_console_messages 1 --output-format=json > artifacts/chrome-devtools/testlab/console.json
+          mcp_tool list_network_requests 1 --output-format=json > artifacts/chrome-devtools/testlab/network.json
+
       - name: Production HTTP and asset checks (collect every endpoint)
         id: production
         if: always()
@@ -860,58 +920,23 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p artifacts/chrome-devtools/regression/failover
-          root="$GITHUB_WORKSPACE"
-          mapfile -t test_files < <(find . -type d \\( -name node_modules -o -name vendor -o -name .git -o -name .next -o -name .tools -o -name dist -o -name dist-edgeone \\) -prune -o -type f \\( -name '*.test.cjs' -o -name '*.test.mjs' -o -name '*.test.js' \\) -print | sort | grep -vE 'rules-emulator.*\\.test\\.(cjs|mjs|js)        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: topkey-chrome-devtools-h219-full-audit
-          path: artifacts/chrome-devtools/
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Stop persistent MCP client and official server
-        if: always()
-        run: |
-          if [ -f /tmp/topkey-mcp-bridge.pid ]; then
-            kill "$(cat /tmp/topkey-mcp-bridge.pid)" 2>/dev/null || true
-          fi
-          cat /tmp/topkey-mcp-bridge.log || true
-
-      - name: Aggregate required verification gates
-        id: aggregate
-        if: always()
-        env:
-          FIXTURE_SERVER_OUTCOME: ${{ steps.fixture_server.outcome }}
-          MCP_BOOTSTRAP_OUTCOME: ${{ steps.mcp_bootstrap.outcome }}
-          HUB_UI_OUTCOME: ${{ steps.hub_ui.outcome }}
-          SPORTS_UI_OUTCOME: ${{ steps.sports_ui.outcome }}
-          PRODUCTION_OUTCOME: ${{ steps.production.outcome }}
-          REGRESSION_OUTCOME: ${{ steps.regression.outcome == 'success' && 'success' || steps.regression_failover.outcome }}
-        run: |
-          set -euo pipefail
-          failed=0
-          for gate in FIXTURE_SERVER MCP_BOOTSTRAP HUB_UI SPORTS_UI PRODUCTION REGRESSION; do
-            variable="${gate}_OUTCOME"
-            outcome="${!variable}"
-            echo "$gate: $outcome"
-            if [ "$outcome" != "success" ]; then failed=1; fi
-          done
-          if [ "$failed" -ne 0 ]; then
-            echo "One or more required gates failed or were blocked."
+          test_file_list="artifacts/chrome-devtools/regression/failover/test-files.txt"
+          find . -type d \( -name node_modules -o -name vendor -o -name .git -o -name .next -o -name .tools -o -name dist -o -name dist-edgeone \) -prune -o -type f \( -name '*.test.cjs' -o -name '*.test.mjs' -o -name '*.test.js' \) -print | sort | grep -vE 'rules-emulator.*\.test\.(cjs|mjs|js)$' > "$test_file_list" || true
+          test_count="$(wc -l < "$test_file_list")"
+          if [ "$test_count" -eq 0 ]; then
+            echo "No runnable Node regression tests discovered." | tee artifacts/chrome-devtools/regression/failover/result.txt
             exit 1
           fi
-          echo "All required gates passed with MCP-backed browser evidence."
-)
-          echo "PLAN 1: full suite parallel was attempted in the regression gate."
-          echo "PLAN 2: rerun the complete discovered suite serially to isolate concurrency/order failures."
-          export NODE_PATH="/tmp/topkey-tests/node_modules${NODE_PATH:+:$NODE_PATH}"
+          export NODE_PATH="/tmp/topkey-tests/node_modules"
           export TOPKEY_TEST_NODE_MODULES=/tmp/topkey-tests/node_modules
-          if timeout 240s node --test --test-concurrency=1 "${test_files[@]}" > artifacts/chrome-devtools/regression/failover/plan-2-serial.tap 2>&1; then
+          echo "PLAN 1: full suite parallel was attempted in the regression gate."
+          echo "PLAN 2: rerun the complete discovered suite serially ($test_count files)."
+          if xargs -a "$test_file_list" timeout 240s node --test --test-concurrency=1 > artifacts/chrome-devtools/regression/failover/plan-2-serial.tap 2>&1; then
             echo "RECOVERED: PLAN 2 serial full-suite rerun passed." | tee artifacts/chrome-devtools/regression/failover/result.txt
             exit 0
           fi
           echo "PLAN 2 failed; switching automatically to PLAN 3."
-          echo "PLAN 3: clean generated build outputs, rebuild/stage EdgeOne, then rerun every Node test serially."
+          echo "PLAN 3: clean generated build outputs, rebuild/stage EdgeOne, then rerun every Node test."
           rm -rf next-ui/.svelte-kit next-ui/build dist-edgeone
           if ! (cd next-ui && npm install --no-audit --no-fund && npx svelte-kit sync && npm run check && npm run build); then
             echo "PLAN 3 build failed; preserving both failure logs." | tee artifacts/chrome-devtools/regression/failover/result.txt
@@ -921,22 +946,13 @@ jobs:
             echo "PLAN 3 EdgeOne staging failed." | tee artifacts/chrome-devtools/regression/failover/result.txt
             exit 1
           fi
-          if timeout 240s node --test --test-concurrency=1 "${test_files[@]}" > artifacts/chrome-devtools/regression/failover/plan-3-clean-build.tap 2>&1; then
+          if xargs -a "$test_file_list" timeout 240s node --test --test-concurrency=1 > artifacts/chrome-devtools/regression/failover/plan-3-clean-build.tap 2>&1; then
             echo "RECOVERED: PLAN 3 clean-build serial full-suite rerun passed." | tee artifacts/chrome-devtools/regression/failover/result.txt
             exit 0
           fi
           echo "FAIL: all three regression plans failed; see original, plan-2 and plan-3 TAP logs." | tee artifacts/chrome-devtools/regression/failover/result.txt
           grep -n -A24 -B2 '^not ok ' artifacts/chrome-devtools/regression/failover/plan-2-serial.tap artifacts/chrome-devtools/regression/failover/plan-3-clean-build.tap || true
           exit 1
-
-      - name: Upload Chrome DevTools evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: topkey-chrome-devtools-h219-full-audit
-          path: artifacts/chrome-devtools/
-          if-no-files-found: warn
-          retention-days: 14
 
       - name: Stop persistent MCP client and official server
         if: always()
@@ -954,19 +970,29 @@ jobs:
           MCP_BOOTSTRAP_OUTCOME: ${{ steps.mcp_bootstrap.outcome }}
           HUB_UI_OUTCOME: ${{ steps.hub_ui.outcome }}
           SPORTS_UI_OUTCOME: ${{ steps.sports_ui.outcome }}
+          TESTLAB_OUTCOME: ${{ steps.testlab.outcome }}
           PRODUCTION_OUTCOME: ${{ steps.production.outcome }}
-          REGRESSION_OUTCOME: ${{ steps.regression.outcome }}
+          REGRESSION_OUTCOME: ${{ steps.regression.outcome == 'success' && 'success' || steps.regression_failover.outcome }}
         run: |
           set -euo pipefail
           failed=0
-          for gate in FIXTURE_SERVER MCP_BOOTSTRAP HUB_UI SPORTS_UI PRODUCTION REGRESSION; do
-            variable="${gate}_OUTCOME"
-            outcome="${!variable}"
-            echo "$gate: $outcome"
+          for gate in FIXTURE_SERVER MCP_BOOTSTRAP HUB_UI SPORTS_UI TESTLAB PRODUCTION REGRESSION; do
+            variable="$"'{gate}_OUTCOME'
+            outcome="$"'{!variable}'
+            echo "$"'{gate}: $outcome'
             if [ "$outcome" != "success" ]; then failed=1; fi
           done
           if [ "$failed" -ne 0 ]; then
             echo "One or more required gates failed or were blocked."
             exit 1
           fi
-          echo "All required gates passed with MCP-backed browser evidence."
+          echo "All required gates passed with official Chrome DevTools MCP browser evidence."
+
+      - name: Upload Chrome DevTools evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-chrome-devtools-h255-full-audit
+          path: artifacts/chrome-devtools/
+          if-no-files-found: warn
+          retention-days: 14
