@@ -106,7 +106,11 @@
   function render(host, data, now) {
     if (!host || !host.ownerDocument) return null;
     const previous = host.querySelector('.tk-ac-command');
-    if (previous) previous.remove();
+    if (previous) {
+      const oldOverview = previous.querySelector('.tk-ac-overview');
+      if (oldOverview) [...oldOverview.children].forEach(child => host.insertBefore(child,previous));
+      previous.remove();
+    }
     const overview = element('div','tk-ac-overview');
     overview.id='tk-ac-overview';overview.setAttribute('role','tabpanel');
     [...host.children].forEach(child => {
