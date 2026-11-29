@@ -316,7 +316,7 @@ jobs:
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/activity-command/desktop.json
           mcp_tool take_screenshot 1 --filePath artifacts/chrome-devtools/activity-command/desktop.png
           mcp_tool take_snapshot 1 --filePath artifacts/chrome-devtools/activity-command/desktop.txt
-          for viewport in "768 1024 tablet" "390 844 mobile"; do
+          for viewport in "1024 768 small-desktop" "768 1024 tablet" "390 844 mobile"; do
             read -r width height label <<< "$viewport"
             mcp_tool resize_page 1 "$width" "$height"
             mcp_tool evaluate_script '() => {
