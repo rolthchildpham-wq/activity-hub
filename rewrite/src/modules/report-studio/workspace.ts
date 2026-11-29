@@ -5,7 +5,7 @@ const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 const drafts=new Map<string,ReportDesign>();
 const activePages=new Map<string,ReportSectionId>();
 const sectionCopy:Record<ReportSectionId,string>={cover:"Báo cáo tổng kết sự kiện",overview:"Tổng quan chương trình",photos:"Khoảnh khắc nổi bật",results:"Kết quả và thành tích",standings:"Bảng xếp hạng",schedule:"Lịch trình và lịch thi đấu",judging:"Đánh giá chuyên môn",comments:"Nhận xét và tổng kết",appendix:"Phụ lục dữ liệu"};
-function reportTableMarkup(t:ReportTable):string{return `<h2>${esc(t.title)}</h2><div class="report-data-table"><div>${t.columns.map(x=>`<b>${esc(x)}</b>`).join("")}</div>${t.rows.length?t.rows.map(row=>`<div>${row.map(cell=>`<span>${esc(String(cell??"—"))}</span>`).join("")}</div>`).join(""):`<p>Chưa có dữ liệu.</p>`}</div>`;}
+function reportTableMarkup(t:ReportTable):string{const columns=`grid-template-columns:repeat(${Math.max(1,t.columns.length)},minmax(0,1fr))`;return `<h2>${esc(t.title)}</h2><div class="report-data-table"><div style="${columns}">${t.columns.map(x=>`<b>${esc(x)}</b>`).join("")}</div>${t.rows.length?t.rows.map(row=>`<div style="${columns}">${row.map(cell=>`<span>${esc(String(cell??"—"))}</span>`).join("")}</div>`).join(""):`<p>Chưa có dữ liệu.</p>`}</div>`;}
 function pageMarkup(id:ReportSectionId,d:ReportDesign,event:Event):string{
  let report:EventReport|undefined;try{report=buildEventReport(event);}catch(error){if(!(error instanceof Error)||error.message!=="REPORT_DATA_NOT_READY")throw error;}
  const summary=report?.summary??{participantCount:event.participants.length,matchCount:event.matches.length,completedCount:event.matches.filter(m=>m.status==="completed").length};
