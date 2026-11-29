@@ -365,10 +365,14 @@ jobs:
           for viewport in "1024 768 small-desktop" "768 1024 tablet" "390 844 mobile"; do
             read -r width height label <<< "$viewport"
             mcp_tool resize_page 1 "$width" "$height"
-            mcp_tool evaluate_script '() => {
+            mcp_tool evaluate_script 'async () => {
+              const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+              await wait(100);
               const root=document.querySelector(".tk-ac-command");
               const nav=root?.querySelector(".tk-ac-sport-nav");
               const sidebar=root?.querySelector(".tk-ac-sidebar");
+              const listTab=root?.querySelector("[aria-controls=\"tk-ac-list-view\"]");
+              listTab?.click();await wait(40);
               const list=root?.querySelector("#tk-ac-list-view");
               const result={width:innerWidth,documentWidth:document.documentElement.scrollWidth,
                 workspaceVisible:!!root&&root.getBoundingClientRect().width>0,
@@ -518,6 +522,8 @@ jobs:
                   qaGroupA:{id:"qaGroupA",category:"NAM_6V6",stage:"GROUP",group:"A",status:"FINISHED",teamAId:"qaA",teamBId:"qaB",winnerId:"qaA",sets:[{a:25,b:20},{a:25,b:22},{a:25,b:23}]},
                   qaGroupB:{id:"qaGroupB",category:"NAM_6V6",stage:"GROUP",group:"B",status:"FINISHED",teamAId:"qaC",teamBId:"qaD",winnerId:"qaC",sets:[{a:25,b:18},{a:25,b:20},{a:25,b:22}]}
                 };
+                if(window.TopkeyH104?.state?.teams){window.TopkeyH104.state.teams.complete=true;window.TopkeyH104.state.teams.loaded=true;window.TopkeyH104.state.teams.hasMore=false}
+                if(window.TopkeyH104?.state?.matches){window.TopkeyH104.state.matches.complete=true;window.TopkeyH104.state.matches.loaded=true;window.TopkeyH104.state.matches.hasMore=false}
                 dashboardFixture.groupBucketCount=window.TopkeyUpgrade122Hotfix58?.groupBuckets?.("NAM_6V6")?.length||0;
                 dashboardFixture.h58Status=window.__TOPKEY_H58_STATUS||"missing";
                 A.renderStandings();
