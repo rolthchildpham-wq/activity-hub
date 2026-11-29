@@ -1404,12 +1404,78 @@ jobs:
           fi
           echo 'FAIL: all three plans exhausted; source failures remain and must be fixed.' | tee artifacts/chrome-devtools/regression/failover/result.txt
           exit 1
+      - name: Verify rewrite dashboard form, accessibility and four viewport matrix
+        id: rewrite_dashboard_form_ui
+        if: steps.rewrite_fixture.outcome == 'success' && steps.mcp_bootstrap.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/chrome-devtools/rewrite-dashboard
+          mcp_tool(){ node topkey/tests/chrome-devtools-mcp-client.mjs call "$@" 2>&1 | tee -a artifacts/chrome-devtools/rewrite-dashboard/mcp.log; }
+          mcp_tool navigate_page 1 --url "http://127.0.0.1:4175/"
+          sleep 2
+          mcp_tool evaluate_script 'async () => {
+            const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+            const set=(node,value)=>{const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(node),"value")?.set;setter?setter.call(node,value):node.value=value;node.dispatchEvent(new Event("input",{bubbles:true}));node.dispatchEvent(new Event("change",{bubbles:true}));};
+            const click=selector=>{const node=document.querySelector(selector);if(!node)throw new Error("Missing control "+selector);node.click();return node;};
+            click("#new-event");await wait(80);
+            const form=document.querySelector("#event-form");
+            if(!form)throw new Error("Create event form did not open");
+            const title=form.elements.namedItem("title"),start=form.elements.namedItem("startDate"),end=form.elements.namedItem("endDate");
+            set(title,"   ");set(start,"2026-12-05");set(end,"2026-12-05");
+            form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+            await wait(30);
+            const titleError={invalid:title.getAttribute("aria-invalid"),focused:document.activeElement===title,
+              message:document.querySelector("#event-form-error")?.textContent||"",role:document.querySelector("#event-form-error")?.getAttribute("role")};
+            if(titleError.invalid!=="true"||!titleError.focused||!titleError.message.includes("tên sự kiện")||titleError.role!=="alert")
+              throw new Error("Trimmed title validation/focus/live error failed: "+JSON.stringify(titleError));
+            set(title,"Accessibility QA event");set(start,"2026-12-05");set(end,"2026-12-04");
+            form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+            await wait(30);
+            const dateError={invalid:end.getAttribute("aria-invalid"),focused:document.activeElement===end,
+              message:document.querySelector("#event-form-error")?.textContent||""};
+            if(dateError.invalid!=="true"||!dateError.focused||!dateError.message.includes("Ngày kết thúc"))
+              throw new Error("Invalid date-range validation/focus failed: "+JSON.stringify(dateError));
+            const noWrite=document.querySelectorAll(".event-card").length===0;
+            if(!noWrite)throw new Error("Validation fixture unexpectedly created event records");
+            return JSON.stringify({titleError,dateError,noWrite:true,formRetained:true});
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/rewrite-dashboard/form-validation.json
+          for size in "390 844 1" "768 1024 2" "1024 768 2" "1440 1000 4"; do
+            read -r width height expected <<< "$size"
+            mcp_tool resize_page 1 "$width" "$height"
+            mcp_tool evaluate_script "() => {
+              const grid=document.querySelector('.module-grid');
+              const columns=getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length;
+              const controls=[...document.querySelectorAll('button,input,select,textarea')].filter(el=>el.getClientRects().length);
+              const undersized=controls.filter(el=>el.getBoundingClientRect().height<43.5).map(el=>({tag:el.tagName,id:el.id,cls:String(el.className||''),height:Math.round(el.getBoundingClientRect().height)})).slice(0,12);
+              const result={width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,columns,
+                visibleControls:controls.length,undersized,overflow:document.documentElement.scrollWidth>innerWidth+2};
+              if(result.overflow||columns!==$expected||undersized.length)
+                throw new Error('Rewrite responsive/touch acceptance failed: '+JSON.stringify(result));
+              return JSON.stringify(result);
+            }" --pageId 1 --output-format=json | tee "artifacts/chrome-devtools/rewrite-dashboard/viewport-$width.json"
+            mcp_tool take_screenshot 1 --filePath "artifacts/chrome-devtools/rewrite-dashboard/viewport-$width.png"
+          done
+          mcp_tool evaluate_script '() => {
+            const title=document.querySelector("#event-form [name=title]")||document.querySelector("input");
+            title?.focus();
+            const style=title?getComputedStyle(title):null;
+            const result={focusOutlineStyle:style?.outlineStyle,focusOutlineWidth:style?.outlineWidth,
+              reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches};
+            if(!style||style.outlineStyle==="none"||parseFloat(style.outlineWidth)<2)
+              throw new Error("Visible keyboard focus indicator missing: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/rewrite-dashboard/keyboard-focus.json
+          mcp_tool list_console_messages 1 --output-format=json > artifacts/chrome-devtools/rewrite-dashboard/console.json
+          if grep -Eiq 'Uncaught|TypeError|ReferenceError' artifacts/chrome-devtools/rewrite-dashboard/console.json; then exit 1; fi
+
       - name: Enforce all Chrome DevTools MCP release gates
         if: always()
         shell: bash
         run: |
           failures=()
-          for gate in fixture_server rewrite_fixture mcp_bootstrap hub_ui activity_command_ui sports_ui testlab rewrite_badminton_ui rewrite_team_sports rewrite_activity_programs production regression; do
+          for gate in fixture_server rewrite_fixture mcp_bootstrap hub_ui activity_command_ui sports_ui testlab rewrite_badminton_ui rewrite_team_sports rewrite_activity_programs rewrite_dashboard_form_ui production regression; do
             outcome="${{ steps.fixture_server.outcome }}"
             case "$gate" in
               fixture_server) outcome="${{ steps.fixture_server.outcome }}" ;;
@@ -1421,7 +1487,7 @@ jobs:
               testlab) outcome="${{ steps.testlab.outcome }}" ;;
               rewrite_badminton_ui) outcome="${{ steps.rewrite_badminton_ui.outcome }}" ;;
               rewrite_team_sports) outcome="${{ steps.rewrite_team_sports.outcome }}" ;;
-              rewrite_activity_programs) outcome="${{ steps.rewrite_activity_programs.outcome }}" ;;
+              rewrite_activity_programs) outcome="${{ steps.rewrite_activity_programs.outcome }}" ;;\n              rewrite_dashboard_form_ui) outcome="${{ steps.rewrite_dashboard_form_ui.outcome }}" ;;
               production) outcome="${{ steps.production.outcome }}" ;;
               regression) outcome="${{ steps.regression.outcome }}" ;;
             esac
