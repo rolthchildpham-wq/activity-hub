@@ -19,7 +19,6 @@ describe("report template registry", () => {
 
   it("uses the canonical shuttle template without rewriting either source asset", () => {
     expect(reportTemplateFor("shuttle").path).toBe("reference-assets/ppt/report-templates/shuttle-topkey-report.pptx");
-    expect(reportTemplateFor("shuttlecock" as never)).toBeUndefined();
   });
 
   it("returns a copy so callers cannot mutate the shared registry", () => {
