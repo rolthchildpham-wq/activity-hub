@@ -70,3 +70,15 @@ describe("team sport competition",()=>{
     expect(()=>scheduleTeamMatches(event,slots,{restMinutes:90})).toThrow();
   });
 });
+
+it("awards volleyball 2-1 standings points for a five-set win",()=>{
+  let event=createTeamCompetition({id:"vcup",title:"V Cup",sport:"volleyball",teams:teams.slice(0,3)});
+  event=recordVolleyballResult(event,event.matches[0].id,[
+    {home:25,away:20},{home:22,away:25},{home:25,away:20},{home:20,away:25},{home:15,away:13}
+  ]);
+  const table=teamStandings(event);
+  const winner=table.find(row=>row.teamId===event.matches[0].homeTeamId)!;
+  const loser=table.find(row=>row.teamId===event.matches[0].awayTeamId)!;
+  expect(winner.points).toBe(2);
+  expect(loser.points).toBe(1);
+});
