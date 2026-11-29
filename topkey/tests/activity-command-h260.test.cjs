@@ -11,6 +11,8 @@ const source = {
     {date: '2026-12-02', time: '10:00', sport: 'Bóng đá', icon: '⚽', title: 'Giao hữu', label: 'Đội A vs Đội B', status: 'SCHEDULED', matchId: 'm2'},
     {date: '2026-11-20', time: '08:00', sport: 'Bóng chuyền', icon: '🏐', title: 'Vòng bảng', label: 'Trận 8', status: 'FINISHED', matchId: 'm8'},
     {date: 'not-a-date', sport: 'Cầu lông', title: 'Không hợp lệ', status: 'LIVE'},
+    {date: '2026-02-31', sport: 'Cầu lông', title: 'Ngày không tồn tại', status: 'LIVE'},
+    {date: '2026-12-01', sport: 'Cầu lông', title: 'Đã hủy', status: 'CANCELLED'},
     {date: '2026-11-30', sport: '<img src=x onerror=alert(1)>', title: '<script>alert(1)</script>', label: 'unsafe', status: 'SCHEDULED'}
   ]
 };
