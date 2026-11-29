@@ -333,3 +333,5 @@ body.tk-bi-hub .tk-ac-filters select{min-height:44px}
  body.tk-bi-hub .tk-ac-filters{grid-template-columns:minmax(0,1fr)}
  body.tk-bi-hub .tk-ac-search-label,body.tk-bi-hub .tk-ac-sort-label,body.tk-bi-hub .tk-ac-clear{grid-column:auto}
 }
+
+body.tk-bi-hub .tk-ac-time-filter,body.tk-bi-hub .tk-ac-status-filter,body.tk-bi-hub .tk-ac-sort-filter{min-height:44px}
