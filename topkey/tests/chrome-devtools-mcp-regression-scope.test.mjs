@@ -44,10 +44,10 @@ test("release verification contracts track the current Hub and Sports VNext sour
     "Hub source must include the Activity Command workspace theme");
   assert.match(edge, /canva-ui-system\.css\?v=canva-ui-v7-20261129/,
     "EdgeOne readiness must verify the current Hub CSS marker");
-  assert.match(edge, /activity-command-h260\.js/,
-    "EdgeOne readiness must verify the Activity Command module asset");
-  assert.match(edge, /retro-diner-theme\.css/,
-    "EdgeOne readiness must verify the Activity Command theme asset");
+  assert.match(edge, /activity-command-h260\.js\?v=h260-activity-command-20261129/,
+    "EdgeOne readiness must verify the Activity Command module reference");
+  assert.match(edge, /retro-diner-theme\.css\?v=liberty-diner-v3-activity-command-20261129/,
+    "EdgeOne readiness must verify the Activity Command theme reference");
   assert.doesNotMatch(edge, /canva-ui-system\.css\?v=canva-ui-v6-h254-20261128/,
     "EdgeOne readiness must not gate on the superseded Hub CSS marker");
 
