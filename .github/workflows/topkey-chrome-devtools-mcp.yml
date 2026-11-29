@@ -893,16 +893,16 @@ jobs:
             if [ "$GITHUB_EVENT_NAME" = "workflow_run" ] && grep -Fq "workspace-contrast-runtime-h238.js?v=h252-settings-clock-targeted-aa-20261128" /tmp/topkey-live-index.html 2>/dev/null && grep -Fq "h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129" /tmp/topkey-live-index.html 2>/dev/null; then
               if curl --fail --silent --show-error --location "$base/sports/vnext/index.html?sport=volleyball&__h248_probe=$GITHUB_RUN_ID" -o /tmp/topkey-h248-live.html &&
                  grep -Fq 'workspace-contrast-runtime-h238.js?v=h252-settings-clock-targeted-aa-20261128' /tmp/topkey-h248-live.html; then
-                echo "200 H251 production HTML verified" | tee -a artifacts/chrome-devtools/http-status.txt
+                echo "200 H252 production HTML verified" | tee -a artifacts/chrome-devtools/http-status.txt
               else
-                echo "FAIL H251 production HTML content" | tee -a artifacts/chrome-devtools/http-status.txt
+                echo "FAIL H252 production HTML content" | tee -a artifacts/chrome-devtools/http-status.txt
                 failed=1
               fi
               if curl --fail --silent --show-error --location "$base/sports/vnext/workspace-contrast-runtime-h238.js?v=h252-settings-clock-targeted-aa-20261128" -o /tmp/topkey-h248-live.js &&
                  grep -Fq 'h252-settings-clock-targeted-aa-20261128' /tmp/topkey-h248-live.js; then
-                echo "200 H251 production runtime content verified" | tee -a artifacts/chrome-devtools/http-status.txt
+                echo "200 H252 production runtime content verified" | tee -a artifacts/chrome-devtools/http-status.txt
               else
-                echo "FAIL H251 production runtime content" | tee -a artifacts/chrome-devtools/http-status.txt
+                echo "FAIL H252 production runtime content" | tee -a artifacts/chrome-devtools/http-status.txt
                 failed=1
               fi
 
