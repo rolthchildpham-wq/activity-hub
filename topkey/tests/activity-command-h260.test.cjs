@@ -45,7 +45,7 @@ const dashboardScript = index.indexOf('executive-dashboard.js?v=h260-activity-co
 assert.ok(commandScript >= 0 && dashboardScript > commandScript, 'Activity Command adapter must load before the dashboard renderer');
 assert.ok(dashboard.includes('TopkeyActivityCommand?.render(b,data)'), 'Trusted dashboard render must mount Activity Command');
 assert.ok(dashboard.includes("tid})"), 'Archived match activity links must retain their tournament ID');
-for (const token of ['.tk-ac-sport-nav','.tk-ac-row','.tk-ac-time-filter','.tk-ac-sort-filter','.tk-ac-status-live','.tk-ac-status-overdue','.tk-ac-pagination','@media(max-width:700px)','@media(max-width:390px)']) {
+for (const token of ['.tk-ac-sport-nav','.tk-ac-layout','.tk-ac-sidebar','.tk-ac-row','.tk-ac-time-filter','.tk-ac-sort-filter','.tk-ac-status-live','.tk-ac-status-overdue','.tk-ac-pagination','@media(max-width:700px)','@media(max-width:390px)']) {
   assert.ok(theme.includes(token), 'Missing responsive Activity Command style: '+token);
 }
 assert.ok(theme.includes('min-height:44px'), 'Activity Command controls must meet the 44px touch target baseline');
