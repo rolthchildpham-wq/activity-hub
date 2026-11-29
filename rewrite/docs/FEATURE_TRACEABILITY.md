@@ -9,7 +9,7 @@ Source: uploaded FEATURE_CATALOG.md baseline 2026-11-29. Register only; no compl
 - MOD-FOT: teams, schedule/matches, score, results, standings.
 - MOD-RUN: running events, participants, timing/results, reports.
 - MOD-SHU: jump rope/Shuttlecock; official display name requires source confirmation.
-- MOD-COO/MOD-HAN: activities/contests, teams/participants, judging, reports.
+- MOD-COO/MOD-HAN: activities/contests, teams/participants, judging, reports. Phase 11 workspace/domain implementation added; pending linked CI/browser evidence.\n- MOD-RUN/MOD-SHU: Phase 11 workspace/domain implementation added for bib-validated running times and DNF/DNS/DSQ, best valid shuttle attempts, standings and CSV export; pending linked CI/browser evidence.
 - IAM-001..005: Admin, Umpire route, read-only Viewer, test data isolation, Firebase Auth/session.
 - Integrity: preserve Firebase roots/schema/IDs, no reset/seed/second business datastore; enforce rules server-side.
 - Reports: preserve reference-assets/ppt/report-templates/ originals.

@@ -1,0 +1,52 @@
+import type { Event } from "../../core/domain";
+import { activityCsv, activityStandings, createActivityProgram, recordJudging, recordRunner, recordShuttleAttempt, type ActivityProgram } from "./program";
+
+type SaveProgram=(program:ActivityProgram)=>Promise<void>;
+const esc=(value:string)=>value.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
+const judged=(module:string)=>module==="cooking"||module==="handmade";
+
+export function renderActivityWorkspace(event:Event,canManage:boolean):string {
+ const program=event.activityProgram;
+ const label=event.module==="running"?"Chạy bộ":event.module==="shuttle"?"Đá cầu / Shuttle":event.module==="cooking"?"Nấu ăn":"Handmade";
+ if(!program)return `<section class="activity-workspace">
+  <div class="section-head"><div><div class="eyebrow">ACTIVITY WORKSPACE</div><h2>Thiết lập ${label}</h2></div><span class="pill">Chưa khởi tạo</span></div>
+  <form id="activity-setup" class="activity-form">
+   <label>Tên hoạt động<input name="title" required maxlength="100" value="${esc(event.title)}"></label>
+   <label>Người/đội tham gia — mỗi dòng: mã | tên${event.module==="running"?" | số bib":""}<textarea name="participants" rows="5" required placeholder="A | Nguyễn Văn A${event.module==="running"?" | 001":""}&#10;B | Nguyễn Văn B${event.module==="running"?" | 002":""}"></textarea></label>
+   ${judged(event.module)?'<label>Tiêu chí — mỗi dòng: mã | tên | trọng số | điểm tối đa<textarea name="criteria" rows="4" required placeholder="taste | Hương vị | 40 | 10&#10;presentation | Trình bày | 30 | 10"></textarea></label>':""}
+   <button class="primary" type="submit" ${canManage?"":"disabled"}>Tạo workspace</button>
+   ${canManage?"":'<p class="form-hint">Bạn chỉ có quyền xem.</p>'}
+  </form></section>`;
+ const standings=activityStandings(program);
+ const results=program.module==="running"?program.participants.map(p=>{const r=program.runnerResults.find(x=>x.participantId===p.id);return `<article class="activity-entry"><strong>${esc(p.name)} <small>Bib ${esc(p.bib??"")}</small></strong>${r?'<span class="pill completed">'+(r.status==="finished"?r.elapsedMs+" ms":r.status.toUpperCase())+'</span>':canManage?`<form class="activity-runner" data-id="${esc(p.id)}"><label>Trạng thái<select name="status"><option value="finished">Hoàn thành</option><option value="dnf">DNF</option><option value="dns">DNS</option><option value="dsq">DSQ</option></select></label><label>Thời gian (ms)<input name="elapsedMs" type="number" min="1" value="1"></label><button class="quiet">Ghi kết quả</button></form>`:'<span>Chưa có kết quả</span>'}</article>`;}).join(""):program.module==="shuttle"?`<form id="shuttle-attempt" class="activity-form"><label>Người tham gia<select name="participantId">${program.participants.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("")}</select></label><div class="activity-fields"><label>Lượt<input name="attempt" type="number" min="1" max="20" value="1" required></label><label>Số lần<input name="count" type="number" min="0" max="100000" required></label><label><input name="valid" type="checkbox" checked> Lượt hợp lệ</label></div><button class="quiet" ${canManage?"":"disabled"}>Lưu lượt thi</button></form><div class="activity-entry-list">${program.attempts.map(a=>'<article class="activity-entry"><strong>'+esc(program.participants.find(p=>p.id===a.participantId)?.name??a.participantId)+'</strong><span>Lượt '+a.attempt+' · '+(a.count??"—")+' · '+(a.valid?"Hợp lệ":"Không hợp lệ")+'</span></article>').join("")}</div>`:program.participants.map(p=>{const r=program.judgedResults.find(x=>x.participantId===p.id);return `<article class="activity-entry"><strong>${esc(p.name)}</strong>${r?'<span class="pill completed">Đã chấm · '+r.total.toFixed(2)+'</span>':canManage?`<form class="activity-judge" data-id="${esc(p.id)}">${program.criteria.map(c=>'<label>'+esc(c.label)+' ('+c.weight+'%)<input type="number" name="'+esc(c.id)+'" min="0" max="'+c.max+'" step="0.01" required></label>').join("")}<button class="quiet">Chốt điểm</button></form>`:'<span>Chưa chấm</span>'}</article>`;}).join("");
+ return `<section class="activity-workspace">
+  <div class="section-head"><div><div class="eyebrow">ACTIVITY WORKSPACE</div><h2>${esc(program.title)}</h2><p class="workspace-subtitle">${program.participants.length} người/đội · ${label}</p></div><button class="quiet" id="activity-export">Xuất CSV ↓</button></div>
+  <div class="activity-stats"><article><span>THAM GIA</span><b>${program.participants.length}</b></article><article><span>ĐÃ GHI NHẬN</span><b>${program.module==="running"?program.runnerResults.length:program.module==="shuttle"?program.attempts.length:program.judgedResults.length}</b></article><article><span>XẾP HẠNG</span><b>${standings.length}</b></article></div>
+  <div class="activity-section"><h3>${program.module==="running"?"Thành tích chạy":program.module==="shuttle"?"Các lượt thi":"Chấm điểm"}</h3><div class="activity-entry-list">${results}</div></div>
+  <div class="activity-section"><h3>Bảng xếp hạng</h3><div class="table-wrap"><table><thead><tr><th>#</th><th>Người/đội</th><th>Kết quả</th><th>Điểm</th></tr></thead><tbody>${standings.map(r=>'<tr><td>'+(r.rank||'—')+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.result)+'</td><td>'+ (Number.isFinite(r.score)?r.score:"—")+'</td></tr>').join("")}</tbody></table></div></div>
+ </section>`;
+}
+
+export function bindActivityWorkspace(event:Event,canManage:boolean,save:SaveProgram):void {
+ document.querySelector<HTMLFormElement>("#activity-setup")?.addEventListener("submit",async e=>{
+  e.preventDefault();if(!canManage)return;const data=new FormData(e.currentTarget as HTMLFormElement);
+  const participants=String(data.get("participants")??"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const [id,name,bib]=line.split("|").map(x=>x.trim());return{id,name,...(bib?{bib}:{})};});
+  const criteria=String(data.get("criteria")??"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const [id,label,weight,max]=line.split("|").map(x=>x.trim());return{id,label,weight:Number(weight),max:Number(max)};});
+  try{await save(createActivityProgram({eventId:event.id,module:event.module,title:String(data.get("title")??""),participants,criteria}));}catch(error){alert(error instanceof Error?error.message:"Không thể tạo hoạt động.");}
+ });
+ document.querySelectorAll<HTMLFormElement>(".activity-runner").forEach(form=>form.addEventListener("submit",async e=>{
+  e.preventDefault();if(!canManage)return;const data=new FormData(form),participant=event.activityProgram!.participants.find(p=>p.id===form.dataset.id)!;
+  try{await save(recordRunner(event.activityProgram!,{participantId:participant.id,bib:participant.bib??"",status:String(data.get("status")) as "finished"|"dnf"|"dns"|"dsq",elapsedMs:Number(data.get("elapsedMs"))}));}catch(error){alert(error instanceof Error?error.message:"Không thể ghi kết quả.");}
+ }));
+ document.querySelector<HTMLFormElement>("#shuttle-attempt")?.addEventListener("submit",async e=>{
+  e.preventDefault();if(!canManage)return;const data=new FormData(e.currentTarget as HTMLFormElement);
+  try{await save(recordShuttleAttempt(event.activityProgram!,{participantId:String(data.get("participantId")),attempt:Number(data.get("attempt")),count:Number(data.get("count")),valid:data.get("valid")==="on"}));}catch(error){alert(error instanceof Error?error.message:"Không thể lưu lượt thi.");}
+ });
+ document.querySelectorAll<HTMLFormElement>(".activity-judge").forEach(form=>form.addEventListener("submit",async e=>{
+  e.preventDefault();if(!canManage)return;const data=new FormData(form),marks=event.activityProgram!.criteria.map(c=>({criterionId:c.id,score:Number(data.get(c.id))}));
+  try{await save(recordJudging(event.activityProgram!,form.dataset.id!,marks));}catch(error){alert(error instanceof Error?error.message:"Không thể chốt điểm.");}
+ }));
+ document.querySelector("#activity-export")?.addEventListener("click",()=>{
+  const url=URL.createObjectURL(new Blob([activityCsv(event.activityProgram!)],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="activity-results.csv";a.click();URL.revokeObjectURL(url);
+ });
+}

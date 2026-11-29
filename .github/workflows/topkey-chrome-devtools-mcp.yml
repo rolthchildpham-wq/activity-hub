@@ -913,6 +913,50 @@ jobs:
           mcp_tool list_console_messages 1 --output-format=json > artifacts/chrome-devtools/rewrite-team-sports/console.json
           if grep -Eiq 'Uncaught|TypeError|ReferenceError' artifacts/chrome-devtools/rewrite-team-sports/console.json; then exit 1; fi
 
+
+      - name: Verify rewrite running, shuttle, cooking and handmade workspaces
+        id: rewrite_activity_programs
+        if: steps.rewrite_fixture.outcome == 'success' && steps.mcp_bootstrap.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/chrome-devtools/rewrite-activity-programs
+          mcp_tool(){ node topkey/tests/chrome-devtools-mcp-client.mjs call "$@" 2>&1 | tee -a artifacts/chrome-devtools/rewrite-activity-programs/mcp.log; }
+          mcp_tool navigate_page 1 --url "http://127.0.0.1:4175/"
+          sleep 2
+          mcp_tool evaluate_script 'async () => {
+            const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+            const set=(node,value)=>{const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(node),"value")?.set;setter?setter.call(node,value):node.value=value;node.dispatchEvent(new Event("input",{bubbles:true}));node.dispatchEvent(new Event("change",{bubbles:true}));};
+            const create=async(title,module)=>{document.querySelector("#new-event").click();await wait(80);const form=document.querySelector("#event-form");set(form.elements.namedItem("title"),title);set(form.elements.namedItem("module"),module);set(form.elements.namedItem("startDate"),"2026-12-03");set(form.elements.namedItem("endDate"),"2026-12-03");form.requestSubmit();await wait(220);const button=document.querySelector("[data-activity-open]");if(!button)throw new Error("Activity workspace button missing: "+module);button.click();await wait(100);};
+            const setup=(title,participants,criteria)=>{const form=document.querySelector("#activity-setup");if(!form)throw new Error("Activity setup missing: "+title);set(form.elements.namedItem("title"),title);set(form.elements.namedItem("participants"),participants);if(criteria)set(form.elements.namedItem("criteria"),criteria);form.requestSubmit();};
+            await create("Chrome QA Running","running");
+            setup("QA Running","A | Alpha | 001\nB | Bravo | 002");await wait(200);
+            let runners=[...document.querySelectorAll(".activity-runner")];if(runners.length!==2)throw new Error("Running participant forms mismatch");
+            set(runners[0].elements.namedItem("elapsedMs"),"85000");runners[0].requestSubmit();await wait(160);
+            runners=[...document.querySelectorAll(".activity-runner")];set(runners[0].elements.namedItem("status"),"dnf");runners[0].requestSubmit();await wait(180);
+            const running={participants:document.querySelectorAll(".activity-entry").length,standings:document.querySelectorAll(".activity-workspace tbody tr").length,nonFinisher:document.querySelector(".activity-entry .pill")?.textContent};
+            if(running.standings!==2||document.querySelectorAll(".activity-entry .pill").length!==2||!document.querySelector(".activity-entry .pill")?.textContent.includes("85000"))throw new Error("Running lifecycle failed: "+JSON.stringify(running));
+            let blob=null;const original=URL.createObjectURL.bind(URL);URL.createObjectURL=x=>{blob=original(x);return blob;};document.querySelector("#activity-export").click();await wait(60);if(!blob)throw new Error("Running CSV export missing");
+            await create("Chrome QA Shuttle","shuttle");
+            setup("QA Shuttle","A | Alpha\nB | Bravo");await wait(180);
+            let shuttle=document.querySelector("#shuttle-attempt");set(shuttle.elements.namedItem("participantId"),"A");set(shuttle.elements.namedItem("attempt"),"1");set(shuttle.elements.namedItem("count"),"30");shuttle.elements.namedItem("valid").checked=true;shuttle.requestSubmit();await wait(160);
+            shuttle=document.querySelector("#shuttle-attempt");set(shuttle.elements.namedItem("participantId"),"A");set(shuttle.elements.namedItem("attempt"),"2");set(shuttle.elements.namedItem("count"),"40");shuttle.elements.namedItem("valid").checked=false;shuttle.requestSubmit();await wait(160);
+            shuttle=document.querySelector("#shuttle-attempt");set(shuttle.elements.namedItem("participantId"),"B");set(shuttle.elements.namedItem("attempt"),"1");set(shuttle.elements.namedItem("count"),"35");shuttle.elements.namedItem("valid").checked=true;shuttle.requestSubmit();await wait(160);
+            const shuttleResult={attempts:document.querySelectorAll(".activity-entry").length,standings:document.querySelectorAll(".activity-workspace tbody tr").length,leader:document.querySelector(".activity-workspace tbody tr td:nth-child(2)")?.textContent};
+            if(shuttleResult.standings!==2||shuttleResult.leader!=="Bravo")throw new Error("Shuttle lifecycle failed: "+JSON.stringify(shuttleResult));
+            const judge=async(module,title)=>{await create("Chrome QA "+title,module);setup("QA "+title,"A | Alpha\nB | Bravo","taste | Taste | 2 | 10\nlook | Presentation | 1 | 10");await wait(180);let forms=[...document.querySelectorAll(".activity-judge")];if(forms.length!==2)throw new Error(title+" judging forms missing");for(let i=0;i<2;i++){const form=document.querySelector(".activity-judge");if(!form)throw new Error(title+" remaining judge form missing");const alpha=form.dataset.id==="A";set(form.elements.namedItem("taste"),alpha?"10":"8");set(form.elements.namedItem("look"),alpha?"5":"8");form.requestSubmit();await wait(160);}const rows=document.querySelectorAll(".activity-workspace tbody tr");if(rows.length!==2||rows[0].querySelector("td:nth-child(2)")?.textContent!=="Alpha")throw new Error(title+" judging/standings failed");return{rows:rows.length,leader:rows[0].querySelector("td:nth-child(2)").textContent};};
+            const cooking=await judge("cooking","Cooking");
+            const handmade=await judge("handmade","Handmade");
+            window.__REWRITE_ACTIVITY_PROGRAMS_RESULT={running,shuttle:shuttleResult,cooking,handmade};return JSON.stringify(window.__REWRITE_ACTIVITY_PROGRAMS_RESULT);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/rewrite-activity-programs/desktop-flow.json
+          mcp_tool take_screenshot 1 --filePath artifacts/chrome-devtools/rewrite-activity-programs/desktop.png
+          mcp_tool resize_page 1 390 844
+          mcp_tool evaluate_script '() => {const node=document.querySelector(".activity-workspace"),stats=document.querySelector(".activity-stats");const result={width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:document.documentElement.scrollWidth>innerWidth+2,workspace:!!node,statsColumns:stats?getComputedStyle(stats).gridTemplateColumns.split(" ").length:0};if(result.overflow||!result.workspace||result.statsColumns!==2)throw new Error("Activity mobile layout failed: "+JSON.stringify(result));return JSON.stringify(result);}' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/rewrite-activity-programs/mobile-flow.json
+          mcp_tool take_screenshot 1 --filePath artifacts/chrome-devtools/rewrite-activity-programs/mobile.png
+          mcp_tool list_console_messages 1 --output-format=json > artifacts/chrome-devtools/rewrite-activity-programs/console.json
+          if grep -Eiq 'Uncaught|TypeError|ReferenceError' artifacts/chrome-devtools/rewrite-activity-programs/console.json; then exit 1; fi
+
       - name: Production HTTP and asset checks (collect every endpoint)
         id: production
         if: always()
@@ -1365,7 +1409,7 @@ jobs:
         shell: bash
         run: |
           failures=()
-          for gate in fixture_server rewrite_fixture mcp_bootstrap hub_ui activity_command_ui sports_ui testlab rewrite_badminton_ui rewrite_team_sports production regression; do
+          for gate in fixture_server rewrite_fixture mcp_bootstrap hub_ui activity_command_ui sports_ui testlab rewrite_badminton_ui rewrite_team_sports rewrite_activity_programs production regression; do
             outcome="${{ steps.fixture_server.outcome }}"
             case "$gate" in
               fixture_server) outcome="${{ steps.fixture_server.outcome }}" ;;
@@ -1377,6 +1421,7 @@ jobs:
               testlab) outcome="${{ steps.testlab.outcome }}" ;;
               rewrite_badminton_ui) outcome="${{ steps.rewrite_badminton_ui.outcome }}" ;;
               rewrite_team_sports) outcome="${{ steps.rewrite_team_sports.outcome }}" ;;
+              rewrite_activity_programs) outcome="${{ steps.rewrite_activity_programs.outcome }}" ;;
               production) outcome="${{ steps.production.outcome }}" ;;
               regression) outcome="${{ steps.regression.outcome }}" ;;
             esac
@@ -1388,7 +1433,7 @@ jobs:
             printf 'Required MCP verification gates did not pass: %s\n' "${failures[*]}"
             exit 1
           fi
-          echo "PASS: legacy Hub + seven sports, independent rewrite badminton + volleyball + football create/fixtures/schedule/score/standings/CSV flows, responsive UI, production endpoints and full regression."
+          echo "PASS: legacy Hub + seven sports, rewrite badminton + team sports + running + shuttle + cooking + handmade full activity workflows, responsive UI, production endpoints and full regression."
       - name: Upload Chrome DevTools evidence
         if: always()
         uses: actions/upload-artifact@v4
