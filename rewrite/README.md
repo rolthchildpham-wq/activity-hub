@@ -14,12 +14,13 @@ This tree is a fresh implementation, intentionally not importing legacy runtime,
 - Event service and Firebase RTDB repository with tenant-bound paths
 - Phase 7 isolated staging Firebase Security Rules and Emulator authorization matrix
 - Phase 8 fail-closed staging event-persistence configuration gate
-- Phase 9 badminton tournament engine: seeded draws, round-robin/group fixtures, knockout byes, result locking, court/rest-aware scheduling, group standings and CSV report
+- Phase 9 badminton tournament engine and responsive event workspace; Chrome DevTools MCP desktop/mobile gate PASS
+- Phase 10 volleyball and football round-robin, scoring, scheduling, standings and responsive event workspaces; verification pending
 
 ## Roadmap
 1. Core activity/event CRUD + authenticated Firebase adapter, emulator-first — foundation implemented; staging activation remains environment-gated
-2. Badminton complete event, scoring, scheduling, standings and report — domain lifecycle engine and responsive event workspace implemented; browser QA pending
-3. Volleyball / football match and score domains
+2. Badminton complete event, scoring, scheduling, standings and report — domain lifecycle engine and responsive event workspace implemented; browser QA PASS
+3. Volleyball / football match and score domains — implementation complete; browser QA pending
 4. Running / shuttle / cooking / handmade evaluation flows
 5. Report templates, access matrix, browser QA and release pipeline
 
