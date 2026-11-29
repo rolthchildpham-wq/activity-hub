@@ -14,7 +14,7 @@
     {key:'running',name:'Chạy bộ',icon:'🏃'},
     {key:'handmade',name:'DIY / Handmade',icon:'🧶'},
     {key:'shuttle',name:'Đá cầu',icon:'🪶'},
-    {key:'cooking',name:'Nấu ăn',icon:'🍳'}
+    {key:'cooking',name:'Nấu ăn',icon:'👨‍🍳'}
   ];
   const SPORT_BY_NAME = new Map(SPORTS.map(item => [item.name.toLocaleLowerCase('vi-VN'), item]));
   const COMPLETED = new Set(['FINISHED','WALKOVER','RETIRED','DISQUALIFIED','DONE','COMPLETED']);
