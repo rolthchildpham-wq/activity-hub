@@ -10,7 +10,8 @@ describe("individual activity programs",()=>{
   let p=createActivityProgram({eventId:"e",module:"running",title:"Run",participants:people});
   p=recordRunner(p,{participantId:"a",bib:"01",elapsedMs:900,status:"finished"});
   p=recordRunner(p,{participantId:"b",bib:"02",elapsedMs:0,status:"dnf"});
-  expect(activityStandings(p).map(x=>x.participantId)).toEqual(["a","b"]);\n  expect(activityStandings(p)[1].result).toBe("DNF");
+  expect(activityStandings(p).map(x=>x.participantId)).toEqual(["a","b"]);
+  expect(activityStandings(p)[1].result).toBe("DNF");
   expect(()=>recordRunner(p,{participantId:"a",bib:"01",elapsedMs:800,status:"finished"})).toThrow(/đã được ghi/i);
  });
  it("uses only valid best shuttle attempts and rejects duplicate attempt numbers",()=>{
@@ -19,7 +20,8 @@ describe("individual activity programs",()=>{
   p=recordShuttleAttempt(p,{participantId:"a",attempt:2,count:40,valid:false});
   p=recordShuttleAttempt(p,{participantId:"b",attempt:1,count:35,valid:true});
   expect(activityStandings(p)[0].participantId).toBe("b");
-  expect(()=>recordShuttleAttempt(p,{participantId:"a",attempt:1,count:50,valid:true})).toThrow();\n  expect(()=>recordShuttleAttempt(p,{participantId:"a",attempt:3,count:100001,valid:true})).toThrow();
+  expect(()=>recordShuttleAttempt(p,{participantId:"a",attempt:1,count:50,valid:true})).toThrow();
+  expect(()=>recordShuttleAttempt(p,{participantId:"a",attempt:3,count:100001,valid:true})).toThrow();
  });
  it("scores cooking and handmade with weighted rubrics and locks judged results",()=>{
   const criteria=[{id:"taste",label:"Taste",weight:2,max:10},{id:"look",label:"Look",weight:1,max:10}];
