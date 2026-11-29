@@ -75,7 +75,7 @@ describe("real editable PPTX package acceptance", () => {
       const rel = rels.find(item => item.getAttribute("Id") === relId);
       expect(rel, `missing presentation relationship ${relId}`).toBeTruthy();
       const target = rel!.getAttribute("Target")!;
-      expect(target).toMatch(/^slides\/slide\\d+\\.xml$/);
+      expect(target).toMatch(/^slides\/slide\d+\.xml$/);
       const slidePath = `ppt/${target}`;
       const slideFile = output.file(slidePath);
       expect(slideFile, `missing referenced slide ${slidePath}`).toBeTruthy();
