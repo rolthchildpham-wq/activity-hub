@@ -18,7 +18,7 @@ This tree is a fresh implementation, intentionally not importing legacy runtime,
 
 ## Roadmap
 1. Core activity/event CRUD + authenticated Firebase adapter, emulator-first — foundation implemented; staging activation remains environment-gated
-2. Badminton complete event, scoring, scheduling, standings and report — domain lifecycle engine implemented; full event editor/UI and browser QA remain
+2. Badminton complete event, scoring, scheduling, standings and report — domain lifecycle engine and responsive event workspace implemented; browser QA pending
 3. Volleyball / football match and score domains
 4. Running / shuttle / cooking / handmade evaluation flows
 5. Report templates, access matrix, browser QA and release pipeline
