@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const css=fs.readFileSync(path.join(root,'hub-responsive-cards-h254.css'),'utf8');
+const css=fs.readFileSync(path.join(root,'retro-diner-theme.css'),'utf8');
 const cards=html.match(/<section class="cards" id="topkey-sports">([\s\S]*?)<\/section>/);
 assert(cards,'Hub sport launcher must exist');
 const entries=[...cards[1].matchAll(/<a class="sport" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
@@ -17,11 +17,10 @@ for(const [index,match] of entries.entries()){
  assert.match(body,/<span class="badge">/,'Card '+index+' must retain its status/version badge');
  assert.match(body,/<span class="open">/,'Card '+index+' must retain its open action');
 }
-const themeIndex=html.indexOf('retro-diner-theme.css');
-const responsiveIndex=html.indexOf('hub-responsive-cards-h254.css');
-assert(themeIndex>=0&&responsiveIndex>themeIndex,'H254 must load after retro theme to win the cascade');
-assert(html.includes('canva-ui-system.css?v=canva-ui-v6-h254-20261128'),'Legacy CSS cache must be busted');
-assert(html.includes('hub-responsive-cards-h254.css?v=h254-mobile-first-20261128'),'H254 stylesheet must have a unique cache key');
+assert(html.includes('canva-ui-system.css?v=canva-ui-v7-20261129'),'Consolidated Canva CSS cache must be busted');
+assert(html.includes('retro-diner-theme.css?v=liberty-diner-v2-20261129'),'Consolidated Retro Diner stylesheet must have a fresh cache key');
+assert(!html.includes('hub-responsive-cards-h254.css'),'H254 must be consolidated; no third stylesheet request is allowed');
+assert(css.includes('H254 — mobile-first Hub launcher'),'Responsive launcher rules must live in the approved shell stylesheet');
 assert(css.includes('grid-template-columns:repeat(3,minmax(0,1fr))!important'),'Wide desktop must use three adaptive columns');
 assert(css.includes('@media(max-width:1200px)'),'Tablet/small desktop breakpoint must exist');
 assert(css.includes('grid-template-columns:repeat(2,minmax(0,1fr))!important'),'Tablet/small desktop must use two columns');
