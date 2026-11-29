@@ -28,29 +28,39 @@
 - Viewer/BTC/admin roles: preserve existing dashboard permission gate and keep this view read-only.
 - Empty, loading, error and mobile states: communicate state without overflow or hidden labels.
 
+## Scope Boundary
+
+- The reference's generic create/edit form is intentionally deferred: current Hub data exposes tournament and match records, not a shared activity entity. Adding a new Firebase root/schema or write permission requires a separately approved data contract, authorization rules, migration/rollback plan and explicit approval.
+- The Activity Command list includes only records with valid dates from the existing schedule snapshot; it does not invent missing event dates or owner/department fields.
+
 ## Impact Map
 
-- UI: `topkey/index.html`, `topkey/canva-ui-system.css`.
+- UI: `topkey/index.html`, `topkey/retro-diner-theme.css` (existing consolidated stylesheet).
 - Dashboard integration: `topkey/executive-dashboard.js`.
 - New isolated presentation/model module: `topkey/activity-command-h260.js`.
 - Regression: `topkey/tests/activity-command-h260.test.cjs`.
 - No Firebase rules, root/schema, auth, tournament engine, scoring, finance writes, public links or deployment settings are to be changed.
 
+## TDD Evidence
+
+- RED confirmed at test-only commit `345bd340ee35c022d1f279811cad5573073a92eb`: the full regression run `46219221564` reported `not ok` for `topkey/tests/activity-command-h260.test.cjs` while the implementation module was absent from that commit.
+- GREEN remains gated on the latest full Node regression run; do not mark complete until CI reports it.
+
 ## Tasks
 
 ### Task 1: Activity model and regression contract
 
-- [ ] Add tests for real schedule normalization, status derivation, filtering, safe unknown values and no localStorage writes.
+- [x] Add tests for real schedule normalization, status derivation, sport/status/date/search filters, safe unknown values and no localStorage writes.
 - [ ] Run the test and verify RED before implementation.
-- [ ] Implement pure model functions and DOM rendering in the isolated module.
+- [x] Implement pure model functions and DOM rendering in the isolated module.
 - [ ] Run the test and verify GREEN.
 
 ### Task 2: Hub integration
 
-- [ ] Load the module before the executive dashboard renderer.
-- [ ] Mount the Activity Command view after each trusted dashboard render.
-- [ ] Add responsive styles to the existing consolidated stylesheet without adding a third CSS request.
-- [ ] Preserve current sport launch links, permission gates, dashboard refresh and archive data source.
+- [x] Load the module before the executive dashboard renderer.
+- [x] Mount the Activity Command view after each trusted dashboard render.
+- [x] Add responsive styles, bounded 25-row pagination and 44px controls to the existing consolidated stylesheet without adding a third CSS request.
+- [x] Preserve current sport launch links, permission gates, dashboard refresh and archive data source.
 
 ### Task 3: Full regression and review
 
