@@ -168,7 +168,7 @@ jobs:
             badminton_code="$(curl --silent --show-error --max-time 15 --location --output /tmp/tk-live-badminton-entry.html --write-out '%{http_code}' "$base/sports/vnext/badminton.html?sport=badminton&$stamp" || true)"
             echo "Canva release attempt=$attempt root=$root_code vnext=$vnext_code badminton_entry=$badminton_code"
             if [ "$root_code" = "200" ] && [ "$vnext_code" = "200" ] && [ "$badminton_code" = "200" ] &&
-              grep -Fq 'canva-ui-system.css?v=canva-ui-v5-20261128' /tmp/tk-live-hub.html &&
+              grep -Fq 'canva-ui-system.css?v=canva-ui-v6-h254-20261128' /tmp/tk-live-hub.html &&
               grep -Fq 'hub-workspace-h240.js?v=h240-single-workspace-20261127' /tmp/tk-live-hub.html &&
               grep -Fq 'canva-sports-ui.css?v=canva-sports-v6-20261128' /tmp/tk-live-vnext.html &&
               grep -Fq 'production-loader.js?v=h218-sports-redesign-20261124' /tmp/tk-live-vnext.html &&
