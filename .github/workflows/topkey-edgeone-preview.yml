@@ -191,17 +191,20 @@ jobs:
             exit 1
           fi
 
-          for asset in canva-ui-system.css hub-workspace-h240.js; do
+          for asset in canva-ui-system.css hub-workspace-h240.js activity-command-h260.js retro-diner-theme.css; do
             code="$(curl --silent --show-error --max-time 15 --location --output "/tmp/tk-$asset" --write-out '%{http_code}' "$base/$asset?__canva_asset=$GITHUB_RUN_ID" || true)"
             echo "Hub asset $asset HTTP=$code bytes=$(wc -c < "/tmp/tk-$asset" 2>/dev/null || echo 0)"
             test "$code" = "200"
             test -s "/tmp/tk-$asset"
           done
-          for asset in canva-sports-ui.css production-loader.js; do
+          for asset in canva-sports-ui.css production-loader.js workspace-contrast-runtime-h238.js; do
             code="$(curl --silent --show-error --max-time 15 --location --output "/tmp/tk-vnext-$asset" --write-out '%{http_code}' "$base/sports/vnext/$asset?__canva_asset=$GITHUB_RUN_ID" || true)"
             echo "VNext asset $asset HTTP=$code bytes=$(wc -c < "/tmp/tk-vnext-$asset" 2>/dev/null || echo 0)"
             test "$code" = "200"
             test -s "/tmp/tk-vnext-$asset"
+            if [ "$asset" = "workspace-contrast-runtime-h238.js" ]; then
+              grep -Fq 'h252-settings-clock-targeted-aa-20261128' "/tmp/tk-vnext-$asset"
+            fi
           done
 
           bundle_code="$(curl --silent --show-error --max-time 30 --location --output /tmp/tk-vnext-h97-bundle.js --write-out '%{http_code}' "$base/sports/vnext/h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129&__canva_asset=$GITHUB_RUN_ID" || true)"
