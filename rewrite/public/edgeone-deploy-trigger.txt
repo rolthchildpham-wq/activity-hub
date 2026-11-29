@@ -1,0 +1,5 @@
+EdgeOne development preview deployment trigger.
+Project: topkey-hub-development
+Source: rewrite/
+Build output: dist/
+This file is intentionally inert and does not change application behavior.
