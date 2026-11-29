@@ -10,6 +10,8 @@
 
 Modules: badminton, volleyball, football, running, shuttlecock, cooking, handmade; shared hub/navigation, activities, tournaments, schedule, results, rankings, finance/reporting and role management.
 
+Badminton tournament lifecycle is implemented and browser-verified. Volleyball and football team competition lifecycles are implemented in Phase 10; browser verification is the active release gate. Running, shuttlecock, cooking and handmade domains remain roadmap work.
+
 Badminton scheduling must preserve completed matches and existing data; limits and schedule constraints are tested across the whole activity/day and each team.
 
 Deployment and live rules changes are not authorized by this scaffold.
