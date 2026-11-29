@@ -30,6 +30,12 @@ describe("FirebaseEventRepository safety and CRUD",()=>{
   await expect(repository().get("e1")).resolves.toEqual(event);
   expect(refMock).toHaveBeenCalledWith(db,"staging/tenant-a/events/e1");
  });
+ it("filters malformed or mismatched RTDB records before returning them",async()=>{
+  getMock.mockResolvedValueOnce({val:()=>({e1:event,bad:{...event,id:"different"},invalid:{...event,module:"unknown"}}),exists:()=>true});
+  await expect(repository().list("tenant-a")).resolves.toEqual([event]);
+  getMock.mockResolvedValueOnce({val:()=>({...event,id:"different"}),exists:()=>true});
+  await expect(repository().get("e1")).resolves.toBeNull();
+ });
  it("returns null when the requested event does not exist",async()=>{
   getMock.mockResolvedValueOnce({val:()=>null,exists:()=>false});
   await expect(repository().get("missing")).resolves.toBeNull();
@@ -51,7 +57,9 @@ describe("FirebaseEventRepository safety and CRUD",()=>{
   expect(updateMock).not.toHaveBeenCalled();
  });
  it("rejects empty scope and unsafe event IDs",async()=>{
-  expect(()=>new FirebaseEventRepository(db as never,mapper," ")).toThrow("Firebase scope");
+  expect(()=>new FirebaseEventRepository(db as never,mapper," ")).toThrow("INVALID_SCOPE");
+  expect(()=>new FirebaseEventRepository(db as never,mapper,"tenant/a")).toThrow("INVALID_SCOPE");
   await expect(repository().get("a/b")).rejects.toThrow("INVALID_EVENT_ID");
+  await expect(repository().get("bad#key")).rejects.toThrow("INVALID_EVENT_ID");
  });
 });
