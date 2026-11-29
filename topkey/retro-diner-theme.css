@@ -132,3 +132,107 @@ html[data-tk-sport] body #app-shell:not(.hidden) .page :is(.schedule-preview,.te
 html[data-tk-sport] body #app-shell:not(.hidden) .page :is(.schedule-preview,.team-picker,.team-pick,.check-option,.rule-chip,.radio-row) :is(.muted,.note,small){
  color:#665d53!important
 }
+
+
+/* H254 responsive launcher rules consolidated into the approved Retro Diner shell (no third stylesheet request). */
+/* H254 — mobile-first Hub launcher.
+   QA matrix: 390x844 phone, 768x1024 tablet, 1440x1000 desktop via official Chrome DevTools MCP. Loaded after all legacy and retro theme CSS.
+   The eight sport entry cards are never converted to icon-only tiles. */
+body.tk-bi-hub #topkey-sports,
+body.tk-bi-hub #topkey-sports.cards,
+body.tk-bi-hub #topkey-sports.cards.compact-sports{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:16px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  visibility:visible!important;
+  opacity:1!important;
+  padding:0!important;
+  margin:0 0 20px!important;
+}
+body.tk-bi-hub #topkey-sports .sport,
+body.tk-bi-hub #topkey-sports.cards .sport,
+body.tk-bi-hub #topkey-sports.cards.compact-sports .sport{
+  display:flex!important;
+  position:relative!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:9px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:220px!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  visibility:visible!important;
+  opacity:1!important;
+  padding:18px!important;
+  text-decoration:none!important;
+}
+body.tk-bi-hub #topkey-sports .sport > .emoji{display:block!important;visibility:visible!important;font-size:30px!important;line-height:1.15!important}
+body.tk-bi-hub #topkey-sports .sport > h3{display:block!important;visibility:visible!important;margin:2px 0!important;font-size:17px!important;line-height:1.35!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important}
+body.tk-bi-hub #topkey-sports .sport > p{display:block!important;visibility:visible!important;opacity:1!important;margin:0 0 8px!important;font-size:13px!important;line-height:1.5!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important}
+body.tk-bi-hub #topkey-sports .sport > .badge{display:inline-flex!important;position:static!important;visibility:visible!important;align-self:flex-start!important;max-width:100%!important;margin:0!important;font-size:10px!important;white-space:normal!important}
+body.tk-bi-hub #topkey-sports .sport > .open{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-self:flex-start!important;margin-top:auto!important;min-height:42px!important;padding:9px 13px!important}
+@media(max-width:1200px){
+ body.tk-bi-hub #topkey-sports,
+ body.tk-bi-hub #topkey-sports.cards,
+ body.tk-bi-hub #topkey-sports.cards.compact-sports{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+}
+@media(max-width:900px){
+ body.tk-bi-hub .top{
+  position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;
+  z-index:1200!important;width:100%!important;height:auto!important;max-height:76px!important;
+  overflow:visible!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;
+  border-top:1px solid var(--tk-rd-line,#e5dccd)!important;border-right:0!important
+ }
+ body.tk-bi-hub .brand{display:none!important}
+ body.tk-bi-hub .tk210-nav{
+  display:flex!important;flex-direction:row!important;align-items:stretch!important;justify-content:space-around!important;
+  gap:4px!important;width:100%!important;margin:0!important;padding:0!important;overflow-x:auto!important
+ }
+ body.tk-bi-hub .tk210-nav:before{display:none!important;content:none!important}
+ body.tk-bi-hub .tk210-nav a{
+  display:flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;min-height:48px!important;padding:7px 5px!important;font-size:12px!important;white-space:normal!important
+ }
+ body.tk-bi-hub main.wrap{width:auto!important;max-width:none!important;margin:0!important;padding:18px 18px calc(104px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(max-width:650px){
+ body.tk-bi-hub #topkey-sports,
+ body.tk-bi-hub #topkey-sports.cards,
+ body.tk-bi-hub #topkey-sports.cards.compact-sports{
+  grid-template-columns:minmax(0,1fr)!important;gap:12px!important
+ }
+ body.tk-bi-hub #topkey-sports .sport,
+ body.tk-bi-hub #topkey-sports.cards .sport,
+ body.tk-bi-hub #topkey-sports.cards.compact-sports .sport{
+  min-height:0!important;height:auto!important;padding:16px!important;gap:8px!important
+ }
+ body.tk-bi-hub #topkey-sports .sport > .emoji{font-size:28px!important}
+ body.tk-bi-hub #topkey-sports .sport > h3{font-size:17px!important}
+ body.tk-bi-hub #topkey-sports .sport > p{font-size:13px!important;line-height:1.55!important}
+ body.tk-bi-hub #topkey-sports .sport > .badge{font-size:9px!important}
+ body.tk-bi-hub #topkey-sports .sport > .open{min-height:42px!important}
+ body.tk-bi-hub .tk-bi-hero{grid-template-columns:minmax(0,1fr)!important}
+ body.tk-bi-hub .tk-bi-hero-cta{display:flex!important;flex-wrap:wrap!important}
+}
+@media(max-width:360px){
+ body.tk-bi-hub main.wrap{padding-left:12px!important;padding-right:12px!important}
+ body.tk-bi-hub #topkey-sports .sport{padding:14px!important}
+ body.tk-bi-hub .tk210-nav a{font-size:11px!important}
+}
+@media(min-width:901px) and (max-width:1200px){
+ body.tk-bi-hub .top{width:220px!important}
+ body.tk-bi-hub main.wrap{margin-left:220px!important;padding-left:20px!important;padding-right:20px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.tk-bi-hub #topkey-sports .sport{transition:none!important}
+}
