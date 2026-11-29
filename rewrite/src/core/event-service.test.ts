@@ -1,0 +1,12 @@
+import {describe,it,expect,vi} from "vitest";
+import {EventService} from "./event-service";
+import type {Event} from "./domain";
+import type {EventRepository} from "./repository";
+const event:Event={id:"evt",title:"Cup",module:"football",startDate:"2026-12-01",endDate:"2026-12-02",status:"draft",participants:[],matches:[]};
+const repo:EventRepository={list:vi.fn(async()=>[event]),get:vi.fn(async()=>event),create:vi.fn(async()=>{}),update:vi.fn(async()=>{}),remove:vi.fn(async()=>{})};
+describe("event service permission boundary",()=>{
+ it("allows scoped admin create",async()=>{const s=new EventService(repo);await expect(s.create({uid:"u",role:"admin",scopes:["evt"]},{id:"evt",title:"Cup",module:"football",startDate:"2026-12-01",endDate:"2026-12-02",participants:[]})).resolves.toMatchObject({status:"draft"});});
+ it("blocks viewer writes before repository mutation",async()=>{const s=new EventService(repo);await expect(s.create({uid:"v",role:"viewer",scopes:["*"]},{id:"evt",title:"Cup",module:"football",startDate:"2026-12-01",endDate:"2026-12-02",participants:[]})).rejects.toThrow("quyền");expect(repo.create).not.toHaveBeenCalled();});
+ it("blocks umpire event administration",async()=>{const s=new EventService(repo);await expect(s.remove({uid:"r",role:"umpire",scopes:["evt"]},"evt")).rejects.toThrow();expect(repo.remove).not.toHaveBeenCalled();});
+ it("prevents changing an event identity",async()=>{const s=new EventService(repo);await expect(s.update({uid:"a",role:"admin",scopes:["evt"]},"evt",{id:"other"})).rejects.toThrow();});
+});
