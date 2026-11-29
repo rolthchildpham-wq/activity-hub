@@ -164,6 +164,6 @@ dialog{border-radius:19px}
 @media(max-width:650px){#event-dialog{width:calc(100% - 24px);max-width:none;padding:18px}#event-form .date-row{grid-template-columns:1fr}#event-form .dialog-actions button{min-height:44px}}
 
 /* WCAG touch target and responsive form acceptance */
-button,.nav-item,.filters input,.filters select,.date-filter input,form label input,form label select,.badminton-form input,.badminton-form textarea,.team-form input,.team-form textarea,.activity-form input,.activity-form select,.activity-form textarea{min-height:44px}
+button,input,select,textarea,.nav-item{min-height:44px}
 .close{width:44px;height:44px;min-width:44px}.quiet{min-height:44px;padding:10px 12px}.primary{min-height:44px;padding:12px 17px}.nav-item{min-height:44px}.module-card{min-height:190px}
 @media(max-width:650px){.module-grid{grid-template-columns:1fr}.nav-item{padding:10px 12px}.event-actions{gap:8px}.event-actions .quiet{min-width:76px}}
