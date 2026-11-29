@@ -124,16 +124,15 @@
     const titleGroup = element('div','');
     titleGroup.append(element('div','tk-ac-eyebrow','TOPKEY · ACTIVITY COMMAND'),element('h3','tk-ac-title','Điều phối hoạt động & lịch thể thao'),element('p','tk-ac-description','Dữ liệu lịch và giải đấu đã lưu · Chế độ xem theo quyền tài khoản'));
     heading.appendChild(titleGroup);
-    const viewTabs = element('div','tk-ac-view-tabs');
-    viewTabs.setAttribute('role','tablist');
-    viewTabs.setAttribute('aria-label','Khu vực điều hành');
-    const overviewTab = element('button','tk-ac-view-tab is-active','Tổng quan');
-    const listTab = element('button','tk-ac-view-tab','Danh sách hoạt động');
+    const sideNav = element('nav','tk-ac-sidebar');
+    sideNav.setAttribute('role','tablist');
+    sideNav.setAttribute('aria-label','Khu vực điều hành');
+    const overviewTab = element('button','tk-ac-view-tab is-active','▦  Tổng quan');
+    const listTab = element('button','tk-ac-view-tab','☷  Danh sách hoạt động');
     [overviewTab,listTab].forEach((button,index) => {
       button.type='button';button.setAttribute('role','tab');button.setAttribute('aria-selected',String(index===0));button.setAttribute('aria-controls',index===0?'tk-ac-overview':'tk-ac-list-view');
     });
-    viewTabs.append(overviewTab,listTab);
-    heading.appendChild(viewTabs);
+    sideNav.append(overviewTab,listTab);
 
     const sportNav = element('nav','tk-ac-sport-nav');
     sportNav.setAttribute('aria-label','Lọc theo bộ môn');
@@ -173,8 +172,12 @@
     const pagination = element('div','tk-ac-pagination');
     listView.append(listHead,filters,list,pagination);
 
+    const layout = element('div','tk-ac-layout');
+    const mainPanel = element('div','tk-ac-main');
+    mainPanel.append(overview,listView);
+    layout.append(sideNav,mainPanel);
     const footer = element('p','tk-ac-footnote','Chỉ đọc từ snapshot lịch đã lưu. Tạo/sửa dữ liệu vẫn thực hiện trong phân hệ giải tương ứng.');
-    shell.append(heading,sportNav,overview,listView,footer);
+    shell.append(heading,sportNav,layout,footer);
     host.appendChild(shell);
 
     let selectedSport='all',currentPage=0;
