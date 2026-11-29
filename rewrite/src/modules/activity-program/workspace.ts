@@ -23,7 +23,7 @@ export function renderActivityWorkspace(event:Event,canManage:boolean):string {
   <div class="section-head"><div><div class="eyebrow">ACTIVITY WORKSPACE</div><h2>${esc(program.title)}</h2><p class="workspace-subtitle">${program.participants.length} người/đội · ${label}</p></div><button class="quiet" id="activity-export">Xuất CSV ↓</button></div>
   <div class="activity-stats"><article><span>THAM GIA</span><b>${program.participants.length}</b></article><article><span>ĐÃ GHI NHẬN</span><b>${program.module==="running"?program.runnerResults.length:program.module==="shuttle"?program.attempts.length:program.judgedResults.length}</b></article><article><span>XẾP HẠNG</span><b>${standings.length}</b></article></div>
   <div class="activity-section"><h3>${program.module==="running"?"Thành tích chạy":program.module==="shuttle"?"Các lượt thi":"Chấm điểm"}</h3><div class="activity-entry-list">${results}</div></div>
-  <div class="activity-section"><h3>Bảng xếp hạng</h3><div class="table-wrap"><table><thead><tr><th>#</th><th>Người/đội</th><th>Kết quả</th><th>Điểm</th></tr></thead><tbody>${standings.map(r=>'<tr><td>'+r.rank+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.result)+'</td><td>'+ (Number.isFinite(r.score)?r.score:"—")+'</td></tr>').join("")}</tbody></table></div></div>
+  <div class="activity-section"><h3>Bảng xếp hạng</h3><div class="table-wrap"><table><thead><tr><th>#</th><th>Người/đội</th><th>Kết quả</th><th>Điểm</th></tr></thead><tbody>${standings.map(r=>'<tr><td>'+(r.rank||'—')+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.result)+'</td><td>'+ (Number.isFinite(r.score)?r.score:"—")+'</td></tr>').join("")}</tbody></table></div></div>
  </section>`;
 }
 
