@@ -1,0 +1,51 @@
+import {beforeEach,describe,expect,it,vi} from "vitest";
+import {FirebaseEventRepository} from "./firebase-event-repository";
+import type {Event} from "./domain";
+const db={tag:"db"};
+const refMock=vi.fn((_db:unknown,path:string)=>({path}));
+const getMock=vi.fn();
+const setMock=vi.fn(async()=>{});
+const updateMock=vi.fn(async()=>{});
+const removeMock=vi.fn(async()=>{});
+vi.mock("firebase/database",()=>({
+  ref:(...args:unknown[])=>refMock(...args as [unknown,string]),
+  get:(...args:unknown[])=>getMock(...args),
+  set:(...args:unknown[])=>setMock(...args),
+  update:(...args:unknown[])=>updateMock(...args),
+  remove:(...args:unknown[])=>removeMock(...args)
+}));
+const event:Event={id:"e1",title:"Cup",module:"badminton",startDate:"2026-12-01",endDate:"2026-12-02",status:"draft",participants:[],matches:[]};
+const mapper={collection:(scope:string)=>`staging/${scope}/events`,item:(scope:string,id:string)=>`staging/${scope}/events/${id}`};
+describe("FirebaseEventRepository safety and CRUD",()=>{
+ const repository=()=>new FirebaseEventRepository(db as never,mapper,"tenant-a");
+ beforeEach(()=>{vi.clearAllMocks();getMock.mockResolvedValue({val:()=>({e1:event}),exists:()=>true});});
+ it("lists only the constructor-bound scope",async()=>{
+  await expect(repository().list("tenant-a")).resolves.toEqual([event]);
+  expect(refMock).toHaveBeenCalledWith(db,"staging/tenant-a/events");
+  await expect(repository().list("tenant-b")).rejects.toThrow("SCOPE_MISMATCH");
+ });
+ it("reads a scoped event",async()=>{
+  await expect(repository().get("e1")).resolves.toEqual(event);
+  expect(refMock).toHaveBeenCalledWith(db,"staging/tenant-a/events/e1");
+ });
+ it("creates, updates and removes using the mapped item path",async()=>{
+  const repo=repository();await repo.create(event);await repo.update("e1",{title:"Updated"});await repo.remove("e1");
+  expect(setMock).toHaveBeenCalledWith({path:"staging/tenant-a/events/e1"},event);
+  expect(updateMock).toHaveBeenCalledWith({path:"staging/tenant-a/events/e1"},{title:"Updated"});
+  expect(removeMock).toHaveBeenCalledWith({path:"staging/tenant-a/events/e1"});
+ });
+ it("rejects path traversal and slash-bearing IDs before any write",async()=>{
+  const bad=new FirebaseEventRepository(db as never,{collection:()=>"staging/../root",item:()=> "bad"},"tenant-a");
+  await expect(bad.list("tenant-a")).rejects.toThrow("INVALID_FIREBASE_PATH");
+  await expect(repository().create({...event,id:"nested/id"})).rejects.toThrow("INVALID_EVENT_ID");
+  expect(setMock).not.toHaveBeenCalled();
+ });
+ it("rejects attempts to mutate an event ID",async()=>{
+  await expect(repository().update("e1",{id:"e2"})).rejects.toThrow("EVENT_ID_IMMUTABLE");
+  expect(updateMock).not.toHaveBeenCalled();
+ });
+ it("rejects empty scope and unsafe event IDs",async()=>{
+  expect(()=>new FirebaseEventRepository(db as never,mapper," ")).toThrow("Firebase scope");
+  await expect(repository().get("a/b")).rejects.toThrow("INVALID_EVENT_ID");
+ });
+});
