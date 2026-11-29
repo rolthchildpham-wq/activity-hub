@@ -344,15 +344,17 @@ jobs:
             clear.click();
             const firstSport=command.querySelector(".tk-ac-sport");
             const open=command.querySelector(".tk-ac-open");
-            const touch=firstSport.getBoundingClientRect().height>=44&&clear.getBoundingClientRect().height>=44&&(!open||open.getBoundingClientRect().height>=44);
+            const sidebar=command.querySelector(".tk-ac-sidebar");
+            const sidebarLabels=sidebar?.textContent.includes("Tổng quan")&&sidebar?.textContent.includes("Danh sách hoạt động");
+            const touch=firstSport.getBoundingClientRect().height>=44&&clear.getBoundingClientRect().height>=44&&(!open||open.getBoundingClientRect().height>=44)&&[...sidebar.querySelectorAll("button")].every(button=>button.getBoundingClientRect().height>=44);
             const result={mounted:true,listVisible:!list.hidden,totalRows:count.textContent,
-              pageRows:rows().length,pagination:secondPage&&firstPage,
+              sidebarLabels:!!sidebarLabels,pageRows:rows().length,pagination:secondPage&&firstPage,
               sportFilter:sportFilterPassed,statusFilter:statusFilterPassed,
               timeFilter:timeFilterPassed,sortFilter:sortFilterPassed,search:searchPassed,
               touchTargets44:touch,safeText:!command.querySelector("script,img[onerror]"),
               badmintonHref:command.querySelector(".tk-ac-open")?.getAttribute("href")||"",
               noDemoStorage:!Object.keys(localStorage).some(key=>key.startsWith("topkey_ops_"))};
-            if(!touch||!result.safeText||!result.noDemoStorage||!result.badmintonHref.includes("badminton.html?sport=badminton&tid=cup_2026"))
+            if(!touch||!result.sidebarLabels||!result.safeText||!result.noDemoStorage||!result.badmintonHref.includes("badminton.html?sport=badminton&tid=cup_2026"))
               throw new Error("Activity Command safety/touch/link contract failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/activity-command/desktop.json
@@ -364,13 +366,16 @@ jobs:
             mcp_tool evaluate_script '() => {
               const root=document.querySelector(".tk-ac-command");
               const nav=root?.querySelector(".tk-ac-sport-nav");
+              const sidebar=root?.querySelector(".tk-ac-sidebar");
               const list=root?.querySelector("#tk-ac-list-view");
               const result={width:innerWidth,documentWidth:document.documentElement.scrollWidth,
                 workspaceVisible:!!root&&root.getBoundingClientRect().width>0,
+                sidebarLabels:!!sidebar&&sidebar.textContent.includes("Danh sách hoạt động"),
+                sidebarWidth:sidebar?.clientWidth,sidebarScrollWidth:sidebar?.scrollWidth,
                 overflow:document.documentElement.scrollWidth>innerWidth+2,
                 sportNavWidth:nav?.clientWidth,sportNavScrollWidth:nav?.scrollWidth,
                 listVisible:!!list&&!list.hidden,rows:list?.querySelectorAll(".tk-ac-row").length||0};
-              if(!root||!result.workspaceVisible||result.overflow||!result.listVisible||result.rows<2)
+              if(!root||!result.workspaceVisible||!result.sidebarLabels||result.overflow||!result.listVisible||result.rows<2)
                 throw new Error("Activity Command responsive check failed: "+JSON.stringify(result));
               return JSON.stringify(result);
             }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools/activity-command/$label.json"
