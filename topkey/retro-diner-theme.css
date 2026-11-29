@@ -71,8 +71,6 @@ body.tk-bi-hub .top{position:fixed;left:0;right:0;top:auto;bottom:0;width:100%;h
 @media(prefers-reduced-motion:reduce){.tk-retro-topbar *{transition:none!important;animation:none!important}}
 .tk-rd-search-filtered{display:none!important}
 
-.tk-retro-topbar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:repeating-linear-gradient(90deg,#956448 0 12px,#f2dfc6 12px 24px)}
-.tk-retro-topbar{position:relative}
 .tk-rd-profile{display:flex;align-items:center;gap:7px;min-width:0}
 .tk-rd-avatar{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#ead6c2;color:#65402f;font-weight:900}
 .tk-rd-user-name{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tk-rd-ink);font-size:12px;font-weight:800}
@@ -235,4 +233,22 @@ body.tk-bi-hub #topkey-sports .sport > .open{display:inline-flex!important;visib
 }
 @media(prefers-reduced-motion:reduce){
  body.tk-bi-hub #topkey-sports .sport{transition:none!important}
+}
+
+
+/* H256 — remove decorative chrome and give tablet widths a deliberate layout. */
+.tk-retro-topbar:after{content:none!important}
+@media (min-width:681px) and (max-width:1024px){
+ body:not(.tk-bi-hub) #app-shell{grid-template-columns:220px minmax(0,1fr)}
+ body:not(.tk-bi-hub) .topbar{width:220px;padding-left:10px;padding-right:10px}
+ body:not(.tk-bi-hub) .shell{padding-left:18px;padding-right:18px}
+ body:not(.tk-bi-hub) .grid.g4,body:not(.tk-bi-hub) .grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.tk-bi-hub main.wrap{margin-left:252px;padding-left:20px;padding-right:20px}
+ body.tk-bi-hub #topkey-sports{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:680px){
+ .tk-retro-topbar{gap:8px}
+ .tk-retro-topbar .tk-rd-hamburger{width:38px;height:38px;flex-basis:38px}
+ .tk-retro-topbar .tk-rd-search{min-width:0}
+ body:not(.tk-bi-hub) .tk-rd-pagehead{margin:10px 0 12px;padding-bottom:10px}
 }
