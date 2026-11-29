@@ -738,9 +738,21 @@ jobs:
           mcp_tool navigate_page 1 --url "$base/sports/vnext/index.html?sport=badminton&testlab=1&tid=$tid"
           mcp_tool evaluate_script 'async () => {
             const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-            for(let i=0;i<120&&(!window.TopkeyProductionLoader||!window.Topkey?.idb);i++)await wait(100);
-            if(!window.TopkeyProductionLoader||!window.Topkey?.idb)
-              throw new Error("VNext core/production loader did not initialize");
+            window.__TOPKEY_ADMIN_READY=true;
+            window.dispatchEvent(new Event("topkey:admin-ready"));
+            for(let i=0;i<300&&(!window.TopkeyProductionLoader||!window.Topkey?.idb||!window.Topkey?.Auth);i++)await wait(100);
+            if(!window.TopkeyProductionLoader||!window.Topkey?.idb||!window.Topkey?.Auth)
+              throw new Error("VNext core/production loader did not initialize after isolated admin-ready: "+JSON.stringify({
+                adminReady:window.__TOPKEY_ADMIN_READY,bootError:window.__TOPKEY_BOOT_ERROR||null,
+                scripts:[...document.scripts].filter(script=>script.src.includes("production-loader")||script.src.includes("h97-vnext")).map(script=>script.src),
+                loginVisible:!document.querySelector("#login-screen")?.classList.contains("hidden")
+              }));
+            const T=window.Topkey;
+            T.Auth.can=()=>true;T.Auth.role=()=>"ADMIN";T.Auth.profile={role:"ADMIN",displayName:"Chrome QA fixture"};
+            if(T.Data){T.Data.db=null;T.Data.ready=false;T.Data.connected=false;}
+            window.__TOPKEY_QA_FIREBASE_DISABLED=!T.Data?.db;
+            window.__TOPKEY_QA_WRITE_ATTEMPTS=0;
+            for(const method of ["queueSet","queueMulti","audit"])if(typeof T.Data?.[method]==="function")T.Data[method]=async()=>{window.__TOPKEY_QA_WRITE_ATTEMPTS++;return null};
             await window.TopkeyProductionLoader.loadFeature("reports");
             await window.TopkeyProductionLoader.loadFeature("testlab");
             const db=await window.Topkey.idb.open();
