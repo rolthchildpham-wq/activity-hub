@@ -19,7 +19,7 @@ assert.equal(rows.length, 4, 'Only rows with valid ISO dates should be normalize
 assert.equal(rows.find(row => row.matchId === 'm1').status, 'live');
 assert.equal(rows.find(row => row.matchId === 'm2').status, 'upcoming');
 assert.equal(rows.find(row => row.matchId === 'm8').status, 'done');
-assert.equal(rows.find(row => row.matchId === undefined && row.title.includes('<script>')).status, 'upcoming');
+assert.equal(rows.find(row => row.matchId === '' && row.title.includes('<script>')).status, 'upcoming');
 assert.equal(model.filterRows(rows, {sport: 'badminton'}).length, 1, 'Sport filter must normalize Vietnamese sport labels');
 assert.equal(model.filterRows(rows, {status: 'live'}).length, 1);
 assert.equal(model.filterRows(rows, {query: 'đội a'}).length, 1, 'Search must be Vietnamese case-insensitive');
@@ -27,4 +27,21 @@ assert.equal(model.filterRows(rows, {status: 'all', sport: 'all'}).length, 4);
 assert.ok(!/localStorage|STORAGE_KEYS|SEED_ACTIVITIES/.test(fs.readFileSync(path.join(__dirname, '../activity-command-h260.js'), 'utf8')),
   'Activity Command must not create a second localStorage/demo source of truth');
 assert.ok(model.statusLabel('overdue').includes('Trễ'), 'Overdue status needs a readable text label');
+
+const appRoot = path.resolve(__dirname, '..');
+const index = fs.readFileSync(path.join(appRoot, 'index.html'), 'utf8');
+const dashboard = fs.readFileSync(path.join(appRoot, 'executive-dashboard.js'), 'utf8');
+const theme = fs.readFileSync(path.join(appRoot, 'retro-diner-theme.css'), 'utf8');
+const commandScript = index.indexOf('activity-command-h260.js');
+const dashboardScript = index.indexOf('executive-dashboard.js?v=h260-activity-command');
+assert.ok(commandScript >= 0 && dashboardScript > commandScript, 'Activity Command adapter must load before the dashboard renderer');
+assert.ok(dashboard.includes('TopkeyActivityCommand?.render(b,data)'), 'Trusted dashboard render must mount Activity Command');
+assert.ok(dashboard.includes("tid})"), 'Archived match activity links must retain their tournament ID');
+for (const token of ['.tk-ac-sport-nav','.tk-ac-row','.tk-ac-status-live','.tk-ac-status-overdue','@media(max-width:700px)','@media(max-width:390px)']) {
+  assert.ok(theme.includes(token), 'Missing responsive Activity Command style: '+token);
+}
+assert.ok(theme.includes('min-height:44px'), 'Activity Command controls must meet the 44px touch target baseline');
+assert.ok(model.openHref(rows.find(row => row.matchId === 'm1')).includes('badminton.html?sport=badminton&tid=cup_2026'),
+  'Badminton activity must retain the shared badminton launcher and tournament ID');
+
 console.log('PASS Activity Command model: real schedule normalization, filters, status mapping and no demo persistence.');
