@@ -956,7 +956,8 @@ jobs:
           mcp_tool take_screenshot 1 --filePath artifacts/chrome-devtools/rewrite-activity-programs/mobile.png
           mcp_tool list_console_messages 1 --output-format=json > artifacts/chrome-devtools/rewrite-activity-programs/console.json
           if grep -Eiq 'Uncaught|TypeError|ReferenceError' artifacts/chrome-devtools/rewrite-activity-programs/console.json; then exit 1; fi
-\n      - name: Production HTTP and asset checks (collect every endpoint)
+
+      - name: Production HTTP and asset checks (collect every endpoint)
         id: production
         if: always()
         continue-on-error: true
@@ -1419,7 +1420,8 @@ jobs:
               sports_ui) outcome="${{ steps.sports_ui.outcome }}" ;;
               testlab) outcome="${{ steps.testlab.outcome }}" ;;
               rewrite_badminton_ui) outcome="${{ steps.rewrite_badminton_ui.outcome }}" ;;
-              rewrite_team_sports) outcome="${{ steps.rewrite_team_sports.outcome }}" ;;\n              rewrite_activity_programs) outcome="${{ steps.rewrite_activity_programs.outcome }}" ;;
+              rewrite_team_sports) outcome="${{ steps.rewrite_team_sports.outcome }}" ;;
+              rewrite_activity_programs) outcome="${{ steps.rewrite_activity_programs.outcome }}" ;;
               production) outcome="${{ steps.production.outcome }}" ;;
               regression) outcome="${{ steps.regression.outcome }}" ;;
             esac
