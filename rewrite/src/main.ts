@@ -13,6 +13,7 @@ import type {TeamSportCompetition} from "./modules/team-sports/competition";
 import {bindActivityWorkspace,renderActivityWorkspace} from "./modules/activity-program/workspace";
 import type {ActivityProgram} from "./modules/activity-program/program";
 import {filterEvents,upcomingEvents,countEventStatuses} from "./core/event-dashboard";
+import {validateEventDraft} from "./core/event-form";
 
 type ModuleKey = Event["module"];
 type EventStatus = Event["status"];
@@ -35,6 +36,8 @@ let query="";
 let statusFilter:EventStatus|"all"="all";
 let dateFrom="";
 let dateTo="";
+let eventFormError="";
+let eventSaving=false;
 let selectedBadmintonEventId:string|null=null;
 let selectedTeamEventId:string|null=null;
 let selectedActivityEventId:string|null=null;
@@ -80,20 +83,26 @@ function render(){
    <footer>TOPKEY ACTIVITY HUB <span>${persistenceMode==="firebase"?"Firebase RTDB · "+esc(persistenceScope):"Không ghi dữ liệu production"}</span></footer>
   </main>
  </div>
- <dialog id="event-dialog"><form id="event-form"><div class="dialog-top"><div><div class="eyebrow">NEW ACTIVITY</div><h2>Tạo sự kiện</h2></div><button type="button" class="close" id="close-dialog" aria-label="Đóng">×</button></div><label>Tên sự kiện<input name="title" required maxlength="100" placeholder="Ví dụ: Giải cầu lông TOPKEY 2026"></label><label>Module<select name="module" required>${modules.map(m=>`<option value="${m.id}" ${selected===m.id?"selected":""}>${m.name}</option>`).join("")}</select></label><div class="date-row"><label>Ngày bắt đầu<input name="startDate" type="date" required value="${today()}"></label><label>Ngày kết thúc<input name="endDate" type="date" required value="${today()}"></label></div><div class="dialog-actions"><button type="button" class="quiet" id="cancel-dialog">Hủy</button><button class="primary" type="submit">Tạo bản nháp</button></div><p class="form-hint">${persistenceMode==="firebase"?"Sự kiện sẽ được lưu trong Firebase RTDB theo scope đã chọn.":"Sự kiện được tạo trong phiên demo."}</p></form></dialog>`;
+ <dialog id="event-dialog"><form id="event-form" aria-describedby="event-form-error"><div class="dialog-top"><div><div class="eyebrow">NEW ACTIVITY</div><h2>Tạo sự kiện</h2></div><button type="button" class="close" id="close-dialog" aria-label="Đóng">×</button></div><label>Tên sự kiện<input name="title" required maxlength="100" placeholder="Ví dụ: Giải cầu lông TOPKEY 2026"></label><label>Module<select name="module" required>${modules.map(m=>`<option value="${m.id}" ${selected===m.id?"selected":""}>${m.name}</option>`).join("")}</select></label><div class="date-row"><label>Ngày bắt đầu<input id="event-start-date" name="startDate" type="date" required value="${today()}"></label><label>Ngày kết thúc<input id="event-end-date" name="endDate" type="date" required min="${today()}" value="${today()}"></label></div><p class="form-error" id="event-form-error" role="alert" aria-live="assertive" tabindex="-1">${esc(eventFormError)}</p><div class="dialog-actions"><button type="button" class="quiet" id="cancel-dialog">Hủy</button><button class="primary" id="event-submit" type="submit" ${eventSaving?"disabled":""}>${eventSaving?"Đang lưu…":"Tạo bản nháp"}</button></div><p class="form-hint">${persistenceMode==="firebase"?"Sự kiện sẽ được lưu trong Firebase RTDB theo scope đã chọn.":"Sự kiện được tạo trong phiên demo."}</p></form></dialog>`;
  const dialog=document.querySelector<HTMLDialogElement>("#event-dialog");
- const open=()=>dialog?.showModal();
+ const open=()=>{eventFormError="";const form=document.querySelector<HTMLFormElement>("#event-form");form?.reset();const start=document.querySelector<HTMLInputElement>("#event-start-date");const end=document.querySelector<HTMLInputElement>("#event-end-date");if(start&&end){start.value=today();end.value=today();end.min=start.value;}const error=document.querySelector<HTMLElement>("#event-form-error");if(error)error.textContent="";dialog?.showModal();};
  document.querySelector("#new-event")?.addEventListener("click",open);
  document.querySelector("#empty-create")?.addEventListener("click",open);
  document.querySelector("#close-dialog")?.addEventListener("click",()=>dialog?.close());
- document.querySelector("#cancel-dialog")?.addEventListener("click",()=>dialog?.close());
+ document.querySelector("#cancel-dialog")?.addEventListener("click",()=>{eventFormError="";dialog?.close();});
+ document.querySelector<HTMLInputElement>("#event-start-date")?.addEventListener("change",e=>{const start=e.currentTarget as HTMLInputElement;const end=document.querySelector<HTMLInputElement>("#event-end-date");if(end){end.min=start.value;if(end.value&&end.value<start.value){end.setCustomValidity("Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.");}else end.setCustomValidity("");}});
+ document.querySelector<HTMLInputElement>("#event-end-date")?.addEventListener("change",e=>{const end=e.currentTarget as HTMLInputElement;end.setCustomValidity("");});
  document.querySelector<HTMLFormElement>("#event-form")?.addEventListener("submit",async e=>{
-  e.preventDefault();const f=new FormData(e.currentTarget as HTMLFormElement);
-  const title=String(f.get("title")||"").trim(),startDate=String(f.get("startDate")),endDate=String(f.get("endDate"));
-  if(!title||!startDate||!endDate||endDate<startDate){alert("Vui lòng nhập tên và khoảng ngày hợp lệ.");return;}
-  const event:HubEvent={id:crypto.randomUUID(),title,module:f.get("module") as ModuleKey,startDate,endDate,status:"draft",participants:[],matches:[]};
-  try{if(eventService&&authSession.actor&&persistenceScope){await eventService.create(authSession.actor,persistenceScope,event);await reloadEvents();}else{events.unshift(event);}}catch(error){persistenceError=error instanceof Error?error.message:"Không thể lưu sự kiện";}
-  query="";selected="all";dialog?.close();render();
+  e.preventDefault();if(eventSaving)return;const form=e.currentTarget as HTMLFormElement;const f=new FormData(form);
+  const title=String(f.get("title")||""),startDate=String(f.get("startDate")),endDate=String(f.get("endDate"));
+  const errors=validateEventDraft({title,startDate,endDate});const firstError=Object.keys(errors)[0] as keyof typeof errors|undefined;
+  if(firstError){eventFormError=errors[firstError]||"Vui lòng kiểm tra lại thông tin.";const errorNode=document.querySelector<HTMLElement>("#event-form-error");if(errorNode)errorNode.textContent=eventFormError;const target=form.elements.namedItem(firstError) as HTMLElement|null;target?.setAttribute("aria-invalid","true");target?.focus();return;}
+  form.querySelectorAll("[aria-invalid=true]").forEach(node=>node.removeAttribute("aria-invalid"));
+  const event:HubEvent={id:crypto.randomUUID(),title:title.trim(),module:f.get("module") as ModuleKey,startDate,endDate,status:"draft",participants:[],matches:[]};
+  eventSaving=true;const submit=form.querySelector<HTMLButtonElement>("#event-submit");if(submit){submit.disabled=true;submit.textContent="Đang lưu…";}
+  try{if(eventService&&authSession.actor&&persistenceScope){await eventService.create(authSession.actor,persistenceScope,event);await reloadEvents();}else{events.unshift(event);}}
+  catch(error){persistenceError=error instanceof Error?error.message:"Không thể lưu sự kiện";eventFormError="Không thể lưu sự kiện. "+persistenceError+". Dữ liệu bạn đã nhập vẫn được giữ lại.";eventSaving=false;const errorNode=document.querySelector<HTMLElement>("#event-form-error");if(errorNode)errorNode.textContent=eventFormError;const retry=form.querySelector<HTMLButtonElement>("#event-submit");if(retry){retry.disabled=false;retry.textContent="Thử lưu lại";}errorNode?.focus();return;}
+  eventSaving=false;eventFormError="";query="";selected="all";dialog?.close();render();
  });
  document.querySelector<HTMLSelectElement>("#scope-select")?.addEventListener("change",e=>{const scope=(e.target as HTMLSelectElement).value;if(scope)void activateScope(scope);});
  document.querySelector<HTMLInputElement>("#search")?.addEventListener("input",e=>{query=(e.target as HTMLInputElement).value;const pos=(e.target as HTMLInputElement).selectionStart;render();const input=document.querySelector<HTMLInputElement>("#search");input?.focus();input?.setSelectionRange(pos,pos);});
