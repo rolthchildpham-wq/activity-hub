@@ -633,7 +633,7 @@ jobs:
               reportStatus:report?.summary?.status||null,reportFailed:report?.summary?.failed??null,
               requiredChecks,failedChecks};
             if(db.version!==3||!pptTemplate||!pdfExport||!report||report.source!=="LOCAL"||
-              report.summary?.failed!==0||report.summary?.status!=="PASS"||requiredChecks.some(check=>!check?.pass))
+              report.summary?.failed!==0||report.summary?.status!=="PASS"||report.summary?.total!==23||report.summary?.passed!==23||requiredChecks.some(check=>!check?.pass))
               throw new Error("Badminton Test Lab export/IndexedDB regression failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/testlab/badminton-testlab-v3.json
@@ -866,7 +866,7 @@ jobs:
                    const result={databaseVersion:db.version,pptTemplate:ppt,pdfExport:pdf,reportSource:report?.source||null,
                      reportStatus:report?.summary?.status||null,reportFailed:report?.summary?.failed??null,requiredChecks:required,failedChecks};
                    if(db.version!==3||!ppt||!pdf||!report||report.source!=="LOCAL"||report.summary?.failed!==0||
-                     report.summary?.status!=="PASS"||required.some(check=>!check?.pass))
+                     report.summary?.status!=="PASS"||report.summary?.total!==23||report.summary?.passed!==23||required.some(check=>!check?.pass))
                      throw new Error("Production Test Lab regression failed: "+JSON.stringify(result));
                    return JSON.stringify(result);
                  }' --pageId 2 --output-format=json | tee artifacts/chrome-devtools/h255-production-testlab.json
