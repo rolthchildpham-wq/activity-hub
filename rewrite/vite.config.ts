@@ -2,6 +2,7 @@ import { defineConfig } from "vitest/config";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { IncomingMessage, ServerResponse } from "node:http";
 
 const templateRoot = fileURLToPath(new URL("../reference-assets/ppt/report-templates/", import.meta.url));
 const templateNames = ["badminton", "volleyball", "football", "running", "shuttle", "cooking", "handmade"]
@@ -10,8 +11,8 @@ const templateNames = ["badminton", "volleyball", "football", "running", "shuttl
 function reportTemplateAssets() {
   return {
     name: "topkey-report-template-assets",
-    configureServer(server) {
-      server.middlewares.use("/report-templates", (req, res, next) => {
+    configureServer(server: any) {
+      server.middlewares.use("/report-templates", (req: IncomingMessage, res: ServerResponse, next: (err?: Error) => void) => {
         const name = decodeURIComponent((req.url || "").split("?")[0]).split("/").filter(Boolean).join("/");
         if (!templateNames.includes(name)) { next(); return; }
         const file = join(templateRoot, name);
