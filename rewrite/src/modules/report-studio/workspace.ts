@@ -1,26 +1,31 @@
 import type {Event} from "../../core/domain";
+import {buildEventReport,type EventReport,type ReportTable} from "../../core/report-data";
 import {createReportDesign,toggleReportSection,validateReportDesign,type ReportDesign,type ReportSectionId} from "../../core/report-design";
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
 const drafts=new Map<string,ReportDesign>();
 const activePages=new Map<string,ReportSectionId>();
 const sectionCopy:Record<ReportSectionId,string>={cover:"Báo cáo tổng kết sự kiện",overview:"Tổng quan chương trình",photos:"Khoảnh khắc nổi bật",results:"Kết quả và thành tích",standings:"Bảng xếp hạng",schedule:"Lịch trình và lịch thi đấu",judging:"Đánh giá chuyên môn",comments:"Nhận xét và tổng kết",appendix:"Phụ lục dữ liệu"};
+function reportTableMarkup(t:ReportTable):string{return `<h2>${esc(t.title)}</h2><div class="report-data-table"><div>${t.columns.map(x=>`<b>${esc(x)}</b>`).join("")}</div>${t.rows.length?t.rows.map(row=>`<div>${row.map(cell=>`<span>${esc(String(cell??"—"))}</span>`).join("")}</div>`).join(""):`<p>Chưa có dữ liệu.</p>`}</div>`;}
 function pageMarkup(id:ReportSectionId,d:ReportDesign,event:Event):string{
- const counts=`<div class="report-kpis"><div><b>${event.participants.length}</b><small>Người tham gia</small></div><div><b>${event.matches.length}</b><small>Trận / lượt</small></div><div><b>${event.matches.filter(m=>m.status==="completed").length}</b><small>Đã hoàn tất</small></div></div>`;
+ let report:EventReport|undefined;try{report=buildEventReport(event);}catch(error){if(!(error instanceof Error)||error.message!=="REPORT_DATA_NOT_READY")throw error;}
+ const summary=report?.summary??{participantCount:event.participants.length,matchCount:event.matches.length,completedCount:event.matches.filter(m=>m.status==="completed").length};
+ const counts=`<div class="report-kpis"><div><b>${summary.participantCount}</b><small>Người tham gia / đội</small></div><div><b>${summary.matchCount}</b><small>Trận / lượt</small></div><div><b>${summary.completedCount}</b><small>Đã ghi nhận</small></div></div>`;
+ const unavailable=`<div class="report-photo-empty">Chưa có dữ liệu chuyên môn cho module này. Hoàn tất cấu hình và nhập kết quả trong workspace trước khi lập báo cáo.</div>`;
  let body="";
  switch(id){
  case "cover":body=`<div class="preview-cover-copy"><span>${esc(d.organization)}</span><h1>${esc(d.title)}</h1><h2>${esc(d.subtitle)}</h2><p>${esc(event.startDate)} — ${esc(event.endDate)}</p></div>${d.coverImage?`<img class="preview-hero" src="${esc(d.coverImage)}" alt="Ảnh bìa">`:"<div class='preview-hero-placeholder'>ẢNH SỰ KIỆN</div>"}${d.logoImage?`<img class="preview-logo" src="${esc(d.logoImage)}" alt="Logo">`:""}`;
  break;
- case "overview":body=`<h1>${sectionCopy[id]}</h1><p>${esc(event.title)} · ${esc(event.module.toUpperCase())}</p>${counts}<p>Thời gian tổ chức: ${esc(event.startDate)} đến ${esc(event.endDate)}. Trạng thái: ${esc(event.status)}.</p>`;
+ case "overview":body=`<h1>${sectionCopy[id]}</h1><p>${esc(report?.title??event.title)} · ${esc(event.module.toUpperCase())}</p>${counts}<p>Thời gian tổ chức: ${esc(event.startDate)} đến ${esc(event.endDate)}. Trạng thái: ${esc(event.status)}.</p>`;
  break;
  case "photos":body=`<h1>${sectionCopy[id]}</h1><div class="report-photo-empty">Chưa có ảnh sự kiện được đính kèm.<small>Thêm ảnh bìa ở bảng cấu hình hoặc tải ảnh để lưu vào bản thiết kế hiện tại.</small></div>`;
  break;
- case "results":body=`<h1>${sectionCopy[id]}</h1><p>Dữ liệu thực từ workspace sự kiện</p><div class="report-data-table"><div><b>Hạng mục</b><b>Số lượng</b></div><div><span>Người tham gia</span><strong>${event.participants.length}</strong></div><div><span>Trận / lượt</span><strong>${event.matches.length}</strong></div><div><span>Đã hoàn tất</span><strong>${event.matches.filter(m=>m.status==="completed").length}</strong></div><div><span>Đang diễn ra</span><strong>${event.matches.filter(m=>m.status==="in_progress").length}</strong></div></div>`;
+ case "results":body=`<h1>${sectionCopy[id]}</h1>${report?.tables.length?report.tables.map(reportTableMarkup).join(""):unavailable}`;
  break;
- case "standings":body=`<h1>${sectionCopy[id]}</h1><p>Danh sách người tham gia đã đăng ký</p><div class="report-data-table"><div><b>STT</b><b>Người tham gia</b></div>${event.participants.length?event.participants.slice(0,12).map((p,i)=>`<div><span>${i+1}</span><strong>${esc(p.name)}</strong></div>`).join(""):"<p>Chưa có dữ liệu người tham gia.</p>"}</div>`;
+ case "standings":{const standings=report?.tables.filter(t=>/bảng|xếp hạng/i.test(t.title))??[];body=`<h1>${sectionCopy[id]}</h1>${standings.length?standings.map(reportTableMarkup).join(""):unavailable}`;break;}
  break;
- case "schedule":body=`<h1>${sectionCopy[id]}</h1><div class="report-data-table"><div><b>Ngày</b><b>Lịch / trạng thái</b></div>${event.matches.length?event.matches.slice(0,12).map(m=>`<div><span>${esc(m.date)}</span><strong>${esc(m.status==="completed"?"Hoàn tất":m.status==="in_progress"?"Đang diễn ra":"Đã lên lịch")}</strong></div>`).join(""):"<p>Chưa có lịch thi đấu.</p>"}</div>`;
+ case "schedule":{const schedules=report?.tables.filter(t=>/lịch|kết quả trận/i.test(t.title))??[];body=`<h1>${sectionCopy[id]}</h1>${schedules.length?schedules.map(reportTableMarkup).join(""):unavailable}`;break;}
  break;
- case "judging":body=`<h1>${sectionCopy[id]}</h1><p>Trang đánh giá được bật cho module ${esc(event.module)}.</p><div class="report-photo-empty">Chưa có phiếu điểm giám khảo được ghi nhận trong dữ liệu sự kiện.</div>`;
+ case "judging":{const judging=report?.tables.filter(t=>/chấm|tiêu chí/i.test(t.title))??[];body=`<h1>${sectionCopy[id]}</h1>${judging.length?judging.map(reportTableMarkup).join(""):unavailable}`;break;}
  break;
  case "comments":body=`<h1>${sectionCopy[id]}</h1><p>${esc(event.title)}</p><div class="report-photo-empty">Chưa có nhận xét tổng kết được lưu.</div>`;
  break;
