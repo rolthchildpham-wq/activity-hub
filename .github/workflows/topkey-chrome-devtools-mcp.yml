@@ -1487,7 +1487,8 @@ jobs:
               testlab) outcome="${{ steps.testlab.outcome }}" ;;
               rewrite_badminton_ui) outcome="${{ steps.rewrite_badminton_ui.outcome }}" ;;
               rewrite_team_sports) outcome="${{ steps.rewrite_team_sports.outcome }}" ;;
-              rewrite_activity_programs) outcome="${{ steps.rewrite_activity_programs.outcome }}" ;;\n              rewrite_dashboard_form_ui) outcome="${{ steps.rewrite_dashboard_form_ui.outcome }}" ;;
+              rewrite_activity_programs) outcome="${{ steps.rewrite_activity_programs.outcome }}" ;;
+              rewrite_dashboard_form_ui) outcome="${{ steps.rewrite_dashboard_form_ui.outcome }}" ;;
               production) outcome="${{ steps.production.outcome }}" ;;
               regression) outcome="${{ steps.regression.outcome }}" ;;
             esac
