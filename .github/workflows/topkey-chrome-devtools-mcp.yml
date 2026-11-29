@@ -297,8 +297,8 @@ jobs:
             if(!list||list.hidden||rows().length<2)throw new Error("Activity list did not render fixture schedule rows");
             const sport=command.querySelector("[data-sport=\"badminton\"]");
             sport?.click();await wait(40);
-            if(rows().length!==1||!rows()[0].textContent.includes("Cầu lông"))
-              throw new Error("Sport filter did not isolate badminton activity rows");
+            const sportFilterPassed=rows().length===1&&rows()[0].textContent.includes("Cầu lông");
+            if(!sportFilterPassed)throw new Error("Sport filter did not isolate badminton activity rows");
             const status=command.querySelector(".tk-ac-status-filter");
             status.value="overdue";status.dispatchEvent(new Event("change",{bubbles:true}));
             if(rows().length!==1||!rows()[0].textContent.includes("Trễ hạn"))
@@ -308,7 +308,7 @@ jobs:
             const firstSport=command.querySelector(".tk-ac-sport");
             const touch=firstSport.getBoundingClientRect().height>=44&&command.querySelector(".tk-ac-clear").getBoundingClientRect().height>=44;
             const result={mounted:true,listVisible:!list.hidden,fixtureRows:rows().length,
-              sportFilter:rows().length===1?"passed":"failed",touchTargets44:touch,
+              sportFilter:sportFilterPassed?"passed":"failed",touchTargets44:touch,
               safeText:!command.querySelector("script,img[onerror]"),
               noDemoStorage:!Object.keys(localStorage).some(key=>key.startsWith("topkey_ops_"))};
             if(!touch||!result.safeText||!result.noDemoStorage)throw new Error("Activity Command safety/touch contract failed: "+JSON.stringify(result));
