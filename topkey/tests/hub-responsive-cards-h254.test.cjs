@@ -19,7 +19,7 @@ for(const [index,match] of entries.entries()){
  assert.match(body,/<span class="open">/,'Card '+index+' must retain its open action');
 }
 assert(html.includes('canva-ui-system.css?v=canva-ui-v7-20261129'),'Consolidated Canva CSS cache must be busted');
-assert(html.includes('retro-diner-theme.css?v=liberty-diner-v2-20261129'),'Consolidated Retro Diner stylesheet must have a fresh cache key');
+assert(html.includes('retro-diner-theme.css?v=liberty-diner-v3-activity-command-20261129'),'Consolidated Retro Diner stylesheet must have a fresh cache key');
 assert(!html.includes('hub-responsive-cards-h254.css'),'H254 must be consolidated; no third stylesheet request is allowed');
 assert(css.includes('H254 — mobile-first Hub launcher'),'Responsive launcher rules must live in the approved shell stylesheet');
 assert(css.includes('grid-template-columns:repeat(3,minmax(0,1fr))!important'),'Wide desktop must use three adaptive columns');
