@@ -88,7 +88,111 @@
 ;
 
 /* H97 module src/idb.js */
-(() => {'use strict';const T=window.Topkey;class IDBStore{constructor(){this.dbp=null}open(){if(this.dbp)return this.dbp;this.dbp=new Promise((res,rej)=>{let settled=false,timer=null;const fail=e=>{if(settled)return;settled=true;if(timer)clearTimeout(timer);this.dbp=null;rej(e instanceof Error?e:new Error(String(e||'IndexedDB unavailable')))};timer=setTimeout(()=>fail(new Error('IndexedDB open timeout')),3500);let r;try{r=indexedDB.open('topkey_'+T.SPORT.key+'_vnext',1)}catch(e){fail(e);return}r.onupgradeneeded=()=>{const db=r.result;['queue','receipts','cache'].forEach(s=>{if(!db.objectStoreNames.contains(s))db.createObjectStore(s,{keyPath:s==='cache'?'key':'id'})})};r.onsuccess=()=>{if(settled){try{r.result.close()}catch{};return}settled=true;if(timer)clearTimeout(timer);res(r.result)};r.onerror=()=>fail(r.error||new Error('IndexedDB open failed'));r.onblocked=()=>console.warn('IndexedDB blocked; boot continues after timeout')});return this.dbp}async put(store,v){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(v);tx.oncomplete=()=>res(v);tx.onerror=()=>rej(tx.error)})}async get(store,key){const db=await this.open();return new Promise((res,rej)=>{const r=db.transaction(store).objectStore(store).get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}async all(store){const db=await this.open();return new Promise((res,rej)=>{const r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}async del(store,key){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).delete(key);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}}T.idb=new IDBStore()})();
+(() => {
+  'use strict';
+  const T = window.Topkey;
+
+  // The standalone badminton engine already owns this database at version 3.
+  // VNext must open the same database at the same version so queued offline
+  // writes, receipts and cached records remain available after the shared-shell
+  // route is used. Never delete/recreate the database to recover from a
+  // VersionError: that would discard pending production writes.
+  const DB_VERSION = 3;
+  const STORE_DEFINITIONS = {
+    queue: {keyPath: 'id'},
+    receipts: {keyPath: 'id'},
+    cache: {keyPath: 'key'}
+  };
+
+  class IDBStore {
+    constructor() { this.dbp = null; }
+
+    open() {
+      if (this.dbp) return this.dbp;
+      this.dbp = new Promise((resolve, reject) => {
+        let settled = false;
+        let timer = null;
+        const fail = error => {
+          if (settled) return;
+          settled = true;
+          if (timer) clearTimeout(timer);
+          this.dbp = null;
+          reject(error instanceof Error ? error : new Error(String(error || 'IndexedDB unavailable')));
+        };
+
+        timer = setTimeout(() => fail(new Error('IndexedDB open timeout')), 3500);
+        let request;
+        try {
+          request = indexedDB.open('topkey_' + T.SPORT.key + '_vnext', DB_VERSION);
+        } catch (error) {
+          fail(error);
+          return;
+        }
+
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          Object.entries(STORE_DEFINITIONS).forEach(([name, options]) => {
+            if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, options);
+          });
+        };
+        request.onsuccess = () => {
+          if (settled) {
+            try { request.result.close(); } catch {}
+            return;
+          }
+          settled = true;
+          if (timer) clearTimeout(timer);
+          resolve(request.result);
+        };
+        request.onerror = () => fail(request.error || new Error('IndexedDB open failed'));
+        request.onblocked = () => console.warn('IndexedDB upgrade blocked; waiting for existing tabs to close');
+      });
+      return this.dbp;
+    }
+
+    async put(store, value) {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(value);
+        tx.oncomplete = () => resolve(value);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+      });
+    }
+
+    async get(store, key) {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const request = db.transaction(store).objectStore(store).get(key);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async all(store) {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const request = db.transaction(store).objectStore(store).getAll();
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async del(store, key) {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+      });
+    }
+  }
+
+  T.idb = new IDBStore();
+})();
 
 ;
 
@@ -128,15 +232,33 @@
       const isTestTid = value => String(value || '').startsWith('__testlab_');
       const storageKey = 'topkey_' + T.SPORT.key + '_tid';
       const backupKey = storageKey + '_prod';
-      let savedTid = localStorage.getItem(storageKey) || '';
-      let prodBackup = localStorage.getItem(backupKey) || '';
-      if (isTestTid(savedTid)) { localStorage.removeItem(storageKey); savedTid = ''; }
-      if (isTestTid(prodBackup)) { localStorage.removeItem(backupKey); prodBackup = ''; }
+      // The standalone badminton engine used these keys before it was routed
+      // into the shared VNext workspace. Prefer them for badminton so the
+      // production tournament ID is carried forward instead of silently
+      // falling back to main_2026.
+      const legacyTidKeys = T.SPORT.key === 'badminton'
+        ? ['topkey_vnext_tid', 'topkey_vnext_prod_tid']
+        : [];
+      const readFirst = keys => keys.map(key => localStorage.getItem(key) || '').find(Boolean) || '';
+      const savedTidKeys = T.SPORT.key === 'badminton'
+        ? [...legacyTidKeys, storageKey, backupKey]
+        : [storageKey];
+      let savedTid = readFirst(savedTidKeys);
+      let prodBackup = readFirst([...legacyTidKeys.slice(1), backupKey]);
+      if (isTestTid(savedTid)) {
+        [storageKey, ...legacyTidKeys.slice(0, 1)].forEach(key => localStorage.removeItem(key));
+        savedTid = '';
+      }
+      if (isTestTid(prodBackup)) {
+        [backupKey, ...legacyTidKeys.slice(1)].forEach(key => localStorage.removeItem(key));
+        prodBackup = '';
+      }
       this.tid = urlTid || savedTid || prodBackup || 'main_2026';
-      if (urlTid && !isTestTid(urlTid)) {
-        localStorage.setItem(storageKey, urlTid);
-        localStorage.setItem(backupKey, urlTid);
-      } else if (savedTid && !isTestTid(savedTid)) localStorage.setItem(backupKey, savedTid);
+      if (!isTestTid(this.tid)) {
+        // Keep both key families synchronized after resolving the canonical ID.
+        // This also repairs a missing primary key when only the legacy backup exists.
+        [storageKey, backupKey, ...legacyTidKeys].forEach(key => localStorage.setItem(key, this.tid));
+      }
       this.listeners = [];
       this.pending = 0;
       this._initPromise = null;
@@ -288,7 +410,9 @@
       return snapshot.ref.getDownloadURL();
     }
   }
-  const shell=T.Data,data=new DataService();if(shell?.__platformShell){data.app=shell.app;data.db=shell.db;data.auth=shell.auth;data.ready=!!(data.db&&data.auth);data.tid=shell.tid||data.tid;}T.Data = data;
+  const shell=T.Data,data=new DataService();
+  if(shell?.__platformShell){data.app=shell.app;data.db=shell.db;data.auth=shell.auth;data.ready=!!(data.db&&data.auth);data.tid=shell.tid||data.tid;}
+  T.Data = data;
 })();
 
 ;
@@ -432,6 +556,7 @@ window.TopkeyBootAdmin=boot;
 if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',()=>boot().catch(error=>console.error('TOPKEY VNext boot',error)),{once:true});else boot().catch(error=>console.error('TOPKEY VNext boot',error));
 })();
 
+;
 
 /* H97 module src/core/performance-runtime.js */
 (() => {
@@ -929,6 +1054,7 @@ install();
 ;
 
 /* H97 module src/upgrade14.js */
+
 (() => {
 'use strict';
 const T=window.Topkey,App=T?.App,U=T?.U;
@@ -1481,6 +1607,7 @@ window.TopkeyUpgrade27=Upgrade;
 ;
 
 /* H97 module src/upgrade30.js */
+
 (()=>{'use strict';
 const KEY='topkey_ui_language_v1';
 const SUPPORTED=['vi','zh','en'];
@@ -1863,9 +1990,8 @@ async function seed(force=false){
 }
 document.getElementById('tl122-reset').onclick=()=>seed(true).catch(e=>{console.error(e);const ds=applyLocalFixture(buildDataset(),'Cloud seed lỗi: '+(e?.message||e));runReport(null,ds).catch(()=>{})});
 document.getElementById('tl122-report').onclick=async()=>{try{if(localReport)return renderReport(localReport);if(localFixture)return runReport(null,localFixture);try{const cached=JSON.parse(localStorage.getItem(`topkey_testlab_report_${sport}_${tid}`)||'null');if(cached){localReport=cached;return renderReport(cached)}}catch{}const ref=firebase.database().ref(`${T.ROOT}/tournaments/${tid}`);try{const r=(await ref.child('testReports/latest').once('value')).val();if(r){localReport=r;renderReport(r)}else await runReport(ref)}catch(e){if(isDenied(e)){const ds=applyLocalFixture(buildDataset(),'Không đọc được báo cáo cloud');await runReport(null,ds)}else throw e}}catch(e){status('Báo cáo lỗi: '+(e?.message||e))}};
-const wait=()=>{if(!window.firebase?.apps?.length){setTimeout(wait,200);return}firebase.auth().onAuthStateChanged(()=>seed(qs.get('reset')==='1').catch(e=>{console.error(e);const ds=applyLocalFixture(buildDataset(),'Seed tự động lỗi');runReport(null,ds).catch(()=>{})}))};wait();
+const wait=()=>{if(!window.firebase?.apps?.length){setTimeout(wait,200);return}firebase.auth().onAuthStateChanged(async()=>{try{await window.TopkeyProductionLoader?.loadFeature?.('reports');await window.TopkeyProductionLoader?.loadFeature?.('testlab');await seed(qs.get('reset')==='1')}catch(e){console.error(e);const ds=applyLocalFixture(buildDataset(),'Seed / nạp báo cáo lỗi: '+(e?.message||e));runReport(null,ds).catch(()=>{})}})};wait();
 })();
-
 
 ;
 
@@ -2094,6 +2220,7 @@ hook();window.TopkeyLifecycle?.bind(()=>{stamp();ensureStandingsRenderer();rende
 window.TopkeyUpgrade122Hotfix58={VERSION,CACHE_TAG,ranking,groupBuckets,renderStandings,ensureStandingsRenderer,renderPublicStandings,canonicalMatches,isAdministrativeLoss,reorderMatches,matchForScheduleRow,reportHtml,csvText};
 })();
 
+;
 
 /* H97 module src/upgrade122-hotfix59.js */
 (() => {
@@ -2889,7 +3016,7 @@ window.TopkeyUpgrade122Hotfix85={BUILD,VERSION,HANDOFF,stamp,safeCheck,controlle
 /* H97 module src/upgrade122-hotfix86.js */
 (()=>{'use strict';
 const T=window.Topkey,App=T?.App,U=T?.U,S=T?.SPORT;if(!T||!App||!U||!S)return;
-const VERSION='2026.11.11-vnext-upgrade122-hotfix123-scale-security';
+const VERSION=window.TopkeyRelease?.version||'UNAVAILABLE_RELEASE_RUNTIME';
 const TERMINAL=new Set(['FINISHED','WALKOVER','RETIRED','DISQUALIFIED','CANCELLED']);
 const STATUS={SCHEDULED:'Chưa thi đấu',READY:'Sẵn sàng',LIVE:'Đang thi đấu',SUSPENDED:'Tạm dừng',FINISHED:'Đã kết thúc',WALKOVER:'Thắng WO',RETIRED:'Bỏ cuộc',DISQUALIFIED:'Bị loại',CANCELLED:'Đã hủy'};
 const STAGE={GROUP:'Vòng bảng',ROUND_ROBIN:'Vòng tròn',QUALIFY:'Vòng loại',QUALIFYING:'Vòng loại',QUARTERFINAL:'Tứ kết',SEMIFINAL:'Bán kết',FINAL:'Chung kết',KNOCKOUT:'Loại trực tiếp',HEAT:'Lượt',DISPLAY:'Trưng bày'};
