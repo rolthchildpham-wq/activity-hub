@@ -66,30 +66,6 @@ export function createTeamCompetition(input: {
   return { id: input.id, title: input.title.trim(), sport: input.sport, teams, matches, createdAt };
 }
 
-export function recordTeamMatchResult(
-  competition: TeamSportCompetition, matchId: string,
-  score: number | SetResult[]
-): TeamSportCompetition {
-  const match = competition.matches.find(item => item.id === matchId);
-  if (!match) throw new Error("Không tìm thấy trận đấu.");
-  if (match.status === "completed") throw new Error("Kết quả đã chốt, không thể ghi đè.");
-  let normalized: TeamMatch["score"];
-  if (competition.sport === "football") {
-    if (typeof score !== "number" && !Array.isArray(score)) throw new Error("Tỷ số bóng đá không hợp lệ.");
-    if (Array.isArray(score)) throw new Error("Bóng đá cần tỷ số bàn thắng của hai đội.");
-    const result = footballResult(score, arguments[3] as number);
-    normalized = { home: result.home, away: result.away };
-  } else {
-    if (!Array.isArray(score)) throw new Error("Bóng chuyền cần điểm từng set.");
-    const result = volleyballResult(score);
-    if (!result.completed) throw new Error("Trận bóng chuyền chưa đủ set để xác định đội thắng.");
-    normalized = { home: result.homeSets, away: result.awaySets, sets: score.map(set => ({...set})) };
-  }
-  return { ...competition, matches: competition.matches.map(item =>
-    item.id === matchId ? { ...item, status: "completed", score: normalized } : item
-  ) };
-}
-
 export function recordFootballResult(
   competition: TeamSportCompetition, matchId: string, homeGoals: number, awayGoals: number
 ): TeamSportCompetition {
