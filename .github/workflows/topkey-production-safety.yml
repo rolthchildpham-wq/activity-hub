@@ -52,5 +52,11 @@ jobs:
         run: |
           node --check topkey/topkey-shared-auth.js
           node --check topkey/sports/badminton/production-loader.js
+          python3 topkey/build_h97.py
+          git diff --exit-code -- topkey/sports/vnext/h97-vnext.bundle.js
+          node topkey/tests/h97-bundle-builder.test.cjs
           node topkey/tests/hub-bi-visual-regression.test.cjs
           node topkey/tests/hub-responsive-cards-h254.test.cjs
+          node topkey/tests/hub-sidebar-full-patch-h130.test.cjs
+          node topkey/tests/short-public-links-h136.test.cjs
+          node topkey/sports/vnext/tests/badminton-indexeddb-v3-compat.test.cjs
