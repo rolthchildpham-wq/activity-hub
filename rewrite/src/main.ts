@@ -17,13 +17,13 @@ type ModuleKey = Event["module"];
 type EventStatus = Event["status"];
 type HubEvent = Event;
 const modules:{id:ModuleKey;name:string;description:string;icon:string}[]=[
- {id:"badminton",name:"Cầu lông",description:"Thể thức, vòng đấu, lịch sân, nhập điểm và bảng xếp hạng.",icon:"羽"},
- {id:"volleyball",name:"Bóng chuyền",description:"Đội, lịch trận, điểm set, kết quả và thứ hạng.",icon:"VB"},
- {id:"football",name:"Bóng đá",description:"Danh sách đội, vòng đấu, tỷ số và bảng điểm.",icon:"FC"},
- {id:"running",name:"Chạy bộ",description:"Vận động viên, cự ly, thời gian và thành tích.",icon:"RUN"},
- {id:"shuttle",name:"Đá cầu / Shuttle",description:"Nội dung thi, người tham gia và kết quả.",icon:"SH"},
- {id:"cooking",name:"Nấu ăn",description:"Đội thi, tiêu chí chấm, điểm và tổng kết.",icon:"CK"},
- {id:"handmade",name:"Handmade",description:"Hạng mục, rubric đánh giá và kết quả.",icon:"HM"}
+ {id:"badminton",name:"Cầu lông",description:"Thể thức, vòng đấu, lịch sân, nhập điểm và bảng xếp hạng.",icon:"🏸"},
+ {id:"volleyball",name:"Bóng chuyền",description:"Đội, lịch trận, điểm set, kết quả và thứ hạng.",icon:"🏐"},
+ {id:"football",name:"Bóng đá",description:"Danh sách đội, vòng đấu, tỷ số và bảng điểm.",icon:"⚽"},
+ {id:"running",name:"Chạy bộ",description:"Vận động viên, cự ly, thời gian và thành tích.",icon:"👟"},
+ {id:"shuttle",name:"Đá cầu / Shuttle",description:"Nội dung thi, người tham gia và kết quả.",icon:"🪁"},
+ {id:"cooking",name:"Nấu ăn",description:"Đội thi, tiêu chí chấm, điểm và tổng kết.",icon:"👨‍🍳"},
+ {id:"handmade",name:"Handmade",description:"Hạng mục, rubric đánh giá và kết quả.",icon:"🎨"}
 ];
 const app=document.querySelector<HTMLDivElement>("#app");
 if(!app)throw new Error("Missing #app");
@@ -56,9 +56,9 @@ function render(){
  const persistenceMessage=persistenceLoading?"Đang tải sự kiện từ Firebase RTDB…":persistenceMode==="firebase"?"Đang dùng Firebase RTDB · scope "+persistenceScope:persistenceMode==="choose-scope"?"Tài khoản có nhiều scope. Hãy chọn scope để mở dữ liệu.":persistenceError||"Chế độ demo: dữ liệu chỉ lưu trong bộ nhớ phiên, chưa ghi Firebase.";
  app!.innerHTML=`
  <div class="app-shell">
-  <aside class="sidebar"><a class="wordmark" href="#" aria-label="TOPKEY Activity Hub">TOPKEY<span> / HUB</span></a><div class="side-label">WORKSPACE</div><button class="nav-item ${selected==="all"?"active":""}" data-filter="all">◫ <span>Tổng quan</span></button><div class="side-label">MODULE</div>${modules.map(m=>`<button class="nav-item ${selected===m.id?"active":""}" data-filter="${m.id}"><span class="nav-icon">${m.icon}</span><span>${m.name}</span></button>`).join("")}<div class="side-foot">INDEPENDENT REWRITE<br><span>vNext · Phase 9</span></div></aside>
+  <aside class="sidebar"><a class="wordmark" href="#" aria-label="TOPKEY Activity Hub">TOPKEY<span>Activity Hub</span></a><div class="side-label">WORKSPACE</div><button class="nav-item ${selected==="all"?"active":""}" data-filter="all">◫ <span>Tổng quan</span></button><div class="side-label">MODULE</div>${modules.map(m=>`<button class="nav-item ${selected===m.id?"active":""}" data-filter="${m.id}"><span class="nav-icon">${m.icon}</span><span>${m.name}</span></button>`).join("")}<div class="side-foot">SPORTS MANAGEMENT<br><span>Activity Hub · vNext</span></div></aside>
   <main class="main">
-   <header class="header"><div><div class="eyebrow">TOPKEY ACTIVITY OPERATING SYSTEM</div><h1>${selected==="all"?"Không gian hoạt động":modules.find(m=>m.id===selected)?.name}</h1><p>Quản lý sự kiện và hoạt động tập trung.</p></div><div class="header-mark">TK<span>●</span></div></header>
+   <header class="header"><div><div class="eyebrow">TOPKEY  /  TRUNG TÂM ĐIỀU HÀNH</div><h1>${selected==="all"?"Không gian hoạt động":modules.find(m=>m.id===selected)?.name}</h1><p>Theo dõi giải đấu, lịch hoạt động và kết quả của bạn.</p></div><div class="header-mark">TK<span>●</span></div></header>
    <section class="auth-panel" aria-label="Phiên đăng nhập"><div class="auth-copy"><div class="eyebrow">IDENTITY & SESSION</div><strong>Danh tính người dùng</strong><small>${authSession.error?esc(authSession.error):"Phiên xác thực được quản lý bởi Firebase Authentication."}</small></div><div class="auth-controls">${authMarkup}${scopeMarkup}${authActionError?'<span class="auth-error">'+esc(authActionError)+'</span>':""}</div></section>
    <section class="notice"><strong>${persistenceMode==="firebase"?"Firebase RTDB":"Workspace"}</strong><span>${esc(persistenceMessage)}. Quyền ghi sự kiện trong chế độ Firebase chỉ dành cho Admin; RTDB Security Rules vẫn là lớp bắt buộc.</span></section>
    <section class="metrics"><article><span>TỔNG SỰ KIỆN</span><b>${events.length}</b></article><article><span>ĐANG DIỄN RA</span><b>${events.filter(e=>e.status==="active").length}</b></article><article><span>BẢN NHÁP</span><b>${events.filter(e=>e.status==="draft").length}</b></article><article><span>MODULE</span><b>07</b></article></section>
@@ -70,7 +70,7 @@ function render(){
    ${selectedReportEventId&&events.find(e=>e.id===selectedReportEventId)?renderReportDesigner(events.find(e=>e.id===selectedReportEventId)!):""}
    <section class="section-head module-heading"><div><div class="eyebrow">SEVEN SPECIALIZED WORKSPACES</div><h2>Chọn module hoạt động</h2></div></section>
    <section class="module-grid">${modules.map((m,i)=>`<button class="module-card" data-open="${m.id}"><span class="module-index">0${i+1} / MODULE</span><span class="module-icon">${m.icon}</span><strong>${m.name}</strong><small>${m.description}</small><span class="module-link">Mở workspace ↗</span></button>`).join("")}</section>
-   <footer>TOPKEY ACTIVITY HUB · REWRITE vNEXT <span>${persistenceMode==="firebase"?"Firebase RTDB · "+esc(persistenceScope):"Không ghi dữ liệu production"}</span></footer>
+   <footer>TOPKEY ACTIVITY HUB <span>${persistenceMode==="firebase"?"Firebase RTDB · "+esc(persistenceScope):"Không ghi dữ liệu production"}</span></footer>
   </main>
  </div>
  <dialog id="event-dialog"><form id="event-form"><div class="dialog-top"><div><div class="eyebrow">NEW ACTIVITY</div><h2>Tạo sự kiện</h2></div><button type="button" class="close" id="close-dialog" aria-label="Đóng">×</button></div><label>Tên sự kiện<input name="title" required maxlength="100" placeholder="Ví dụ: Giải cầu lông TOPKEY 2026"></label><label>Module<select name="module" required>${modules.map(m=>`<option value="${m.id}" ${selected===m.id?"selected":""}>${m.name}</option>`).join("")}</select></label><div class="date-row"><label>Ngày bắt đầu<input name="startDate" type="date" required value="${today()}"></label><label>Ngày kết thúc<input name="endDate" type="date" required value="${today()}"></label></div><div class="dialog-actions"><button type="button" class="quiet" id="cancel-dialog">Hủy</button><button class="primary" type="submit">Tạo bản nháp</button></div><p class="form-hint">${persistenceMode==="firebase"?"Sự kiện sẽ được lưu trong Firebase RTDB theo scope đã chọn.":"Sự kiện được tạo trong phiên demo."}</p></form></dialog>`;
