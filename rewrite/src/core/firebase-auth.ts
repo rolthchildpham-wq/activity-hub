@@ -1,2 +1,32 @@
-import{onAuthStateChanged,signInWithEmailAndPassword,signOut,type Auth}from"firebase/auth";import type{AuthPort,AuthSession}from"./auth";import type{Actor,Role}from"./domain";
-export class FirebaseAuthPort implements AuthPort{private session:AuthSession={actor:null,loading:true};private listeners=new Set<(s:AuthSession)=>void>();constructor(private auth:Auth){onAuthStateChanged(auth,async user=>{if(!user){this.publish({actor:null,loading:false});return;}try{const token=await user.getIdTokenResult();const role=token.claims.role;const scopes=token.claims.scopes;const actor:Actor|null=(role==="admin"||role==="umpire"||role==="viewer")?{uid:user.uid,role:role as Role,scopes:Array.isArray(scopes)?scopes.filter((x):x is string=>typeof x==="string"):[]}:null;this.publish({actor,loading:false,error:actor?undefined:"Tài khoản chưa được cấp role hợp lệ"});}catch(e){this.publish({actor:null,loading:false,error:e instanceof Error?e.message:"Không xác thực được phiên"});}});}private publish(s:AuthSession){this.session=s;this.listeners.forEach(fn=>fn(s));}current(){return this.session;}subscribe(fn:(s:AuthSession)=>void){this.listeners.add(fn);fn(this.session);return()=>this.listeners.delete(fn);}async signIn(email:string,password:string){await signInWithEmailAndPassword(this.auth,email,password)}async signOut(){await signOut(this.auth)}}
+import{onAuthStateChanged,signInWithEmailAndPassword,signOut,type Auth}from"firebase/auth";
+import type{AuthPort,AuthSession}from"./auth";
+import{actorFromClaims}from"./auth";
+export class FirebaseAuthPort implements AuthPort{
+ private session:AuthSession={actor:null,loading:true};
+ private listeners=new Set<(session:AuthSession)=>void>();
+ private revision=0;
+ private unsubscribeAuth:()=>void;
+ constructor(private auth:Auth){
+  this.unsubscribeAuth=onAuthStateChanged(auth,user=>{
+   const revision=++this.revision;
+   if(!user){this.publish({actor:null,loading:false});return;}
+   void user.getIdTokenResult().then(token=>{
+    if(revision!==this.revision)return;
+    const actor=actorFromClaims(user.uid,token.claims);
+    this.publish({actor,loading:false,error:actor?undefined:"Tài khoản chưa được cấp role hợp lệ"});
+   }).catch(error=>{
+    if(revision!==this.revision)return;
+    this.publish({actor:null,loading:false,error:error instanceof Error?error.message:"Không xác thực được phiên"});
+   });
+  });
+ }
+ private publish(session:AuthSession){this.session=session;for(const listener of this.listeners)listener(session);}
+ current(){return this.session;}
+ subscribe(listener:(session:AuthSession)=>void){this.listeners.add(listener);listener(this.session);return()=>this.listeners.delete(listener);}
+ async signIn(email:string,password:string){
+  if(!email.trim()||!password)throw new Error("AUTH_CREDENTIALS_REQUIRED");
+  await signInWithEmailAndPassword(this.auth,email.trim(),password);
+ }
+ async signOut(){await signOut(this.auth);}
+ dispose(){this.revision++;this.unsubscribeAuth();this.listeners.clear();}
+}
