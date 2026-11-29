@@ -26,6 +26,7 @@ assert.equal(rows.find(row => row.matchId === '' && row.title.includes('<script>
 assert.equal(model.filterRows(rows, {sport: 'badminton'}).length, 1, 'Sport filter must normalize Vietnamese sport labels');
 assert.equal(model.filterRows(rows, {status: 'live'}).length, 1);
 assert.equal(model.filterRows(rows, {query: 'đội a'}).length, 1, 'Search must be Vietnamese case-insensitive');
+assert.equal(model.filterRows(rows, {dateFrom:'2026-12-01',dateTo:'2026-12-31'}).length, 1, 'Date window must filter activities by time');
 assert.equal(model.filterRows(rows, {status: 'all', sport: 'all'}).length, 4);
 assert.ok(!/localStorage|STORAGE_KEYS|SEED_ACTIVITIES/.test(fs.readFileSync(path.join(__dirname, '../activity-command-h260.js'), 'utf8')),
   'Activity Command must not create a second localStorage/demo source of truth');
