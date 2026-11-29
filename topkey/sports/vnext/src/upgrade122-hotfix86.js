@@ -1,6 +1,7 @@
+
 (()=>{'use strict';
 const T=window.Topkey,App=T?.App,U=T?.U,S=T?.SPORT;if(!T||!App||!U||!S)return;
-const VERSION=window.TopkeyRelease?.version||'UNAVAILABLE_RELEASE_RUNTIME';
+const VERSION='2026.11.11-vnext-upgrade122-hotfix123-scale-security';
 const TERMINAL=new Set(['FINISHED','WALKOVER','RETIRED','DISQUALIFIED','CANCELLED']);
 const STATUS={SCHEDULED:'Chưa thi đấu',READY:'Sẵn sàng',LIVE:'Đang thi đấu',SUSPENDED:'Tạm dừng',FINISHED:'Đã kết thúc',WALKOVER:'Thắng WO',RETIRED:'Bỏ cuộc',DISQUALIFIED:'Bị loại',CANCELLED:'Đã hủy'};
 const STAGE={GROUP:'Vòng bảng',ROUND_ROBIN:'Vòng tròn',QUALIFY:'Vòng loại',QUALIFYING:'Vòng loại',QUARTERFINAL:'Tứ kết',SEMIFINAL:'Bán kết',FINAL:'Chung kết',KNOCKOUT:'Loại trực tiếp',HEAT:'Lượt',DISPLAY:'Trưng bày'};
