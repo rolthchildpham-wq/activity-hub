@@ -8,18 +8,17 @@ const legacySource = fs.readFileSync(path.join(__dirname, '../../badminton/src/i
 const bundleSource = fs.readFileSync(path.join(__dirname, '../h97-vnext.bundle.js'), 'utf8');
 const hubHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const serviceWorker = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
-const moduleMarker = '/* H97 module src/idb.js */\\n';
+const moduleMarker = '/* H97 module src/idb.js */\n';
 const moduleStart = bundleSource.indexOf(moduleMarker);
 assert.notEqual(moduleStart, -1, 'production H97 bundle must include the IndexedDB source module');
-const nextModule = bundleSource.indexOf('\\n/* H97 module ', moduleStart + moduleMarker.length);
-const bundledIdb = bundleSource.slice(moduleStart + moduleMarker.length, nextModule < 0 ? undefined : nextModule).replace(/\\n;\\s*$/, '').trimEnd();
+const nextModule = bundleSource.indexOf('\n/* H97 module ', moduleStart + moduleMarker.length);
+const bundledIdb = bundleSource.slice(moduleStart + moduleMarker.length, nextModule < 0 ? undefined : nextModule).replace(/\n;\s*$/, '').trimEnd();
 assert.equal(bundledIdb, vnextSource.trimEnd(), 'production bundle IndexedDB module must exactly match src/idb.js');
 assert.match(bundleSource, /const DB_VERSION = 3;/);
-assert.doesNotMatch(bundleSource, /indexedDB\\.open\\('topkey_'\\s*\\+\\s*T\\.SPORT\\.key\\s*\\+\\s*'_vnext',\\s*1\\)/);
+assert.doesNotMatch(bundleSource, /indexedDB\.open\('topkey_'\s*\+\s*T\.SPORT\.key\s*\+\s*'_vnext',\s*1\)/);
 const bundleKey = 'h255-indexeddb-v3-20261129';
 assert.ok(hubHtml.includes('h97-vnext.bundle.js?v=' + bundleKey), 'HTML must request the version-3 production bundle');
 assert.ok(serviceWorker.includes('h97-vnext.bundle.js?v=' + bundleKey), 'service worker shell must cache the same version-3 bundle');
-
 
 let requestedName = '';
 let requestedVersion = 0;
