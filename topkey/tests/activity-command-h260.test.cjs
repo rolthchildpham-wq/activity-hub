@@ -26,6 +26,9 @@ assert.equal(model.filterRows(rows, {query: 'đội a'}).length, 1, 'Search must
 assert.equal(model.filterRows(rows, {status: 'all', sport: 'all'}).length, 4);
 assert.ok(!/localStorage|STORAGE_KEYS|SEED_ACTIVITIES/.test(fs.readFileSync(path.join(__dirname, '../activity-command-h260.js'), 'utf8')),
   'Activity Command must not create a second localStorage/demo source of truth');
+const component = fs.readFileSync(path.join(appRoot, 'activity-command-h260.js'), 'utf8');
+assert.match(component, /node\.textContent = text/, 'Activity labels must be rendered as text, not HTML');
+assert.doesNotMatch(component, /\.innerHTML\s*=/, 'Activity Command must not inject untrusted HTML');
 assert.ok(model.statusLabel('overdue').includes('Trễ'), 'Overdue status needs a readable text label');
 
 const appRoot = path.resolve(__dirname, '..');
