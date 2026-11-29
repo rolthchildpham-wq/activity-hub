@@ -1,0 +1,36 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const css=fs.readFileSync(path.join(root,'hub-responsive-cards-h254.css'),'utf8');
+const cards=html.match(/<section class="cards" id="topkey-sports">([\s\S]*?)<\/section>/);
+assert(cards,'Hub sport launcher must exist');
+const entries=[...cards[1].matchAll(/<a class="sport" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+assert.equal(entries.length,8,'All eight sport cards must remain available on every viewport');
+for(const [index,match] of entries.entries()){
+ const body=match[2];
+ assert.match(body,/<div class="emoji">/,'Card '+index+' must retain its sport icon');
+ assert.match(body,/<h3>/,'Card '+index+' must retain its title');
+ assert.match(body,/<p>/,'Card '+index+' must retain its description');
+ assert.match(body,/<span class="badge">/,'Card '+index+' must retain its status/version badge');
+ assert.match(body,/<span class="open">/,'Card '+index+' must retain its open action');
+}
+const themeIndex=html.indexOf('retro-diner-theme.css');
+const responsiveIndex=html.indexOf('hub-responsive-cards-h254.css');
+assert(themeIndex>=0&&responsiveIndex>themeIndex,'H254 must load after retro theme to win the cascade');
+assert(html.includes('canva-ui-system.css?v=canva-ui-v6-h254-20261128'),'Legacy CSS cache must be busted');
+assert(html.includes('hub-responsive-cards-h254.css?v=h254-mobile-first-20261128'),'H254 stylesheet must have a unique cache key');
+assert(css.includes('grid-template-columns:repeat(3,minmax(0,1fr))!important'),'Wide desktop must use three adaptive columns');
+assert(css.includes('@media(max-width:1200px)'),'Tablet/small desktop breakpoint must exist');
+assert(css.includes('grid-template-columns:repeat(2,minmax(0,1fr))!important'),'Tablet/small desktop must use two columns');
+assert(css.includes('@media(max-width:900px)')&&css.includes('main.wrap{width:auto!important;max-width:none!important;margin:0!important'),'Mobile/tablet shell must release the fixed desktop sidebar width');
+assert(css.includes('@media(max-width:650px)'),'Phone breakpoint must exist');
+assert(css.includes('grid-template-columns:minmax(0,1fr)!important'),'Phone must show one full-width card per row');
+assert(css.includes('.sport > p{display:block!important'),'Descriptions must never be hidden by compact mode');
+assert(css.includes('.sport > .badge{display:inline-flex!important'),'Badges must remain visible');
+assert(css.includes('.sport > .open{display:inline-flex!important'),'Open actions must remain visible');
+assert(css.includes('visibility:visible!important'),'Launcher and cards must explicitly remain visible');
+assert.doesNotMatch(css,/#topkey-sports[^{}]*\{[^}]*display\s*:\s*none/i,'H254 must not hide the Hub sport launcher or its cards');
+console.log('PASS H254: 8 complete sport cards, cache bust, cascade order, 3/2/1 responsive columns, no hidden content.');
