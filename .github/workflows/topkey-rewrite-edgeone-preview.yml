@@ -17,9 +17,9 @@ concurrency:
 
 jobs:
   build-preview:
-    name: Test and package independent rewrite
+    name: Run all checks, collect failures, then gate
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: rewrite
@@ -31,12 +31,23 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
+        id: install
+        continue-on-error: true
         run: npm install --no-package-lock
       - name: Run unit and regression tests
+        id: tests
+        if: always()
+        continue-on-error: true
         run: npm test
       - name: Build static site
+        id: build
+        if: always()
+        continue-on-error: true
         run: npm run build
       - name: Verify deployable output
+        id: output
+        if: always()
+        continue-on-error: true
         working-directory: .
         shell: bash
         run: |
@@ -48,25 +59,62 @@ jobs:
           done
           echo "Rewrite static output and all seven canonical PPTX templates verified."
       - name: Upload EdgeOne-ready preview artifact
+        id: artifact
+        if: always() && steps.output.outcome == 'success'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: topkey-rewrite-edgeone-preview-${{ github.sha }}
           path: rewrite/dist/
           if-no-files-found: error
           retention-days: 14
-      - name: Publish preview build summary
+      - name: Publish full failure inventory
         if: always()
         working-directory: .
         shell: bash
+        env:
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          OUTPUT_OUTCOME: ${{ steps.output.outcome }}
+          ARTIFACT_OUTCOME: ${{ steps.artifact.outcome }}
         run: |
           {
-            echo "## TOPKEY rewrite preview build"
+            echo "## TOPKEY rewrite check inventory"
+            echo "| Check | Result |"
+            echo "|---|---|"
+            echo "| Install | ${INSTALL_OUTCOME} |"
+            echo "| Unit/regression tests | ${TEST_OUTCOME} |"
+            echo "| Production build | ${BUILD_OUTCOME} |"
+            echo "| Static output validation | ${OUTPUT_OUTCOME} |"
+            echo "| Artifact upload | ${ARTIFACT_OUTCOME:-skipped} |"
             echo ""
-            echo "- Source commit: ${{ github.sha }}"
-            echo "- EdgeOne site root required: rewrite/"
-            echo "- Static output directory: dist/"
-            echo "- Production EdgeOne deploy hook: NOT called"
-            echo "- Existing topkey-activity-management.edgeone.dev production project: untouched"
-            echo ""
-            echo "This is a verified static artifact. A distinct EdgeOne Preview project must point to this repository with site root rewrite/ before a live EdgeOne URL can be issued."
+            echo "All independent steps are attempted before the aggregate gate. Production EdgeOne deploy hook is NOT called."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Aggregate gate (fail only after every check ran)
+        if: always()
+        env:
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          OUTPUT_OUTCOME: ${{ steps.output.outcome }}
+          ARTIFACT_OUTCOME: ${{ steps.artifact.outcome }}
+        run: |
+          failed=0
+          for check in INSTALL TEST BUILD OUTPUT; do
+            var="${check}_OUTCOME"
+            outcome="${!var}"
+            if [ "$outcome" != "success" ]; then
+              echo "::error::$check failed: $outcome"
+              failed=1
+            fi
+          done
+          if [ "$OUTPUT_OUTCOME" = "success" ] && [ "$ARTIFACT_OUTCOME" != "success" ]; then
+            echo "::error::ARTIFACT failed: ${ARTIFACT_OUTCOME:-unknown}"
+            failed=1
+          fi
+          if [ "$failed" -ne 0 ]; then
+            echo "Checks completed; see failure inventory above. Fix all reported issues as one batch, then rerun."
+            exit 1
+          fi
+          echo "All checks passed."
