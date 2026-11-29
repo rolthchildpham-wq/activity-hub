@@ -8,17 +8,19 @@ This tree is a fresh implementation, intentionally not importing legacy runtime,
 - npm test
 - npm run build
 
-## Initial slices
+## Implemented foundation
 - Domain model and role-policy boundary
 - Badminton schedule protection algorithm and tests
 - Responsive Hub shell for seven modules
-- Explicit repository persistence boundary (no live Firebase writes)
+- Event service and Firebase RTDB repository with tenant-bound paths
+- Phase 7 isolated staging Firebase Security Rules and Emulator authorization matrix
+- Phase 8 fail-closed staging event-persistence configuration gate
 
 ## Roadmap
-1. Core activity/event CRUD + authenticated Firebase adapter, emulator-first
+1. Core activity/event CRUD + authenticated Firebase adapter, emulator-first — foundation implemented; staging activation remains environment-gated
 2. Badminton complete event, scoring, scheduling, standings and report
 3. Volleyball / football match and score domains
 4. Running / shuttle / cooking / handmade evaluation flows
 5. Report templates, access matrix, browser QA and release pipeline
 
-No production deployment or database writes are enabled in this scaffold.
+Production Firebase roots, credentials, rules deployment and production data writes remain out of scope. Event persistence is disabled unless the dedicated staging environment, isolated root and matching staging project pin are explicitly configured.
