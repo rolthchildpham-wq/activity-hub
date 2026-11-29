@@ -8,7 +8,7 @@ export interface EventPathMapper {
   collection(scope:string):string;
   item(scope:string,id:string):string;
 }
-const invalidKey=(value:string)=>/[.#$\\[\\]\\u0000-\\u001f\\u007f]/.test(value);
+const invalidKey=(value:string)=>[...value].some(ch=>".#$[]".includes(ch)||ch.charCodeAt(0)<32||ch.charCodeAt(0)===127);
 const safePath=(value:string,label:string)=>{
   if(!value.trim()||value.startsWith("/")||value.endsWith("/")||value.split("/").some(p=>!p||p==="."||p===".."||invalidKey(p)))
     throw new Error("INVALID_FIREBASE_PATH:"+label);
