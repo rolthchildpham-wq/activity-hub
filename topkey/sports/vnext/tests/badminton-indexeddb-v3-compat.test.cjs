@@ -5,6 +5,28 @@ const vm = require('node:vm');
 
 const vnextSource = fs.readFileSync(path.join(__dirname, '../src/idb.js'), 'utf8');
 const legacySource = fs.readFileSync(path.join(__dirname, '../../badminton/src/idb.js'), 'utf8');
+const bundleSource = fs.readFileSync(path.join(__dirname, '../h97-vnext.bundle.js'), 'utf8');
+const hubHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const serviceWorker = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
+const moduleMatches = [...bundleSource.matchAll(/\/\* H97 module ([^*]+) \*\//g)];
+assert.ok(moduleMatches.length >= 30, 'production H97 bundle must include its complete module manifest');
+for (let index = 0; index < moduleMatches.length; index++) {
+  const entry = moduleMatches[index];
+  const modulePath = entry[1].trim();
+  const start = entry.index;
+  const end = index + 1 < moduleMatches.length ? moduleMatches[index + 1].index : bundleSource.length;
+  const bundledModule = bundleSource.slice(start, end)
+    .replace(/^\/\* H97 module [^*]+ \*\/\n/, '')
+    .replace(/\n;\n*$/, '')
+    .trimEnd();
+  const sourceModule = fs.readFileSync(path.join(__dirname, '..', modulePath), 'utf8').trimEnd();
+  assert.equal(bundledModule, sourceModule, 'H97 production bundle is stale for ' + modulePath);
+}
+assert.match(bundleSource, /const DB_VERSION = 3;/);
+assert.doesNotMatch(bundleSource, /indexedDB\.open\('topkey_'\s*\+\s*T\.SPORT\.key\s*\+\s*'_vnext',\s*1\)/);
+const bundleKey = 'h255-indexeddb-v3-20261129';
+assert.ok(hubHtml.includes('h97-vnext.bundle.js?v=' + bundleKey), 'HTML must request the rebuilt H97 bundle');
+assert.ok(serviceWorker.includes('h97-vnext.bundle.js?v=' + bundleKey), 'service worker must cache the same rebuilt H97 bundle');
 
 let requestedName = '';
 let requestedVersion = 0;

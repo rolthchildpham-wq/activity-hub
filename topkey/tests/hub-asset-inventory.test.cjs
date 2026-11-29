@@ -19,6 +19,6 @@ assert.deepEqual(styles,['canva-ui-system.css','retro-diner-theme.css'],'Hub mus
 assert.deepEqual(scripts,expectedScripts,'Hub script order/inventory changed; review runtime dependencies before changing');
 assert.equal(new Set(styles).size,styles.length,'duplicate Hub stylesheet import');
 assert.equal(new Set(scripts).size,scripts.length,'duplicate Hub script import');
-assert.ok(html.includes('retro-diner-shell.js?v=liberty-diner-v1-20261128'),'Retro Diner shell must use the release cache key');
+assert.ok(html.includes('retro-diner-shell.js?v=liberty-diner-v2-20261129'),'Retro Diner shell must use the release cache key');
 assert.ok(!/href=["'][^"']*(?:upgrade|hub-|contrast|visual|dashboard-reference).*\.css/i.test(html),'legacy Hub visual stylesheet must not be loaded');
 console.log(JSON.stringify({status:'PASS',stylesheetCount:styles.length,scriptCount:scripts.length,activeDesignSystem:styles.join(' + ')},null,2));
