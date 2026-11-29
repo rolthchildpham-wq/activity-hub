@@ -21,7 +21,7 @@ export function renderTeamSportWorkspace(event:Event,canManage:boolean):string{
  const matches=competition.matches.map(match=>{
   const home=competition.teams.find(t=>t.id===match.homeTeamId)?.name??match.homeTeamId;
   const away=competition.teams.find(t=>t.id===match.awayTeamId)?.name??match.awayTeamId;
-  const score=match.score?competition.sport==="volleyball"?match.score.sets?.map(s=>s.home+"-"+s.away).join(" / "):match.score.home+"-"+match.score.away:"";
+  const score=match.score?(competition.sport==="volleyball"?(match.score.sets?.map(s=>s.home+"-"+s.away).join(" / ")??""):match.score.home+"-"+match.score.away):"";
   return `<article class="team-match"><div class="team-match-head"><strong>${esc(home)} <span>vs</span> ${esc(away)}</strong><span class="pill ${match.status}">${match.status==="completed"?"Đã chốt":"Chờ thi đấu"}</span></div>
   <small>Vòng ${match.round} · ${match.scheduledAt?new Date(match.scheduledAt).toLocaleString("vi-VN")+" · "+esc(match.court??""):"Chưa xếp lịch"}</small>
   ${match.status==="completed"?'<p class="team-score">'+esc(score)+'</p>':canManage?competition.sport==="football"?`<form class="team-result" data-match="${esc(match.id)}"><label>Bàn đội A<input name="home" type="number" min="0" max="99" required></label><label>Bàn đội B<input name="away" type="number" min="0" max="99" required></label><button class="quiet">Lưu tỷ số</button></form>`:`<form class="team-result volleyball-result" data-match="${esc(match.id)}">${[1,2,3,4,5].map(i=>`<label>Set ${i} A<input name="h${i}" type="number" min="0" max="45" ${i<=3?"required":""}></label><label>Set ${i} B<input name="a${i}" type="number" min="0" max="45" ${i<=3?"required":""}></label>`).join("")}<button class="quiet">Lưu tỷ số set</button></form>`:""}
