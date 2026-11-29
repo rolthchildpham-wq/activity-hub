@@ -288,7 +288,7 @@ jobs:
           }
           mcp_tool evaluate_script 'async () => {
             const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-            document.querySelector('.tk210-nav a[href="#executive-dashboard"]')?.click();
+            document.querySelector(".tk210-nav a[href=\"#executive-dashboard\"]")?.click();
             await wait(120);
             const host=document.querySelector("#exec-body");
             if(!host||!window.TopkeyActivityCommand)throw new Error("Activity Command module or trusted dashboard host unavailable");
