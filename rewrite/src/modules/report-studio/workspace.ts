@@ -35,7 +35,7 @@ function pageMarkup(id:ReportSectionId,d:ReportDesign,event:Event):string{
  return `<article class="preview-slide preview-page" style="--report-accent:${esc(d.accent)};--report-orientation:${d.orientation}">${body}<footer>${esc(d.footer)} <span>${sectionCopy[id]}</span></footer></article>`;
 }
 
-function toLegacyReport(event:Event,report:EventReport,design:ReportDesign):Record<string,unknown>{
+export function toLegacyReport(event:Event,report:EventReport,design:ReportDesign):Record<string,unknown>{
  const rankings:Record<string,unknown[]>={};
  for(const t of report.tables.filter(x=>x.columns[0]==="Hạng")){
   rankings[t.title]=t.rows.map(r=>({rank:r[0],name:r[2],played:r[3],w:r[4],d:event.module==="badminton"?0:r[5]??0,l:event.module==="badminton"?r[5]:r[6]??0,points:event.module==="badminton"?r[6]:r[10]??r[4]??0,for:r[7],against:r[8],bestTime:event.module==="running"?r[3]:undefined,score:event.module==="cooking"||event.module==="handmade"?r[4]:undefined}));
@@ -47,7 +47,7 @@ function toLegacyReport(event:Event,report:EventReport,design:ReportDesign):Reco
  const firstRank=Object.values(rankings).flat().slice(0,4);
  return {title:design.subtitle||report.title,sport:event.module,sportName:event.module.toUpperCase(),location:design.organization,generatedAt:report.generatedAt,summary:{teams:event.teamCompetition?.teams.length??0,participants:report.summary.participantCount,matches:report.summary.matchCount,categories:Object.keys(rankings).length},matches,rankings,top4:Object.fromEntries(Object.entries(rankings).map(([k,v])=>[k,v.slice(0,4)])),prizeStructure:[],mode:event.module==="running"?"time":event.module==="cooking"||event.module==="handmade"?"judged":"points",finance:{income:0,expense:0,balance:0,rows:[]},_top4:firstRank};
 }
-function toLegacyPlan(d:ReportDesign):Record<string,unknown>{
+export function toLegacyPlan(d:ReportDesign):Record<string,unknown>{
  const enabled=(id:ReportSectionId)=>d.sections.find(s=>s.id===id)?.enabled===true;
  const plan:Record<string,unknown>={};
  const map:Record<string,ReportSectionId>={cover:"cover",summary:"overview",final:"photos",rankings:"standings",results:"results",thanks:"comments"};
