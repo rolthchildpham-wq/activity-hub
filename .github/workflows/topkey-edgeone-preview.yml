@@ -38,7 +38,7 @@ on:
       - 'topkey/sports/vnext/contrast-awards-h215.css'
       - 'topkey/tests/sport-workspaces-ux-h214.test.cjs'
       - 'topkey/l/index.html'
-      - 'topkey/sports/vnext/h97-vnext.bundle.js'
+      - 'topkey/sports/vnext/h97-vnext.bundle.js'\n      - 'topkey/sports/vnext/src/idb.js'\n      - 'topkey/sports/vnext/sw.js'\n      - 'topkey/sports/vnext/tests/badminton-indexeddb-v3-compat.test.cjs'
       - 'topkey/sports/vnext/contrast-surfaces-h232.css'
       - 'topkey/tests/sports-group-standings.test.cjs'
       - 'topkey/tests/executive-dashboard-live-calendar.test.cjs'
@@ -109,7 +109,7 @@ jobs:
           node topkey/tests/vlog-create-entry-save.test.cjs
           node --check topkey/hub-compact-h130.js
           node --check topkey/sports/badminton/sidebar-collapse-h130.js
-          node topkey/tests/hub-sidebar-full-patch-h130.test.cjs
+          node topkey/tests/hub-sidebar-full-patch-h130.test.cjs\n          node topkey/sports/vnext/tests/badminton-indexeddb-v3-compat.test.cjs
           node --check topkey/sports/vnext/sport-identities-h132.js
           node topkey/tests/sport-themes-h132.test.cjs
           node topkey/tests/sport-workspaces-ux-h214.test.cjs
