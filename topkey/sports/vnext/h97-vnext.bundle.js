@@ -556,6 +556,7 @@ window.TopkeyBootAdmin=boot;
 if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',()=>boot().catch(error=>console.error('TOPKEY VNext boot',error)),{once:true});else boot().catch(error=>console.error('TOPKEY VNext boot',error));
 })();
 
+;
 
 /* H97 module src/core/performance-runtime.js */
 (() => {
@@ -2172,6 +2173,7 @@ hook();window.TopkeyLifecycle?.bind(()=>{stamp();ensureStandingsRenderer();rende
 window.TopkeyUpgrade122Hotfix58={VERSION,CACHE_TAG,ranking,groupBuckets,renderStandings,ensureStandingsRenderer,renderPublicStandings,canonicalMatches,isAdministrativeLoss,reorderMatches,matchForScheduleRow,reportHtml,csvText};
 })();
 
+;
 
 /* H97 module src/upgrade122-hotfix59.js */
 (() => {
