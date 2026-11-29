@@ -1,0 +1,72 @@
+name: TOPKEY Rewrite EdgeOne Preview Build
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "rewrite/**"
+      - ".github/workflows/topkey-rewrite-edgeone-preview.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-rewrite-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-preview:
+    name: Test and package independent rewrite
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: rewrite
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: Run unit and regression tests
+        run: npm test
+      - name: Build static site
+        run: npm run build
+      - name: Verify deployable output
+        working-directory: .
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s rewrite/dist/index.html
+          test -d rewrite/dist/report-templates
+          for module in badminton volleyball football running shuttle cooking handmade; do
+            test -s "rewrite/dist/report-templates/${module}-topkey-report.pptx"
+          done
+          echo "Rewrite static output and all seven canonical PPTX templates verified."
+      - name: Upload EdgeOne-ready preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-rewrite-edgeone-preview-${{ github.sha }}
+          path: rewrite/dist/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish preview build summary
+        if: always()
+        working-directory: .
+        shell: bash
+        run: |
+          {
+            echo "## TOPKEY rewrite preview build"
+            echo ""
+            echo "- Source commit: ${{ github.sha }}"
+            echo "- EdgeOne site root required: rewrite/"
+            echo "- Static output directory: dist/"
+            echo "- Production EdgeOne deploy hook: NOT called"
+            echo "- Existing topkey-activity-management.edgeone.dev production project: untouched"
+            echo ""
+            echo "This is a verified static artifact. A distinct EdgeOne Preview project must point to this repository with site root rewrite/ before a live EdgeOne URL can be issued."
+          } >> "$GITHUB_STEP_SUMMARY"
