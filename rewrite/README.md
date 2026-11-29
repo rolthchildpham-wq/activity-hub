@@ -10,15 +10,15 @@ This tree is a fresh implementation, intentionally not importing legacy runtime,
 
 ## Implemented foundation
 - Domain model and role-policy boundary
-- Badminton schedule protection algorithm and tests
 - Responsive Hub shell for seven modules
 - Event service and Firebase RTDB repository with tenant-bound paths
 - Phase 7 isolated staging Firebase Security Rules and Emulator authorization matrix
 - Phase 8 fail-closed staging event-persistence configuration gate
+- Phase 9 badminton tournament engine: seeded draws, round-robin/group fixtures, knockout byes, result locking, court/rest-aware scheduling, group standings and CSV report
 
 ## Roadmap
 1. Core activity/event CRUD + authenticated Firebase adapter, emulator-first — foundation implemented; staging activation remains environment-gated
-2. Badminton complete event, scoring, scheduling, standings and report
+2. Badminton complete event, scoring, scheduling, standings and report — domain lifecycle engine implemented; full event editor/UI and browser QA remain
 3. Volleyball / football match and score domains
 4. Running / shuttle / cooking / handmade evaluation flows
 5. Report templates, access matrix, browser QA and release pipeline
