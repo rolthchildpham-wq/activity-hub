@@ -11,8 +11,7 @@ Source: uploaded FEATURE_CATALOG.md baseline 2026-11-29. Register only; no compl
 - MOD-SHU: jump rope/Shuttlecock; official display name requires source confirmation.
 - MOD-COO/MOD-HAN: activities/contests, teams/participants, judging, reports. Phase 11 workspace/domain implemented; CI, regression and Chrome DevTools MCP full UI gates PASS on PR #199.
 - MOD-RUN/MOD-SHU: Phase 11 domain/workspace implemented for bib-validated running times and DNF/DNS/DSQ, best valid shuttle attempts, standings and CSV export; CI, regression and Chrome DevTools MCP full UI gates PASS on PR #199.
-- IAM-001..005: role model has unit coverage for Admin/Umpire/Viewer and scope isolation; Firebase Auth route/session parity remains pending.
-- IAM-001..005: Admin, Umpire route, read-only Viewer, test data isolation, Firebase Auth/session.
+- IAM-001..005: Admin, Umpire route, read-only Viewer, test data isolation, Firebase Auth/session. Core policy unit tests cover Admin/Umpire/Viewer and scope isolation; Firebase Auth route/session parity remains pending.
 - Integrity: preserve Firebase roots/schema/IDs, no reset/seed/second business datastore; enforce rules server-side.
 - Reports: preserve reference-assets/ppt/report-templates/ originals.
 - QA: role × viewport, emulator security, browser MCP, regression evidence, release gate.
