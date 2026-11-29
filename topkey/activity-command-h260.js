@@ -24,7 +24,12 @@
     done:{label:'Hoàn tất',icon:'✓'},
     overdue:{label:'Trễ hạn',icon:'!'}
   };
-  const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value || ''));
+  const validDate = value => {
+    const match = String(value || '').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    if (!match) return false;
+    const date = new Date(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3])));
+    return date.getUTCFullYear()===Number(match[1]) && date.getUTCMonth()===Number(match[2])-1 && date.getUTCDate()===Number(match[3]);
+  };
   const normalizeText = value => String(value ?? '').trim().toLocaleLowerCase('vi-VN');
   const todayKey = value => {
     const date = value instanceof Date ? value : new Date(value);
@@ -44,7 +49,7 @@
     const today = typeof now === 'string' && validDate(now) ? now : todayKey(now || new Date());
     const rows = Array.isArray(source?.calendarEvents) ? source.calendarEvents : [];
     const seen = new Set();
-    return rows.filter(item => item && typeof item === 'object' && validDate(item.date))
+    return rows.filter(item => item && typeof item === 'object' && validDate(item.date) && !['CANCELLED','CANCELED','VOID'].includes(String(item.status||'').toUpperCase()))
       .map((item, index) => {
         const meta = sportMeta(item.sport);
         const identity = [meta?.key || normalizeText(item.sport),item.matchId || '',item.date,item.time || '',item.title || '',item.label || ''].join('|');
