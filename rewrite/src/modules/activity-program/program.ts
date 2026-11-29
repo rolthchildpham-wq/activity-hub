@@ -54,7 +54,8 @@ export function recordShuttleAttempt(program: ActivityProgram, attempt: Attempt)
   if (program.module !== "shuttle") throw new Error("Không phải nội dung đá cầu / shuttle.");
   if (!program.participants.some(p => p.id === attempt.participantId)) throw new Error("Người tham gia không tồn tại.");
   if (program.attempts.some(a => a.participantId === attempt.participantId && a.attempt === attempt.attempt)) throw new Error("Lượt thi đã tồn tại.");
-  const attempts = [...program.attempts, { ...attempt }];\n  summarizeAttempts(attempts);\n  return { ...program, attempts };
+  const attempts = [...program.attempts, { ...attempt }];
+  summarizeAttempts(attempts);\n  return { ...program, attempts };
 }
 
 export function recordJudging(program: ActivityProgram, participantId: string, marks: Mark[]): ActivityProgram {
@@ -68,7 +69,9 @@ export function recordJudging(program: ActivityProgram, participantId: string, m
 export function activityStandings(program: ActivityProgram): ActivityStanding[] {
   if (program.module === "running") {
     const ranked = rankRunners(program.runnerResults);
-    const finishers = ranked.map(r => ({ participantId: r.participantId, name: program.participants.find(p => p.id === r.participantId)?.name ?? r.participantId, rank: r.rank, result: r.elapsedMs + " ms", score: -r.elapsedMs }));\n    const nonFinishers = program.runnerResults.filter(r => r.status !== "finished").map(r => ({ participantId:r.participantId, name:program.participants.find(p=>p.id===r.participantId)?.name??r.participantId, rank:0, result:r.status.toUpperCase(), score:Number.NEGATIVE_INFINITY }));\n    return [...finishers, ...nonFinishers];
+    const finishers = ranked.map(r => ({ participantId: r.participantId, name: program.participants.find(p => p.id === r.participantId)?.name ?? r.participantId, rank: r.rank, result: r.elapsedMs + " ms", score: -r.elapsedMs }));
+    const nonFinishers = program.runnerResults.filter(r => r.status !== "finished").map(r => ({ participantId:r.participantId, name:program.participants.find(p=>p.id===r.participantId)?.name??r.participantId, rank:0, result:r.status.toUpperCase(), score:Number.NEGATIVE_INFINITY }));
+    return [...finishers, ...nonFinishers];
   }
   if (program.module === "shuttle") {
     const ranked = summarizeAttempts(program.attempts);
