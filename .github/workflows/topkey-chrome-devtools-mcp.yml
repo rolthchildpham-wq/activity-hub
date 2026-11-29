@@ -952,10 +952,21 @@ jobs:
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/rewrite-activity-programs/desktop-flow.json
           mcp_tool take_screenshot 1 --filePath artifacts/chrome-devtools/rewrite-activity-programs/desktop.png
           mcp_tool resize_page 1 390 844
-          mcp_tool evaluate_script '() => {const node=document.querySelector(".activity-workspace"),stats=document.querySelector(".activity-stats");const result={width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:document.documentElement.scrollWidth>innerWidth+2,workspace:!!node,statsColumns:stats?getComputedStyle(stats).gridTemplateColumns.split(" ").length:0};if(result.overflow||!result.workspace||result.statsColumns!==2)throw new Error("Activity mobile layout failed: "+JSON.stringify(result));return JSON.stringify(result);}' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/rewrite-activity-programs/mobile-flow.json
-          mcp_tool take_screenshot 1 --filePath artifacts/chrome-devtools/rewrite-activity-programs/mobile.png
-          mcp_tool list_console_messages 1 --output-format=json > artifacts/chrome-devtools/rewrite-activity-programs/console.json
-          if grep -Eiq 'Uncaught|TypeError|ReferenceError' artifacts/chrome-devtools/rewrite-activity-programs/console.json; then exit 1; fi
+          mobile_failed=0
+          if mcp_tool evaluate_script '() => {
+            const node=document.querySelector(".activity-workspace"),stats=document.querySelector(".activity-stats");
+            const offenders=[...document.querySelectorAll("body *")].map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {tag:el.tagName,id:el.id,cls:String(el.className||"").slice(0,100),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:el.scrollWidth,overflowX:s.overflowX,position:s.position};}).filter(x=>x.right>innerWidth+1||x.left< -1||x.scrollWidth>x.width+2).slice(0,30);
+            const result={width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyScrollWidth:document.body.scrollWidth,overflow:document.documentElement.scrollWidth>innerWidth+2,workspace:!!node,statsColumns:stats?getComputedStyle(stats).gridTemplateColumns.split(" ").length:0,offenders};
+            window.__ACTIVITY_MOBILE_AUDIT=result;return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/rewrite-activity-programs/mobile-flow.json; then
+            if grep -Eq '"overflow":true|"workspace":false|"statsColumns":[^2]' artifacts/chrome-devtools/rewrite-activity-programs/mobile-flow.json; then mobile_failed=1; fi
+          else
+            mobile_failed=1
+          fi
+          mcp_tool take_screenshot 1 --filePath artifacts/chrome-devtools/rewrite-activity-programs/mobile.png || mobile_failed=1
+          mcp_tool list_console_messages 1 --output-format=json > artifacts/chrome-devtools/rewrite-activity-programs/console.json || mobile_failed=1
+          if grep -Eiq 'Uncaught|TypeError|ReferenceError' artifacts/chrome-devtools/rewrite-activity-programs/console.json; then mobile_failed=1; fi
+          if [ "$mobile_failed" -ne 0 ]; then echo "FAIL Activity mobile audit; diagnostic offender list and screenshot retained."; exit 1; fi
 
       - name: Production HTTP and asset checks (collect every endpoint)
         id: production
