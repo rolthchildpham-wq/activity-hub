@@ -11,8 +11,11 @@
 | Badminton event workspace | Implemented; Chrome DevTools MCP desktop/mobile end-to-end gate PASS in Phase 9 |
 | Volleyball / football domain | Implemented — round-robin fixtures, sport-specific scoring, immutable results, schedule constraints and standings |
 | Volleyball / football event workspaces | Implemented; Phase 10 CI, regression and Chrome DevTools MCP desktop/mobile PASS |
-| Running / shuttle / cooking / handmade workspaces | Implemented in Phase 11; awaiting CI and Chrome DevTools MCP verification\n| Responsive Chrome DevTools checks | Phase 9 badminton PASS; Phase 10 team-sport PASS; Phase 11 pending |
-| Regression screenshots/evidence | Phase 9 and Phase 10 evidence uploaded; Phase 11 pending |
-| CI pass | Phase 10 PASS; verify Phase 11 PR head |
+| Running / shuttle / cooking / handmade workspaces | Implemented in Phase 11; CI, regression and Chrome DevTools MCP full UI gates PASS on PR #199 |
+| Phase 12 report template registry | Seven original PPTX assets mapped and existence-tested; PR #200 verification pending |
+| Phase 12 role/scope matrix | Admin/Umpire/Viewer positive and negative unit tests added; PR #200 verification pending |
+| Responsive Chrome DevTools checks | Phase 9 badminton PASS; Phase 10 team-sport PASS; Phase 11 individual/judged workspaces PASS |
+| Regression screenshots/evidence | Phase 9, Phase 10 and Phase 11 evidence uploaded |
+| CI pass | Phase 11 PR #199 head PASS before merge; post-merge main workflows running |
 | Staging deploy / rollback readiness | Blocked — requires dedicated staging project and credentials |
 | Production promotion | Blocked until all above verified and explicitly approved |
