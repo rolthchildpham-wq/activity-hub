@@ -14,6 +14,7 @@ const source = {
     {date: '2026-11-30', sport: '<img src=x onerror=alert(1)>', title: '<script>alert(1)</script>', label: 'unsafe', status: 'SCHEDULED'}
   ]
 };
+const appRoot = path.resolve(__dirname, '..');
 const rows = model.normalizeRows(source, today);
 assert.equal(rows.length, 4, 'Only rows with valid ISO dates should be normalized');
 assert.equal(rows.find(row => row.matchId === 'm1').status, 'live');
@@ -31,7 +32,6 @@ assert.match(component, /node\.textContent = text/, 'Activity labels must be ren
 assert.doesNotMatch(component, /\.innerHTML\s*=/, 'Activity Command must not inject untrusted HTML');
 assert.ok(model.statusLabel('overdue').includes('Trễ'), 'Overdue status needs a readable text label');
 
-const appRoot = path.resolve(__dirname, '..');
 const index = fs.readFileSync(path.join(appRoot, 'index.html'), 'utf8');
 const dashboard = fs.readFileSync(path.join(appRoot, 'executive-dashboard.js'), 'utf8');
 const theme = fs.readFileSync(path.join(appRoot, 'retro-diner-theme.css'), 'utf8');
