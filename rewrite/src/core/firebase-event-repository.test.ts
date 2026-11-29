@@ -51,7 +51,8 @@ describe("FirebaseEventRepository safety and CRUD",()=>{
   expect(updateMock).not.toHaveBeenCalled();
  });
  it("rejects empty scope and unsafe event IDs",async()=>{
-  expect(()=>new FirebaseEventRepository(db as never,mapper," ")).toThrow("Firebase scope");
+  expect(()=>new FirebaseEventRepository(db as never,mapper," ")).toThrow("INVALID_SCOPE");
+  expect(()=>new FirebaseEventRepository(db as never,mapper,"tenant/a")).toThrow("INVALID_SCOPE");
   await expect(repository().get("a/b")).rejects.toThrow("INVALID_EVENT_ID");
  });
 });

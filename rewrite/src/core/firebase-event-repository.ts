@@ -15,7 +15,7 @@ const safePath=(value:string,label:string)=>{
 export class FirebaseEventRepository implements EventRepository {
   private readonly scope:string;
   constructor(private readonly db:Database,private readonly paths:EventPathMapper,scope:string) {
-    if(!scope.trim()) throw new Error("Firebase scope is required");
+    if(!scope.trim()||scope.includes("/")) throw new Error("INVALID_SCOPE");
     this.scope=scope;
   }
   private collection(scope:string) {
