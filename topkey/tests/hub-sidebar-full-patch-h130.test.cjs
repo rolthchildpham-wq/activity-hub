@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const hub=fs.readFileSync('topkey/index.html','utf8');
-const hubCss=fs.readFileSync('topkey/canva-ui-system.css','utf8');
+assert.match(hub,/canva-ui-system\.css\?v=canva-ui-v\d+(?:-[a-z0-9]+)?-202611\d+/);
 const legacyBadminton=fs.readFileSync('topkey/sports/badminton/index.html','utf8');
 const sports=fs.readFileSync('topkey/sports/vnext/index.html','utf8');
 const sportsCss=fs.readFileSync('topkey/sports/vnext/canva-sports-ui.css','utf8');
