@@ -1,4 +1,28 @@
 import type {Actor} from "./domain";
-export type Permission="event.read"|"event.write"|"score.write"|"settings.write"|"report.export";
-const policy:Record<Actor["role"],Permission[]>={admin:["event.read","event.write","score.write","settings.write","report.export"],umpire:["event.read","score.write"],viewer:["event.read"]};
-export function authorize(actor:Actor,permission:Permission,scope?:string){return policy[actor.role].includes(permission)&&(!scope||actor.scopes.includes(scope)||actor.scopes.includes("*"));}
+
+/** Capability names are enforced by services, never inferred from hidden UI controls. */
+export type Permission =
+  | "event.read"
+  | "event.write"
+  | "participant.write"
+  | "schedule.write"
+  | "score.write"
+  | "report.read"
+  | "report.export"
+  | "settings.write";
+
+const policy: Record<Actor["role"], readonly Permission[]> = {
+  admin: ["event.read","event.write","participant.write","schedule.write","score.write","report.read","report.export","settings.write"],
+  umpire: ["event.read","score.write","report.read"],
+  viewer: ["event.read","report.read"]
+};
+
+export function authorize(actor: Actor, permission: Permission, scope?: string): boolean {
+  if (!policy[actor.role].includes(permission)) return false;
+  if (scope === undefined) return true;
+  return actor.scopes.includes("*") || actor.scopes.includes(scope);
+}
+
+export function permissionsFor(role: Actor["role"]): readonly Permission[] {
+  return policy[role];
+}
