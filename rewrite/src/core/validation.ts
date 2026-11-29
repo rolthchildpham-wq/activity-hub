@@ -6,6 +6,7 @@ import type {Event} from "./domain";
 const modules=["badminton","volleyball","football","running","shuttle","cooking","handmade"] as const;
 const statuses=["draft","active","completed"] as const;
 const asCollection=(value:unknown):unknown[]|null=>value===undefined||value===null?[]:Array.isArray(value)?value:typeof value==="object"?Object.values(value as Record<string,unknown>):null;
+const invalidFirebaseKey=(value:string)=>[...value].some(ch=>".#$[]".includes(ch)||ch.charCodeAt(0)<32||ch.charCodeAt(0)===127);
 const validIsoDate=(value:unknown):value is string=>{
  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
  const date=new Date(value+"T00:00:00.000Z");
@@ -15,7 +16,7 @@ const validIsoDate=(value:unknown):value is string=>{
 export function parseEvent(value:unknown):Event|null{
  if(!value||typeof value!=="object"||Array.isArray(value))return null;
  const record=value as Record<string,unknown>;
- if(typeof record.id!=="string"||!record.id.trim()||/[.#$\\[\\]\\/\\u0000-\\u001f\\u007f]/.test(record.id)||
+ if(typeof record.id!=="string"||!record.id.trim()||record.id.includes("/")||invalidFirebaseKey(record.id)||
     typeof record.title!=="string"||!record.title.trim()||
     typeof record.module!=="string"||!modules.includes(record.module as typeof modules[number])||
     typeof record.status!=="string"||!statuses.includes(record.status as typeof statuses[number])||
