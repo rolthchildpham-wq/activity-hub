@@ -10,6 +10,8 @@
 - Allocate matches to court/time slots while enforcing court uniqueness, daily match caps and configurable rest intervals for every team member (including doubles members).
 - Calculate group standings from match points, set differential and point differential.
 - Produce a structured report and UTF-8 BOM CSV export with escaped cells.
+- Integrate a responsive tournament workspace into badminton events: create draws, assign courts/times, enter and lock scores, view standings, advance knockout qualifiers, and export CSV.
+- Persist tournament state through the existing EventService update boundary; demo mode remains in-memory and Firebase mode remains staging-only.
 
 ## API
 The public module surface is exported from `src/modules/badminton/index.ts`:
