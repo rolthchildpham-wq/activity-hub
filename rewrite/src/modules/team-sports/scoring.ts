@@ -1,0 +1,4 @@
+import{boundedInt}from"../../core/validation";
+export interface SetResult{home:number;away:number}
+export function volleyballResult(sets:SetResult[],setsToWin=3,target=25):{homeSets:number;awaySets:number;winner:"home"|"away"|null;completed:boolean}{let h=0,a=0;for(const s of sets){if(h===setsToWin||a===setsToWin)throw new Error("Trận đã kết thúc");boundedInt(s.home,0,target+20,"Điểm chủ nhà");boundedInt(s.away,0,target+20,"Điểm đội khách");if(s.home===s.away||Math.max(s.home,s.away)<target||Math.abs(s.home-s.away)<2)throw new Error("Set chưa hợp lệ");if(s.home>s.away)h++;else a++;}return{homeSets:h,awaySets:a,winner:h===setsToWin?"home":a===setsToWin?"away":null,completed:h===setsToWin||a===setsToWin};}
+export function footballResult(home:number,away:number){boundedInt(home,0,99,"Bàn thắng chủ nhà");boundedInt(away,0,99,"Bàn thắng đội khách");return{home,away,winner:home===away?"draw":home>away?"home":"away"} as const;}
