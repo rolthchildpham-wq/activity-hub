@@ -1,4 +1,4 @@
-import { boundedInt, required } from "../../core/validation";
+import { required } from "../../core/validation";
 import { rankRunners, validateRunnerResult, type RunnerResult } from "../running/results";
 import { summarizeAttempts, type Attempt } from "../shuttle/results";
 import { rubricTotal, type Criterion, type Mark } from "../rubric/scoring";
@@ -36,7 +36,7 @@ export function createActivityProgram(input: {
     if (!criteria.length) throw new Error("Cần cấu hình tiêu chí chấm điểm.");
     rubricTotal(criteria, criteria.map(c => ({ criterionId: c.id, score: 0 })));
   }
-  return { eventId: input.eventId, module: input.module, title: input.title.trim(),
+  return { eventId: input.eventId, module: input.module as IndividualModule, title: input.title.trim(),
     participants: input.participants.map(p => ({ ...p, name: p.name.trim(), bib: p.bib?.trim() })),
     criteria: criteria.map(c => ({ ...c })), runnerResults: [], attempts: [], judgedResults: [] };
 }
@@ -54,7 +54,7 @@ export function recordShuttleAttempt(program: ActivityProgram, attempt: Attempt)
   if (program.module !== "shuttle") throw new Error("Không phải nội dung đá cầu / shuttle.");
   if (!program.participants.some(p => p.id === attempt.participantId)) throw new Error("Người tham gia không tồn tại.");
   if (program.attempts.some(a => a.participantId === attempt.participantId && a.attempt === attempt.attempt)) throw new Error("Lượt thi đã tồn tại.");
-  return { ...program, attempts: [...program.attempts, { ...attempt }] };
+  const attempts = [...program.attempts, { ...attempt }];\n  summarizeAttempts(attempts);\n  return { ...program, attempts };
 }
 
 export function recordJudging(program: ActivityProgram, participantId: string, marks: Mark[]): ActivityProgram {
@@ -68,7 +68,7 @@ export function recordJudging(program: ActivityProgram, participantId: string, m
 export function activityStandings(program: ActivityProgram): ActivityStanding[] {
   if (program.module === "running") {
     const ranked = rankRunners(program.runnerResults);
-    return ranked.map(r => ({ participantId: r.participantId, name: program.participants.find(p => p.id === r.participantId)?.name ?? r.participantId, rank: r.rank, result: r.status === "finished" ? r.elapsedMs + " ms" : r.status.toUpperCase(), score: r.status === "finished" ? -r.elapsedMs : Number.NEGATIVE_INFINITY }));
+    const finishers = ranked.map(r => ({ participantId: r.participantId, name: program.participants.find(p => p.id === r.participantId)?.name ?? r.participantId, rank: r.rank, result: r.elapsedMs + " ms", score: -r.elapsedMs }));\n    const nonFinishers = program.runnerResults.filter(r => r.status !== "finished").map(r => ({ participantId:r.participantId, name:program.participants.find(p=>p.id===r.participantId)?.name??r.participantId, rank:0, result:r.status.toUpperCase(), score:Number.NEGATIVE_INFINITY }));\n    return [...finishers, ...nonFinishers];
   }
   if (program.module === "shuttle") {
     const ranked = summarizeAttempts(program.attempts);
