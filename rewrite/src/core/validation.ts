@@ -2,3 +2,23 @@ export class ValidationError extends Error{constructor(message:string){super(mes
 export const required=(v:string,label:string)=>{const s=v.trim();if(!s)throw new ValidationError(label+" không được để trống");return s;};
 export const boundedInt=(v:number,min:number,max:number,label:string)=>{if(!Number.isInteger(v)||v<min||v>max)throw new ValidationError(label+" phải từ "+min+" đến "+max);return v;};
 export const isoDate=(v:string)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||Number.isNaN(Date.parse(v)))throw new ValidationError("Ngày không hợp lệ");return v;};
+import type {Event} from "./domain";
+const modules=["badminton","volleyball","football","running","shuttle","cooking","handmade"] as const;
+const statuses=["draft","active","completed"] as const;
+const validIsoDate=(value:unknown):value is string=>{
+ if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const date=new Date(value+"T00:00:00.000Z");
+ return !Number.isNaN(date.valueOf())&&date.toISOString().slice(0,10)===value;
+};
+/** Validate untrusted RTDB records before they enter the application domain. */
+export function parseEvent(value:unknown):Event|null{
+ if(!value||typeof value!=="object"||Array.isArray(value))return null;
+ const record=value as Record<string,unknown>;
+ if(typeof record.id!=="string"||!record.id.trim()||record.id.includes("/")||
+    typeof record.title!=="string"||!record.title.trim()||
+    typeof record.module!=="string"||!modules.includes(record.module as typeof modules[number])||
+    typeof record.status!=="string"||!statuses.includes(record.status as typeof statuses[number])||
+    !validIsoDate(record.startDate)||!validIsoDate(record.endDate)||record.endDate<record.startDate||
+    !Array.isArray(record.participants)||!Array.isArray(record.matches))return null;
+ return record as unknown as Event;
+}
