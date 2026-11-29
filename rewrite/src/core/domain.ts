@@ -1,0 +1,14 @@
+/** Rewrite vNext domain primitives. No imports from legacy TOPKEY code. */
+export type Role = "admin" | "umpire" | "viewer";
+export type SportModule = "badminton"|"volleyball"|"football"|"running"|"shuttle"|"cooking"|"handmade";
+export type MatchStatus = "scheduled"|"in_progress"|"completed";
+export interface Participant { id:string; name:string; seed?:number }
+export interface Match {
+ id:string; eventId:string; module:SportModule; date:string; court?:string;
+ participants:[Participant,Participant]; status:MatchStatus;
+ score?:unknown; completedAt?:string; group?: "A"|"B";
+}
+export interface Event { id:string; title:string; module:SportModule; startDate:string; endDate:string; status:"draft"|"active"|"completed"; participants:Participant[]; matches:Match[] }
+export interface Actor { uid:string; role:Role; scopes:string[] }
+export const canWrite=(actor:Actor)=>actor.role==="admin"||actor.role==="umpire";
+export const canAdminister=(actor:Actor)=>actor.role==="admin";
