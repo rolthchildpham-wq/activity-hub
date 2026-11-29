@@ -38,7 +38,7 @@ function pageMarkup(id:ReportSectionId,d:ReportDesign,event:Event):string{
 function toLegacyReport(event:Event,report:EventReport,design:ReportDesign):Record<string,unknown>{
  const rankings:Record<string,unknown[]>={};
  for(const t of report.tables.filter(x=>x.columns[0]==="Hạng")){
-  rankings[t.title]=t.rows.map(r=>({rank:r[0],name:r[2],played:r[3],w:r[4],d:r[5]??0,l:r[6]??0,points:r[10]??r[6]??0,for:r[7],against:r[8]}));
+  rankings[t.title]=t.rows.map(r=>({rank:r[0],name:r[2],played:r[3],w:r[4],d:event.module==="badminton"?0:r[5]??0,l:event.module==="badminton"?r[5]:r[6]??0,points:event.module==="badminton"?r[6]:r[10]??r[4]??0,for:r[7],against:r[8],bestTime:event.module==="running"?r[3]:undefined,score:event.module==="cooking"||event.module==="handmade"?r[4]:undefined}));
  }
  const matchTable=report.tables.find(t=>/kết quả trận|lịch và kết quả/i.test(t.title));
  const detail=report.tables.find(t=>/thành tích vận động viên|các lượt thi|kết quả chấm/i.test(t.title));
