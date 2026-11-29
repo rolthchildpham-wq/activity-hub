@@ -1,0 +1,2 @@
+/** Stable CSV export with BOM for Vietnamese Excel compatibility. */
+export function toCsv(rows:Record<string,string|number|null>[],columns:string[]){const esc=(v:unknown)=>{const s=String(v??"");return '"'+s.replace(/"/g,'""')+'"';};return "\uFEFF"+[columns.map(esc).join(","),...rows.map(r=>columns.map(c=>esc(r[c])).join(","))].join("\r\n");}
