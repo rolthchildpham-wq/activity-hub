@@ -133,8 +133,8 @@ export function teamStandings(competition: TeamSportCompetition): TeamStanding[]
     const home=rows.get(match.homeTeamId), away=rows.get(match.awayTeamId); if(!home||!away) continue;
     home.played++;away.played++;home.scored+=match.score.home;home.conceded+=match.score.away;
     away.scored+=match.score.away;away.conceded+=match.score.home;
-    if(match.score.home>match.score.away){home.won++;away.lost++;home.points+=3;}
-    else if(match.score.home<match.score.away){away.won++;home.lost++;away.points+=3;}
+    if(match.score.home>match.score.away){home.won++;away.lost++;if(competition.sport==="volleyball"){home.points+=match.score.home===3&&match.score.away===2?2:3;away.points+=match.score.away===2?1:0;}else home.points+=3;}
+    else if(match.score.home<match.score.away){away.won++;home.lost++;if(competition.sport==="volleyball"){away.points+=match.score.away===3&&match.score.home===2?2:3;home.points+=match.score.home===2?1:0;}else away.points+=3;}
     else {home.drawn++;away.drawn++;home.points++;away.points++;}
   }
   return [...rows.values()].map(row=>({...row,difference:row.scored-row.conceded}))
