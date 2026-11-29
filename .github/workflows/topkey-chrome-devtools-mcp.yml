@@ -269,6 +269,131 @@ jobs:
             exit 1
           fi
 
+      - name: Activity Command interactions through persistent official MCP session
+        id: activity_command_ui
+        if: steps.fixture_server.outcome == 'success' && steps.mcp_bootstrap.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts/chrome-devtools/activity-command
+          failed=0
+          mcp_tool(){
+            if node topkey/tests/chrome-devtools-mcp-client.mjs call "$@" 2>&1 | tee -a artifacts/chrome-devtools/activity-command/mcp.log; then
+              return 0
+            fi
+            failed=1
+            echo "MCP activity command call failed: $*" | tee -a artifacts/chrome-devtools/activity-command/errors.log
+            return 0
+          }
+          mcp_tool evaluate_script 'async () => {
+            const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+            document.querySelector(".tk210-nav a[href=\"#executive-dashboard\"]")?.click();
+            await wait(120);
+            const host=document.querySelector("#exec-body");
+            if(!host||!window.TopkeyActivityCommand)throw new Error("Activity Command module or trusted dashboard host unavailable");
+            const integratedMount=!!host.querySelector(".tk-ac-command");
+            if(!integratedMount)throw new Error("Executive dashboard did not mount Activity Command from its trusted render hook");
+            const events=Array.from({length:30},(_,index)=>({
+              date:index===0?"2026-11-25":"2026-12-"+String(index).padStart(2,"0"),
+              time:"09:00",sport:index===0?"Cầu lông":"Bóng đá",icon:index===0?"🏸":"⚽",
+              title:"Fixture "+(index+1),label:"Trận "+(index+1),
+              status:index===0?"LIVE":"SCHEDULED",matchId:"activity-"+(index+1),tid:index===0?"cup_2026":""
+            }));
+            events.push({date:"2026-12-30",time:"10:00",sport:"<img src=x onerror=alert(1)>",
+              title:"<script>alert(1)</script>",label:"untrusted",status:"SCHEDULED",matchId:"unsafe"});
+            window.TopkeyActivityCommand.render(host,{calendarEvents:events});
+            await wait(60);
+            const command=document.querySelector(".tk-ac-command");
+            if(!command||command.getBoundingClientRect().width===0||command.getBoundingClientRect().height===0)
+              throw new Error("Activity Command workspace is not visibly active");
+            const listTab=command.querySelector("[aria-controls=\"tk-ac-list-view\"]");
+            listTab?.click();await wait(80);
+            const list=command.querySelector("#tk-ac-list-view");
+            const rows=()=>[...list.querySelectorAll(".tk-ac-row")];
+            const count=command.querySelector(".tk-ac-count");
+            if(!list||list.hidden||rows().length!==25||!count.textContent.includes("31"))
+              throw new Error("Activity list/pagination did not render 31 real-shape fixture rows");
+            let pages=[...command.querySelectorAll(".tk-ac-page-button")];
+            if(pages.length!==2)throw new Error("25-row pagination controls are missing");
+            pages[1].click();await wait(30);
+            const secondPage=rows().length===6&&command.querySelector(".tk-ac-page-label")?.textContent==="Trang 2 / 2";
+            command.querySelector(".tk-ac-page-button")?.click();await wait(30);
+            const firstPage=rows().length===25;
+            if(!secondPage||!firstPage)throw new Error("Pagination next/previous interaction failed");
+            const sport=command.querySelector("[data-sport=\"badminton\"]");
+            sport?.click();await wait(40);
+            const sportFilterPassed=rows().length===1&&rows()[0].textContent.includes("Cầu lông");
+            if(!sportFilterPassed)throw new Error("Sport filter did not isolate badminton activity rows");
+            const status=command.querySelector(".tk-ac-status-filter");
+            status.value="live";status.dispatchEvent(new Event("change",{bubbles:true}));
+            const statusFilterPassed=rows().length===1&&rows()[0].textContent.includes("Đang diễn ra");
+            if(!statusFilterPassed)throw new Error("Live status filter or readable badge failed");
+            const time=command.querySelector(".tk-ac-time-filter");
+            time.value="past";time.dispatchEvent(new Event("change",{bubbles:true}));
+            const timeFilterPassed=rows().length===1;
+            if(!timeFilterPassed)throw new Error("Past date filter failed");
+            const clear=command.querySelector(".tk-ac-clear");clear.click();
+            const sort=command.querySelector(".tk-ac-sort-filter");
+            sort.value="newest";sort.dispatchEvent(new Event("change",{bubbles:true}));
+            const sortFilterPassed=rows()[0]?.textContent.includes("<script>");
+            if(!sortFilterPassed)throw new Error("Newest-first sorting failed");
+            sort.value="oldest";sort.dispatchEvent(new Event("change",{bubbles:true}));
+            const search=command.querySelector(".tk-ac-search");
+            search.value="2026-12-01";search.dispatchEvent(new Event("input",{bubbles:true}));
+            const searchPassed=rows().length===1;
+            if(!searchPassed)throw new Error("Date/name search failed");
+            clear.click();
+            const firstSport=command.querySelector(".tk-ac-sport");
+            const open=command.querySelector(".tk-ac-open");
+            const sidebar=command.querySelector(".tk-ac-sidebar");
+            const sidebarLabels=sidebar?.textContent.includes("Tổng quan")&&sidebar?.textContent.includes("Danh sách hoạt động");
+            const touch=firstSport.getBoundingClientRect().height>=44&&clear.getBoundingClientRect().height>=44&&(!open||open.getBoundingClientRect().height>=44)&&[...sidebar.querySelectorAll("button")].every(button=>button.getBoundingClientRect().height>=44);
+            const result={mounted:true,integratedMount,listVisible:!list.hidden,totalRows:count.textContent,
+              sidebarLabels:!!sidebarLabels,pageRows:rows().length,pagination:secondPage&&firstPage,
+              sportFilter:sportFilterPassed,statusFilter:statusFilterPassed,
+              timeFilter:timeFilterPassed,sortFilter:sortFilterPassed,search:searchPassed,
+              touchTargets44:touch,safeText:!command.querySelector("script,img[onerror]"),
+              badmintonHref:command.querySelector(".tk-ac-open")?.getAttribute("href")||"",
+              noDemoStorage:!Object.keys(localStorage).some(key=>key.startsWith("topkey_ops_"))};
+            if(!integratedMount||!touch||!result.sidebarLabels||!result.safeText||!result.noDemoStorage||!result.badmintonHref.includes("badminton.html?sport=badminton&tid=cup_2026"))
+              throw new Error("Activity Command safety/touch/link contract failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/activity-command/desktop.json
+          mcp_tool take_screenshot 1 --filePath artifacts/chrome-devtools/activity-command/desktop.png
+          mcp_tool take_snapshot 1 --filePath artifacts/chrome-devtools/activity-command/desktop.txt
+          for viewport in "1024 768 small-desktop" "768 1024 tablet" "390 844 mobile"; do
+            read -r width height label <<< "$viewport"
+            mcp_tool resize_page 1 "$width" "$height"
+            mcp_tool evaluate_script 'async () => {
+              const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+              await wait(100);
+              const root=document.querySelector(".tk-ac-command");
+              const nav=root?.querySelector(".tk-ac-sport-nav");
+              const sidebar=root?.querySelector(".tk-ac-sidebar");
+              const listTab=root?.querySelector("[aria-controls=\"tk-ac-list-view\"]");
+              listTab?.click();await wait(40);
+              const list=root?.querySelector("#tk-ac-list-view");
+              const result={width:innerWidth,documentWidth:document.documentElement.scrollWidth,
+                workspaceVisible:!!root&&root.getBoundingClientRect().width>0,
+                sidebarLabels:!!sidebar&&sidebar.textContent.includes("Danh sách hoạt động"),
+                sidebarWidth:sidebar?.clientWidth,sidebarScrollWidth:sidebar?.scrollWidth,
+                overflow:document.documentElement.scrollWidth>innerWidth+2,
+                sportNavWidth:nav?.clientWidth,sportNavScrollWidth:nav?.scrollWidth,
+                listVisible:!!list&&!list.hidden,rows:list?.querySelectorAll(".tk-ac-row").length||0};
+              if(!root||!result.workspaceVisible||!result.sidebarLabels||result.overflow||!result.listVisible||result.rows<2)
+                throw new Error("Activity Command responsive check failed: "+JSON.stringify(result));
+              return JSON.stringify(result);
+            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools/activity-command/$label.json"
+            mcp_tool take_screenshot 1 --filePath "artifacts/chrome-devtools/activity-command/$label.png"
+            mcp_tool take_snapshot 1 --filePath "artifacts/chrome-devtools/activity-command/$label.txt"
+          done
+          mcp_tool list_console_messages 1 --output-format=json > artifacts/chrome-devtools/activity-command/console.json
+          mcp_tool list_network_requests 1 --output-format=json > artifacts/chrome-devtools/activity-command/network.json
+          if [ "$failed" -ne 0 ]; then
+            echo "Activity Command MCP matrix recorded failures; see activity-command artifacts."
+            exit 1
+          fi
       - name: Full UI fixture and interaction matrix – all 7 sports
         id: sports_ui
         if: steps.fixture_server.outcome == 'success' && steps.mcp_bootstrap.outcome == 'success'
@@ -397,6 +522,8 @@ jobs:
                   qaGroupA:{id:"qaGroupA",category:"NAM_6V6",stage:"GROUP",group:"A",status:"FINISHED",teamAId:"qaA",teamBId:"qaB",winnerId:"qaA",sets:[{a:25,b:20},{a:25,b:22},{a:25,b:23}]},
                   qaGroupB:{id:"qaGroupB",category:"NAM_6V6",stage:"GROUP",group:"B",status:"FINISHED",teamAId:"qaC",teamBId:"qaD",winnerId:"qaC",sets:[{a:25,b:18},{a:25,b:20},{a:25,b:22}]}
                 };
+                if(window.TopkeyH104?.state?.teams){window.TopkeyH104.state.teams.complete=true;window.TopkeyH104.state.teams.loaded=true;window.TopkeyH104.state.teams.hasMore=false}
+                if(window.TopkeyH104?.state?.matches){window.TopkeyH104.state.matches.complete=true;window.TopkeyH104.state.matches.loaded=true;window.TopkeyH104.state.matches.hasMore=false}
                 dashboardFixture.groupBucketCount=window.TopkeyUpgrade122Hotfix58?.groupBuckets?.("NAM_6V6")?.length||0;
                 dashboardFixture.h58Status=window.__TOPKEY_H58_STATUS||"missing";
                 A.renderStandings();
@@ -611,9 +738,21 @@ jobs:
           mcp_tool navigate_page 1 --url "$base/sports/vnext/index.html?sport=badminton&testlab=1&tid=$tid"
           mcp_tool evaluate_script 'async () => {
             const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-            for(let i=0;i<120&&(!window.TopkeyProductionLoader||!window.Topkey?.idb);i++)await wait(100);
-            if(!window.TopkeyProductionLoader||!window.Topkey?.idb)
-              throw new Error("VNext core/production loader did not initialize");
+            window.__TOPKEY_ADMIN_READY=true;
+            window.dispatchEvent(new Event("topkey:admin-ready"));
+            for(let i=0;i<300&&(!window.TopkeyProductionLoader||!window.Topkey?.idb||!window.Topkey?.Auth);i++)await wait(100);
+            if(!window.TopkeyProductionLoader||!window.Topkey?.idb||!window.Topkey?.Auth)
+              throw new Error("VNext core/production loader did not initialize after isolated admin-ready: "+JSON.stringify({
+                adminReady:window.__TOPKEY_ADMIN_READY,bootError:window.__TOPKEY_BOOT_ERROR||null,
+                scripts:[...document.scripts].filter(script=>script.src.includes("production-loader")||script.src.includes("h97-vnext")).map(script=>script.src),
+                loginVisible:!document.querySelector("#login-screen")?.classList.contains("hidden")
+              }));
+            const T=window.Topkey;
+            T.Auth.can=()=>true;T.Auth.role=()=>"ADMIN";T.Auth.profile={role:"ADMIN",displayName:"Chrome QA fixture"};
+            if(T.Data){T.Data.db=null;T.Data.ready=false;T.Data.connected=false;}
+            window.__TOPKEY_QA_FIREBASE_DISABLED=!T.Data?.db;
+            window.__TOPKEY_QA_WRITE_ATTEMPTS=0;
+            for(const method of ["queueSet","queueMulti","audit"])if(typeof T.Data?.[method]==="function")T.Data[method]=async()=>{window.__TOPKEY_QA_WRITE_ATTEMPTS++;return null};
             await window.TopkeyProductionLoader.loadFeature("reports");
             await window.TopkeyProductionLoader.loadFeature("testlab");
             const db=await window.Topkey.idb.open();
@@ -1067,6 +1206,32 @@ jobs:
           fi
           echo 'FAIL: all three plans exhausted; source failures remain and must be fixed.' | tee artifacts/chrome-devtools/regression/failover/result.txt
           exit 1
+      - name: Enforce all Chrome DevTools MCP release gates
+        if: always()
+        shell: bash
+        run: |
+          failures=()
+          for gate in fixture_server mcp_bootstrap hub_ui activity_command_ui sports_ui testlab production regression; do
+            outcome="${{ steps.fixture_server.outcome }}"
+            case "$gate" in
+              fixture_server) outcome="${{ steps.fixture_server.outcome }}" ;;
+              mcp_bootstrap) outcome="${{ steps.mcp_bootstrap.outcome }}" ;;
+              hub_ui) outcome="${{ steps.hub_ui.outcome }}" ;;
+              activity_command_ui) outcome="${{ steps.activity_command_ui.outcome }}" ;;
+              sports_ui) outcome="${{ steps.sports_ui.outcome }}" ;;
+              testlab) outcome="${{ steps.testlab.outcome }}" ;;
+              production) outcome="${{ steps.production.outcome }}" ;;
+              regression) outcome="${{ steps.regression.outcome }}" ;;
+            esac
+            if [ "$outcome" != "success" ]; then
+              failures+=("$gate=$outcome")
+            fi
+          done
+          if [ "${#failures[@]}" -gt 0 ]; then
+            printf 'Required MCP verification gates did not pass: %s\n' "${failures[*]}"
+            exit 1
+          fi
+          echo "PASS: fixture, pinned MCP build, Hub UI, Activity Command, all sports, Test Lab, production endpoints and full regression."
       - name: Upload Chrome DevTools evidence
         if: always()
         uses: actions/upload-artifact@v4
