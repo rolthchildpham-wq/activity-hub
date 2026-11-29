@@ -9,9 +9,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "firebase": "11.0.2"
+    "firebase": "11.0.2",
+    "jszip": "3.10.1"
   },
   "devDependencies": {
+    "@xmldom/xmldom": "^0.8.10",
     "typescript": "5.7.2",
     "vite": "6.0.7",
     "vitest": "2.1.8"
