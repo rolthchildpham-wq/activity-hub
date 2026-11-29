@@ -1,5 +1,6 @@
 import {get,ref,set,update,remove,type Database} from "firebase/database";
 import type {Event} from "./domain";
+import {parseEvent} from "./validation";
 import type {EventRepository} from "./repository";
 
 /** Explicit mapping is mandatory: production roots are never guessed or defaulted. */
@@ -28,12 +29,15 @@ export class FirebaseEventRepository implements EventRepository {
   }
   async list(scope:string):Promise<Event[]> {
     const snap=await get(ref(this.db,this.collection(scope)));
-    const value=snap.val() as Record<string,Event>|null;
-    return value?Object.values(value):[];
+    const value=snap.val() as Record<string,unknown>|null;
+    if(!value||typeof value!=="object"||Array.isArray(value))return [];
+    return Object.entries(value).flatMap(([key,raw])=>{const event=parseEvent(raw);return event&&event.id===key?[event]:[];});
   }
   async get(id:string):Promise<Event|null> {
     const snap=await get(ref(this.db,this.item(id)));
-    return snap.exists()?snap.val() as Event:null;
+    if(!snap.exists())return null;
+    const event=parseEvent(snap.val());
+    return event&&event.id===id?event:null;
   }
   async create(event:Event):Promise<void> {
     if(!event.id.trim()) throw new Error("INVALID_EVENT_ID");
