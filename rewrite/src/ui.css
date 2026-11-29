@@ -169,7 +169,7 @@ button,input,select,textarea,.nav-item{min-height:44px}
 @media(max-width:650px){.module-grid{grid-template-columns:1fr}.nav-item{padding:10px 12px}.event-actions{gap:8px}.event-actions .quiet{min-width:76px}}
 
 /* Keep every nested activity form, flex item and table inside narrow viewports. */
-.activity-workspace{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.activity-workspace{width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow-x:clip}
 .activity-workspace *{box-sizing:border-box;min-width:0;max-width:100%}
 .activity-workspace .section-head{min-width:0;max-width:100%;flex-wrap:wrap}
 .activity-workspace .section-head>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
@@ -179,4 +179,4 @@ button,input,select,textarea,.nav-item{min-height:44px}
 .activity-workspace .activity-runner input,.activity-workspace .activity-runner select,.activity-workspace .activity-judge input,.activity-workspace .activity-fields input,.activity-workspace .activity-fields select{width:100%;max-width:100%}
 .activity-workspace .table-wrap{width:100%;max-width:100%;min-width:0;overflow-x:auto}
 .activity-workspace .table-wrap table{width:100%;min-width:0;max-width:100%;table-layout:fixed;white-space:normal}
-.activity-workspace .table-wrap th,.activity-workspace .table-wrap td,.activity-workspace .activity-entry{overflow-wrap:anywhere}
+.activity-workspace .table-wrap th,.activity-workspace .table-wrap td,.activity-workspace .activity-entry,.activity-workspace .activity-section,.activity-workspace .activity-form,.activity-workspace .activity-form label{overflow-wrap:anywhere}
