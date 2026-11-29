@@ -187,3 +187,6 @@ button,input,select,textarea,.nav-item{min-height:44px}
  .app-shell,.main{width:100%;min-width:0;max-width:100%;overflow-x:clip}
  .main>*{min-width:0;max-width:100%}
 }
+
+/* Mobile event cards: stack action controls instead of crushing event metadata */
+@media(max-width:700px){.event-card{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:start}.event-info{grid-column:2;min-width:0}.event-card>[data-ops-open],.event-card>[data-badminton-open],.event-card>[data-team-open],.event-card>[data-activity-open],.event-card>[data-report-open],.event-card>.event-actions{grid-column:1/-1;width:100%;min-width:0}.event-card .event-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.event-card button.quiet{min-height:44px;white-space:normal;overflow-wrap:anywhere}.event-card .event-info h3{overflow-wrap:anywhere}.ops-tabs{display:flex;overflow-x:auto;gap:8px;scrollbar-width:thin}.ops-tabs button{flex:0 0 auto;min-height:44px}.ops-workspace{overflow:hidden}.ops-panel{max-width:100%;overflow-x:auto}}
