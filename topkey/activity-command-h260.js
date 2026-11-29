@@ -100,10 +100,10 @@
   }
   function render(host, data, now) {
     if (!host || !host.ownerDocument) return null;
-    const doc = host.ownerDocument;
     const previous = host.querySelector('.tk-ac-command');
     if (previous) previous.remove();
     const overview = element('div','tk-ac-overview');
+    overview.id='tk-ac-overview';overview.setAttribute('role','tabpanel');
     [...host.children].forEach(child => {
       if (!child.classList.contains('tk-ac-command')) overview.appendChild(child);
     });
