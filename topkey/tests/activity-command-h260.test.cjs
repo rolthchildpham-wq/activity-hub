@@ -34,6 +34,8 @@ const component = fs.readFileSync(path.join(appRoot, 'activity-command-h260.js')
 assert.match(component, /node\.textContent = text/, 'Activity labels must be rendered as text, not HTML');
 assert.doesNotMatch(component, /\.innerHTML\s*=/, 'Activity Command must not inject untrusted HTML');
 assert.ok(model.statusLabel('overdue').includes('Trễ'), 'Overdue status needs a readable text label');
+assert.equal(model.SPORTS.length, 7, 'All seven shared sports must be filterable');
+assert.ok(component.includes('const pageSize=25'), 'Large activity lists must render in bounded pages');
 
 const index = fs.readFileSync(path.join(appRoot, 'index.html'), 'utf8');
 const dashboard = fs.readFileSync(path.join(appRoot, 'executive-dashboard.js'), 'utf8');
