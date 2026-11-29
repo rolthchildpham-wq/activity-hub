@@ -3,7 +3,7 @@ import {tournamentStandings} from "../modules/badminton/tournament";
 import {teamStandings} from "../modules/team-sports/competition";
 import {activityStandings} from "../modules/activity-program/program";
 
-export type ReportCell=string|number;
+export type ReportCell=string|number|null;
 export interface ReportTable {title:string;columns:string[];rows:ReportCell[][]}
 export interface EventReport {
  eventId:string;title:string;module:SportModule;dateRange:{start:string;end:string};
