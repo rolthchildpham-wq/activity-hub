@@ -193,6 +193,7 @@
 
   T.idb = new IDBStore();
 })();
+
 ;
 
 /* H97 module src/firebase.js */
@@ -413,6 +414,7 @@
   if(shell?.__platformShell){data.app=shell.app;data.db=shell.db;data.auth=shell.auth;data.ready=!!(data.db&&data.auth);data.tid=shell.tid||data.tid;}
   T.Data = data;
 })();
+
 ;
 
 /* H97 module src/auth.js */
@@ -1124,6 +1126,7 @@ const baseShowTab=App.showTab?.bind(App);if(baseShowTab)App.showTab=function(tab
 setTimeout(()=>{render();window.TopkeyUpgrade9?.renderRegistrationQR?.();},0);
 window.TopkeyUpgrade14={render,links,spectatorUrl,registrationUrl,hubUrl};
 })();
+
 ;
 
 /* H97 module src/upgrade16.js */
@@ -1815,6 +1818,7 @@ function isSpectatorEntry(){return String(location.hash||'').toLowerCase()==='#s
 function install(){if(window.TopkeyUpgrade30?.installed)return;const saved=normalizeLang((()=>{try{return localStorage.getItem(KEY)||'vi';}catch{return'vi';}})());current=saved;const launcher=document.createElement('button');launcher.type='button';launcher.id='tk28-language-launcher';launcher.className='tk28-language-launcher';launcher.setAttribute('data-tk28-no-translate','1');launcher.setAttribute('aria-label','Language');launcher.onclick=openModal;document.body.appendChild(launcher);applyLanguage(saved,false);observe();const nativeConfirm=window.confirm.bind(window),nativeAlert=window.alert.bind(window),nativePrompt=window.prompt.bind(window);window.confirm=(msg)=>nativeConfirm(translateString(String(msg??''),current));window.alert=(msg)=>nativeAlert(translateString(String(msg??''),current));window.prompt=(msg,def)=>nativePrompt(translateString(String(msg??''),current),def);const shouldPrompt=isHubEntry()||isSpectatorEntry();if(shouldPrompt)setTimeout(openModal,80);window.addEventListener('hashchange',()=>{if(isSpectatorEntry())setTimeout(openModal,30);});window.TopkeyUpgrade30={installed:true,get language(){return current;},setLanguage:applyLanguage,openLanguagePicker:openModal,translate:(s,l=current)=>translateString(String(s??''),normalizeLang(l)),auditResidual:(root=document.body)=>{const out=[];if(!root)return out;const genericEnglish=/\b(?:Security|Smart\s+Scheduler|Backup|Restore|Firewall|Finance|Audit|Production\s+Fixture|Test\s+Lab|Sandbox|Sports\s+Hub|Check-?in|Live\s+Viewer|System\s+Health|Reset\s+set|Preset|Role|Preview|Export|Email|Copy|Open|Settings|Accounts|Sign\s+in|Logout)\b/i;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(shouldSkip(n))continue;const t=String(n.nodeValue||'').trim();if(!t)continue;let bad=false;if(current==='en')bad=/[À-ỹĐđ]|[\u3400-\u9fff]/.test(t);else if(current==='zh')bad=/[À-ỹĐđ]/.test(t)||genericEnglish.test(t);else bad=/[\u3400-\u9fff]/.test(t)||genericEnglish.test(t);if(bad)out.push(t);}return [...new Set(out)];},mode:shouldPrompt?(isHubEntry()?'hub':'spectator'):'inherit'};window.TopkeyI18n=window.TopkeyUpgrade30;window.TopkeyUpgrade29=window.TopkeyUpgrade30;}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
+
 ;
 
 /* H97 module upgrade53.js */
@@ -1940,6 +1944,7 @@ document.getElementById('tl122-reset').onclick=()=>seed(true).catch(e=>{console.
 document.getElementById('tl122-report').onclick=async()=>{try{if(localReport)return renderReport(localReport);if(localFixture)return runReport(null,localFixture);try{const cached=JSON.parse(localStorage.getItem(`topkey_testlab_report_${sport}_${tid}`)||'null');if(cached){localReport=cached;return renderReport(cached)}}catch{}const ref=firebase.database().ref(`${T.ROOT}/tournaments/${tid}`);try{const r=(await ref.child('testReports/latest').once('value')).val();if(r){localReport=r;renderReport(r)}else await runReport(ref)}catch(e){if(isDenied(e)){const ds=applyLocalFixture(buildDataset(),'Không đọc được báo cáo cloud');await runReport(null,ds)}else throw e}}catch(e){status('Báo cáo lỗi: '+(e?.message||e))}};
 const wait=()=>{if(!window.firebase?.apps?.length){setTimeout(wait,200);return}firebase.auth().onAuthStateChanged(async()=>{try{await window.TopkeyProductionLoader?.loadFeature?.('reports');await window.TopkeyProductionLoader?.loadFeature?.('testlab');await seed(qs.get('reset')==='1')}catch(e){console.error(e);const ds=applyLocalFixture(buildDataset(),'Seed / nạp báo cáo lỗi: '+(e?.message||e));runReport(null,ds).catch(()=>{})}})};wait();
 })();
+
 ;
 
 /* H97 module src/upgrade121.js */
@@ -3033,6 +3038,7 @@ function patchSeedVenue(){if(App.__tk86SeedVenue)return;App.__tk86SeedVenue=true
 patchRender();patchSeedVenue();ensureModal();ensureTeamEditModal();patchTeamUX();patchRegistrationUX();patchFinanceUX();document.getElementById('tk86-save').onclick=()=>saveQuick().catch(e=>U.toast(e?.message||String(e),'err'));
 window.TopkeyUpgrade122Hotfix86={VERSION,openQuick,scheduleMatchForRow,statusLabel:v=>label(STATUS,v),stageLabel:v=>label(STAGE,v)};
 })();
+
 ;
 
 /* H97 module src/upgrade122-hotfix88-judging.js */
