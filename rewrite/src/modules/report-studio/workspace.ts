@@ -1,5 +1,5 @@
 import type {Event} from "../../core/domain";
-declare global { interface Window { TopkeyPptxTemplateH112?: { build: (report: Record<string, unknown>, options: Record<string, unknown>) => Promise<{blob: Blob; stats: {slides:number;bytes:number;photos:number}}>; download: (blob: Blob, name: string) => void; }; }
+declare global { interface Window { TopkeyPptxTemplateH112?: { build: (report: Record<string, unknown>, options: Record<string, unknown>) => Promise<{blob: Blob; stats: {slides:number;bytes:number;photos:number}}>; download: (blob: Blob, name: string) => void; }; } }
 import {buildEventReport,type EventReport,type ReportTable} from "../../core/report-data";
 import {createReportDesign,toggleReportSection,validateReportDesign,type ReportDesign,type ReportSectionId} from "../../core/report-design";
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
