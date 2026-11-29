@@ -42,7 +42,7 @@ describe("PPTX export adapter", () => {
     event.teamCompetition = competition;
     const output = convert(event) as { rankings: Record<string, Array<{name:string;points:number}>>; matches:Array<{teamA:string;teamB:string;result:string;status:string}> };
     expect(Object.values(output.rankings).flat()[0]).toMatchObject({ name: "Alpha" });
-    expect(output.matches[0]).toMatchObject({teamA:"Alpha",teamB:"Bravo",result:module==="football"?"2-1":"3-0",status:"FINISHED"});
+    expect(output.matches[0]).toMatchObject({teamA:"Alpha",teamB:"Bravo",result:module==="football"?"2-1":"25-20 / 25-21 / 25-22",status:"FINISHED"});
   });
 
   it("maps running time into the template rank model and retains DNF rows", () => {
