@@ -59,7 +59,7 @@ let persistenceMode:"demo"|"choose-scope"|"firebase"="demo";
 let persistenceRevision=0;
 const actorScopes=()=>authSession.actor?.scopes.filter(scope=>scope.trim()&&scope!=="*"&&!scope.includes("/"))??[];
 // Unauthenticated preview is an isolated in-memory demo. Never elevate an authenticated Firebase session.
-const operationsRole=()=>authPort?(operationsRole()):"admin";
+const operationsRole=():string=>authPort?(authSession.actor?.role??"viewer"):"admin";
 function render(){
  const visible=filterEvents(events,{query,module:selected,status:statusFilter,from:dateFrom,to:dateTo});
  const counts=countEventStatuses(events);
