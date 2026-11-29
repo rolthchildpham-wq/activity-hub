@@ -1138,6 +1138,32 @@ jobs:
           fi
           echo 'FAIL: all three plans exhausted; source failures remain and must be fixed.' | tee artifacts/chrome-devtools/regression/failover/result.txt
           exit 1
+      - name: Enforce all Chrome DevTools MCP release gates
+        if: always()
+        shell: bash
+        run: |
+          failures=()
+          for gate in fixture_server mcp_bootstrap hub_ui activity_command_ui sports_ui testlab production regression; do
+            outcome="${{ steps.fixture_server.outcome }}"
+            case "$gate" in
+              fixture_server) outcome="${{ steps.fixture_server.outcome }}" ;;
+              mcp_bootstrap) outcome="${{ steps.mcp_bootstrap.outcome }}" ;;
+              hub_ui) outcome="${{ steps.hub_ui.outcome }}" ;;
+              activity_command_ui) outcome="${{ steps.activity_command_ui.outcome }}" ;;
+              sports_ui) outcome="${{ steps.sports_ui.outcome }}" ;;
+              testlab) outcome="${{ steps.testlab.outcome }}" ;;
+              production) outcome="${{ steps.production.outcome }}" ;;
+              regression) outcome="${{ steps.regression.outcome }}" ;;
+            esac
+            if [ "$outcome" != "success" ]; then
+              failures+=("$gate=$outcome")
+            fi
+          done
+          if [ "${#failures[@]}" -gt 0 ]; then
+            printf 'Required MCP verification gates did not pass: %s\n' "${failures[*]}"
+            exit 1
+          fi
+          echo "PASS: fixture, pinned MCP build, Hub UI, Activity Command, all sports, Test Lab, production endpoints and full regression."
       - name: Upload Chrome DevTools evidence
         if: always()
         uses: actions/upload-artifact@v4
