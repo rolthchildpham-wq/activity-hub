@@ -28,3 +28,9 @@ Assign and revoke custom claims only from a trusted server/Admin SDK process. Ne
 ## Session lifecycle
 
 The adapter restores the Firebase session through `onAuthStateChanged`, validates the ID token claims, ignores stale asynchronous token results after a later auth-state change, and exposes `dispose()` for listener cleanup.
+
+## Realtime Database adapter configuration (Phase 5)
+
+The event repository factory is opt-in. Set `VITE_ACTIVITY_EVENTS_ROOT` to an explicitly approved staging root and pass a single-segment tenant scope to `createFirebaseEventRepository(scope)`. If Firebase configuration, the database URL, or the root is absent, the factory returns `null` and persistence remains disabled.
+
+The service layer authorizes reads and writes against the tenant scope, not the event ID. The repository is constructed for exactly one scope and rejects attempts to switch scope or pass slash-bearing scope/event IDs. Do not set this root to any legacy production root until backup, inventory, emulator verification, rules review and rollback gates have been completed.
