@@ -1,4 +1,5 @@
 import { defineConfig } from "vitest/config";
+import type { Plugin } from "vite";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,10 +8,10 @@ const templateRoot = fileURLToPath(new URL("../reference-assets/ppt/report-templ
 const templateNames = ["badminton", "volleyball", "football", "running", "shuttle", "cooking", "handmade"]
   .map(name => name + "-topkey-report.pptx");
 
-function reportTemplateAssets() {
+function reportTemplateAssets(): Plugin {
   return {
     name: "topkey-report-template-assets",
-    configureServer(server: { middlewares: { use: (path: string, handler: (req: { url?: string }, res: { statusCode: number; setHeader: (key: string, value: string) => void; end: (data?: Uint8Array) => void }, next: () => void) => void } }) {
+    configureServer(server) {
       server.middlewares.use("/report-templates", (req, res, next) => {
         const name = decodeURIComponent((req.url || "").split("?")[0].replace(/^\\/+/, ""));
         if (!templateNames.includes(name)) { next(); return; }
