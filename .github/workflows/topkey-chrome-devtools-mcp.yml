@@ -292,6 +292,8 @@ jobs:
             await wait(120);
             const host=document.querySelector("#exec-body");
             if(!host||!window.TopkeyActivityCommand)throw new Error("Activity Command module or trusted dashboard host unavailable");
+            const integratedMount=!!host.querySelector(".tk-ac-command");
+            if(!integratedMount)throw new Error("Executive dashboard did not mount Activity Command from its trusted render hook");
             const events=Array.from({length:30},(_,index)=>({
               date:index===0?"2026-11-25":"2026-12-"+String(index).padStart(2,"0"),
               time:"09:00",sport:index===0?"Cầu lông":"Bóng đá",icon:index===0?"🏸":"⚽",
@@ -347,14 +349,14 @@ jobs:
             const sidebar=command.querySelector(".tk-ac-sidebar");
             const sidebarLabels=sidebar?.textContent.includes("Tổng quan")&&sidebar?.textContent.includes("Danh sách hoạt động");
             const touch=firstSport.getBoundingClientRect().height>=44&&clear.getBoundingClientRect().height>=44&&(!open||open.getBoundingClientRect().height>=44)&&[...sidebar.querySelectorAll("button")].every(button=>button.getBoundingClientRect().height>=44);
-            const result={mounted:true,listVisible:!list.hidden,totalRows:count.textContent,
+            const result={mounted:true,integratedMount,listVisible:!list.hidden,totalRows:count.textContent,
               sidebarLabels:!!sidebarLabels,pageRows:rows().length,pagination:secondPage&&firstPage,
               sportFilter:sportFilterPassed,statusFilter:statusFilterPassed,
               timeFilter:timeFilterPassed,sortFilter:sortFilterPassed,search:searchPassed,
               touchTargets44:touch,safeText:!command.querySelector("script,img[onerror]"),
               badmintonHref:command.querySelector(".tk-ac-open")?.getAttribute("href")||"",
               noDemoStorage:!Object.keys(localStorage).some(key=>key.startsWith("topkey_ops_"))};
-            if(!touch||!result.sidebarLabels||!result.safeText||!result.noDemoStorage||!result.badmintonHref.includes("badminton.html?sport=badminton&tid=cup_2026"))
+            if(!integratedMount||!touch||!result.sidebarLabels||!result.safeText||!result.noDemoStorage||!result.badmintonHref.includes("badminton.html?sport=badminton&tid=cup_2026"))
               throw new Error("Activity Command safety/touch/link contract failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/activity-command/desktop.json
