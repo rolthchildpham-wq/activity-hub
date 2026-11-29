@@ -32,6 +32,6 @@ The public module surface is exported from `src/modules/badminton/index.ts`:
 - No Firebase project, production data, security rules or deployment settings are modified.
 
 ## Remaining acceptance
-- Integrate the lifecycle API into the badminton event editor and persist tournament changes through the authorized EventService path.
+- Complete browser verification of the integrated workspace and persisted event aggregate.
 - Verify the complete create → draw → schedule → score → standings → report flow through Chrome DevTools MCP.
 - Complete full regression, typecheck and production build on the Phase 9 PR before merge.
