@@ -53,4 +53,4 @@ jobs:
           node --check topkey/topkey-shared-auth.js
           node --check topkey/sports/badminton/production-loader.js
           node topkey/tests/hub-bi-visual-regression.test.cjs
-          node topkey/tests/hub-responsive-cards-h254.test.cjs
+          node topkey/tests/hub-responsive-cards-h254.test.cjs\n          node topkey/sports/vnext/tests/badminton-indexeddb-v3-compat.test.cjs\n          node topkey/tests/hub-sidebar-full-patch-h130.test.cjs
