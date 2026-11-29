@@ -1,0 +1,2 @@
+import{it,expect}from"vitest";import{footballResult,volleyballResult}from"./scoring";
+it("football permits draw",()=>expect(footballResult(2,2).winner).toBe("draw"));it("volleyball counts sets",()=>expect(volleyballResult([{home:25,away:20},{home:22,away:25},{home:25,away:19},{home:25,away:18}]).winner).toBe("home"));it("rejects invalid volleyball set",()=>expect(()=>volleyballResult([{home:25,away:24}])).toThrow());

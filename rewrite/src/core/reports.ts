@@ -1,0 +1,1 @@
+export function toCsv(rows:Record<string,string|number|null>[],columns:string[]){const esc=(v:unknown)=>'"'+String(v??"").replace(/"/g,'""')+'"';return "\uFEFF"+[columns.map(esc).join(","),...rows.map(r=>columns.map(c=>esc(r[c])).join(","))].join("\r\n")}

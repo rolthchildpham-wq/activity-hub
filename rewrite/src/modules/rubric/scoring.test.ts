@@ -1,0 +1,1 @@
+import{it,expect}from"vitest";import{rubricTotal}from"./scoring";it("calculates weighted score",()=>expect(rubricTotal([{id:"a",label:"Taste",weight:2,max:10},{id:"b",label:"Look",weight:1,max:10}],[{criterionId:"a",score:10},{criterionId:"b",score:5}])).toBe(83.33));it("rejects missing marks",()=>expect(()=>rubricTotal([{id:"a",label:"A",weight:1,max:10}],[])).toThrow());

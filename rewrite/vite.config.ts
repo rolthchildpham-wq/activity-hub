@@ -1,0 +1,2 @@
+import { defineConfig } from "vitest/config";
+export default defineConfig({root:".",build:{outDir:"dist",emptyOutDir:true},test:{environment:"node"}});

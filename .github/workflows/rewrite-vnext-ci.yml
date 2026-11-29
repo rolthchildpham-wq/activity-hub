@@ -1,0 +1,59 @@
+name: TOPKEY Rewrite vNext CI
+on:
+  push:
+    branches: [rewrite/activity-hub-vnext]
+    paths: ['rewrite/**']
+  pull_request:
+    paths: ['rewrite/**']
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rewrite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm test -- --reporter=verbose
+  typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rewrite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx tsc --noEmit
+  production-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rewrite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+  aggregate-gate:
+    if: always()
+    needs: [unit-tests, typecheck, production-build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report aggregate quality gate
+        run: |
+          echo "unit-tests: ${{ needs.unit-tests.result }}"
+          echo "typecheck: ${{ needs.typecheck.result }}"
+          echo "production-build: ${{ needs.production-build.result }}"
+          test "${{ needs.unit-tests.result }}" = success
+          test "${{ needs.typecheck.result }}" = success
+          test "${{ needs.production-build.result }}" = success

@@ -1,0 +1,1 @@
+import{it,expect}from"vitest";import{MODULES}from"./activity-registry";it("registers all seven catalog modules",()=>expect(MODULES).toHaveLength(7));it("has unique module identifiers",()=>expect(new Set(MODULES.map(m=>m.id)).size).toBe(7));
