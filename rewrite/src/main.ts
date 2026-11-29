@@ -1,4 +1,5 @@
 import "./ui.css";
+import {createFirebaseAuthPort} from "./core/firebase-client";
 
 type ModuleKey = "badminton"|"volleyball"|"football"|"running"|"shuttle"|"cooking"|"handmade";
 type EventStatus = "draft"|"active"|"completed";
@@ -20,14 +21,19 @@ let selected:ModuleKey|"all"="all";
 let query="";
 const today=()=>new Date().toISOString().slice(0,10);
 const statusLabel=(s:EventStatus)=>s==="draft"?"Bản nháp":s==="active"?"Đang diễn ra":"Đã kết thúc";
+const authPort=createFirebaseAuthPort();
+let authSession=authPort?.current()??{actor:null,loading:false,error:"Firebase Auth chưa được cấu hình. Đăng nhập đang tắt."};
+let authActionError="";
 function render(){
  const visible=events.filter(e=>(selected==="all"||e.module===selected)&&((e.title+" "+modules.find(m=>m.id===e.module)?.name).toLowerCase().includes(query.toLowerCase())));
+ const authMarkup=!authPort?'<strong>Firebase Auth chưa cấu hình</strong><span>Thêm biến VITE_FIREBASE_* để bật đăng nhập.</span>':authSession.loading?'<strong>Đang khôi phục phiên đăng nhập…</strong>':authSession.actor?'<strong>Đã xác thực</strong><span>'+esc(authSession.actor.uid)+' · '+authSession.actor.role+'</span><button class="quiet" id="sign-out" type="button">Đăng xuất</button>':'<form id="auth-form"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Đăng nhập</button></form>';
  app!.innerHTML=`
  <div class="app-shell">
-  <aside class="sidebar"><a class="wordmark" href="#" aria-label="TOPKEY Activity Hub">TOPKEY<span> / HUB</span></a><div class="side-label">WORKSPACE</div><button class="nav-item ${selected==="all"?"active":""}" data-filter="all">◫ <span>Tổng quan</span></button><div class="side-label">MODULE</div>${modules.map(m=>`<button class="nav-item ${selected===m.id?"active":""}" data-filter="${m.id}"><span class="nav-icon">${m.icon}</span><span>${m.name}</span></button>`).join("")}<div class="side-foot">INDEPENDENT REWRITE<br><span>vNext · Phase 2</span></div></aside>
+  <aside class="sidebar"><a class="wordmark" href="#" aria-label="TOPKEY Activity Hub">TOPKEY<span> / HUB</span></a><div class="side-label">WORKSPACE</div><button class="nav-item ${selected==="all"?"active":""}" data-filter="all">◫ <span>Tổng quan</span></button><div class="side-label">MODULE</div>${modules.map(m=>`<button class="nav-item ${selected===m.id?"active":""}" data-filter="${m.id}"><span class="nav-icon">${m.icon}</span><span>${m.name}</span></button>`).join("")}<div class="side-foot">INDEPENDENT REWRITE<br><span>vNext · Phase 4</span></div></aside>
   <main class="main">
    <header class="header"><div><div class="eyebrow">TOPKEY ACTIVITY OPERATING SYSTEM</div><h1>${selected==="all"?"Không gian hoạt động":modules.find(m=>m.id===selected)?.name}</h1><p>Quản lý sự kiện và hoạt động tập trung.</p></div><div class="header-mark">TK<span>●</span></div></header>
-   <section class="notice"><strong>Chế độ workspace thử nghiệm</strong><span>Dữ liệu tạo ở màn hình này chỉ nằm trong bộ nhớ phiên hiện tại. Chưa kết nối Firebase hoặc dữ liệu production.</span></section>
+   <section class="auth-panel" aria-label="Phiên đăng nhập"><div class="auth-copy"><div class="eyebrow">IDENTITY & SESSION</div><strong>Danh tính người dùng</strong><small>${authSession.error?esc(authSession.error):"Phiên xác thực được quản lý bởi Firebase Authentication."}</small></div><div class="auth-controls">${authMarkup}${authActionError?'<span class="auth-error">'+esc(authActionError)+'</span>':""}</div></section>
+   <section class="notice"><strong>Chế độ workspace thử nghiệm</strong><span>Đăng nhập Firebase (nếu đã cấu hình) chỉ xác thực danh tính. Dữ liệu sự kiện vẫn ở bộ nhớ phiên, chưa ghi Firebase hoặc production.</span></section>
    <section class="metrics"><article><span>TỔNG SỰ KIỆN</span><b>${events.length}</b></article><article><span>ĐANG DIỄN RA</span><b>${events.filter(e=>e.status==="active").length}</b></article><article><span>BẢN NHÁP</span><b>${events.filter(e=>e.status==="draft").length}</b></article><article><span>MODULE</span><b>07</b></article></section>
    <section class="section-head"><div><div class="eyebrow">EVENT MANAGEMENT</div><h2>Sự kiện của bạn</h2></div><button class="primary" id="new-event">＋ Tạo sự kiện</button></section>
    <div class="filters"><input id="search" placeholder="Tìm sự kiện hoặc module…" aria-label="Tìm sự kiện" value="${esc(query)}"><select id="module-filter" aria-label="Lọc module"><option value="all">Tất cả module</option>${modules.map(m=>`<option value="${m.id}" ${selected===m.id?"selected":""}>${m.name}</option>`).join("")}</select></div>
@@ -56,5 +62,11 @@ function render(){
  document.querySelectorAll<HTMLElement>("[data-open]").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.open as ModuleKey;query="";render();window.scrollTo({top:0,behavior:"smooth"});}));
  document.querySelectorAll<HTMLElement>("[data-delete]").forEach(b=>b.addEventListener("click",()=>{if(confirm("Xóa sự kiện thử nghiệm này?")){events=events.filter(e=>e.id!==b.dataset.delete);render();}}));
  document.querySelectorAll<HTMLElement>("[data-status]").forEach(b=>b.addEventListener("click",()=>{events=events.map(e=>e.id===b.dataset.status?{...e,status:e.status==="draft"?"active":e.status==="active"?"completed":"active"}:e);render();}));
+ document.querySelector<HTMLFormElement>("#auth-form")?.addEventListener("submit",async e=>{
+  e.preventDefault();if(!authPort)return;const form=new FormData(e.currentTarget as HTMLFormElement);
+  authActionError="";try{await authPort.signIn(String(form.get("email")||""),String(form.get("password")||""));}catch(error){authActionError=error instanceof Error?error.message:"Đăng nhập thất bại";}render();
+ });
+ document.querySelector("#sign-out")?.addEventListener("click",async()=>{if(!authPort)return;authActionError="";try{await authPort.signOut();}catch(error){authActionError=error instanceof Error?error.message:"Đăng xuất thất bại";}render();});
 }
+authPort?.subscribe(session=>{authSession=session;render();});
 render();
