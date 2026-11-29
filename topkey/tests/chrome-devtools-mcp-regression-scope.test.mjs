@@ -36,22 +36,22 @@ test("release verification contracts track the current Hub and Sports VNext sour
   const edge = read(".github/workflows/topkey-edgeone-preview.yml");
   const chrome = read(".github/workflows/topkey-chrome-devtools-mcp.yml");
 
-  assert.match(hub, /canva-ui-system\\.css\\?v=canva-ui-v7-20261129/,
+  assert.match(hub, /canva-ui-system\.css\\?v=canva-ui-v7-20261129/,
     "Hub source has moved to Canva UI v7");
-  assert.match(edge, /canva-ui-system\\.css\\?v=canva-ui-v7-20261129/,
+  assert.match(edge, /canva-ui-system\.css\\?v=canva-ui-v7-20261129/,
     "EdgeOne readiness must verify the current Hub CSS marker");
-  assert.doesNotMatch(edge, /canva-ui-system\\.css\\?v=canva-ui-v6-h254-20261128/,
+  assert.doesNotMatch(edge, /canva-ui-system\.css\\?v=canva-ui-v6-h254-20261128/,
     "EdgeOne readiness must not gate on the superseded Hub CSS marker");
 
-  assert.match(vnext, /workspace-contrast-runtime-h238\\.js\\?v=h252-settings-clock-targeted-aa-20261128/,
+  assert.match(vnext, /workspace-contrast-runtime-h238\.js\\?v=h252-settings-clock-targeted-aa-20261128/,
     "Sports VNext source has moved the contrast runtime marker to H252");
-  assert.match(edge, /workspace-contrast-runtime-h238\\.js\\?v=h252-settings-clock-targeted-aa-20261128/,
+  assert.match(edge, /workspace-contrast-runtime-h238\.js\\?v=h252-settings-clock-targeted-aa-20261128/,
     "EdgeOne readiness must verify the current H252 runtime marker");
-  assert.match(chrome, /workspace-contrast-runtime-h238\\.js\\?v=h252-settings-clock-targeted-aa-20261128/,
+  assert.match(chrome, /workspace-contrast-runtime-h238\.js\\?v=h252-settings-clock-targeted-aa-20261128/,
     "Chrome production gate must verify the current H252 runtime marker");
-  assert.doesNotMatch(chrome, /workspace-contrast-runtime-h238\\.js\\?v=h251-podium-medal-unconditional-aa-20261127/,
+  assert.doesNotMatch(chrome, /workspace-contrast-runtime-h238\.js\\?v=h251-podium-medal-unconditional-aa-20261127/,
     "Chrome production gate must not wait for the superseded H251 URL");
 
-  assert.match(chrome, /document\\.querySelector\\("link\\[rel=icon\\]"\\)/,
+  assert.match(chrome, /document\.querySelector\\("link\\[rel=icon\\]"\\)/,
     "favicon check must use shell-safe CSS selector syntax inside the MCP evaluate_script call");
 });
