@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "test": "node security-rules.test.cjs",
+    "test": "node security-rules.emulator.cjs",
     "test:emulator": "firebase emulators:exec --project demo-activity-hub-security --only database --config firebase.json \"npm test\""
   },
   "devDependencies": {
