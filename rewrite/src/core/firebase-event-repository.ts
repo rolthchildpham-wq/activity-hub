@@ -8,8 +8,9 @@ export interface EventPathMapper {
   collection(scope:string):string;
   item(scope:string,id:string):string;
 }
+const invalidKey=(value:string)=>/[.#$\\[\\]\\u0000-\\u001f\\u007f]/.test(value);
 const safePath=(value:string,label:string)=>{
-  if(!value.trim()||value.startsWith("/")||value.endsWith("/")||value.split("/").some(p=>!p||p==="."||p===".."))
+  if(!value.trim()||value.startsWith("/")||value.endsWith("/")||value.split("/").some(p=>!p||p==="."||p===".."||invalidKey(p)))
     throw new Error("INVALID_FIREBASE_PATH:"+label);
   return value;
 };
@@ -24,7 +25,7 @@ export class FirebaseEventRepository implements EventRepository {
     return safePath(this.paths.collection(this.scope),"collection");
   }
   private item(id:string) {
-    if(!id.trim()||id.includes("/")) throw new Error("INVALID_EVENT_ID");
+    if(!id.trim()||id.includes("/")||invalidKey(id)) throw new Error("INVALID_EVENT_ID");
     return safePath(this.paths.item(this.scope,id),"item");
   }
   async list(scope:string):Promise<Event[]> {
