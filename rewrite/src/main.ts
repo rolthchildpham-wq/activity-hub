@@ -2,6 +2,8 @@ import "./ui.css";
 import {createFirebaseAuthPort,createFirebaseEventRepository} from "./core/firebase-client";
 import {EventService} from "./core/event-service";
 import type {Event} from "./core/domain";
+import {bindBadmintonWorkspace,renderBadmintonWorkspace} from "./modules/badminton/workspace";
+import type {Tournament} from "./modules/badminton/tournament";
 
 type ModuleKey = Event["module"];
 type EventStatus = Event["status"];
@@ -21,6 +23,7 @@ const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 let events:HubEvent[]=[];
 let selected:ModuleKey|"all"="all";
 let query="";
+let selectedBadmintonEventId:string|null=null;
 const today=()=>new Date().toISOString().slice(0,10);
 const statusLabel=(s:EventStatus)=>s==="draft"?"Bản nháp":s==="active"?"Đang diễn ra":"Đã kết thúc";
 const authPort=createFirebaseAuthPort();
@@ -50,7 +53,8 @@ function render(){
    <section class="metrics"><article><span>TỔNG SỰ KIỆN</span><b>${events.length}</b></article><article><span>ĐANG DIỄN RA</span><b>${events.filter(e=>e.status==="active").length}</b></article><article><span>BẢN NHÁP</span><b>${events.filter(e=>e.status==="draft").length}</b></article><article><span>MODULE</span><b>07</b></article></section>
    <section class="section-head"><div><div class="eyebrow">EVENT MANAGEMENT</div><h2>Sự kiện của bạn</h2></div>${canManageEvents?'<button class="primary" id="new-event">＋ Tạo sự kiện</button>':""}</section>
    <div class="filters"><input id="search" placeholder="Tìm sự kiện hoặc module…" aria-label="Tìm sự kiện" value="${esc(query)}"><select id="module-filter" aria-label="Lọc module"><option value="all">Tất cả module</option>${modules.map(m=>`<option value="${m.id}" ${selected===m.id?"selected":""}>${m.name}</option>`).join("")}</select></div>
-   <section id="event-list" class="event-list">${persistenceLoading?'<div class="empty"><h3>Đang tải dữ liệu…</h3></div>':visible.length?visible.map(e=>`<article class="event-card"><div class="event-symbol">${modules.find(m=>m.id===e.module)?.icon}</div><div class="event-info"><div class="event-meta">${modules.find(m=>m.id===e.module)?.name} <span class="pill ${e.status}">${statusLabel(e.status)}</span></div><h3>${esc(e.title)}</h3><p>${esc(e.startDate)} — ${esc(e.endDate)}</p></div>${canManageEvents?'<div class="event-actions"><button class="quiet" data-status="'+e.id+'">'+(e.status==="draft"?"Kích hoạt":e.status==="active"?"Kết thúc":"Mở lại")+'</button><button class="quiet danger" data-delete="'+e.id+'" aria-label="Xóa '+esc(e.title)+'">Xóa</button></div>':""}</article>`).join(""):`<div class="empty"><div class="empty-icon">＋</div><h3>${query?"Không tìm thấy sự kiện":"Chưa có sự kiện nào"}</h3><p>${query?"Thử từ khóa khác hoặc đổi bộ lọc.":"Tạo sự kiện đầu tiên để bắt đầu quản lý hoạt động."}</p>${canManageEvents?'<button class="primary" id="empty-create">Tạo sự kiện</button>':""}</div>`}</section>
+   <section id="event-list" class="event-list">${persistenceLoading?'<div class="empty"><h3>Đang tải dữ liệu…</h3></div>':visible.length?visible.map(e=>`<article class="event-card"><div class="event-symbol">${modules.find(m=>m.id===e.module)?.icon}</div><div class="event-info"><div class="event-meta">${modules.find(m=>m.id===e.module)?.name} <span class="pill ${e.status}">${statusLabel(e.status)}</span></div><h3>${esc(e.title)}</h3><p>${esc(e.startDate)} — ${esc(e.endDate)}</p></div>${e.module==="badminton"?'<button class="quiet" data-badminton-open="'+e.id+'">Quản lý giải</button>':""}${canManageEvents?'<div class="event-actions"><button class="quiet" data-status="'+e.id+'">'+(e.status==="draft"?"Kích hoạt":e.status==="active"?"Kết thúc":"Mở lại")+'</button><button class="quiet danger" data-delete="'+e.id+'" aria-label="Xóa '+esc(e.title)+'">Xóa</button></div>':""}</article>`).join(""):`<div class="empty"><div class="empty-icon">＋</div><h3>${query?"Không tìm thấy sự kiện":"Chưa có sự kiện nào"}</h3><p>${query?"Thử từ khóa khác hoặc đổi bộ lọc.":"Tạo sự kiện đầu tiên để bắt đầu quản lý hoạt động."}</p>${canManageEvents?'<button class="primary" id="empty-create">Tạo sự kiện</button>':""}</div>`}</section>
+   ${selectedBadmintonEventId&&events.find(e=>e.id===selectedBadmintonEventId)?.module==="badminton"?renderBadmintonWorkspace(events.find(e=>e.id===selectedBadmintonEventId)!,canManageEvents):""}
    <section class="section-head module-heading"><div><div class="eyebrow">SEVEN SPECIALIZED WORKSPACES</div><h2>Chọn module hoạt động</h2></div></section>
    <section class="module-grid">${modules.map((m,i)=>`<button class="module-card" data-open="${m.id}"><span class="module-index">0${i+1} / MODULE</span><span class="module-icon">${m.icon}</span><strong>${m.name}</strong><small>${m.description}</small><span class="module-link">Mở workspace ↗</span></button>`).join("")}</section>
    <footer>TOPKEY ACTIVITY HUB · REWRITE vNEXT <span>${persistenceMode==="firebase"?"Firebase RTDB · "+esc(persistenceScope):"Không ghi dữ liệu production"}</span></footer>
@@ -78,6 +82,9 @@ function render(){
  document.querySelectorAll<HTMLElement>("[data-open]").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.open as ModuleKey;query="";render();window.scrollTo({top:0,behavior:"smooth"});}));
  document.querySelectorAll<HTMLElement>("[data-delete]").forEach(b=>b.addEventListener("click",()=>{if(confirm("Xóa sự kiện?"))void deleteEvent(b.dataset.delete||"");}));
  document.querySelectorAll<HTMLElement>("[data-status]").forEach(b=>b.addEventListener("click",()=>void changeStatus(b.dataset.status||"")));
+ document.querySelectorAll<HTMLElement>("[data-badminton-open]").forEach(b=>b.addEventListener("click",()=>{selectedBadmintonEventId=b.dataset.badmintonOpen||null;selected="badminton";render();document.querySelector(".badminton-workspace")?.scrollIntoView({behavior:"smooth",block:"start"});}));
+ const selectedBadminton=events.find(e=>e.id===selectedBadmintonEventId);
+ if(selectedBadminton?.module==="badminton")bindBadmintonWorkspace(selectedBadminton,canManageEvents,async(tournament: Tournament)=>{const updated={...selectedBadminton,badmintonTournament:tournament};if(eventService&&authSession.actor&&persistenceScope){await eventService.update(authSession.actor,persistenceScope,selectedBadminton.id,{badmintonTournament:tournament});await reloadEvents();}else{events=events.map(item=>item.id===selectedBadminton.id?updated:item);}render();});
  document.querySelector<HTMLFormElement>("#auth-form")?.addEventListener("submit",async e=>{
   e.preventDefault();if(!authPort)return;const form=new FormData(e.currentTarget as HTMLFormElement);
   authActionError="";try{await authPort.signIn(String(form.get("email")||""),String(form.get("password")||""));}catch(error){authActionError=error instanceof Error?error.message:"Đăng nhập thất bại";}render();
