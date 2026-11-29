@@ -156,23 +156,27 @@
     const clear = element('button','tk-ac-clear','Xóa bộ lọc');clear.type='button';
     filters.append(searchLabel,statusLabelNode,clear);
     const list = element('div','tk-ac-rows');list.setAttribute('aria-live','polite');
-    listView.append(listHead,filters,list);
+    const pagination = element('div','tk-ac-pagination');
+    listView.append(listHead,filters,list,pagination);
 
     const footer = element('p','tk-ac-footnote','Chỉ đọc từ snapshot lịch đã lưu. Tạo/sửa dữ liệu vẫn thực hiện trong phân hệ giải tương ứng.');
     shell.append(heading,sportNav,overview,listView,footer);
     host.appendChild(shell);
 
-    let selectedSport='all';
+    let selectedSport='all',currentPage=0;
+    const pageSize=25;
     const normalized = normalizeRows(data,now);
     function renderRows() {
       const visible = filterRows(normalized,{sport:selectedSport,status:statusSelect.value,query:search.value});
+      const pageCount=Math.max(1,Math.ceil(visible.length/pageSize));
+      currentPage=Math.min(currentPage,pageCount-1);
       count.textContent=visible.length+' hoạt động';
-      list.replaceChildren();
+      list.replaceChildren();pagination.replaceChildren();
       if (!visible.length) {
         const empty=element('div','tk-ac-empty','Không tìm thấy hoạt động phù hợp. Hãy đổi từ khóa hoặc xóa bộ lọc.');
         list.appendChild(empty);return;
       }
-      visible.forEach(row => {
+      visible.slice(currentPage*pageSize,(currentPage+1)*pageSize).forEach(row => {
         const card=element('article','tk-ac-row');
         const date=element('div','tk-ac-date');
         const dateObj=new Date(row.date+'T12:00:00');
@@ -189,9 +193,19 @@
         if(href){const link=element('a','tk-ac-open','Mở phân hệ →');link.href=href;actions.appendChild(link)}
         card.append(date,content,actions);list.appendChild(card);
       });
+      if(visible.length>pageSize){
+        const previous=element('button','tk-ac-page-button','← Trước');
+        const next=element('button','tk-ac-page-button','Tiếp →');
+        previous.type='button';next.type='button';
+        previous.disabled=currentPage===0;next.disabled=currentPage>=pageCount-1;
+        const pageLabel=element('span','tk-ac-page-label','Trang '+(currentPage+1)+' / '+pageCount);
+        previous.addEventListener('click',()=>{currentPage=Math.max(0,currentPage-1);renderRows()});
+        next.addEventListener('click',()=>{currentPage=Math.min(pageCount-1,currentPage+1);renderRows()});
+        pagination.append(previous,pageLabel,next);
+      }
     }
     function chooseSport(key) {
-      selectedSport=key;
+      selectedSport=key;currentPage=0;
       sportNav.querySelectorAll('button').forEach(button=>{
         const active=button.dataset.sport===key;
         button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));
@@ -199,9 +213,9 @@
       renderRows();
     }
     sportNav.addEventListener('click',event=>{const button=event.target.closest('button[data-sport]');if(button)chooseSport(button.dataset.sport)});
-    search.addEventListener('input',renderRows);
-    statusSelect.addEventListener('change',renderRows);
-    clear.addEventListener('click',()=>{search.value='';statusSelect.value='all';chooseSport('all')});
+    search.addEventListener('input',()=>{currentPage=0;renderRows()});
+    statusSelect.addEventListener('change',()=>{currentPage=0;renderRows()});
+    clear.addEventListener('click',()=>{search.value='';statusSelect.value='all';currentPage=0;chooseSport('all')});
     function showView(view) {
       const isList=view==='list';
       overview.hidden=isList;listView.hidden=!isList;
