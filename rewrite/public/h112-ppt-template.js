@@ -84,7 +84,7 @@
     if(options.templateBlob.size>15*1024*1024)throw Error('Mẫu PPTX cá nhân vượt 15 MB');
     templateBytes=await options.templateBlob.arrayBuffer();origin='custom';
   }else{
-    const response=await fetch(`../../report-templates/${key}-topkey-report.pptx?v=${encodeURIComponent(window.TopkeyRelease?.cacheTag||'h116')}`,{cache:'no-store'});
+    const response=await fetch(`/report-templates/${key}-topkey-report.pptx?v=${encodeURIComponent(window.TopkeyRelease?.cacheTag||'h116')}`,{cache:'no-store'});
     if(!response.ok)throw Error(`Không tải được mẫu PowerPoint ${key}: HTTP ${response.status}`);
     templateBytes=await response.arrayBuffer();
   }
