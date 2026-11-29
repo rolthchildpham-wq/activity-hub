@@ -84,5 +84,5 @@ export function activityStandings(program: ActivityProgram): ActivityStanding[] 
 
 export function activityCsv(program: ActivityProgram): string {
   const rows = [["Hạng","Mã","Tên","Kết quả","Điểm"], ...activityStandings(program).map(r => [r.rank,r.participantId,r.name,r.result,Number.isFinite(r.score)?r.score:""])];
-  return "\uFEFF" + rows.map(row => row.map(v => { const s=String(v??""); return /[",\\r\\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; }).join(",")).join("\\r\\n");
+  return "\uFEFF" + rows.map(row => row.map(v => { const s=String(v??""); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; }).join(",")).join("\r\n");
 }
