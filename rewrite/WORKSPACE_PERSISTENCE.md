@@ -37,3 +37,14 @@ The UI hides event CRUD controls for non-admin roles in Firebase mode. The Event
 Client-side role checks are not a substitute for Firebase Realtime Database Security Rules. Rules must validate authenticated identity, role and tenant scope for every read/write. Never expose service-account credentials in Vite variables. Do not configure a legacy production root here.
 
 Before any production activation, complete a backup, inventory all clients and existing data paths, test positive and negative rules in the Firebase Emulator, review migration/rollback and verify the final mapping with a read-only fixture export.
+
+
+## Phase 7 — isolated staging rules
+
+An independent ruleset and Firebase Emulator authorization suite live in
+`security-tests/`. Its path contract is
+`activity_hub_staging/<tenant-scope>/events/<event-id>`, with trusted,
+server-provisioned membership records. Admin can manage event metadata;
+umpire and viewer can read only; inactive and cross-tenant users are denied.
+The staging suite is intentionally not wired to a production Firebase project
+and must never replace the legacy TOPKEY rules file.
