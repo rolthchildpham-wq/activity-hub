@@ -60,5 +60,6 @@ describe("FirebaseEventRepository safety and CRUD",()=>{
   expect(()=>new FirebaseEventRepository(db as never,mapper," ")).toThrow("INVALID_SCOPE");
   expect(()=>new FirebaseEventRepository(db as never,mapper,"tenant/a")).toThrow("INVALID_SCOPE");
   await expect(repository().get("a/b")).rejects.toThrow("INVALID_EVENT_ID");
+  await expect(repository().get("bad#key")).rejects.toThrow("INVALID_EVENT_ID");
  });
 });
