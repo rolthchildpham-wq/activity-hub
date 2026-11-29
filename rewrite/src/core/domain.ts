@@ -8,7 +8,7 @@ export interface Match {
  participants:[Participant,Participant]; status:MatchStatus;
  score?:unknown; completedAt?:string; group?: "A"|"B";
 }
-export interface Event { id:string; activityProgram?:import("../modules/activity-program/program").ActivityProgram; teamCompetition?:import("../modules/team-sports/competition").TeamSportCompetition; title:string; module:SportModule; startDate:string; endDate:string; status:"draft"|"active"|"completed"; participants:Participant[]; matches:Match[]; badmintonTournament?:import("../modules/badminton/tournament").Tournament }
+export interface Event { id:string; activityProgram?:import("../modules/activity-program/program").ActivityProgram; teamCompetition?:import("../modules/team-sports/competition").TeamSportCompetition; title:string; module:SportModule; startDate:string; endDate:string; status:"draft"|"active"|"completed"; participants:Participant[]; matches:Match[]; badmintonTournament?:import("../modules/badminton/tournament").Tournament; competitionOps?:import("../modules/competition-operations/operations").CompetitionOps }
 export interface Actor { uid:string; role:Role; scopes:string[] }
 export const canWrite=(actor:Actor)=>actor.role==="admin"||actor.role==="umpire";
 export const canAdminister=(actor:Actor)=>actor.role==="admin";
