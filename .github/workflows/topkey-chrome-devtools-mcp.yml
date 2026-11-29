@@ -880,7 +880,7 @@ jobs:
             const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
             const set=(node,value)=>{const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(node),"value")?.set;setter?setter.call(node,value):node.value=value;node.dispatchEvent(new Event("input",{bubbles:true}));node.dispatchEvent(new Event("change",{bubbles:true}));};
             const click=selector=>{const node=document.querySelector(selector);if(!node)throw new Error("Missing control "+selector);node.click();return node;};
-            const createEvent=async(title,module)=>{click("#new-event");await wait(80);const form=document.querySelector("#event-form");set(form.elements.namedItem("title"),title);set(form.elements.namedItem("module"),module);set(form.elements.namedItem("startDate"),"2026-12-02");set(form.elements.namedItem("endDate"),"2026-12-02");form.requestSubmit();await wait(250);const buttons=[...document.querySelectorAll("[data-team-open]")];const button=buttons[buttons.length-1];if(!button)throw new Error("Team event workspace button missing");button.click();await wait(120);};
+            const createEvent=async(title,module)=>{click("#new-event");await wait(80);const form=document.querySelector("#event-form");set(form.elements.namedItem("title"),title);set(form.elements.namedItem("module"),module);set(form.elements.namedItem("startDate"),"2026-12-02");set(form.elements.namedItem("endDate"),"2026-12-02");form.requestSubmit();await wait(250);const buttons=[...document.querySelectorAll("[data-team-open]")];const button=buttons[0];if(!button)throw new Error("Team event workspace button missing");button.click();await wait(120);};
             await createEvent("Chrome QA Football Cup","football");
             let form=document.querySelector("#team-create");if(!form)throw new Error("Football setup form missing");
             set(form.elements.namedItem("title"),"Chrome QA Football");
@@ -888,7 +888,7 @@ jobs:
             form.requestSubmit();await wait(250);
             let matches=document.querySelectorAll(".team-match").length;if(matches!==6)throw new Error("Expected 6 football fixtures, got "+matches);
             const slots=Array.from({length:6},(_,i)=>"2026-12-02T"+String(8+i).padStart(2,"0")+":00:00.000Z | Court 1").join("\n");
-            set(document.querySelector("#team-schedule textarea"),slots);click("#team-schedule button[type=submit]");await wait(250);
+            set(document.querySelector("#team-schedule textarea"),slots);click("#team-schedule button");await wait(250);
             let result=document.querySelector(".team-result");if(!result)throw new Error("Football score form missing");
             set(result.elements.namedItem("home"),"2");set(result.elements.namedItem("away"),"1");result.requestSubmit();await wait(250);
             let football={matches:document.querySelectorAll(".team-match").length,scheduled:[...document.querySelectorAll(".team-match small")].filter(x=>x.textContent.includes("Court 1")).length,locked:!!document.querySelector(".team-match .pill.completed"),standings:document.querySelectorAll(".team-workspace tbody tr").length};
