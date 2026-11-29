@@ -55,7 +55,8 @@ export function recordShuttleAttempt(program: ActivityProgram, attempt: Attempt)
   if (!program.participants.some(p => p.id === attempt.participantId)) throw new Error("Người tham gia không tồn tại.");
   if (program.attempts.some(a => a.participantId === attempt.participantId && a.attempt === attempt.attempt)) throw new Error("Lượt thi đã tồn tại.");
   const attempts = [...program.attempts, { ...attempt }];
-  summarizeAttempts(attempts);\n  return { ...program, attempts };
+  summarizeAttempts(attempts);
+  return { ...program, attempts };
 }
 
 export function recordJudging(program: ActivityProgram, participantId: string, marks: Mark[]): ActivityProgram {
