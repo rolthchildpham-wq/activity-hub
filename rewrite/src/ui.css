@@ -180,3 +180,10 @@ button,input,select,textarea,.nav-item{min-height:44px}
 .activity-workspace .table-wrap{width:100%;max-width:100%;min-width:0;overflow-x:auto}
 .activity-workspace .table-wrap table{width:100%;min-width:0;max-width:100%;table-layout:fixed;white-space:normal}
 .activity-workspace .table-wrap th,.activity-workspace .table-wrap td,.activity-workspace .activity-entry,.activity-workspace .activity-section,.activity-workspace .activity-form,.activity-workspace .activity-form label{overflow-wrap:anywhere}
+
+
+/* Prevent nested legacy sport workspaces from expanding the mobile document canvas. */
+@media(max-width:650px){
+ .app-shell,.main{width:100%;min-width:0;max-width:100%;overflow-x:clip}
+ .main>*{min-width:0;max-width:100%}
+}
