@@ -875,7 +875,7 @@ jobs:
                  mcp_tool take_screenshot 2 --filePath artifacts/chrome-devtools/h255-production-testlab.png
                  mcp_tool list_console_messages 2 --output-format=json > artifacts/chrome-devtools/h255-production-console.json 2>&1
                  mcp_tool list_network_requests 2 --output-format=json > artifacts/chrome-devtools/h255-production-network.json 2>&1
-                 if grep -q 'MCP_TOOL_ERROR' artifacts/chrome-devtools/mcp-tool-output.log; then failed=1; fi
+                 if [ -f artifacts/chrome-devtools/mcp-errors.txt ] && grep -q 'MCP_TOOL_ERROR' artifacts/chrome-devtools/mcp-errors.txt; then failed=1; fi
 
               else
                 echo "FAIL H251 production browser verification blocked: MCP bootstrap unavailable." | tee -a artifacts/chrome-devtools/http-status.txt
