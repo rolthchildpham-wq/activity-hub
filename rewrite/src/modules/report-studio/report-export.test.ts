@@ -4,7 +4,7 @@ import { buildEventReport } from "../../core/report-data";
 import { createReportDesign } from "../../core/report-design";
 import { toLegacyPlan, toLegacyReport } from "./workspace";
 import { createTournament } from "../badminton/tournament";
-import { createTeamCompetition } from "../team-sports/competition";
+import { createTeamCompetition, recordFootballResult, recordVolleyballResult } from "../team-sports/competition";
 import { createActivityProgram, recordJudging, recordRunner, recordShuttleAttempt } from "../activity-program/program";
 
 const eventBase = (module: Event["module"]): Event => ({
@@ -31,12 +31,18 @@ describe("PPTX export adapter", () => {
 
   it.each(["volleyball", "football"] as const)("maps %s team rankings", module => {
     const event = eventBase(module);
-    event.teamCompetition = createTeamCompetition({
+    let competition = createTeamCompetition({
       id: event.id, title: event.title, sport: module,
       teams: [{ id: "a", name: "Alpha" }, { id: "b", name: "Bravo" }]
     });
-    const output = convert(event) as { rankings: Record<string, Array<{name:string;points:number}>> };
-    expect(Object.values(output.rankings).flat()[0]).toMatchObject({ name: "Alpha", points: 0 });
+    const matchId = competition.matches[0].id;
+    competition = module === "football"
+      ? recordFootballResult(competition, matchId, 2, 1)
+      : recordVolleyballResult(competition, matchId, [{home:25,away:20},{home:25,away:21},{home:25,away:22}]);
+    event.teamCompetition = competition;
+    const output = convert(event) as { rankings: Record<string, Array<{name:string;points:number}>>; matches:Array<{teamA:string;teamB:string;result:string;status:string}> };
+    expect(Object.values(output.rankings).flat()[0]).toMatchObject({ name: "Alpha" });
+    expect(output.matches[0]).toMatchObject({teamA:"Alpha",teamB:"Bravo",result:module==="football"?"2-1":"3-0",status:"FINISHED"});
   });
 
   it("maps running time into the template rank model and retains DNF rows", () => {
