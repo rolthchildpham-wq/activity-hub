@@ -328,3 +328,8 @@ body.tk-bi-hub .tk-ac-filters select{min-height:44px}
  body.tk-bi-hub .tk-ac-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  body.tk-bi-hub .tk-ac-search-label,body.tk-bi-hub .tk-ac-sort-label{grid-column:1/-1}
 }
+
+@media(max-width:390px){
+ body.tk-bi-hub .tk-ac-filters{grid-template-columns:minmax(0,1fr)}
+ body.tk-bi-hub .tk-ac-search-label,body.tk-bi-hub .tk-ac-sort-label,body.tk-bi-hub .tk-ac-clear{grid-column:auto}
+}
