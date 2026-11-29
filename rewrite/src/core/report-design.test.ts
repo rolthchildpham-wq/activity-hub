@@ -1,0 +1,4 @@
+import {expect,it} from "vitest";import {createReportDesign,toggleReportSection,validateReportDesign,reportSectionOrder} from "./report-design";
+it("creates sensible defaults per activity",()=>{const d=createReportDesign("badminton","Giải 2026");expect(d.sections.find(s=>s.id==="standings")?.enabled).toBe(true);expect(d.orientation).toBe("landscape");});
+it("allows toggling pages and ordering stays configured",()=>{let d=createReportDesign("cooking","Cuộc thi");d=toggleReportSection(d,"appendix",true);expect(reportSectionOrder(d)).toContain("appendix");});
+it("validates title and images and requires a page",()=>{let d=createReportDesign("running","Race");d={...d,title:"",coverImage:"file://bad"};d.sections=d.sections.map(s=>({...s,enabled:false}));expect(validateReportDesign(d).length).toBeGreaterThanOrEqual(3);});
