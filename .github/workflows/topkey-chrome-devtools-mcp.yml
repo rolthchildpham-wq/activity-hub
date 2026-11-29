@@ -819,7 +819,14 @@ jobs:
               mcp_tool navigate_page 2 --url "$base/" | tee artifacts/chrome-devtools/hub-production-navigation.txt
               sleep 2
               mcp_tool evaluate_script '() => {
-                const icon=[...document.querySelectorAll("link[rel~=\\"icon\\"]")].find(link=>link.href);
+                const moduleScript=document.querySelector("script[src*=\"activity-command-h260.js\"]");
+                const moduleReady=!!moduleScript&&!!window.TopkeyActivityCommand;
+                if(!moduleReady)throw new Error("Activity Command H260 production module missing: "+JSON.stringify({moduleScript:!!moduleScript,global:!!window.TopkeyActivityCommand}));
+                return JSON.stringify({moduleReady,src:moduleScript.src});
+              }' --pageId 2 --output-format=json | tee artifacts/chrome-devtools/hub-production-activity-command.json
+              if grep -q "Error:" artifacts/chrome-devtools/hub-production-activity-command.json; then failed=1; fi
+              mcp_tool evaluate_script '() => {
+                const icon=document.querySelector("link[rel=icon]");
                 const result={url:location.href,iconPath:icon?new URL(icon.href).pathname:null};
                 if(result.iconPath!=="/icons/topkey-192.png")throw new Error("Hub favicon production contract failed: "+JSON.stringify(result));
                 return JSON.stringify(result);
@@ -869,7 +876,7 @@ jobs:
           fi
           paths=("/" "/sports/vnext/index.html?sport=football" "/sports/vnext/index.html?sport=volleyball" "/sports/vnext/badminton.html" "/sports/badminton/index.html" "/hub-dashboard-reference-h219.css" "/executive-dashboard.js?v=h232-live-schedule-20261126")
           if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then
-            paths+=("/icons/topkey-192.png" "/sports/vnext/form-accessibility-runtime-h253.js?v=h253-form-a11y-20261128" "/sports/vnext/h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129" "/h112-ppt-template.js" "/h106-final-report-pdf.js")
+            paths+=("/icons/topkey-192.png" "/activity-command-h260.js?v=h260-activity-command-20261129" "/retro-diner-theme.css?v=liberty-diner-v3-activity-command-20261129" "/sports/vnext/form-accessibility-runtime-h253.js?v=h253-form-a11y-20261128" "/sports/vnext/h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129" "/h112-ppt-template.js" "/h106-final-report-pdf.js")
           fi
           for path in "${paths[@]}"; do
             code="000"
@@ -883,19 +890,19 @@ jobs:
           done
 
           if curl --fail --silent --show-error --location "$base/sports/vnext/index.html?sport=volleyball&__topkey_probe=$GITHUB_RUN_ID" -o /tmp/topkey-live-index.html; then
-            if [ "$GITHUB_EVENT_NAME" = "workflow_run" ] && grep -Fq "workspace-contrast-runtime-h238.js?v=h251-podium-medal-unconditional-aa-20261127" /tmp/topkey-live-index.html 2>/dev/null && grep -Fq "h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129" /tmp/topkey-live-index.html 2>/dev/null; then
+            if [ "$GITHUB_EVENT_NAME" = "workflow_run" ] && grep -Fq "workspace-contrast-runtime-h238.js?v=h252-settings-clock-targeted-aa-20261128" /tmp/topkey-live-index.html 2>/dev/null && grep -Fq "h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129" /tmp/topkey-live-index.html 2>/dev/null; then
               if curl --fail --silent --show-error --location "$base/sports/vnext/index.html?sport=volleyball&__h248_probe=$GITHUB_RUN_ID" -o /tmp/topkey-h248-live.html &&
-                 grep -Fq 'workspace-contrast-runtime-h238.js?v=h251-podium-medal-unconditional-aa-20261127' /tmp/topkey-h248-live.html; then
-                echo "200 H251 production HTML verified" | tee -a artifacts/chrome-devtools/http-status.txt
+                 grep -Fq 'workspace-contrast-runtime-h238.js?v=h252-settings-clock-targeted-aa-20261128' /tmp/topkey-h248-live.html; then
+                echo "200 H252 production HTML verified" | tee -a artifacts/chrome-devtools/http-status.txt
               else
-                echo "FAIL H251 production HTML content" | tee -a artifacts/chrome-devtools/http-status.txt
+                echo "FAIL H252 production HTML content" | tee -a artifacts/chrome-devtools/http-status.txt
                 failed=1
               fi
-              if curl --fail --silent --show-error --location "$base/sports/vnext/workspace-contrast-runtime-h238.js?v=h251-podium-medal-unconditional-aa-20261127" -o /tmp/topkey-h248-live.js &&
-                 grep -Fq 'h251-podium-medal-unconditional-aa-20261127' /tmp/topkey-h248-live.js; then
-                echo "200 H251 production runtime content verified" | tee -a artifacts/chrome-devtools/http-status.txt
+              if curl --fail --silent --show-error --location "$base/sports/vnext/workspace-contrast-runtime-h238.js?v=h252-settings-clock-targeted-aa-20261128" -o /tmp/topkey-h248-live.js &&
+                 grep -Fq 'h252-settings-clock-targeted-aa-20261128' /tmp/topkey-h248-live.js; then
+                echo "200 H252 production runtime content verified" | tee -a artifacts/chrome-devtools/http-status.txt
               else
-                echo "FAIL H251 production runtime content" | tee -a artifacts/chrome-devtools/http-status.txt
+                echo "FAIL H252 production runtime content" | tee -a artifacts/chrome-devtools/http-status.txt
                 failed=1
               fi
 
@@ -911,7 +918,9 @@ jobs:
                   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
                   for(let i=0;i<40&&!window.__TOPKEY_WORKSPACE_CONTRAST_H251;i++)await wait(100);
                   const runtime=window.__TOPKEY_WORKSPACE_CONTRAST_H251;
-                  if(!runtime)throw new Error("H251 runtime not loaded on live EdgeOne");
+                  if(!runtime)throw new Error("H252 runtime not loaded on live EdgeOne");
+                  if(runtime.version!=="h252-settings-clock-targeted-aa-20261128")
+                    throw new Error("Live contrast runtime version mismatch: "+String(runtime.version));
                   const host=document.querySelector("#app-shell");
                   if(!host)throw new Error("Live sports workspace root unavailable");
                   const page=document.createElement("section");

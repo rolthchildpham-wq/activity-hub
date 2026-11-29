@@ -166,14 +166,25 @@ jobs:
             root_code="$(curl --silent --show-error --max-time 15 --location --output /tmp/tk-live-hub.html --write-out '%{http_code}' "$base/index.html?$stamp" || true)"
             vnext_code="$(curl --silent --show-error --max-time 15 --location --output /tmp/tk-live-vnext.html --write-out '%{http_code}' "$base/sports/vnext/index.html?sport=badminton&$stamp" || true)"
             badminton_code="$(curl --silent --show-error --max-time 15 --location --output /tmp/tk-live-badminton-entry.html --write-out '%{http_code}' "$base/sports/vnext/badminton.html?sport=badminton&$stamp" || true)"
-            echo "Canva release attempt=$attempt root=$root_code vnext=$vnext_code badminton_entry=$badminton_code"
+            root_hub_css=0; root_workspace=0; root_activity=0; root_theme=0; vnext_css=0; vnext_loader=0; vnext_bundle=0; vnext_contrast=0
+            grep -Fq 'canva-ui-system.css?v=canva-ui-v7-20261129' /tmp/tk-live-hub.html && root_hub_css=1 || true
+            grep -Fq 'hub-workspace-h240.js?v=h240-single-workspace-20261127' /tmp/tk-live-hub.html && root_workspace=1 || true
+            grep -Fq 'activity-command-h260.js?v=h260-activity-command-20261129' /tmp/tk-live-hub.html && root_activity=1 || true
+            grep -Fq 'retro-diner-theme.css?v=liberty-diner-v3-activity-command-20261129' /tmp/tk-live-hub.html && root_theme=1 || true
+            grep -Fq 'canva-sports-ui.css?v=canva-sports-v6-20261128' /tmp/tk-live-vnext.html && vnext_css=1 || true
+            grep -Fq 'production-loader.js?v=h218-sports-redesign-20261124' /tmp/tk-live-vnext.html && vnext_loader=1 || true
+            grep -Fq 'h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129' /tmp/tk-live-vnext.html && vnext_bundle=1 || true
+            grep -Fq 'workspace-contrast-runtime-h238.js?v=h252-settings-clock-targeted-aa-20261128' /tmp/tk-live-vnext.html && vnext_contrast=1 || true
+            echo "Canva release attempt=$attempt root=$root_code vnext=$vnext_code badminton_entry=$badminton_code markers hub_css=$root_hub_css hub_workspace=$root_workspace activity_h260=$root_activity activity_theme=$root_theme sports_css=$vnext_css loader=$vnext_loader bundle_h255=$vnext_bundle contrast_h252=$vnext_contrast"
             if [ "$root_code" = "200" ] && [ "$vnext_code" = "200" ] && [ "$badminton_code" = "200" ] &&
-              grep -Fq 'canva-ui-system.css?v=canva-ui-v6-h254-20261128' /tmp/tk-live-hub.html &&
+              grep -Fq 'canva-ui-system.css?v=canva-ui-v7-20261129' /tmp/tk-live-hub.html &&
               grep -Fq 'hub-workspace-h240.js?v=h240-single-workspace-20261127' /tmp/tk-live-hub.html &&
+              grep -Fq 'activity-command-h260.js?v=h260-activity-command-20261129' /tmp/tk-live-hub.html &&
+              grep -Fq 'retro-diner-theme.css?v=liberty-diner-v3-activity-command-20261129' /tmp/tk-live-hub.html &&
               grep -Fq 'canva-sports-ui.css?v=canva-sports-v6-20261128' /tmp/tk-live-vnext.html &&
               grep -Fq 'production-loader.js?v=h218-sports-redesign-20261124' /tmp/tk-live-vnext.html &&
               grep -Fq 'h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129' /tmp/tk-live-vnext.html &&
-              grep -Fq 'workspace-contrast-runtime-h238.js' /tmp/tk-live-vnext.html; then
+              grep -Fq 'workspace-contrast-runtime-h238.js?v=h252-settings-clock-targeted-aa-20261128' /tmp/tk-live-vnext.html; then
               ok=1
               break
             fi
@@ -184,17 +195,20 @@ jobs:
             exit 1
           fi
 
-          for asset in canva-ui-system.css hub-workspace-h240.js; do
+          for asset in canva-ui-system.css hub-workspace-h240.js activity-command-h260.js retro-diner-theme.css; do
             code="$(curl --silent --show-error --max-time 15 --location --output "/tmp/tk-$asset" --write-out '%{http_code}' "$base/$asset?__canva_asset=$GITHUB_RUN_ID" || true)"
             echo "Hub asset $asset HTTP=$code bytes=$(wc -c < "/tmp/tk-$asset" 2>/dev/null || echo 0)"
             test "$code" = "200"
             test -s "/tmp/tk-$asset"
           done
-          for asset in canva-sports-ui.css production-loader.js; do
+          for asset in canva-sports-ui.css production-loader.js workspace-contrast-runtime-h238.js; do
             code="$(curl --silent --show-error --max-time 15 --location --output "/tmp/tk-vnext-$asset" --write-out '%{http_code}' "$base/sports/vnext/$asset?__canva_asset=$GITHUB_RUN_ID" || true)"
             echo "VNext asset $asset HTTP=$code bytes=$(wc -c < "/tmp/tk-vnext-$asset" 2>/dev/null || echo 0)"
             test "$code" = "200"
             test -s "/tmp/tk-vnext-$asset"
+            if [ "$asset" = "workspace-contrast-runtime-h238.js" ]; then
+              grep -Fq 'h252-settings-clock-targeted-aa-20261128' "/tmp/tk-vnext-$asset"
+            fi
           done
 
           bundle_code="$(curl --silent --show-error --max-time 30 --location --output /tmp/tk-vnext-h97-bundle.js --write-out '%{http_code}' "$base/sports/vnext/h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129&__canva_asset=$GITHUB_RUN_ID" || true)"
