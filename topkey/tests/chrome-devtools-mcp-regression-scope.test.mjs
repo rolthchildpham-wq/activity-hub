@@ -49,8 +49,8 @@ test("release verification contracts track the current Hub and Sports VNext sour
     "EdgeOne readiness must verify the current H252 runtime marker");
   assert.match(chrome, /workspace-contrast-runtime-h238\.js\?v=h252-settings-clock-targeted-aa-20261128/,
     "Chrome production gate must verify the current H252 runtime marker");
-  assert.doesNotMatch(chrome, /workspace-contrast-runtime-h238\.js\?v=h251-podium-medal-unconditional-aa-20261127/,
-    "Chrome production gate must not wait for the superseded H251 URL");
+  assert.doesNotMatch(chrome, /h251-podium-medal-unconditional-aa-20261127/,
+    "Chrome production gate must not wait for the superseded H251 URL or content marker");
 
   assert.match(chrome, /document\.querySelector\("link\[rel=icon\]"\)/,
     "favicon check must use shell-safe CSS selector syntax inside the MCP evaluate_script call");
