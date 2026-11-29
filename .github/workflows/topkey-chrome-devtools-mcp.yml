@@ -663,7 +663,7 @@ jobs:
             "/sports/badminton/fast-start-h124.js?v=h126-startup-20261113"
             "/sports/badminton/dashboard-smooth-h129.js?v=h129-20261113"
             "/sports/badminton/tab-perf-h133.js?v=h133-20261113"
-            "/sports/vnext/h97-vnext.bundle.js?v=h232-badminton-config-parity-20261126"
+            "/sports/vnext/h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129"
             "/sports/vnext/canva-sports-ui.css?v=canva-sports-v5-20261128"
           )
           for path in "${badminton_paths[@]}"; do
@@ -730,7 +730,7 @@ jobs:
           fi
           paths=("/" "/sports/vnext/index.html?sport=football" "/sports/vnext/index.html?sport=volleyball" "/sports/vnext/badminton.html" "/sports/badminton/index.html" "/hub-dashboard-reference-h219.css" "/executive-dashboard.js?v=h232-live-schedule-20261126")
           if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then
-            paths+=("/icons/topkey-192.png" "/sports/vnext/form-accessibility-runtime-h253.js?v=h253-form-a11y-20261128")
+            paths+=("/icons/topkey-192.png" "/sports/vnext/form-accessibility-runtime-h253.js?v=h253-form-a11y-20261128" "/sports/vnext/h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129" "/h112-ppt-template.js" "/h106-final-report-pdf.js")
           fi
           for path in "${paths[@]}"; do
             code="000"
@@ -744,7 +744,7 @@ jobs:
           done
 
           if curl --fail --silent --show-error --location "$base/sports/vnext/index.html?sport=volleyball&__topkey_probe=$GITHUB_RUN_ID" -o /tmp/topkey-live-index.html; then
-            if [ "$GITHUB_EVENT_NAME" = "workflow_run" ] && grep -Fq "workspace-contrast-runtime-h238.js?v=h251-podium-medal-unconditional-aa-20261127" /tmp/topkey-live-index.html 2>/dev/null; then
+            if [ "$GITHUB_EVENT_NAME" = "workflow_run" ] && grep -Fq "workspace-contrast-runtime-h238.js?v=h251-podium-medal-unconditional-aa-20261127" /tmp/topkey-live-index.html 2>/dev/null && grep -Fq "h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129" /tmp/topkey-live-index.html 2>/dev/null; then
               if curl --fail --silent --show-error --location "$base/sports/vnext/index.html?sport=volleyball&__h248_probe=$GITHUB_RUN_ID" -o /tmp/topkey-h248-live.html &&
                  grep -Fq 'workspace-contrast-runtime-h238.js?v=h251-podium-medal-unconditional-aa-20261127' /tmp/topkey-h248-live.html; then
                 echo "200 H251 production HTML verified" | tee -a artifacts/chrome-devtools/http-status.txt
@@ -788,12 +788,106 @@ jobs:
                   return JSON.stringify(result);
                 }' --pageId 2 --output-format=json | tee artifacts/chrome-devtools/h248-production-browser.json
                 if grep -q 'Error:' artifacts/chrome-devtools/h248-production-browser.json; then failed=1; fi
+                 if curl --fail --silent --show-error --location "$base/sports/vnext/h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129&__topkey_probe=$GITHUB_RUN_ID" -o /tmp/topkey-h255-live-bundle.js &&
+                    grep -Fq 'const DB_VERSION = 3;' /tmp/topkey-h255-live-bundle.js &&
+                    grep -Fq "loadFeature?.('reports')" /tmp/topkey-h255-live-bundle.js; then
+                   echo "PASS H255 production bundle contains IndexedDB v3 and report-feature preloader" | tee -a artifacts/chrome-devtools/http-status.txt
+                 else
+                   echo "FAIL H255 production bundle content" | tee -a artifacts/chrome-devtools/http-status.txt
+                   failed=1
+                 fi
+                 for asset in h112-ppt-template.js h106-final-report-pdf.js; do
+                   code="$(curl --silent --show-error --location --connect-timeout 10 --max-time 20 -o "/tmp/topkey-live-$asset" -w '%{http_code}' "$base/$asset?__topkey_probe=$GITHUB_RUN_ID" || true)"
+                   echo "$code H255 report asset $asset" | tee -a artifacts/chrome-devtools/http-status.txt
+                   if [ "$code" != "200" ] || [ ! -s "/tmp/topkey-live-$asset" ]; then failed=1; fi
+                 done
+
+                 # Verify deployed H254 cards on real production at phone/tablet/desktop widths.
+                 mcp_tool navigate_page 2 --url "$base/" | tee artifacts/chrome-devtools/h255-hub-production-navigation.txt
+                 sleep 2
+                 for viewport in "390 844" "768 1024" "1440 1000"; do
+                   read -r width height <<< "$viewport"
+                   mcp_tool resize_page 2 "$width" "$height"
+                   mcp_tool evaluate_script '() => {
+                     const section=document.querySelector("#topkey-sports");
+                     const cards=[...document.querySelectorAll("#topkey-sports a.sport")];
+                     const visible=cards.filter(card=>card.getClientRects().length>0&&getComputedStyle(card).display!=="none");
+                     const columns=section?getComputedStyle(section).gridTemplateColumns.trim().split(/\s+/).filter(Boolean).length:0;
+                     const expectedColumns=innerWidth<=650?1:innerWidth<=1200?2:3;
+                     const details=cards.map(card=>({
+                       title:!!card.querySelector("h3")?.getClientRects().length,
+                       description:!!card.querySelector("p")?.getClientRects().length,
+                       badge:!!card.querySelector(".badge")?.getClientRects().length,
+                       open:!!card.querySelector(".open")?.getClientRects().length
+                     }));
+                     const missing=details.filter(item=>!item.title||!item.description||!item.badge||!item.open).length;
+                     const result={width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,
+                       overflow:document.documentElement.scrollWidth>innerWidth+2,totalCards:cards.length,
+                       visibleCards:visible.length,columns,expectedColumns,missingContentCards:missing};
+                     if(result.overflow||result.totalCards!==8||result.visibleCards!==8||result.columns!==expectedColumns||missing)
+                       throw new Error("H254 production Hub responsive cards failed: "+JSON.stringify(result));
+                     return JSON.stringify(result);
+                   }' --pageId 2 --output-format=json | tee "artifacts/chrome-devtools/h255-hub-production-$width.json"
+                   if grep -q 'Error:' "artifacts/chrome-devtools/h255-hub-production-$width.json"; then failed=1; fi
+                   mcp_tool take_screenshot 2 --filePath "artifacts/chrome-devtools/h255-hub-production-$width.png"
+                 done
+
+                 # Create an existing v3 database before the production VNext app opens it.
+                 mcp_tool evaluate_script 'async () => {
+                   const version=await new Promise((resolve,reject)=>{
+                     const request=indexedDB.open("topkey_badminton_vnext",3);
+                     request.onupgradeneeded=()=>{
+                       for(const [name,keyPath] of [["queue","id"],["receipts","id"],["cache","key"]])
+                         if(!request.result.objectStoreNames.contains(name))request.result.createObjectStore(name,{keyPath});
+                     };
+                     request.onsuccess=()=>{const value=request.result.version;request.result.close();resolve(value)};
+                     request.onerror=()=>reject(request.error);
+                   });
+                   if(version!==3)throw new Error("Production IndexedDB v3 seed failed: "+version);
+                   return JSON.stringify({preexistingDatabaseVersion:version});
+                 }' --pageId 2 --output-format=json | tee artifacts/chrome-devtools/h255-production-indexeddb-seed.json
+                 tid="__testlab_u122_20261031_badminton_production_h255"
+                 mcp_tool navigate_page 2 --url "$base/sports/vnext/index.html?sport=badminton&testlab=1&tid=$tid" | tee artifacts/chrome-devtools/h255-production-testlab-navigation.txt
+                 mcp_tool evaluate_script 'async () => {
+                   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+                   for(let i=0;i<120&&(!window.TopkeyProductionLoader||!window.Topkey?.idb);i++)await wait(100);
+                   if(!window.TopkeyProductionLoader||!window.Topkey?.idb)throw new Error("Production VNext core unavailable");
+                   await window.TopkeyProductionLoader.loadFeature("reports");
+                   await window.TopkeyProductionLoader.loadFeature("testlab");
+                   const db=await window.Topkey.idb.open();
+                   const tid=new URLSearchParams(location.search).get("tid");
+                   const key="topkey_testlab_report_badminton_"+tid;
+                   let report=null;
+                   for(let i=0;i<300;i++){try{report=JSON.parse(localStorage.getItem(key)||"null")}catch{}if(report)break;await wait(100)}
+                   const ppt=window.TopkeyPptxTemplateH112?.templateFor?.("badminton")==="badminton";
+                   const pdf=typeof window.TopkeyFinalReportPdfH106?.createPdf==="function"&&typeof window.print==="function";
+                   const required=["ppt-template","pdf-export"].map(id=>report?.checks?.find(check=>check.id===id)||null);
+                   const failedChecks=(report?.checks||[]).filter(check=>!check.pass&&check.severity!=="WARN").map(check=>({id:check.id,label:check.label,detail:check.detail}));
+                   const result={databaseVersion:db.version,pptTemplate:ppt,pdfExport:pdf,reportSource:report?.source||null,
+                     reportStatus:report?.summary?.status||null,reportFailed:report?.summary?.failed??null,requiredChecks:required,failedChecks};
+                   if(db.version!==3||!ppt||!pdf||!report||report.source!=="LOCAL"||report.summary?.failed!==0||
+                     report.summary?.status!=="PASS"||required.some(check=>!check?.pass))
+                     throw new Error("Production Test Lab regression failed: "+JSON.stringify(result));
+                   return JSON.stringify(result);
+                 }' --pageId 2 --output-format=json | tee artifacts/chrome-devtools/h255-production-testlab.json
+                 if grep -q 'Error:' artifacts/chrome-devtools/h255-production-testlab.json; then failed=1; fi
+                 mcp_tool take_snapshot 2 --filePath artifacts/chrome-devtools/h255-production-testlab.txt >/dev/null
+                 mcp_tool take_screenshot 2 --filePath artifacts/chrome-devtools/h255-production-testlab.png
+                 mcp_tool list_console_messages 2 --output-format=json > artifacts/chrome-devtools/h255-production-console.json 2>&1
+                 mcp_tool list_network_requests 2 --output-format=json > artifacts/chrome-devtools/h255-production-network.json 2>&1
+                 if grep -q 'MCP_TOOL_ERROR' artifacts/chrome-devtools/mcp-tool-output.log; then failed=1; fi
+
               else
                 echo "FAIL H251 production browser verification blocked: MCP bootstrap unavailable." | tee -a artifacts/chrome-devtools/http-status.txt
                 failed=1
               fi
             else
-              echo "H251 production browser verification deferred: current production HTML does not yet advertise the H251 runtime." | tee artifacts/chrome-devtools/h248-production-deferred.txt
+              if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then
+                echo "FAIL H255 production release marker missing after EdgeOne readiness completed." | tee artifacts/chrome-devtools/h248-production-deferred.txt
+                failed=1
+              else
+                echo "H255 production browser verification deferred until the merged EdgeOne release." | tee artifacts/chrome-devtools/h248-production-deferred.txt
+              fi
             fi
           else
             echo "FAIL production live VNext probe" | tee -a artifacts/chrome-devtools/http-status.txt
