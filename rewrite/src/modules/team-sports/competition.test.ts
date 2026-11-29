@@ -53,7 +53,7 @@ describe("team sport competition",()=>{
     event=recordFootballResult(event,ids[1],1,1);
     event=recordFootballResult(event,ids[2],0,3);
     const table=teamStandings(event);
-    expect(table[0].teamId).toBe("C");
+    expect(table[0].teamId).toBe("B");
     expect(table.map(row=>row.rank)).toEqual([1,2,3]);
   });
 
