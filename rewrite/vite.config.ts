@@ -13,7 +13,7 @@ function reportTemplateAssets(): Plugin {
     name: "topkey-report-template-assets",
     configureServer(server) {
       server.middlewares.use("/report-templates", (req, res, next) => {
-        const name = decodeURIComponent((req.url || "").split("?")[0].replace(/^\\/+/, ""));
+        const name = decodeURIComponent((req.url || "").split("?")[0]).split("/").filter(Boolean).join("/");
         if (!templateNames.includes(name)) { next(); return; }
         const file = join(templateRoot, name);
         if (!existsSync(file)) { res.statusCode = 404; res.end(); return; }
