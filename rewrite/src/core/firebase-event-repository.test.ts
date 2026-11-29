@@ -3,10 +3,10 @@ import {FirebaseEventRepository} from "./firebase-event-repository";
 import type {Event} from "./domain";
 const db={tag:"db"};
 const refMock=vi.fn((_db:unknown,path:string)=>({path}));
-const getMock=vi.fn();
-const setMock=vi.fn(async()=>{});
-const updateMock=vi.fn(async()=>{});
-const removeMock=vi.fn(async()=>{});
+const getMock=vi.fn((_reference:unknown)=>Promise.resolve({val:()=>null,exists:()=>false}));
+const setMock=vi.fn(async (_reference:unknown,_value:unknown)=>{});
+const updateMock=vi.fn(async (_reference:unknown,_patch:unknown)=>{});
+const removeMock=vi.fn(async (_reference:unknown)=>{});
 vi.mock("firebase/database",()=>({
   ref:(database:unknown,path:string)=>refMock(database,path),
   get:(reference:unknown)=>getMock(reference),
