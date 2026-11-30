@@ -8,16 +8,13 @@
       "$scope": {
         ".read": false,
         ".write": false,
-        "members": {
-          ".read": false,
-          ".write": false
-        },
+        "members": { ".read": false, ".write": false },
         "events": {
           ".read": "auth != null && root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('active').val() === true && root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val().matches(/^(admin|organizer|umpire|team_manager|viewer)$/)",
           ".write": false,
           "$eventId": {
             ".write": "auth != null && root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('active').val() === true && root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val() === 'admin'",
-            ".validate": "!newData.exists() || (newData.hasChildren(['id','title','module','startDate','endDate','status']) && newData.child('id').isString() && newData.child('id').val() === $eventId && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('module').isString() && newData.child('module').val().matches(/^(badminton|volleyball|football|running|shuttle|cooking|handmade)$/) && newData.child('startDate').isString() && newData.child('startDate').val().matches(/^\\\\d{4}-\\\\d{2}-\\\\d{2}$/) && newData.child('endDate').isString() && newData.child('endDate').val().matches(/^\\\\d{4}-\\\\d{2}-\\\\d{2}$/) && newData.child('status').isString() && newData.child('status').val().matches(/^(draft|active|completed)$/))"
+            ".validate": "!newData.exists() || (newData.hasChildren(['id','title','module','startDate','endDate','status']) && newData.child('id').isString() && newData.child('id').val() === $eventId && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('module').isString() && newData.child('module').val().matches(/^(badminton|volleyball|football|running|shuttle|cooking|handmade)$/) && newData.child('startDate').isString() && newData.child('startDate').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.child('endDate').isString() && newData.child('endDate').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.child('status').isString() && newData.child('status').val().matches(/^(draft|active|completed)$/))"
           }
         }
       }
