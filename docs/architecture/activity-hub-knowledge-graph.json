@@ -3,8 +3,8 @@
   "generatedFrom": {
     "repository": "rolthchildpham-wq/activity-hub",
     "branch": "phase26-32-full-operations",
-    "commit": "c22e8bcac4f4577ff8c7fa09d5345c3eb69ac835",
-    "method": "GitHub source inspection; static source-traced graph, not Floorplan/Understand Anything CLI output"
+    "commit": "08b0d2a6629b4f6bee3248c5b25882d77bf22930",
+    "method": "GitHub source inspection and canonical registry wiring; static source-traced graph, not Floorplan/Understand Anything CLI output"
   },
   "nodes": [
     {
@@ -134,6 +134,14 @@
       "title": "Legacy TOPKEY runtime",
       "path": "topkey/index.html",
       "summary": "Separate operational runtime; keep Vlog 2026 and direct-access behavior unchanged."
+    },
+    {
+      "id": "sport-registry",
+      "type": "service",
+      "layer": "core",
+      "title": "Canonical 7-sport registry",
+      "path": "rewrite/src/modules/registry.ts",
+      "summary": "Single source of labels, descriptions, icons, scoring kinds and feature metadata consumed by main.ts."
     }
   ],
   "edges": [
@@ -216,6 +224,11 @@
       "from": "legacy-runtime",
       "to": "hub-main",
       "label": "separate runtime boundary; no verified shared runtime adapter"
+    },
+    {
+      "from": "hub-main",
+      "to": "sport-registry",
+      "label": "imports MODULES and derives the visible seven-sport catalog"
     }
   ]
 }
