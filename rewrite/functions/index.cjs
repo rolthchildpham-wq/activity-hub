@@ -4,6 +4,7 @@ const { initializeApp, getApps } = require('firebase-admin/app');
 const { getDatabase } = require('firebase-admin/database');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { normalizeMembershipRequest, canManageScope, applyMembershipChange } = require('./membership-policy.cjs');
+const { normalizePublicRegistration, applyPublicRegistration } = require('./registration-policy.cjs');
 
 if (!getApps().length) initializeApp();
 
@@ -54,4 +55,47 @@ exports.setTenantMember = onCall({ enforceAppCheck: true, timeoutSeconds: 20, me
     createdAt: Date.now()
   });
   return { ok: true, uid: input.uid, role: after.role, active: after.active };
+});
+
+
+exports.submitPublicRegistration = onCall({ enforceAppCheck: true, timeoutSeconds: 20, memory: '256MiB' }, async request => {
+  let input;
+  try {
+    input = normalizePublicRegistration(request.data);
+  } catch (error) {
+    throw new HttpsError('invalid-argument', error.message);
+  }
+
+  const eventRef = getDatabase().ref(`activity_hub_staging/${input.scope}/events/${input.eventId}`);
+  const metadata = {
+    id: require('crypto').randomUUID(),
+    code: 'REG-' + require('crypto').randomBytes(4).toString('hex').toUpperCase(),
+    createdAt: new Date().toISOString()
+  };
+  let policyError = null;
+  const transaction = await eventRef.transaction(current => {
+    try {
+      policyError = null;
+      return applyPublicRegistration(current, input, metadata);
+    } catch (error) {
+      policyError = error;
+      return;
+    }
+  }, undefined, false);
+
+  if (!transaction.committed) {
+    const code = policyError?.message || 'REGISTRATION_CONFLICT';
+    const messages = {
+      EVENT_NOT_FOUND: ['not-found', 'Không tìm thấy giải.'],
+      REGISTRATION_CLOSED: ['failed-precondition', 'Giải chưa mở hoặc đã đóng đăng ký.'],
+      OPERATIONS_NOT_CONFIGURED: ['failed-precondition', 'Giải chưa cấu hình đăng ký.'],
+      PUBLIC_REGISTRATION_DISABLED: ['permission-denied', 'Giải không nhận đăng ký công khai.'],
+      INVALID_TOKEN: ['permission-denied', 'Mã đăng ký không hợp lệ.'],
+      DUPLICATE_REGISTRATION: ['already-exists', 'Tên đội/VĐV hoặc liên hệ đã đăng ký.']
+    };
+    const [status, message] = messages[code] || ['aborted', 'Dữ liệu vừa thay đổi; vui lòng thử lại.'];
+    throw new HttpsError(status, message);
+  }
+
+  return { ok: true, registrationId: metadata.id, registrationCode: metadata.code, status: 'pending' };
 });
