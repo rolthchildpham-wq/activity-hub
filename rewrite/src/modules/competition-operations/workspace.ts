@@ -1,6 +1,6 @@
 import type {Event} from "../../core/domain";
 import QRCode from "qrcode";
-import {initializeAppCheck,ReCaptchaV3Provider} from "firebase/app-check";
+import {getAppCheck,initializeAppCheck,ReCaptchaV3Provider} from "firebase/app-check";
 import {getFunctions,httpsCallable} from "firebase/functions";
 import {getConfiguredFirebaseApp} from "../../core/firebase-client";
 import {addLedgerEntry,addReferee,assertPermission,assignReferees,buildSchedule,closeFixture,register,reviewRegistration,standings,updateLiveScore,type CompetitionOps} from "./operations";
@@ -8,14 +8,19 @@ type Save=(ops:CompetitionOps)=>Promise<void>;
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
 const can=(role:string,action:string)=>{try{assertPermission(role,action);return true}catch{return false}};
 
-let appCheckInitialized=false;
-async function sendServerCommand(scope:string,eventId:string,action:string,payload:Record<string,unknown>):Promise<void>{
- const app=getConfiguredFirebaseApp();if(!app||!scope)throw new Error("Cần đăng nhập Firebase và chọn scope staging để ghi dữ liệu thật.");
+function getTrustedFunctions(){
+ const app=getConfiguredFirebaseApp();if(!app)throw new Error("Cần đăng nhập Firebase để thao tác trên dữ liệu staging.");
  const siteKey=import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY as string|undefined;
  if(!siteKey?.trim())throw new Error("Thiếu Firebase App Check site key của môi trường staging.");
- if(!appCheckInitialized){initializeAppCheck(app,{provider:new ReCaptchaV3Provider(siteKey.trim()),isTokenAutoRefreshEnabled:true});appCheckInitialized=true;}
- const fn=getFunctions(app,(import.meta.env.VITE_FIREBASE_FUNCTIONS_REGION as string|undefined)||"us-central1");
- await httpsCallable(fn,"manageCompetitionOperations")({scope,eventId,action,payload});
+ try{getAppCheck(app);}catch{initializeAppCheck(app,{provider:new ReCaptchaV3Provider(siteKey.trim()),isTokenAutoRefreshEnabled:true});}
+ return getFunctions(app,(import.meta.env.VITE_FIREBASE_FUNCTIONS_REGION as string|undefined)||"us-central1");
+}
+async function callTrustedFunction<T=unknown>(name:string,payload:Record<string,unknown>):Promise<T>{
+ const fn=getTrustedFunctions();const result=await httpsCallable(fn,name)(payload);return result.data as T;
+}
+async function sendServerCommand(scope:string,eventId:string,action:string,payload:Record<string,unknown>):Promise<void>{
+ if(!scope)throw new Error("Cần chọn scope staging để ghi dữ liệu thật.");
+ await callTrustedFunction("manageCompetitionOperations",{scope,eventId,action,payload});
  window.location.reload();
 }
 export function renderOperationsWorkspace(event:Event,ops:CompetitionOps,role:string,scope=""):string{
@@ -41,17 +46,12 @@ export function bindOperationsWorkspace(event:Event,initial:CompetitionOps,role:
   const note=status==="needs_info"?prompt("Ghi rõ nội dung cần bổ sung (ít nhất 3 ký tự):")||"": "";
   if(status==="needs_info"&&note.trim().length<3)return;
   if(scope&&getConfiguredFirebaseApp()){
-   const app=getConfiguredFirebaseApp()!;
-   const siteKey=import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY as string|undefined;
-   if(!siteKey?.trim())throw new Error("Thiếu cấu hình Firebase App Check staging.");
-   initializeAppCheck(app,{provider:new ReCaptchaV3Provider(siteKey.trim()),isTokenAutoRefreshEnabled:true});
-   const fn=getFunctions(app,(import.meta.env.VITE_FIREBASE_FUNCTIONS_REGION as string|undefined)||"us-central1");
-   await httpsCallable(fn,"reviewPublicRegistration")({scope,eventId:event.id,registrationId:b.dataset.review,status,note});
+   await callTrustedFunction("reviewPublicRegistration",{scope,eventId:event.id,registrationId:b.dataset.review,status,note});
    window.location.reload();
   }else{await commit(reviewRegistration(ops,b.dataset.review!,status,role));}
  }catch(e){alert(e instanceof Error?e.message:"Lỗi duyệt hồ sơ")}}));
  document.querySelector<HTMLFormElement>("#ops-rules")?.addEventListener("submit",async e=>{e.preventDefault();const d=new FormData(e.currentTarget as HTMLFormElement);scope?await sendServerCommand(scope,event.id,"update_rules",{format:d.get("format"),pointsWin:Number(d.get("win")),pointsDraw:Number(d.get("draw")),pointsLoss:Number(d.get("loss")),maxMatchesPerDay:Number(d.get("cap")),minRestMinutes:Number(d.get("rest")),registrationFee:Number(d.get("fee")),publicRegistration:d.get("public")==="on"}):await commit({...ops,rules:{...ops.rules,format:d.get("format") as never,pointsWin:Number(d.get("win")),pointsDraw:Number(d.get("draw")),pointsLoss:Number(d.get("loss")),maxMatchesPerDay:Number(d.get("cap")),minRestMinutes:Number(d.get("rest")),registrationFee:Number(d.get("fee")),publicRegistration:d.get("public")==="on"}})});
- document.querySelector<HTMLFormElement>("#ops-register")?.addEventListener("submit",async e=>{e.preventDefault();const d=new FormData(e.currentTarget as HTMLFormElement);try{await commit(register(ops,{kind:d.get("kind") as never,name:String(d.get("name")),contact:String(d.get("contact")),members:String(d.get("members")).split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}))}catch(x){alert(x instanceof Error?x.message:"Đăng ký lỗi")}});
+ document.querySelector<HTMLFormElement>("#ops-register")?.addEventListener("submit",async e=>{e.preventDefault();const d=new FormData(e.currentTarget as HTMLFormElement);const input={kind:d.get("kind"),name:String(d.get("name")),contact:String(d.get("contact")),members:String(d.get("members")).split(/\r?\n/).map(x=>x.trim()).filter(Boolean)};try{if(scope){await callTrustedFunction("submitPublicRegistration",{scope,eventId:event.id,token:ops.registrationToken,...input});alert("Đã gửi hồ sơ. Trạng thái: chờ duyệt.");window.location.reload();}else{await commit(register(ops,input as Parameters<typeof register>[1]));}}catch(x){alert(x instanceof Error?x.message:"Đăng ký lỗi")}});
  const qr=document.querySelector<HTMLElement>("#ops-qr");if(qr)void QRCode.toDataURL(qr.dataset.url||"",{width:180,margin:1}).then(src=>qr.innerHTML='<img alt="QR đăng ký" width="180" src="'+src+'">').catch(()=>qr.textContent="Không tạo được QR");
  document.querySelector("#ops-copy")?.addEventListener("click",()=>void navigator.clipboard.writeText(qr?.dataset.url||""));
  document.querySelector<HTMLFormElement>("#ops-schedule")?.addEventListener("submit",async e=>{e.preventDefault();const d=new FormData(e.currentTarget as HTMLFormElement);const slots=String(d.get("slots")).split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split("|");return{startsAt:p[0].trim(),court:(p[1]||"").trim()}});try{if(scope)await sendServerCommand(scope,event.id,"schedule",{slots});else await commit(buildSchedule(ops,slots,role))}catch(x){alert(x instanceof Error?x.message:"Lỗi lịch")}});
