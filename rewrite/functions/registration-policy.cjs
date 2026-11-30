@@ -10,8 +10,8 @@ function normalizePublicRegistration(data) {
   const eventId = typeof data.eventId === 'string' ? data.eventId.trim() : '';
   const token = typeof data.token === 'string' ? data.token.trim().toUpperCase() : '';
   const kind = data.kind;
-  const name = typeof data.name === 'string' ? data.name.trim().replace(/\\s+/g, ' ') : '';
-  const contact = typeof data.contact === 'string' ? data.contact.trim().replace(/\\s+/g, ' ') : '';
+  const name = typeof data.name === 'string' ? data.name.trim().replace(/\s+/g, ' ') : '';
+  const contact = typeof data.contact === 'string' ? data.contact.trim().replace(/\s+/g, ' ') : '';
   if (!SCOPE_PATTERN.test(scope)) throw new Error('INVALID_SCOPE');
   if (!EVENT_PATTERN.test(eventId)) throw new Error('INVALID_EVENT');
   if (!TOKEN_PATTERN.test(token)) throw new Error('INVALID_TOKEN');
@@ -19,7 +19,7 @@ function normalizePublicRegistration(data) {
   if (name.length < 2 || name.length > 100) throw new Error('INVALID_NAME');
   if (contact.length < 5 || contact.length > 160) throw new Error('INVALID_CONTACT');
   if (!Array.isArray(data.members) || data.members.length > 100) throw new Error('INVALID_MEMBERS');
-  const members = data.members.map(value => typeof value === 'string' ? value.trim().replace(/\\s+/g, ' ') : '');
+  const members = data.members.map(value => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '');
   if (members.some(value => value.length < 2 || value.length > 100)) throw new Error('INVALID_MEMBER');
   const normalizedMembers = members.map(value => value.toLocaleLowerCase());
   if (new Set(normalizedMembers).size !== normalizedMembers.length) throw new Error('DUPLICATE_MEMBER');
