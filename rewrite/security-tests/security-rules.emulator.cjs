@@ -24,7 +24,7 @@ async function main() {
   const eventPath = (scope, id = 'event-existing') => `activity_hub_staging/${scope}/events/${id}`;
   try {
     await env.withSecurityRulesDisabled(async context => {
-      await context.database().ref(eventPath('club-a')).set(event);
+      await context.database().ref(eventPath('club-a')).set({ ...event, id: 'event-existing' });
       await context.database().ref(eventPath('club-b')).set({ ...event, id: 'event-existing' });
       await context.database().ref('activity_hub_staging/club-a/members').set({
         adminA: { role: 'admin', active: true },
