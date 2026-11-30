@@ -12,9 +12,10 @@ export function getConfiguredFirebaseApp():FirebaseApp|null{
  return getApps().find(candidate=>candidate.name==="topkey-activity-hub")??initializeApp(config,"topkey-activity-hub");
 }
 export function createFirebaseAuthPort():FirebaseAuthPort|null{
- const app=getConfiguredFirebaseApp();return app?new FirebaseAuthPort(getAuth(app)):null;
+ const app=getConfiguredFirebaseApp();
+ const staging=resolveStagingEventStoreConfig(env as unknown as ActivityHubRuntimeEnv);
+ return app&&staging?new FirebaseAuthPort(getAuth(app),getDatabase(app),staging.root):null;
 }
-/** Event writes are available only for a separately pinned staging Firebase project/root. */
 export function createFirebaseEventRepository(scope:string):FirebaseEventRepository|null{
  const app=getConfiguredFirebaseApp();
  const staging=resolveStagingEventStoreConfig(env as unknown as ActivityHubRuntimeEnv);
