@@ -3,6 +3,7 @@
     "activity_hub_staging": {
       "$scope": {
         "events": {
+          ".read": "auth != null && auth.token.role === 'admin' && (auth.token.scope === $scope || auth.token.scopes[$scope] === true)",
           "$eventId": {
             ".read": "auth != null && auth.token.role === 'admin' && (auth.token.scope === $scope || auth.token.scopes[$scope] === true)",
             ".write": "auth != null && auth.token.role === 'admin' && (auth.token.scope === $scope || auth.token.scopes[$scope] === true)",
