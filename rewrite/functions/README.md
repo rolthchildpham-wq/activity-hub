@@ -7,9 +7,15 @@ TOPKEY/Vlog roots or production data.
 ## Tenant membership
 
 `setTenantMember({ scope, uid, role, active })` requires Firebase Authentication,
-App Check, a tenant-scoped admin custom claim, and a matching active admin
-membership record. It prevents self-change and removal of the final active
+App Check, and a matching active admin membership record in the requested tenant.
+The tenant membership record is authoritative; global Firebase custom claims are
+not used to infer tenant roles. This supports users with different roles across
+different tenants. It prevents self-change and removal of the final active
 tenant admin, and emits an audit record.
+
+The first active admin for a tenant must be provisioned through a trusted,
+out-of-band Firebase Admin SDK process after verifying the tenant owner. Never
+bootstrap the first admin from a public client or an unauthenticated callable.
 
 ## Public registration
 
@@ -29,16 +35,15 @@ monitoring or additional rate limiting at a public edge/API gateway.
 
 1. Create a dedicated staging Firebase project and configure the Realtime
    Database URL for the Admin SDK runtime.
-2. Deploy the isolated rules in `../security-tests/database.rules.json` only
-   after staging backup and review.
+2. Deploy the canonical rules from `../database.rules.json` only after staging
+   backup and review.
 3. Enable Firebase App Check for the web app and callable Functions.
 4. Install dependencies here with `npm install --no-audit --no-fund`.
-5. Run `npm test`.
+5. Run `npm test` and the security Emulator suite.
 6. Deploy from this directory with the Firebase CLI to the staging project
    after setting the project explicitly.
 
 Do not deploy these functions to the production TOPKEY/Vlog Firebase project.
-
 
 ## Trusted competition operations
 
