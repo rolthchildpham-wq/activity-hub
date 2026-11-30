@@ -3,6 +3,7 @@
 const { initializeApp, getApps } = require('firebase-admin/app');
 const { getDatabase } = require('firebase-admin/database');
 const { getAuth } = require('firebase-admin/auth');
+const { getAuth } = require('firebase-admin/auth');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { normalizeMembershipRequest, canManageScope, applyMembershipChange } = require('./membership-policy.cjs');
 const { normalizePublicRegistration, applyPublicRegistration } = require('./registration-policy.cjs');
@@ -48,6 +49,17 @@ exports.setTenantMember = onCall({ enforceAppCheck: true, timeoutSeconds: 20, me
 
   // Keep a bounded scope index in custom claims for client discovery only.
   // Actual authorization always reads the live tenant membership record.
+  const targetUser = await getAuth().getUser(input.uid);
+  const currentClaims = targetUser.customClaims || {};
+  const scopeClaims = new Set(Array.isArray(currentClaims.activityHubScopes) ? currentClaims.activityHubScopes.filter(value => typeof value === 'string') : []);
+  if (input.active) scopeClaims.add(input.scope);
+  else scopeClaims.delete(input.scope);
+  await getAuth().setCustomUserClaims(input.uid, {
+    ...currentClaims,
+    activityHubScopes: [...scopeClaims].sort()
+  });
+
+  // Custom claims are only a scope discovery index; live membership remains authoritative.
   const targetUser = await getAuth().getUser(input.uid);
   const currentClaims = targetUser.customClaims || {};
   const scopeClaims = new Set(Array.isArray(currentClaims.activityHubScopes) ? currentClaims.activityHubScopes.filter(value => typeof value === 'string') : []);
