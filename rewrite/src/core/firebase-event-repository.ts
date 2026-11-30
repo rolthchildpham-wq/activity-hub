@@ -1,4 +1,4 @@
-import {get,ref,set,update,remove,type Database} from "firebase/database";
+import {get,ref,set,remove,type Database} from "firebase/database";
 import type {Event} from "./domain";
 import {parseEvent} from "./validation";
 import type {EventRepository} from "./repository";
@@ -46,7 +46,8 @@ export class FirebaseEventRepository implements EventRepository {
   }
   async update(id:string,patch:Partial<Event>):Promise<void> {
     if(patch.id!==undefined&&patch.id!==id) throw new Error("EVENT_ID_IMMUTABLE");
-    await update(ref(this.db,this.item(id)),patch);
+    const writes=Object.entries(patch).filter(([field])=>field!=="id");
+    await Promise.all(writes.map(([field,value])=>set(ref(this.db, safePath(this.item(id)+"/"+field,"field")),value)));
   }
   async remove(id:string):Promise<void> {
     await remove(ref(this.db,this.item(id)));
