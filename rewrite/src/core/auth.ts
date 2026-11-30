@@ -1,7 +1,7 @@
 import type{Actor,Role}from"./domain";
 export interface AuthSession{actor:Actor|null;loading:boolean;error?:string}
 export interface AuthPort{current():AuthSession;subscribe(listener:(s:AuthSession)=>void):()=>void;signIn(email:string,password:string):Promise<void>;signOut():Promise<void>;dispose?():void}
-const roles:readonly Role[]=["admin","umpire","viewer"];
+const roles:readonly Role[]=["admin","organizer","umpire","team_manager","viewer"];
 export function actorFromClaims(uid:string,claims:Record<string,unknown>):Actor|null{
  const role=claims.role;
  if(typeof role!=="string"||!roles.includes(role as Role))return null;
