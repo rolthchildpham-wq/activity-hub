@@ -64,11 +64,24 @@ describe("team sport competition",()=>{
       {startsAt:"2026-12-01T09:00:00.000Z",court:"Court 1"},
       {startsAt:"2026-12-01T10:00:00.000Z",court:"Court 1"}
     ];
-    const scheduled=scheduleTeamMatches(event,slots,{restMinutes:30});
+    const scheduled=scheduleTeamMatches(event,slots,{restMinutes:0});
     expect(scheduled.matches.every(match=>match.scheduledAt&&match.court==="Court 1")).toBe(true);
     expect(()=>scheduleTeamMatches(event,[slots[0],slots[0]])).toThrow();
     expect(()=>scheduleTeamMatches(event,slots,{restMinutes:90})).toThrow();
   });
+
+  it("rejects overlapping court reservations using match duration, not only identical start times",()=>{
+    const event=createTeamCompetition({id:"fcup",title:"F Cup",sport:"football",teams:teams.slice(0,3)});
+    const overlapping=[
+      {startsAt:"2026-12-01T08:00:00.000Z",court:"Court 1",durationMinutes:90},
+      {startsAt:"2026-12-01T08:30:00.000Z",court:"Court 1",durationMinutes:60},
+      {startsAt:"2026-12-01T10:00:00.000Z",court:"Court 1",durationMinutes:60}
+    ];
+    expect(()=>scheduleTeamMatches(event,overlapping,{restMinutes:0})).toThrow(/Không đủ khung giờ/);
+    const valid=scheduleTeamMatches(event,[overlapping[0],{...overlapping[1],startsAt:"2026-12-01T09:30:00.000Z"},overlapping[2]],{restMinutes:0});
+    expect(valid.matches.every(match=>match.durationMinutes)).toBe(true);
+  });
+
 });
 
 it("awards volleyball 2-1 standings points for a five-set win",()=>{
