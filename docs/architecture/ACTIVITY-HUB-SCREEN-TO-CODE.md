@@ -42,7 +42,8 @@ flowchart TB
 ## 2. Các màn hình chính — bấm để mở source
 
 ### Hub tổng quan
-- [`rewrite/src/main.ts` — imports và module catalog, dòng 1–32](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/main.ts#L1-L32)
+- [`rewrite/src/main.ts` — imports, catalog được dựng từ MODULES registry](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/main.ts#L1-L30)
+- [`modules/registry.ts` — nguồn chuẩn label, description, icon, scoreKind và features](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/modules/registry.ts)
 - [`main.ts` — auth panel, tenant scope, dashboard, event list, dòng 63–90](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/main.ts#L63-L90)
 - [`main.ts` — sự kiện tạo mới, validate form và lưu, dòng 92–130](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/main.ts#L92-L130)
 - [`main.ts` — bind từng workspace và lưu thay đổi, dòng 131–145](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/main.ts#L131-L145)
@@ -109,7 +110,7 @@ flowchart TB
 | Nấu ăn | `renderActivityWorkspace` / `bindActivityWorkspace` | ActivityProgram + rubric weighted judging |
 | Handmade | `renderActivityWorkspace` / `bindActivityWorkspace` | ActivityProgram + rubric weighted judging |
 
-**Điểm quan trọng:** Cooking/Handmade/Running/Shuttle không có bốn workspace UI độc lập. Source hiện gọi chung `activity-program/workspace.ts`, sau đó rẽ nhánh theo `event.module`. Tương tự Football/Volleyball dùng chung `team-sports/workspace.ts`. Registry chỉ là metadata; luồng render thực tế được nối trong `main.ts`.
+**Điểm quan trọng:** Cooking/Handmade/Running/Shuttle không có bốn workspace UI độc lập. Source hiện gọi chung `activity-program/workspace.ts`, sau đó rẽ nhánh theo `event.module`. Tương tự Football/Volleyball dùng chung `team-sports/workspace.ts`. Registry là nguồn chuẩn metadata cho catalog; luồng render workspace thực tế được nối trong `main.ts`.
 
 ## 4. Luồng QR đăng ký — từ nút tới dữ liệu
 
