@@ -6,13 +6,11 @@ type SnapshotStub={val:()=>unknown;exists:()=>boolean};
 const refMock=vi.fn((_db:unknown,path:string)=>({path}));
 const getMock=vi.fn(async (_reference:unknown):Promise<SnapshotStub>=>({val:()=>null,exists:()=>false}));
 const setMock=vi.fn(async (_reference:unknown,_value:unknown)=>{});
-const updateMock=vi.fn(async (_reference:unknown,_patch:unknown)=>{});
 const removeMock=vi.fn(async (_reference:unknown)=>{});
 vi.mock("firebase/database",()=>({
   ref:(database:unknown,path:string)=>refMock(database,path),
   get:(reference:unknown)=>getMock(reference),
   set:(reference:unknown,value:unknown)=>setMock(reference,value),
-  update:(reference:unknown,patch:unknown)=>updateMock(reference,patch),
   remove:(reference:unknown)=>removeMock(reference)
 }));
 const event:Event={id:"e1",title:"Cup",module:"badminton",startDate:"2026-12-01",endDate:"2026-12-02",status:"draft",participants:[],matches:[]};
@@ -43,7 +41,7 @@ describe("FirebaseEventRepository safety and CRUD",()=>{
  it("creates, updates and removes using the mapped item path",async()=>{
   const repo=repository();await repo.create(event);await repo.update("e1",{title:"Updated"});await repo.remove("e1");
   expect(setMock).toHaveBeenCalledWith({path:"staging/tenant-a/events/e1"},event);
-  expect(updateMock).toHaveBeenCalledWith({path:"staging/tenant-a/events/e1"},{title:"Updated"});
+  expect(setMock).toHaveBeenCalledWith({path:"staging/tenant-a/events/e1/title"},"Updated");
   expect(removeMock).toHaveBeenCalledWith({path:"staging/tenant-a/events/e1"});
  });
  it("rejects path traversal and slash-bearing IDs before any write",async()=>{
