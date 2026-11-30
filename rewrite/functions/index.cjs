@@ -25,9 +25,10 @@ exports.setTenantMember = onCall({ enforceAppCheck: true, timeoutSeconds: 20, me
     throw new HttpsError('permission-denied', 'Tenant admin permission required');
   }
 
-  const targetRef = membersRef.child(input.uid);
   const transaction = await membersRef.transaction(current => {
     try {
+      const currentCaller = current && current[request.auth.uid];
+      if (!canManageScope(null, input.scope, currentCaller)) throw new Error('CALLER_NOT_ACTIVE_ADMIN');
       return applyMembershipChange(current, input, request.auth.uid);
     } catch {
       return; // Abort without changing membership.
@@ -36,6 +37,10 @@ exports.setTenantMember = onCall({ enforceAppCheck: true, timeoutSeconds: 20, me
 
   if (!transaction.committed) {
     const latest = await membersRef.get();
+    const latestCaller = latest.child(request.auth.uid).val();
+    if (!canManageScope(null, input.scope, latestCaller)) {
+      throw new HttpsError('permission-denied', 'Tenant admin membership is no longer active');
+    }
     const target = latest.child(input.uid).val();
     if (input.uid === request.auth.uid) throw new HttpsError('permission-denied', 'Self membership changes are forbidden');
     if (target?.active === true && target?.role === 'admin' &&
