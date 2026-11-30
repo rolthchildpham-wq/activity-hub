@@ -28,14 +28,15 @@ flowchart TB
   subgraph REWRITE["Activity Hub rewrite vNext — rewrite/"]
     RI[index.html + src/main.ts]
     SHELL[Hub shell<br/>catalog / sidebar / dashboard / filters]
-    REG[Module registry<br/>src/modules/registry.ts]
+    CATALOG[Module catalog is currently declared in main.ts]
+    REG[Separate metadata registry<br/>src/modules/registry.ts]
     CORE[Core domain + policy + validation<br/>event-service / repository]
     AUTH[Firebase Auth adapter<br/>firebase-auth.ts]
     ADAPTER[Firebase client + RTDB repository<br/>staging-config.ts]
     OPS[Competition Operations workspace<br/>QR / đăng ký / duyệt / lịch / trọng tài / live / tài chính]
     REPORT[Report Studio + report data/templates]
     RI --> SHELL
-    SHELL --> REG
+    SHELL --> CATALOG
     SHELL --> CORE
     SHELL --> OPS
     SHELL --> REPORT
@@ -51,18 +52,12 @@ flowchart TB
     RUN[Running<br/>time results / ranking]
     SHU[Shuttle / Đá cầu<br/>results]
     RUBRIC[Cooking + Handmade<br/>rubric / judging]
-    REG -. "metadata môn; không tự dispatch" .-> BAD
-    REG -. "metadata môn; không tự dispatch" .-> TEAM
-    REG -. "metadata môn; không tự dispatch" .-> RUN
-    REG -. "metadata môn; không tự dispatch" .-> SHU
-    REG -. "metadata môn; không tự dispatch" .-> RUBRIC
     SHELL --> BAD
     SHELL --> TEAM
-    SHELL --> OPS
-    SHELL --> REPORT
-    SHELL -. "cần xác minh wiring trong main.ts" .-> RUN
-    SHELL -. "cần xác minh wiring trong main.ts" .-> SHU
-    SHELL -. "cần xác minh wiring trong main.ts" .-> RUBRIC
+    SHELL --> RUN
+    SHELL --> SHU
+    SHELL --> RUBRIC
+    REG -. "metadata độc lập; main.ts hiện khai báo catalog riêng" .- CATALOG
   end
 
   subgraph SERVER["Backend staging — rewrite/functions/"]
@@ -84,8 +79,8 @@ flowchart TB
 ### A. Mở Hub và chọn môn
 1. Trình duyệt tải `rewrite/index.html`, khởi chạy `rewrite/src/main.ts`.
 2. `main.ts` dựng shell, catalog bảy môn và dashboard.
-3. `src/modules/registry.ts` mô tả tên, kiểu tính điểm và nhóm tính năng từng môn.
-4. Workspace gọi đúng engine môn tương ứng; không nên ép các môn dùng chung một luật tính điểm.
+3. `main.ts` tự khai báo catalog bảy môn. `src/modules/registry.ts` tồn tại như metadata riêng nhưng không được import trong `main.ts` ở source đang kiểm tra.
+4. Workspace dispatch thực tế trong `main.ts`: cầu lông riêng; bóng đá/bóng chuyền dùng team-sports; chạy bộ/đá cầu/nấu ăn/handmade dùng activity-program.
 
 ### B. Xác thực và đọc/ghi sự kiện
 1. `firebase-client.ts` chỉ khởi tạo Firebase khi đủ cấu hình web.
@@ -107,9 +102,8 @@ flowchart TB
 ### D. Môn thể thao và kết quả
 - **Cầu lông:** `modules/badminton/rules.ts`, `scoring.ts`, `tournament.ts`, `workspace.ts`.
 - **Bóng đá / bóng chuyền:** `modules/team-sports/competition.ts`, `scoring.ts`, `workspace.ts`; hai module môn có `index.ts` riêng.
-- **Chạy bộ:** `modules/running/results.ts` xác thực thời gian và xếp hạng.
-- **Đá cầu:** `modules/shuttle/results.ts`.
-- **Nấu ăn / Handmade:** có thư mục module riêng và nhóm rubric; việc main.ts dispatch trực tiếp vào workspace của hai môn này chưa được xác nhận từ danh sách import đã kiểm tra.
+- **Chạy bộ / Đá cầu / Nấu ăn / Handmade:** cùng dùng `modules/activity-program/workspace.ts`; domain logic rẽ nhánh trong `modules/activity-program/program.ts`. Running gọi `running/results.ts`, Shuttle gọi `shuttle/results.ts`, Cooking/Handmade gọi `rubric/scoring.ts`.
+- **Catalog:** `modules/registry.ts` có metadata môn, nhưng `main.ts` đang khai báo một catalog UI riêng và không import registry; đây là hai nguồn mô tả có nguy cơ lệch nhau.
 
 ## 3. Bảng liên kết theo layer
 
@@ -118,7 +112,7 @@ flowchart TB
 | Legacy UI | `topkey/index.html` | Hub hiện hữu, truy cập trực tiếp | Đang tồn tại; giữ nguyên |
 | Legacy auth / navigation | `topkey/hub-auth-flow.js`, `hub-workspace-h240.js`, `hub-workspace-nav-h231.js` | Phiên, guard, điều hướng | Đang tồn tại; runtime riêng |
 | Rewrite UI | `rewrite/src/main.ts` | Shell, dashboard, route query đăng ký, workspace | Có entrypoint |
-| Module catalog | `rewrite/src/modules/registry.ts` | Khai báo bảy môn và feature labels | Có metadata registry; không tự chứng minh workspace đã được nối |
+| Module catalog | `rewrite/src/main.ts` dòng 25–33; `rewrite/src/modules/registry.ts` | Catalog UI và metadata môn | Hai khai báo riêng; registry chưa được main.ts import |
 | Domain core | `rewrite/src/core/domain.ts`, `policy.ts`, `event-service.ts` | Event, Actor, quyền, validation | Có service/policy |
 | Persistence | `firebase-client.ts`, `firebase-event-repository.ts`, `staging-config.ts` | Firebase Auth + RTDB staging | Có adapter; fail-closed khi thiếu config |
 | Operations UI | `modules/competition-operations/workspace.ts` | QR, đăng ký, duyệt, lịch, trọng tài, live, finance UI | Có workspace; cần E2E xác minh từng hành động |
@@ -136,7 +130,7 @@ flowchart TB
 
 ## 5. Khoảng trống cần kiểm chứng tiếp
 
-1. Xác minh dispatch từ `main.ts` tới workspace riêng của running, shuttle, cooking và handmade; registry có metadata không đồng nghĩa UI đã nối engine.
+1. Đồng bộ nguồn catalog: `main.ts` hard-code tên/description/icon bảy môn trong khi `modules/registry.ts` khai báo label/scoreKind/features riêng; chọn một nguồn chuẩn hoặc thêm test chống lệch.
 2. Truy dấu đầy đủ schedule → court/slot collision → referee availability → live score → standings/bracket progression.
 3. Xác minh rubric cooking/handmade có lưu điểm theo giám khảo, trọng số, tổng hợp và công bố kết quả.
 4. Xác minh finance ledger, reconciliation, refund/adjustment và export từ dữ liệu bền vững.
