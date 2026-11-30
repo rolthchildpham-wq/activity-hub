@@ -4,6 +4,7 @@ const { initializeApp, getApps } = require('firebase-admin/app');
 const { getDatabase } = require('firebase-admin/database');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { normalizeMembershipRequest, canManageScope, applyMembershipChange } = require('./membership-policy.cjs');
+const { applyTenantEventMutation } = require('./tenant-event-transaction.cjs');
 const { normalizePublicRegistration, applyPublicRegistration } = require('./registration-policy.cjs');
 
 if (!getApps().length) initializeApp();
@@ -120,15 +121,25 @@ exports.reviewPublicRegistration = onCall({ enforceAppCheck: true, timeoutSecond
   try { input = normalizeReviewRequest(request.data); }
   catch (error) { throw new HttpsError('invalid-argument', error.message); }
   const db = getDatabase();
-  const memberSnapshot = await db.ref(`activity_hub_staging/${input.scope}/members/${request.auth.uid}`).get();
-  if (!canReviewRegistration(memberSnapshot.val())) throw new HttpsError('permission-denied', 'Active tenant admin or organizer role required');
-  const eventRef = db.ref(`activity_hub_staging/${input.scope}/events/${input.eventId}`);
+  // Membership and event are checked/mutated in one tenant-root transaction.
+  // A separate membership read would allow a revoked organizer to race the write.
+  const tenantRef = db.ref(`activity_hub_staging/${input.scope}`);
   const metadata = { id: require('crypto').randomUUID(), at: new Date().toISOString(), actorUid: request.auth.uid };
   let policyError = null;
-  const transaction = await eventRef.transaction(current => {
-    try { policyError = null; return applyRegistrationReview(current, input, metadata); }
-    catch (error) { policyError = error; return; }
+  let authorizationDenied = false;
+  const transaction = await tenantRef.transaction(current => {
+    try {
+      authorizationDenied = false;
+      policyError = null;
+      return applyTenantEventMutation(current, request.auth.uid, input.eventId, canReviewRegistration,
+        event => applyRegistrationReview(event, input, metadata));
+    } catch (error) {
+      if (error?.message === 'TENANT_PERMISSION_REVOKED') authorizationDenied = true;
+      else policyError = error;
+      return;
+    }
   }, undefined, false);
+  if (authorizationDenied) throw new HttpsError('permission-denied', 'Active tenant admin or organizer role required');
   if (!transaction.committed) {
     const code = policyError?.message || 'REVIEW_CONFLICT';
     const errors = {
@@ -152,15 +163,25 @@ exports.manageCompetitionOperations = onCall({ enforceAppCheck: true, timeoutSec
   try { input = normalizeOperationsCommand(request.data); }
   catch (error) { throw new HttpsError('invalid-argument', error.message); }
   const db = getDatabase();
-  const member = await db.ref(`activity_hub_staging/${input.scope}/members/${request.auth.uid}`).get();
-  if (!canOperate(member.val(), input.action)) throw new HttpsError('permission-denied', 'Active tenant role cannot perform this operation');
-  const eventRef = db.ref(`activity_hub_staging/${input.scope}/events/${input.eventId}`);
+  // Resolve role and mutate event from the same tenant transaction snapshot.
+  const tenantRef = db.ref(`activity_hub_staging/${input.scope}`);
   const meta = { id: require('crypto').randomUUID(), at: new Date().toISOString(), actorUid: request.auth.uid };
   let policyError = null;
-  const result = await eventRef.transaction(current => {
-    try { policyError = null; return applyOperationsCommand(current, input, meta); }
-    catch (error) { policyError = error; return; }
+  let authorizationDenied = false;
+  const result = await tenantRef.transaction(current => {
+    try {
+      authorizationDenied = false;
+      policyError = null;
+      return applyTenantEventMutation(current, request.auth.uid, input.eventId,
+        member => canOperate(member, input.action),
+        event => applyOperationsCommand(event, input, meta));
+    } catch (error) {
+      if (error?.message === 'TENANT_PERMISSION_REVOKED') authorizationDenied = true;
+      else policyError = error;
+      return;
+    }
   }, undefined, false);
+  if (authorizationDenied) throw new HttpsError('permission-denied', 'Active tenant role cannot perform this operation');
   if (!result.committed) {
     const code = policyError?.message || 'OPERATIONS_CONFLICT';
     const mapped = { EVENT_NOT_FOUND:['not-found','Không tìm thấy giải.'], OPERATIONS_NOT_CONFIGURED:['failed-precondition','Giải chưa cấu hình nghiệp vụ.'], NOT_ENOUGH_APPROVED_ENTRIES:['failed-precondition','Cần ít nhất hai đội/VĐV được duyệt.'], COURT_TIME_CONFLICT:['already-exists','Sân bị trùng khung giờ.'], TEAM_REST_CONFLICT:['failed-precondition','Lịch vi phạm thời gian nghỉ.'], TEAM_DAILY_LIMIT:['failed-precondition','Vượt số trận tối đa trong ngày.'], INSUFFICIENT_SLOTS:['failed-precondition','Không đủ khung giờ.'], REFEREE_TIME_CONFLICT:['already-exists','Trọng tài đã có lịch trùng thời gian.'], REFEREE_UNAVAILABLE:['failed-precondition','Trọng tài không khả dụng trong khung giờ này.'], INVALID_FIXTURE_TIME:['invalid-argument','Thời gian trận đấu không hợp lệ.'], ROSTER_ALREADY_FROZEN:['failed-precondition','Danh sách đã được khóa trước đó.'], ROSTER_NOT_FROZEN:['failed-precondition','Phải khóa danh sách trước khi tạo lịch.'], ROSTER_HAS_UNRESOLVED_REGISTRATIONS:['failed-precondition','Còn hồ sơ chưa được duyệt hoặc xử lý.'], GROUP_STAGE_NOT_COMPLETE:['failed-precondition','Phải hoàn tất toàn bộ trận vòng bảng trước khi tạo playoff.'], PLAYOFF_ALREADY_GENERATED:['failed-precondition','Nhánh playoff đã được tạo.'], INVALID_GROUP_CONFIGURATION:['invalid-argument','Cấu hình hiện yêu cầu đúng hai bảng và hai suất đi tiếp mỗi bảng.'], PLAYOFF_TIE_REQUIRES_TIEBREAK:['failed-precondition','Trận playoff hòa cần xử lý tie-break trước khi chốt.'], NEXT_FIXTURE_NOT_FOUND:['failed-precondition','Không tìm thấy trận kế tiếp trong nhánh playoff.'] };
