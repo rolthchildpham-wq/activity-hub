@@ -1,0 +1,7 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {validateSportFormat,roundRobin,eliminationRounds}=require('./sport-format-policy.cjs');
+test('sport format guards',()=>{assert.throws(()=>validateSportFormat('running','round_robin'),/RUNNING_REQUIRES_TIME_TRIAL/);assert.throws(()=>validateSportFormat('cooking','round_robin'),/JUDGED_SPORT_REQUIRES_JUDGED_FORMAT/);assert.throws(()=>validateSportFormat('handmade','time_trial'),/JUDGED_SPORT_REQUIRES_JUDGED_FORMAT/);assert.throws(()=>validateSportFormat('football','judged'),/FORMAT_NOT_SUPPORTED_FOR_MATCH_SPORT/);assert.throws(()=>validateSportFormat('football','groups_playoff'),/GROUPS_PLAYOFF_REQUIRES_GROUP_CONFIGURATION/);assert.equal(validateSportFormat('running','time_trial'),true);assert.equal(validateSportFormat('cooking','judged'),true);});
+test('round robin generates each unique pairing for odd entrants',()=>{const rounds=roundRobin(['A','B','C','D','E']),pairs=rounds.flat().map(p=>p.slice().sort().join('|'));assert.equal(pairs.length,10);assert.equal(new Set(pairs).size,10);assert.equal(rounds.length,5);});
+test('round robin even teams',()=>{const rounds=roundRobin(['A','B','C','D']);assert.equal(rounds.length,3);assert.equal(rounds.flat().length,6);});
+test('knockout exposes byes',()=>{const e=eliminationRounds(['A','B','C','D','E']);assert.equal(e.byeCount,3);assert.equal(e.firstRound.length,2);assert.equal(e.roundCount,3);});

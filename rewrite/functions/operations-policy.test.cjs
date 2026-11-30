@@ -29,3 +29,5 @@ test('rejects malformed ledger amounts and invalid rule ranges',()=>{
  assert.throws(()=>applyOperationsCommand(event,{action:'update_rules',payload:{minRestMinutes:1441}},meta));
  assert.throws(()=>applyOperationsCommand(event,{action:'update_rules',payload:{format:'unknown'}},meta));
 });
+
+test('rejects unsupported sport formats instead of silently scheduling as round robin',()=>{for(const sport of ['running','cooking','handmade']){const e={competitionOps:{...event.competitionOps,sport,rules:{...event.competitionOps.rules,format:sport==='running'?'time_trial':'judged'}}};assert.throws(()=>applyOperationsCommand(e,{action:'schedule',payload:{slots:[{startsAt:'2026-12-01T08:00:00Z',court:'A'},{startsAt:'2026-12-01T10:00:00Z',court:'B'}]}},meta),/FORMAT_NOT_IMPLEMENTED/);}const e={competitionOps:{...event.competitionOps,rules:{...event.competitionOps.rules,format:'groups_playoff'}}};assert.throws(()=>applyOperationsCommand(e,{action:'schedule',payload:{slots:[{startsAt:'2026-12-01T08:00:00Z',court:'A'},{startsAt:'2026-12-01T10:00:00Z',court:'B'},{startsAt:'2026-12-01T12:00:00Z',court:'C'}]}},meta),/GROUPS_PLAYOFF_REQUIRES_GROUP_CONFIGURATION/);});
