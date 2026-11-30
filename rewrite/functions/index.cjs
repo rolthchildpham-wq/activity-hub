@@ -89,7 +89,8 @@ exports.submitPublicRegistration = onCall({ enforceAppCheck: true, timeoutSecond
       EVENT_NOT_FOUND: ['not-found', 'Không tìm thấy giải.'],
       REGISTRATION_CLOSED: ['failed-precondition', 'Giải chưa mở hoặc đã đóng đăng ký.'],
       OPERATIONS_NOT_CONFIGURED: ['failed-precondition', 'Giải chưa cấu hình đăng ký.'],
-      PUBLIC_REGISTRATION_DISABLED: ['permission-denied', 'Giải không nhận đăng ký công khai.'],\n      ROSTER_FROZEN: ['failed-precondition', 'Danh sách đăng ký đã khóa.'],
+      PUBLIC_REGISTRATION_DISABLED: ['permission-denied', 'Giải không nhận đăng ký công khai.'],
+      ROSTER_FROZEN: ['failed-precondition', 'Danh sách đăng ký đã khóa.'],
       INVALID_TOKEN: ['permission-denied', 'Mã đăng ký không hợp lệ.'],
       DUPLICATE_REGISTRATION: ['already-exists', 'Tên đội/VĐV hoặc liên hệ đã đăng ký.']
     };
