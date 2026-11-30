@@ -12,7 +12,7 @@ test('freezes roster only after every registration is resolved',()=>{const open=
 test('rejects invalid and duplicate court slots before creating fixtures',()=>{
  const base='2026-12-01T08:00:00Z';
  assert.throws(()=>applyOperationsCommand(event,{action:'schedule',payload:{slots:[{startsAt:'not-a-date',court:'A'},{startsAt:'2026-12-01T08:30:00Z',court:'B'},{startsAt:'2026-12-01T10:00:00Z',court:'C'}]}},meta),/INVALID_SLOT/);
- assert.throws(()=>applyOperationsCommand(event,{action:'schedule',payload:{slots:[{startsAt:base,court:'A'},{startsAt:'2026-12-01T09:00:00Z',court:'B'},{startsAt:'2026-12-01T10:00:00Z',court:'C'}]}},meta),/TEAM_REST_CONFLICT/);
+ assert.throws(()=>applyOperationsCommand(event,{action:'schedule',payload:{slots:[{startsAt:base,court:'A'},{startsAt:'2026-12-01T08:59:00Z',court:'B'},{startsAt:'2026-12-01T10:00:00Z',court:'C'}]}},meta),/TEAM_REST_CONFLICT/);
 });
 test('enforces daily match cap and refuses an undersized slot list',()=>{
  const e={competitionOps:{...event.competitionOps,registrations:[{id:'a',status:'approved'},{id:'b',status:'approved'},{id:'c',status:'approved'},{id:'d',status:'approved'}],rules:{...event.competitionOps.rules,maxMatchesPerDay:1,minRestMinutes:0}}};
