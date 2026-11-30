@@ -37,10 +37,10 @@ describe("FirebaseAuthPort",()=>{
  });
  it("does not let a stale token lookup restore a signed-out user",async()=>{
   const port=new FirebaseAuthPort({} as Auth,{} as Database);
-  let resolveIndex!:(value:Record<string,boolean>)=>void;
+  let resolveIndex!:(value:{val:()=>Record<string,boolean>})=>void;
   mocks.get.mockImplementationOnce(()=>new Promise(resolve=>{resolveIndex=resolve;}));
   authCallback?.({uid:"old-user"});
-  authCallback?.(null);resolveIndex({ "event-1":true });
+  authCallback?.(null);resolveIndex({ val:()=>({ "event-1":true }) });
   await Promise.resolve();await Promise.resolve();
   expect(port.current()).toEqual({actor:null,loading:false});port.dispose();
  });
