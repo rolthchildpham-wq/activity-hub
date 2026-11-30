@@ -2,6 +2,11 @@
   "rules": {
     "activity_hub_staging": {
       "$scope": {
+        "members": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid"
+          }
+        },
         "events": {
           ".read": "auth != null && root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('active').val() === true && (root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val() === 'admin' || root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val() === 'organizer' || root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val() === 'umpire' || root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val() === 'team_manager' || root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val() === 'viewer')",
           "$eventId": {
