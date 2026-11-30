@@ -16,20 +16,16 @@ function normalizeMembershipRequest(data) {
   return { scope, uid, role, active: data.active };
 }
 
-function canManageScope(claims, scope, callerMembership) {
-  if (!claims || claims.role !== 'admin') return false;
-  const claimScopes = Array.isArray(claims.scopes) ? claims.scopes : [];
-  const hasClaimScope = claims.scope === scope || claimScopes.includes(scope) || claimScopes.includes('*');
-  return hasClaimScope && callerMembership?.active === true && callerMembership?.role === 'admin';
+// The tenant membership record is authoritative. Global custom claims cannot
+// safely represent different roles held by one user in different tenants.
+function canManageScope(_claims, _scope, callerMembership) {
+  return callerMembership?.active === true && callerMembership?.role === 'admin';
 }
 
 function applyMembershipChange(current, request, callerUid) {
   const members = current && typeof current === 'object' && !Array.isArray(current) ? { ...current } : {};
   if (request.uid === callerUid) throw new Error('SELF_MEMBERSHIP_CHANGE_DENIED');
   const existing = members[request.uid];
-  if (request.role === 'admin' && existing?.role !== 'admin') {
-    // Granting admin is allowed only to an already-authorized tenant admin.
-  }
   const wasActiveAdmin = existing?.active === true && existing?.role === 'admin';
   const removesAdmin = wasActiveAdmin && (!request.active || request.role !== 'admin');
   if (removesAdmin) {
