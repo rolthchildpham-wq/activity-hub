@@ -93,7 +93,7 @@ flowchart TB
 - [Report designer, sections, preview và export wiring](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/modules/report-studio/workspace.ts)
 - [Report data builder](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/core/report-data.ts)
 - [Report design model](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/core/report-design.ts)
-- [PPTX export](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/core/report-export.ts)
+- [PPTX export](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/modules/report-studio/workspace.ts)
 
 ## 3. Bảy môn — thực tế source đang dùng chung những gì?
 
