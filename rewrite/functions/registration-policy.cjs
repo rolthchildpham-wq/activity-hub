@@ -31,6 +31,7 @@ function normalizePublicRegistration(data) {
 function applyPublicRegistration(event, input, metadata) {
   if (!event || typeof event !== 'object') throw new Error('EVENT_NOT_FOUND');
   if (event.status !== 'active') throw new Error('REGISTRATION_CLOSED');
+  if (event.competitionOps?.rosterFrozenAt) throw new Error('ROSTER_FROZEN');
   const ops = event.competitionOps;
   if (!ops || ops.version !== 1 || ops.sport !== event.module) throw new Error('OPERATIONS_NOT_CONFIGURED');
   if (ops.rules?.publicRegistration !== true) throw new Error('PUBLIC_REGISTRATION_DISABLED');

@@ -1,0 +1,24 @@
+name: Kiem thu Phase 26-32
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [phase26-32-parallel-implementation]
+    paths:
+      - 'rewrite/functions/**'
+      - '.github/workflows/phase26-32-validation.yml'
+permissions:
+  contents: read
+jobs:
+  backend-policy-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v4
+      - name: Cai Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Chay toan bo kiem thu policy backend
+        working-directory: rewrite/functions
+        run: node --test *.test.cjs

@@ -90,6 +90,7 @@ exports.submitPublicRegistration = onCall({ enforceAppCheck: true, timeoutSecond
       REGISTRATION_CLOSED: ['failed-precondition', 'Giải chưa mở hoặc đã đóng đăng ký.'],
       OPERATIONS_NOT_CONFIGURED: ['failed-precondition', 'Giải chưa cấu hình đăng ký.'],
       PUBLIC_REGISTRATION_DISABLED: ['permission-denied', 'Giải không nhận đăng ký công khai.'],
+      ROSTER_FROZEN: ['failed-precondition', 'Danh sách đăng ký đã khóa.'],
       INVALID_TOKEN: ['permission-denied', 'Mã đăng ký không hợp lệ.'],
       DUPLICATE_REGISTRATION: ['already-exists', 'Tên đội/VĐV hoặc liên hệ đã đăng ký.']
     };
@@ -130,4 +131,30 @@ exports.reviewPublicRegistration = onCall({ enforceAppCheck: true, timeoutSecond
     throw new HttpsError(status,message);
   }
   return {ok:true,registrationId:input.registrationId,status:input.status};
+});
+
+
+exports.manageCompetitionOperations = onCall({ enforceAppCheck: true, timeoutSeconds: 30, memory: '256MiB' }, async request => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Authentication required');
+  const { normalizeOperationsCommand, canOperate, applyOperationsCommand } = require('./operations-policy.cjs');
+  let input;
+  try { input = normalizeOperationsCommand(request.data); }
+  catch (error) { throw new HttpsError('invalid-argument', error.message); }
+  const db = getDatabase();
+  const member = await db.ref(`activity_hub_staging/${input.scope}/members/${request.auth.uid}`).get();
+  if (!canOperate(member.val(), input.action)) throw new HttpsError('permission-denied', 'Active tenant role cannot perform this operation');
+  const eventRef = db.ref(`activity_hub_staging/${input.scope}/events/${input.eventId}`);
+  const meta = { id: require('crypto').randomUUID(), at: new Date().toISOString(), actorUid: request.auth.uid };
+  let policyError = null;
+  const result = await eventRef.transaction(current => {
+    try { policyError = null; return applyOperationsCommand(current, input, meta); }
+    catch (error) { policyError = error; return; }
+  }, undefined, false);
+  if (!result.committed) {
+    const code = policyError?.message || 'OPERATIONS_CONFLICT';
+    const mapped = { EVENT_NOT_FOUND:['not-found','Không tìm thấy giải.'], OPERATIONS_NOT_CONFIGURED:['failed-precondition','Giải chưa cấu hình nghiệp vụ.'], NOT_ENOUGH_APPROVED_ENTRIES:['failed-precondition','Cần ít nhất hai đội/VĐV được duyệt.'], COURT_TIME_CONFLICT:['already-exists','Sân bị trùng khung giờ.'], TEAM_REST_CONFLICT:['failed-precondition','Lịch vi phạm thời gian nghỉ.'], TEAM_DAILY_LIMIT:['failed-precondition','Vượt số trận tối đa trong ngày.'], INSUFFICIENT_SLOTS:['failed-precondition','Không đủ khung giờ.'], REFEREE_TIME_CONFLICT:['already-exists','Trọng tài đã có lịch cùng thời điểm.'], ROSTER_ALREADY_FROZEN:['failed-precondition','Danh sách đã được khóa trước đó.'], ROSTER_HAS_UNRESOLVED_REGISTRATIONS:['failed-precondition','Còn hồ sơ chưa được duyệt hoặc xử lý.'] };
+    const [status,message] = mapped[code] || ['invalid-argument',code];
+    throw new HttpsError(status,message);
+  }
+  return { ok:true, action:input.action, eventId:input.eventId };
 });
