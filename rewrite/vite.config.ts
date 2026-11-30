@@ -38,5 +38,5 @@ export default defineConfig({
   root: ".",
   plugins: [reportTemplateAssets()],
   build: { outDir: "dist", emptyOutDir: true },
-  test: { environment: "node" }
+  test: { environment: "node", exclude: ["functions/**", "node_modules/**", "dist/**"] }
 });
