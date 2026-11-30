@@ -887,7 +887,7 @@ jobs:
             set(form.elements.namedItem("teams"),"A | Alpha | 1\nB | Bravo | 2\nC | Charlie | 3\nD | Delta | 4");
             form.requestSubmit();await wait(250);
             let matches=document.querySelectorAll(".team-match").length;if(matches!==6)throw new Error("Expected 6 football fixtures, got "+matches);
-            const slots=Array.from({length:6},(_,i)=>"2026-12-02T"+String(8+i).padStart(2,"0")+":00:00.000Z | Court 1").join("\n");
+            const slots=Array.from({length:6},(_,i)=>{const minutes=8*60+i*90;return "2026-12-02T"+String(Math.floor(minutes/60)).padStart(2,"0")+":"+String(minutes%60).padStart(2,"0")+":00.000Z | Court 1";}).join("\n");
             set(document.querySelector("#team-schedule textarea"),slots);click("#team-schedule button");await wait(250);
             let result=document.querySelector(".team-result");if(!result)throw new Error("Football score form missing");
             set(result.elements.namedItem("home"),"2");set(result.elements.namedItem("away"),"1");result.requestSubmit();await wait(250);
