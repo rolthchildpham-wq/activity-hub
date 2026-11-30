@@ -18,19 +18,12 @@ import {filterEvents,upcomingEvents,countEventStatuses} from "./core/event-dashb
 import {validateEventDraft} from "./core/event-form";
 import {bindOperationsWorkspace,renderOperationsWorkspace} from "./modules/competition-operations/workspace";
 import {defaultOps,type CompetitionOps} from "./modules/competition-operations/operations";
+import {MODULES} from "./modules/registry";
 
 type ModuleKey = Event["module"];
 type EventStatus = Event["status"];
 type HubEvent = Event;
-const modules:{id:ModuleKey;name:string;description:string;icon:string}[]=[
- {id:"badminton",name:"Cầu lông",description:"Thể thức, vòng đấu, lịch sân, nhập điểm và bảng xếp hạng.",icon:"🏸"},
- {id:"volleyball",name:"Bóng chuyền",description:"Đội, lịch trận, điểm set, kết quả và thứ hạng.",icon:"🏐"},
- {id:"football",name:"Bóng đá",description:"Danh sách đội, vòng đấu, tỷ số và bảng điểm.",icon:"⚽"},
- {id:"running",name:"Chạy bộ",description:"Vận động viên, cự ly, thời gian và thành tích.",icon:"👟"},
- {id:"shuttle",name:"Đá cầu / Shuttle",description:"Nội dung thi, người tham gia và kết quả.",icon:"🪁"},
- {id:"cooking",name:"Nấu ăn",description:"Đội thi, tiêu chí chấm, điểm và tổng kết.",icon:"👨‍🍳"},
- {id:"handmade",name:"Handmade",description:"Hạng mục, rubric đánh giá và kết quả.",icon:"🎨"}
-];
+const modules:{id:ModuleKey;name:string;description:string;icon:string}[]=(Object.keys(MODULES) as ModuleKey[]).map(id=>({id,name:MODULES[id].label,description:MODULES[id].description,icon:MODULES[id].icon}));
 const app=document.querySelector<HTMLDivElement>("#app");
 if(!app)throw new Error("Missing #app");
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
