@@ -78,7 +78,7 @@ describe("team sport competition",()=>{
       {startsAt:"2026-12-01T10:00:00.000Z",court:"Court 1",durationMinutes:60}
     ];
     expect(()=>scheduleTeamMatches(event,overlapping,{restMinutes:0})).toThrow(/Không đủ khung giờ/);
-    const valid=scheduleTeamMatches(event,[overlapping[0],{...overlapping[1],startsAt:"2026-12-01T09:30:00.000Z"},overlapping[2]],{restMinutes:0});
+    const valid=scheduleTeamMatches(event,[overlapping[0],{...overlapping[1],startsAt:"2026-12-01T09:30:00.000Z"},{...overlapping[2],startsAt:"2026-12-01T10:30:00.000Z"}],{restMinutes:0});
     expect(valid.matches.every(match=>match.durationMinutes)).toBe(true);
   });
 
