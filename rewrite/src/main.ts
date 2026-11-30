@@ -5,6 +5,7 @@ import "./report-studio.css";
 import "./competition-operations.css";
 import {renderReportDesigner,bindReportDesigner} from "./modules/report-studio/workspace";
 import {createFirebaseAuthPort,createFirebaseEventRepository} from "./core/firebase-client";
+import {renderPublicRegistration} from "./modules/competition-operations/public-registration";
 import {EventService} from "./core/event-service";
 import type {Event} from "./core/domain";
 import {bindBadmintonWorkspace,renderBadmintonWorkspace} from "./modules/badminton/workspace";
@@ -60,7 +61,7 @@ let persistenceRevision=0;
 const actorScopes=()=>authSession.actor?.scopes.filter(scope=>scope.trim()&&scope!=="*"&&!scope.includes("/"))??[];
 // Unauthenticated preview is an isolated in-memory demo. Never elevate an authenticated Firebase session.
 const operationsRole=():string=>authPort?(authSession.actor?.role??"viewer"):"admin";
-function render(){
+function render(){if(new URLSearchParams(location.search).get("register")==="1"){renderPublicRegistration(app!,new URLSearchParams(location.search));return;}
  const visible=filterEvents(events,{query,module:selected,status:statusFilter,from:dateFrom,to:dateTo});
  const counts=countEventStatuses(events);
  const upcoming=upcomingEvents(events,today(),4);
