@@ -1,5 +1,7 @@
 # Activity Hub — bản đồ tương tác từ màn hình đến mã nguồn
 
+> **Bản đồ tương tác:** [Mở Activity Hub Architecture Map](./activity-hub-map.html) · [Knowledge graph JSON](./activity-hub-knowledge-graph.json) · [Sơ đồ tổng quan](./ACTIVITY-HUB-LINK-MAP.md)
+>
 > Được đối chiếu trực tiếp với source của nhánh `phase26-32-full-operations`. Bản đồ dùng cách phân rã của Floorplan (screen → module → request → handler → data) và cách nhóm graph của Understand Anything (file/function/domain/layer). Mỗi đường dẫn bên dưới mở trực tiếp file nguồn trên GitHub.
 >
 > **Giới hạn thực thi:** môi trường phiên này không thể clone GitHub bằng terminal (DNS/network bị chặn), nên chưa chạy được script `scan/build/describe` của Floorplan hay pipeline CLI `/understand` để tạo `.ua/knowledge-graph.json`. Tài liệu này là source-traced map được lập qua GitHub API, không giả làm output của hai CLI.
