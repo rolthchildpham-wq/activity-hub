@@ -1,6 +1,6 @@
 import type {SportModule} from "../core/domain";
 import {moduleScoreKind} from "../core/activity-engine";
-export const MODULES:Record<SportModule,{label:string;description:string;scoreKind:ReturnType<typeof moduleScoreKind>;features:string[]}> = {
+export const MODULES:Record<SportModule,{icon:string;label:string;description:string;scoreKind:ReturnType<typeof moduleScoreKind>;features:string[]}> = {
  badminton:{icon:"🏸",label:"Cầu lông",description:"Giải đấu, thể thức set, lịch sân và bảng A/B.",scoreKind:"sets",features:["formats","schedule","scoreboard","standings","reports"]},
  volleyball:{icon:"🏐",label:"Bóng chuyền",description:"Đội, set đấu, lịch và bảng xếp hạng.",scoreKind:"sets",features:["teams","sets","schedule","standings","reports"]},
  football:{icon:"⚽",label:"Bóng đá",description:"Đội, lịch trận, tỷ số và tổng hợp.",scoreKind:"goals",features:["teams","fixtures","scoreboard","standings","reports"]},
