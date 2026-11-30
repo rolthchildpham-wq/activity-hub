@@ -17,6 +17,14 @@ supports users with different roles across tenants and immediate access revocati
 The callable prevents self-change and removal of the final active tenant admin,
 and emits an audit record.
 
+For an existing staging database, backfill the discovery index before switching
+the client over: set `FIREBASE_DATABASE_URL` to the dedicated staging database
+and `ACTIVITY_HUB_TENANT_SCOPES` to the complete comma-separated tenant list.
+Run `node backfill-tenant-index.cjs` first (dry-run), review the reported
+membership count, then rerun with `--apply`. The script reads only the listed
+`members` nodes under `activity_hub_staging`; it never scans event data or
+writes to production roots.
+
 The first active admin for a tenant must be provisioned through a trusted,
 out-of-band Firebase Admin SDK process after verifying the tenant owner. Never
 bootstrap the first admin from a public client or an unauthenticated callable.
