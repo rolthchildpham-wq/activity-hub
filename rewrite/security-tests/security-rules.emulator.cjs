@@ -72,7 +72,8 @@ async function main() {
     delete organizerEvent.competitionOps;
     await assertSucceeds(organizer.ref(eventPath('club-a', 'event-organizer-created')).set(organizerEvent));
     // Organizers may edit event metadata but must use trusted functions for competition operations.
-    await assertSucceeds(organizer.ref(eventPath('club-a')).update({ title: 'Organizer metadata update' }));
+    await assertSucceeds(organizer.ref(eventPath('club-a') + '/title').set('Organizer metadata update'));
+    await assertFails(organizer.ref(eventPath('club-a')).update({ title: 'Parent update must be denied' }));
     await assertFails(organizer.ref(eventPath('club-a')).set({ ...event, title: 'Organizer root overwrite' }));
     await assertFails(organizer.ref(eventPath('club-a') + '/competitionOps/ledger').set([{ id: 'forged', amount: 1, type: 'income' }]));
     await assertFails(organizer.ref(eventPath('club-a') + '/competitionOps').remove());
