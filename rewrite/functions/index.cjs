@@ -51,17 +51,6 @@ exports.setTenantMember = onCall({ enforceAppCheck: true, timeoutSeconds: 20, me
   if (input.active) await tenantIndex.set(true);
   else await tenantIndex.remove();
 
-  // Custom claims are only a scope discovery index; live membership remains authoritative.
-  const targetUser = await getAuth().getUser(input.uid);
-  const currentClaims = targetUser.customClaims || {};
-  const scopeClaims = new Set(Array.isArray(currentClaims.activityHubScopes) ? currentClaims.activityHubScopes.filter(value => typeof value === 'string') : []);
-  if (input.active) scopeClaims.add(input.scope);
-  else scopeClaims.delete(input.scope);
-  await getAuth().setCustomUserClaims(input.uid, {
-    ...currentClaims,
-    activityHubScopes: [...scopeClaims].sort()
-  });
-
   const after = transaction.snapshot.child(input.uid).val();
   await db.ref(`activity_hub_staging/${input.scope}/audit`).push({
     action: 'tenant_member_upsert',
