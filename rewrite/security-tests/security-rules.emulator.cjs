@@ -26,34 +26,46 @@ async function main() {
     await env.withSecurityRulesDisabled(async context => {
       await context.database().ref(eventPath('club-a')).set(event);
       await context.database().ref(eventPath('club-b')).set({ ...event, id: 'event-existing' });
+      await context.database().ref('activity_hub_staging/club-a/members').set({
+        adminA: { role: 'admin', active: true },
+        organizerA: { role: 'organizer', active: true },
+        umpireA: { role: 'umpire', active: true },
+        managerA: { role: 'team_manager', active: true },
+        viewerA: { role: 'viewer', active: true },
+        inactiveA: { role: 'admin', active: false }
+      });
+      await context.database().ref('activity_hub_staging/club-b/members/adminB').set({ role: 'admin', active: true });
     });
 
     const anon = env.unauthenticatedContext().database();
-    const noClaims = env.authenticatedContext('no-claims').database();
-    const wrongScope = env.authenticatedContext('wrong-scope', { role: 'admin', scope: 'club-b' }).database();
-    const adminByScope = env.authenticatedContext('admin-a', { role: 'admin', scope: 'club-a' }).database();
-    const adminByScopes = env.authenticatedContext('admin-multi', { role: 'admin', scopes: { 'club-a': true } }).database();
-    const viewer = env.authenticatedContext('viewer', { role: 'viewer', scope: 'club-a' }).database();
+    const admin = env.authenticatedContext('adminA').database();
+    const organizer = env.authenticatedContext('organizerA').database();
+    const umpire = env.authenticatedContext('umpireA').database();
+    const manager = env.authenticatedContext('managerA').database();
+    const viewer = env.authenticatedContext('viewerA').database();
+    const inactive = env.authenticatedContext('inactiveA').database();
+    const crossTenant = env.authenticatedContext('adminB').database();
 
-    // The repository lists the collection, so the collection-level read grant is essential.
+    // Membership, not global token role/scope claims, authorizes tenant access.
     await assertFails(anon.ref('activity_hub_staging/club-a/events').once('value'));
-    await assertFails(noClaims.ref('activity_hub_staging/club-a/events').once('value'));
-    await assertFails(wrongScope.ref('activity_hub_staging/club-a/events').once('value'));
-    await assertFails(viewer.ref('activity_hub_staging/club-a/events').once('value'));
-    await assertSucceeds(adminByScope.ref('activity_hub_staging/club-a/events').once('value'));
-    await assertSucceeds(adminByScopes.ref('activity_hub_staging/club-a/events').once('value'));
-    await assertSucceeds(adminByScope.ref(eventPath('club-a')).once('value'));
-    await assertFails(wrongScope.ref(eventPath('club-a')).once('value'));
+    for (const client of [admin, organizer, umpire, manager, viewer]) {
+      await assertSucceeds(client.ref('activity_hub_staging/club-a/events').once('value'));
+    }
+    await assertFails(inactive.ref('activity_hub_staging/club-a/events').once('value'));
+    await assertFails(crossTenant.ref('activity_hub_staging/club-a/events').once('value'));
+    await assertSucceeds(crossTenant.ref('activity_hub_staging/club-b/events').once('value'));
 
-    await assertSucceeds(adminByScope.ref(eventPath('club-a', 'event-created')).set({ ...event, id: 'event-created' }));
-    await assertFails(wrongScope.ref(eventPath('club-a', 'event-cross-tenant')).set({ ...event, id: 'event-cross-tenant' }));
-    await assertFails(viewer.ref(eventPath('club-a', 'event-viewer-write')).set({ ...event, id: 'event-viewer-write' }));
-    await assertFails(adminByScope.ref(eventPath('club-a', 'event-wrong-id')).set({ ...event, id: 'different-id' }));
-    await assertFails(adminByScope.ref(eventPath('club-a', 'event-bad-ops')).set({
+    await assertSucceeds(admin.ref(eventPath('club-a', 'event-admin-created')).set({ ...event, id: 'event-admin-created' }));
+    await assertSucceeds(organizer.ref(eventPath('club-a', 'event-organizer-created')).set({ ...event, id: 'event-organizer-created' }));
+    for (const client of [umpire, manager, viewer, inactive, crossTenant]) {
+      await assertFails(client.ref(eventPath('club-a', 'event-forbidden')).set({ ...event, id: 'event-forbidden' }));
+    }
+    await assertFails(admin.ref(eventPath('club-a', 'event-wrong-id')).set({ ...event, id: 'different-id' }));
+    await assertFails(admin.ref(eventPath('club-a', 'event-bad-ops')).set({
       ...event, id: 'event-bad-ops', competitionOps: { ...event.competitionOps, version: 2 }
     }));
 
-    console.log('PASS production RTDB rules: collection reads, event reads/writes, custom claims, tenant isolation and competitionOps validation');
+    console.log('PASS production RTDB rules: tenant membership reads, role-based writes, inactive revocation, cross-tenant isolation and schema validation');
   } finally {
     await env.cleanup();
   }
