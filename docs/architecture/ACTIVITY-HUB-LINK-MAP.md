@@ -57,7 +57,7 @@ flowchart TB
     SHELL --> RUN
     SHELL --> SHU
     SHELL --> RUBRIC
-    REG -. "metadata độc lập; main.ts hiện khai báo catalog riêng" .- CATALOG
+    REG -->|MODULES registry| CATALOG
   end
 
   subgraph SERVER["Backend staging — rewrite/functions/"]
@@ -79,7 +79,7 @@ flowchart TB
 ### A. Mở Hub và chọn môn
 1. Trình duyệt tải `rewrite/index.html`, khởi chạy `rewrite/src/main.ts`.
 2. `main.ts` dựng shell, catalog bảy môn và dashboard.
-3. `main.ts` tự khai báo catalog bảy môn. `src/modules/registry.ts` tồn tại như metadata riêng nhưng không được import trong `main.ts` ở source đang kiểm tra.
+3. `main.ts` import `MODULES` từ `src/modules/registry.ts` và dựng catalog UI từ cùng nguồn chuẩn (label, description, icon).
 4. Workspace dispatch thực tế trong `main.ts`: cầu lông riêng; bóng đá/bóng chuyền dùng team-sports; chạy bộ/đá cầu/nấu ăn/handmade dùng activity-program.
 
 ### B. Xác thực và đọc/ghi sự kiện
@@ -112,7 +112,7 @@ flowchart TB
 | Legacy UI | `topkey/index.html` | Hub hiện hữu, truy cập trực tiếp | Đang tồn tại; giữ nguyên |
 | Legacy auth / navigation | `topkey/hub-auth-flow.js`, `hub-workspace-h240.js`, `hub-workspace-nav-h231.js` | Phiên, guard, điều hướng | Đang tồn tại; runtime riêng |
 | Rewrite UI | `rewrite/src/main.ts` | Shell, dashboard, route query đăng ký, workspace | Có entrypoint |
-| Module catalog | `rewrite/src/main.ts` dòng 25–33; `rewrite/src/modules/registry.ts` | Catalog UI và metadata môn | Hai khai báo riêng; registry chưa được main.ts import |
+| Module catalog | `rewrite/src/modules/registry.ts`; được import tại `rewrite/src/main.ts` | Nguồn chuẩn label, description, icon, scoreKind và features | Đã nối catalog UI với registry để tránh khai báo trùng |
 | Domain core | `rewrite/src/core/domain.ts`, `policy.ts`, `event-service.ts` | Event, Actor, quyền, validation | Có service/policy |
 | Persistence | `firebase-client.ts`, `firebase-event-repository.ts`, `staging-config.ts` | Firebase Auth + RTDB staging | Có adapter; fail-closed khi thiếu config |
 | Operations UI | `modules/competition-operations/workspace.ts` | QR, đăng ký, duyệt, lịch, trọng tài, live, finance UI | Có workspace; cần E2E xác minh từng hành động |
@@ -130,7 +130,7 @@ flowchart TB
 
 ## 5. Khoảng trống cần kiểm chứng tiếp
 
-1. Đồng bộ nguồn catalog: `main.ts` hard-code tên/description/icon bảy môn trong khi `modules/registry.ts` khai báo label/scoreKind/features riêng; chọn một nguồn chuẩn hoặc thêm test chống lệch.
+1. Thêm test bảo vệ hợp đồng catalog: đủ đúng bảy module, mỗi module có label/description/icon/scoreKind và main.ts render từ registry.
 2. Truy dấu đầy đủ schedule → court/slot collision → referee availability → live score → standings/bracket progression.
 3. Xác minh rubric cooking/handmade có lưu điểm theo giám khảo, trọng số, tổng hợp và công bố kết quả.
 4. Xác minh finance ledger, reconciliation, refund/adjustment và export từ dữ liệu bền vững.
