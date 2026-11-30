@@ -3,10 +3,9 @@
     "activity_hub_staging": {
       "$scope": {
         "events": {
-          ".read": "auth != null && auth.token.role === 'admin' && (auth.token.scope === $scope || auth.token.scopes[$scope] === true)",
+          ".read": "auth != null && root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('active').val() === true && (root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val() === 'admin' || root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val() === 'organizer' || root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val() === 'umpire' || root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val() === 'team_manager' || root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val() === 'viewer')",
           "$eventId": {
-            ".read": "auth != null && auth.token.role === 'admin' && (auth.token.scope === $scope || auth.token.scopes[$scope] === true)",
-            ".write": "auth != null && auth.token.role === 'admin' && (auth.token.scope === $scope || auth.token.scopes[$scope] === true)",
+            ".write": "auth != null && root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('active').val() === true && (root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val() === 'admin' || root.child('activity_hub_staging').child($scope).child('members').child(auth.uid).child('role').val() === 'organizer')",
             ".validate": "!newData.exists() || (newData.hasChildren(['id','title','module','startDate','endDate','status']) && newData.child('id').val() === $eventId)",
             "competitionOps": {
               ".validate": "!newData.exists() || (newData.child('version').val() === 1 && newData.child('sport').val() === newData.parent().child('module').val() && newData.child('registrationToken').isString() && newData.child('registrationToken').val().matches(/^[A-Z0-9]{8,32}$/) && newData.child('rules').hasChildren(['format','pointsWin','pointsDraw','pointsLoss','maxMatchesPerDay','minRestMinutes','registrationFee','publicRegistration']) && newData.child('rules').child('format').val().matches(/^(round_robin|single_elimination|groups_playoff|time_trial|judged)$/))"
