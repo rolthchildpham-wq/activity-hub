@@ -1,5 +1,8 @@
 import type {Event} from "../../core/domain";
 import QRCode from "qrcode";
+import {initializeAppCheck,ReCaptchaV3Provider} from "firebase/app-check";
+import {getFunctions,httpsCallable} from "firebase/functions";
+import {getConfiguredFirebaseApp} from "../../core/firebase-client";
 import {addLedgerEntry,addReferee,assertPermission,assignReferees,buildSchedule,closeFixture,register,reviewRegistration,standings,updateLiveScore,type CompetitionOps} from "./operations";
 type Save=(ops:CompetitionOps)=>Promise<void>;
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
@@ -19,10 +22,23 @@ export function renderOperationsWorkspace(event:Event,ops:CompetitionOps,role:st
  html.push('<div class="ops-panel" data-panel="admin" hidden><h3>Phân quyền & Admin</h3><p>Vai trò hiện tại: <b>'+esc(role)+'</b></p><ul><li>Admin: cấu hình, tài chính, nhân sự, toàn quyền</li><li>Organizer: đăng ký, duyệt, lịch và vận hành</li><li>Umpire: cập nhật tỷ số, chốt trận</li><li>Team manager: đăng ký đội</li><li>Viewer: chỉ xem</li></ul><h3>Audit log</h3><ol>'+ops.audit.map(a=>'<li>'+esc(a.at)+' · '+esc(a.actor)+' · '+esc(a.action)+' · '+esc(a.target)+'</li>').join("")+'</ol></div>');
  return '<section class="ops-workspace"><div class="section-head"><div><div class="eyebrow">SPORT OPERATIONS</div><h2>'+esc(event.title)+' · Điều hành môn</h2></div><button id="ops-export" class="quiet">Xuất CSV</button></div><div class="team-stats"><article><span>CHỜ DUYỆT</span><b>'+ops.registrations.filter(x=>x.status==="pending").length+'</b></article><article><span>ĐÃ DUYỆT</span><b>'+ops.registrations.filter(x=>x.status==="approved").length+'</b></article><article><span>TRẬN LIVE</span><b>'+ops.fixtures.filter(x=>x.status==="live").length+'</b></article><article><span>THU - CHI</span><b>'+(ops.ledger.filter(x=>x.type==="income").reduce((s,x)=>s+x.amount,0)-ops.ledger.filter(x=>x.type==="expense").reduce((s,x)=>s+x.amount,0)).toLocaleString("vi-VN")+'</b></article></div><nav class="ops-tabs"><button data-tab="dashboard">Dashboard</button><button data-tab="settings">Thể thức</button><button data-tab="registration">Đăng ký QR</button><button data-tab="approval">Phê duyệt</button><button data-tab="schedule">Lịch đấu</button><button data-tab="referees">Trọng tài</button><button data-tab="live">Live</button><button data-tab="finance">Tài chính</button><button data-tab="admin">Admin</button></nav>'+html.join("")+'</section>';
 }
-export function bindOperationsWorkspace(event:Event,initial:CompetitionOps,role:string,save:Save):void{
+export function bindOperationsWorkspace(event:Event,initial:CompetitionOps,role:string,save:Save,scope=""):void{
  let ops=initial;const commit=async(next:CompetitionOps)=>{ops=next;await save(next)};
  document.querySelectorAll<HTMLElement>("[data-tab]").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll<HTMLElement>("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab)));
- document.querySelectorAll<HTMLElement>("[data-review]").forEach(b=>b.addEventListener("click",async()=>{try{await commit(reviewRegistration(ops,b.dataset.review!,b.dataset.status as never,role))}catch(e){alert(e instanceof Error?e.message:"Lỗi duyệt")}}));
+ document.querySelectorAll<HTMLElement>("[data-review]").forEach(b=>b.addEventListener("click",async()=>{try{
+  const status=b.dataset.status as "approved"|"rejected"|"needs_info";
+  const note=status==="needs_info"?prompt("Ghi rõ nội dung cần bổ sung (ít nhất 3 ký tự):")||"": "";
+  if(status==="needs_info"&&note.trim().length<3)return;
+  if(scope&&getConfiguredFirebaseApp()){
+   const app=getConfiguredFirebaseApp()!;
+   const siteKey=import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY as string|undefined;
+   if(!siteKey?.trim())throw new Error("Thiếu cấu hình Firebase App Check staging.");
+   initializeAppCheck(app,{provider:new ReCaptchaV3Provider(siteKey.trim()),isTokenAutoRefreshEnabled:true});
+   const fn=getFunctions(app,(import.meta.env.VITE_FIREBASE_FUNCTIONS_REGION as string|undefined)||"us-central1");
+   await httpsCallable(fn,"reviewPublicRegistration")({scope,eventId:event.id,registrationId:b.dataset.review,status,note});
+   window.location.reload();
+  }else{await commit(reviewRegistration(ops,b.dataset.review!,status,role));}
+ }catch(e){alert(e instanceof Error?e.message:"Lỗi duyệt hồ sơ")}}));
  document.querySelector<HTMLFormElement>("#ops-rules")?.addEventListener("submit",async e=>{e.preventDefault();const d=new FormData(e.currentTarget as HTMLFormElement);await commit({...ops,rules:{...ops.rules,format:d.get("format") as never,pointsWin:Number(d.get("win")),pointsDraw:Number(d.get("draw")),pointsLoss:Number(d.get("loss")),maxMatchesPerDay:Number(d.get("cap")),minRestMinutes:Number(d.get("rest")),registrationFee:Number(d.get("fee")),publicRegistration:d.get("public")==="on"}})});
  document.querySelector<HTMLFormElement>("#ops-register")?.addEventListener("submit",async e=>{e.preventDefault();const d=new FormData(e.currentTarget as HTMLFormElement);try{await commit(register(ops,{kind:d.get("kind") as never,name:String(d.get("name")),contact:String(d.get("contact")),members:String(d.get("members")).split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}))}catch(x){alert(x instanceof Error?x.message:"Đăng ký lỗi")}});
  const qr=document.querySelector<HTMLElement>("#ops-qr");if(qr)void QRCode.toDataURL(qr.dataset.url||"",{width:180,margin:1}).then(src=>qr.innerHTML='<img alt="QR đăng ký" width="180" src="'+src+'">').catch(()=>qr.textContent="Không tạo được QR");
