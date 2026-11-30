@@ -68,7 +68,14 @@ async function main() {
     await assertSucceeds(crossTenant.ref('activity_hub_staging/club-b/events').once('value'));
 
     await assertSucceeds(admin.ref(eventPath('club-a', 'event-admin-created')).set({ ...event, id: 'event-admin-created' }));
-    await assertSucceeds(organizer.ref(eventPath('club-a', 'event-organizer-created')).set({ ...event, id: 'event-organizer-created' }));
+    const organizerEvent = { ...event, id: 'event-organizer-created' };
+    delete organizerEvent.competitionOps;
+    await assertSucceeds(organizer.ref(eventPath('club-a', 'event-organizer-created')).set(organizerEvent));
+    // Organizers may edit event metadata but must use trusted functions for competition operations.
+    await assertSucceeds(organizer.ref(eventPath('club-a')).update({ title: 'Organizer metadata update' }));
+    await assertFails(organizer.ref(eventPath('club-a') + '/competitionOps/ledger').set([{ id: 'forged', amount: 1, type: 'income' }]));
+    await assertFails(organizer.ref(eventPath('club-a') + '/competitionOps').remove());
+    await assertSucceeds(admin.ref(eventPath('club-a') + '/competitionOps/ledger').set([{ id: 'admin-entry', amount: 1, type: 'income' }]));
     for (const client of [umpire, manager, viewer, inactive, crossTenant]) {
       await assertFails(client.ref(eventPath('club-a', 'event-forbidden')).set({ ...event, id: 'event-forbidden' }));
     }
