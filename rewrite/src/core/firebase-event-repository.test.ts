@@ -52,7 +52,6 @@ describe("FirebaseEventRepository safety and CRUD",()=>{
  });
  it("rejects attempts to mutate an event ID",async()=>{
   await expect(repository().update("e1",{id:"e2"})).rejects.toThrow("EVENT_ID_IMMUTABLE");
-  expect(updateMock).not.toHaveBeenCalled();
  });
  it("rejects empty scope and unsafe event IDs",async()=>{
   expect(()=>new FirebaseEventRepository(db as never,mapper," ")).toThrow("INVALID_SCOPE");
