@@ -9,9 +9,13 @@ TOPKEY/Vlog roots or production data.
 `setTenantMember({ scope, uid, role, active })` requires Firebase Authentication,
 App Check, and a matching active admin membership record in the requested tenant.
 The tenant membership record is authoritative; global Firebase custom claims are
-not used to infer tenant roles. This supports users with different roles across
-different tenants. It prevents self-change and removal of the final active
-tenant admin, and emits an audit record.
+not used for authorization. A protected per-user tenant index under
+`activity_hub_staging/userTenants/<uid>` lets the client discover assigned scopes;
+RTDB rules allow a user to read only their own index and membership records.
+The client then loads each live membership to resolve that tenant's role. This
+supports users with different roles across tenants and immediate access revocation.
+The callable prevents self-change and removal of the final active tenant admin,
+and emits an audit record.
 
 The first active admin for a tenant must be provisioned through a trusted,
 out-of-band Firebase Admin SDK process after verifying the tenant owner. Never
