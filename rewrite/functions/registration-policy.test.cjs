@@ -21,6 +21,10 @@ test('normalizes public registration and validates tenant/event/token inputs', (
   assert.deepEqual(normalizePublicRegistration(input), {
     ...input, token: 'ABCD1234EFGH'
   });
+  const spaced = normalizePublicRegistration({ ...input, name: '  Team   Alpha  ', contact: ' captain   @example.com ', members: [' Player   One ', ' Player Two '] });
+  assert.equal(spaced.name, 'Team Alpha');
+  assert.equal(spaced.contact, 'captain @example.com');
+  assert.deepEqual(spaced.members, ['Player One', 'Player Two']);
   for (const bad of [
     { ...input, scope: '../prod' }, { ...input, eventId: '../event' },
     { ...input, token: 'wrong' }, { ...input, kind: 'admin' },
