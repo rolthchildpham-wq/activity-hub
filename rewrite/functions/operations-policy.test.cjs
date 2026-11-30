@@ -8,3 +8,24 @@ test('live score transitions scheduled to live to completed',()=>{const e={compe
 test('prevents referee double booking and validates ledger',()=>{const e={competitionOps:{...event.competitionOps,referees:[{id:'r1',active:true,sports:['football']}],fixtures:[{id:'f1',startsAt:'t',refereeIds:[]},{id:'f2',startsAt:'t',refereeIds:['r1']}]}};assert.throws(()=>applyOperationsCommand(e,{action:'assign_referees',payload:{fixtureId:'f1',refereeIds:['r1']}},meta),/REFEREE_TIME_CONFLICT/);const n=applyOperationsCommand(event,{action:'ledger_entry',payload:{type:'income',category:'fee',description:'team fee',amount:1000}},meta);assert.equal(n.competitionOps.ledger[0].amount,1000);assert.throws(()=>applyOperationsCommand(event,{action:'ledger_entry',payload:{type:'income',category:'fee',description:'bad',amount:-1}},meta));});
 test('validates competition rules',()=>{assert.equal(applyOperationsCommand(event,{action:'update_rules',payload:{pointsWin:5}},meta).competitionOps.rules.pointsWin,5);assert.throws(()=>applyOperationsCommand(event,{action:'update_rules',payload:{pointsWin:999}},meta));});
 test('freezes roster only after every registration is resolved',()=>{const open={competitionOps:{...event.competitionOps,registrations:[...event.competitionOps.registrations,{id:'pending',status:'pending'}]}};assert.throws(()=>applyOperationsCommand(open,{action:'freeze_roster',payload:{}},meta),/ROSTER_HAS_UNRESOLVED_REGISTRATIONS/);const frozen=applyOperationsCommand(event,{action:'freeze_roster',payload:{}},meta);assert.equal(frozen.competitionOps.rosterFrozenAt,meta.at);assert.throws(()=>applyOperationsCommand(frozen,{action:'freeze_roster',payload:{}},meta),/ROSTER_ALREADY_FROZEN/);});
+
+test('rejects invalid and duplicate court slots before creating fixtures',()=>{
+ const base='2026-12-01T08:00:00Z';
+ assert.throws(()=>applyOperationsCommand(event,{action:'schedule',payload:{slots:[{startsAt:'not-a-date',court:'A'},{startsAt:'2026-12-01T09:00:00Z',court:'B'},{startsAt:'2026-12-01T10:00:00Z',court:'C'}]}},meta),/INVALID_SLOT/);
+ assert.throws(()=>applyOperationsCommand(event,{action:'schedule',payload:{slots:[{startsAt:base,court:'A'},{startsAt:'2026-12-01T09:00:00Z',court:'B'},{startsAt:'2026-12-01T10:00:00Z',court:'C'}]}},meta),/TEAM_REST_CONFLICT/);
+});
+test('enforces daily match cap and refuses an undersized slot list',()=>{
+ const e={competitionOps:{...event.competitionOps,registrations:[{id:'a',status:'approved'},{id:'b',status:'approved'},{id:'c',status:'approved'},{id:'d',status:'approved'}],rules:{...event.competitionOps.rules,maxMatchesPerDay:1,minRestMinutes:0}}};
+ const slots=[8,9,10,11,12,13].map(h=>({startsAt:'2026-12-02T'+String(h).padStart(2,'0')+':00:00Z',court:'Court '+h}));
+ assert.throws(()=>applyOperationsCommand(e,{action:'schedule',payload:{slots}},meta),/TEAM_DAILY_LIMIT/);
+ assert.throws(()=>applyOperationsCommand(event,{action:'schedule',payload:{slots:slots.slice(0,2)}},meta),/INSUFFICIENT_SLOTS/);
+});
+test('rejects inactive, wrong-sport and overbooked referees',()=>{
+ const e={competitionOps:{...event.competitionOps,referees:[{id:'inactive',active:false,sports:['football']},{id:'wrong',active:true,sports:['badminton']},{id:'ok',active:true,sports:['football']}],fixtures:[{id:'busy',startsAt:'2026-12-01T08:00:00Z',refereeIds:['ok']},{id:'target',startsAt:'2026-12-01T08:00:00Z',refereeIds:[]}]}};
+ for(const id of ['inactive','wrong','ok']) assert.throws(()=>applyOperationsCommand(e,{action:'assign_referees',payload:{fixtureId:'target',refereeIds:[id]}},meta));
+});
+test('rejects malformed ledger amounts and invalid rule ranges',()=>{
+ for(const amount of [0,-1,1.5,Number.MAX_SAFE_INTEGER+1]) assert.throws(()=>applyOperationsCommand(event,{action:'ledger_entry',payload:{type:'expense',category:'ops',description:'cost',amount}},meta));
+ assert.throws(()=>applyOperationsCommand(event,{action:'update_rules',payload:{minRestMinutes:1441}},meta));
+ assert.throws(()=>applyOperationsCommand(event,{action:'update_rules',payload:{format:'unknown'}},meta));
+});
