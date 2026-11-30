@@ -10,7 +10,7 @@ test('supports refunds, adjustments and ledger reconciliation with finance-only 
  assert.equal(canOperate({active:true,role:'admin'},'reconcile_ledger'),true);
  assert.equal(canOperate({active:true,role:'organizer'},'reconcile_ledger'),false);
  let e=applyOperationsCommand(event,{action:'ledger_entry',payload:{type:'refund',category:'registration',description:'Refund team fee',amount:2500,reference:'RF-1'}},meta);
- e=applyOperationsCommand(e,{action:'ledger_entry',payload:{type:'adjustment',category:'correction',description:'Balance correction',amount:500}},meta);
+ e=applyOperationsCommand(e,{action:'ledger_entry',payload:{type:'adjustment',category:'correction',description:'Balance increase',amount:500,direction:'increase'}},meta);e=applyOperationsCommand(e,{action:'ledger_entry',payload:{type:'adjustment',category:'correction',description:'Balance decrease',amount:200,direction:'decrease'}},meta);assert.equal(e.competitionOps.ledger.find(x=>x.description==='Balance decrease').direction,'decrease');assert.throws(()=>applyOperationsCommand(event,{action:'ledger_entry',payload:{type:'adjustment',category:'correction',description:'Missing direction',amount:100}},meta),/INVALID_LEDGER_ENTRY/);
  const ids=e.competitionOps.ledger.map(x=>x.id);
  const reconciled=applyOperationsCommand(e,{action:'reconcile_ledger',payload:{entryIds:ids}},meta);
  assert.equal(reconciled.competitionOps.ledger.every(x=>x.reconciled===true),true);
