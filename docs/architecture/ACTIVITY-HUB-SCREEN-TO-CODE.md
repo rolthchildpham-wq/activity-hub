@@ -44,7 +44,7 @@ flowchart TB
 - [`main.ts` — auth panel, tenant scope, dashboard, event list, dòng 63–90](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/main.ts#L63-L90)
 - [`main.ts` — sự kiện tạo mới, validate form và lưu, dòng 92–130](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/main.ts#L92-L130)
 - [`main.ts` — bind từng workspace và lưu thay đổi, dòng 131–145](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/main.ts#L131-L145)
-- [`event-dashboard.ts` — lọc, sự kiện sắp tới và bộ đếm](../..//rewrite/src/core/event-dashboard.ts)
+- [`event-dashboard.ts` — lọc, sự kiện sắp tới và bộ đếm](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/core/event-dashboard.ts)
 
 ### Xác thực và lưu dữ liệu
 - [`firebase-auth.ts` — khôi phục phiên, đọc claims và dựng Actor](https://github.com/rolthchildpham-wq/activity-hub/blob/phase26-32-full-operations/rewrite/src/core/firebase-auth.ts#L1-L33)
