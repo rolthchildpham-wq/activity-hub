@@ -1,6 +1,11 @@
 {
   "rules": {
     "activity_hub_staging": {
+      "userTenants": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid"
+        }
+      },
       "$scope": {
         "members": {
           "$uid": {
