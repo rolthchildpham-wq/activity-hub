@@ -38,3 +38,20 @@ monitoring or additional rate limiting at a public edge/API gateway.
    after setting the project explicitly.
 
 Do not deploy these functions to the production TOPKEY/Vlog Firebase project.
+
+
+## Trusted competition operations
+
+Authenticated clients call `manageCompetitionOperations({scope,eventId,action,payload})`
+with App Check. The server checks active tenant membership and action-specific
+roles: admins manage finance and all operations, organizers manage schedules,
+rules and referees, and umpires update/close live fixtures. Each operation is
+a Realtime Database transaction on the event record under
+`activity_hub_staging`, with a bounded audit entry committed atomically.
+
+Supported actions: `schedule` (approved entrants, court/time uniqueness,
+team rest windows and daily caps), `score`, `close_fixture`,
+`add_referee`, `assign_referees` (sport eligibility and double-booking),
+`ledger_entry` (positive integer amounts), and `update_rules`.
+These callable functions are staging-only; production TOPKEY/Vlog roots are
+not read or written.
