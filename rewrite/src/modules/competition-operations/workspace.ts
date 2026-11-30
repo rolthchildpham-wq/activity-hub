@@ -1,6 +1,6 @@
 import type {Event} from "../../core/domain";
 import QRCode from "qrcode";
-import {getAppCheck,initializeAppCheck,ReCaptchaV3Provider} from "firebase/app-check";
+import {initializeAppCheck,ReCaptchaV3Provider} from "firebase/app-check";
 import {getFunctions,httpsCallable} from "firebase/functions";
 import {getConfiguredFirebaseApp} from "../../core/firebase-client";
 import {addLedgerEntry,addReferee,assertPermission,assignReferees,buildSchedule,closeFixture,register,reviewRegistration,standings,updateLiveScore,type CompetitionOps} from "./operations";
@@ -8,11 +8,12 @@ type Save=(ops:CompetitionOps)=>Promise<void>;
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
 const can=(role:string,action:string)=>{try{assertPermission(role,action);return true}catch{return false}};
 
+let appCheckReady=false;
 function getTrustedFunctions(){
  const app=getConfiguredFirebaseApp();if(!app)throw new Error("Cần đăng nhập Firebase để thao tác trên dữ liệu staging.");
  const siteKey=import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY as string|undefined;
  if(!siteKey?.trim())throw new Error("Thiếu Firebase App Check site key của môi trường staging.");
- try{getAppCheck(app);}catch{initializeAppCheck(app,{provider:new ReCaptchaV3Provider(siteKey.trim()),isTokenAutoRefreshEnabled:true});}
+ if(!appCheckReady){initializeAppCheck(app,{provider:new ReCaptchaV3Provider(siteKey.trim()),isTokenAutoRefreshEnabled:true});appCheckReady=true;}
  return getFunctions(app,(import.meta.env.VITE_FIREBASE_FUNCTIONS_REGION as string|undefined)||"us-central1");
 }
 async function callTrustedFunction<T=unknown>(name:string,payload:Record<string,unknown>):Promise<T>{
