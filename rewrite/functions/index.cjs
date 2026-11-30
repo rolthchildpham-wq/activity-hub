@@ -89,7 +89,7 @@ exports.submitPublicRegistration = onCall({ enforceAppCheck: true, timeoutSecond
       EVENT_NOT_FOUND: ['not-found', 'Không tìm thấy giải.'],
       REGISTRATION_CLOSED: ['failed-precondition', 'Giải chưa mở hoặc đã đóng đăng ký.'],
       OPERATIONS_NOT_CONFIGURED: ['failed-precondition', 'Giải chưa cấu hình đăng ký.'],
-      PUBLIC_REGISTRATION_DISABLED: ['permission-denied', 'Giải không nhận đăng ký công khai.'],
+      PUBLIC_REGISTRATION_DISABLED: ['permission-denied', 'Giải không nhận đăng ký công khai.'],\n      ROSTER_FROZEN: ['failed-precondition', 'Danh sách đăng ký đã khóa.'],
       INVALID_TOKEN: ['permission-denied', 'Mã đăng ký không hợp lệ.'],
       DUPLICATE_REGISTRATION: ['already-exists', 'Tên đội/VĐV hoặc liên hệ đã đăng ký.']
     };
@@ -151,7 +151,7 @@ exports.manageCompetitionOperations = onCall({ enforceAppCheck: true, timeoutSec
   }, undefined, false);
   if (!result.committed) {
     const code = policyError?.message || 'OPERATIONS_CONFLICT';
-    const mapped = { EVENT_NOT_FOUND:['not-found','Không tìm thấy giải.'], OPERATIONS_NOT_CONFIGURED:['failed-precondition','Giải chưa cấu hình nghiệp vụ.'], NOT_ENOUGH_APPROVED_ENTRIES:['failed-precondition','Cần ít nhất hai đội/VĐV được duyệt.'], COURT_TIME_CONFLICT:['already-exists','Sân bị trùng khung giờ.'], TEAM_REST_CONFLICT:['failed-precondition','Lịch vi phạm thời gian nghỉ.'], TEAM_DAILY_LIMIT:['failed-precondition','Vượt số trận tối đa trong ngày.'], INSUFFICIENT_SLOTS:['failed-precondition','Không đủ khung giờ.'], REFEREE_TIME_CONFLICT:['already-exists','Trọng tài đã có lịch cùng thời điểm.'] };
+    const mapped = { EVENT_NOT_FOUND:['not-found','Không tìm thấy giải.'], OPERATIONS_NOT_CONFIGURED:['failed-precondition','Giải chưa cấu hình nghiệp vụ.'], NOT_ENOUGH_APPROVED_ENTRIES:['failed-precondition','Cần ít nhất hai đội/VĐV được duyệt.'], COURT_TIME_CONFLICT:['already-exists','Sân bị trùng khung giờ.'], TEAM_REST_CONFLICT:['failed-precondition','Lịch vi phạm thời gian nghỉ.'], TEAM_DAILY_LIMIT:['failed-precondition','Vượt số trận tối đa trong ngày.'], INSUFFICIENT_SLOTS:['failed-precondition','Không đủ khung giờ.'], REFEREE_TIME_CONFLICT:['already-exists','Trọng tài đã có lịch cùng thời điểm.'], ROSTER_ALREADY_FROZEN:['failed-precondition','Danh sách đã được khóa trước đó.'], ROSTER_HAS_UNRESOLVED_REGISTRATIONS:['failed-precondition','Còn hồ sơ chưa được duyệt hoặc xử lý.'] };
     const [status,message] = mapped[code] || ['invalid-argument',code];
     throw new HttpsError(status,message);
   }
