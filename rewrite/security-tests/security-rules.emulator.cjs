@@ -35,6 +35,8 @@ async function main() {
         inactiveA: { role: 'admin', active: false }
       });
       await context.database().ref('activity_hub_staging/club-b/members/adminB').set({ role: 'admin', active: true });
+      await context.database().ref('activity_hub_staging/userTenants/adminA').set({ 'club-a': true });
+      await context.database().ref('activity_hub_staging/userTenants/adminB').set({ 'club-b': true });
     });
 
     const anon = env.unauthenticatedContext().database();
@@ -46,6 +48,10 @@ async function main() {
     const inactive = env.authenticatedContext('inactiveA').database();
     const crossTenant = env.authenticatedContext('adminB').database();
 
+    // The tenant discovery index is readable only by its owner.
+    await assertSucceeds(admin.ref('activity_hub_staging/userTenants/adminA').once('value'));
+    await assertFails(admin.ref('activity_hub_staging/userTenants/adminB').once('value'));
+    await assertFails(admin.ref('activity_hub_staging/userTenants').once('value'));
     // A signed-in user can fetch only their own membership row to hydrate the session.
     await assertSucceeds(admin.ref('activity_hub_staging/club-a/members/adminA').once('value'));
     await assertFails(admin.ref('activity_hub_staging/club-a/members/organizerA').once('value'));
