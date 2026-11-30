@@ -99,3 +99,35 @@ exports.submitPublicRegistration = onCall({ enforceAppCheck: true, timeoutSecond
 
   return { ok: true, registrationId: metadata.id, registrationCode: metadata.code, status: 'pending' };
 });
+
+
+exports.reviewPublicRegistration = onCall({ enforceAppCheck: true, timeoutSeconds: 20, memory: '256MiB' }, async request => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Authentication required');
+  const { normalizeReviewRequest, canReviewRegistration, applyRegistrationReview } = require('./review-policy.cjs');
+  let input;
+  try { input = normalizeReviewRequest(request.data); }
+  catch (error) { throw new HttpsError('invalid-argument', error.message); }
+  const db = getDatabase();
+  const memberSnapshot = await db.ref(`activity_hub_staging/${input.scope}/members/${request.auth.uid}`).get();
+  if (!canReviewRegistration(memberSnapshot.val())) throw new HttpsError('permission-denied', 'Active tenant admin or organizer role required');
+  const eventRef = db.ref(`activity_hub_staging/${input.scope}/events/${input.eventId}`);
+  const metadata = { id: require('crypto').randomUUID(), at: new Date().toISOString(), actorUid: request.auth.uid };
+  let policyError = null;
+  const transaction = await eventRef.transaction(current => {
+    try { policyError = null; return applyRegistrationReview(current, input, metadata); }
+    catch (error) { policyError = error; return; }
+  }, undefined, false);
+  if (!transaction.committed) {
+    const code = policyError?.message || 'REVIEW_CONFLICT';
+    const errors = {
+      EVENT_NOT_FOUND:['not-found','Không tìm thấy giải.'],
+      OPERATIONS_NOT_CONFIGURED:['failed-precondition','Giải chưa cấu hình nghiệp vụ.'],
+      REGISTRATION_NOT_FOUND:['not-found','Không tìm thấy hồ sơ đăng ký.'],
+      REGISTRATION_ALREADY_FINAL:['failed-precondition','Hồ sơ đã được xử lý cuối cùng.'],
+      NOTE_REQUIRED:['invalid-argument','Cần ghi rõ thông tin cần bổ sung.']
+    };
+    const [status,message] = errors[code] || ['aborted','Dữ liệu vừa thay đổi; vui lòng tải lại.'];
+    throw new HttpsError(status,message);
+  }
+  return {ok:true,registrationId:input.registrationId,status:input.status};
+});
