@@ -1,4 +1,4 @@
-name: Activity Hub trusted membership function tests
+name: Activity Hub trusted functions tests
 
 on:
   pull_request:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   membership-policy:
-    name: Trusted membership policy unit tests
+    name: Trusted functions policy unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -22,5 +22,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run membership policy tests
-        run: node --test membership-policy.test.cjs
+      - name: Run all trusted function policy tests
+        run: npm test
