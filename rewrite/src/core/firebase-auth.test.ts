@@ -21,7 +21,7 @@ describe("FirebaseAuthPort",()=>{
   expect(port.current()).toEqual({actor:null,loading:true});
   const listener=vi.fn();port.subscribe(listener);
   authCallback?.({uid:"user-1"});
-  await Promise.resolve();await Promise.resolve();await Promise.resolve();
+  await vi.waitFor(()=>expect(port.current().loading).toBe(false));
   expect(mocks.ref).toHaveBeenCalledWith(expect.anything(),"activity_hub_staging/event-1/members/user-1");
   expect(port.current()).toEqual({actor:{uid:"user-1",role:"umpire",scopes:["event-1"],memberships:{"event-1":"umpire"}},loading:false,error:undefined});
   expect(listener).toHaveBeenLastCalledWith(port.current());
@@ -31,7 +31,7 @@ describe("FirebaseAuthPort",()=>{
   mocks.get.mockImplementation(async(reference:{path:string})=>({val:()=>reference.path.endsWith("/userTenants/user-1")?{"event-1":true}:{role:"admin",active:false}}));
   const port=new FirebaseAuthPort({} as Auth,{} as Database);
   authCallback?.({uid:"user-1"});
-  await Promise.resolve();await Promise.resolve();await Promise.resolve();
+  await vi.waitFor(()=>expect(port.current().loading).toBe(false));
   expect(port.current()).toEqual({actor:null,loading:false,error:"Tài khoản không có membership tenant đang hoạt động"});
   port.dispose();
  });
@@ -41,7 +41,7 @@ describe("FirebaseAuthPort",()=>{
   mocks.get.mockImplementationOnce(()=>new Promise(resolve=>{resolveIndex=resolve;}));
   authCallback?.({uid:"old-user"});
   authCallback?.(null);resolveIndex({ val:()=>({ "event-1":true }) });
-  await Promise.resolve();await Promise.resolve();
+  await vi.waitFor(()=>expect(port.current().loading).toBe(false));
   expect(port.current()).toEqual({actor:null,loading:false});port.dispose();
  });
  it("rejects empty credentials and delegates sign in/sign out",async()=>{
