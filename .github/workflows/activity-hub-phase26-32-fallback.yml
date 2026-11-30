@@ -1,0 +1,89 @@
+name: Activity Hub Phase 26-32 - 3 fallback runners
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "rewrite/**"
+      - ".github/workflows/activity-hub-phase26-32-fallback.yml"
+  push:
+    branches: [phase26-32-full-operations]
+    paths:
+      - "rewrite/**"
+      - ".github/workflows/activity-hub-phase26-32-fallback.yml"
+permissions:
+  contents: read
+  checks: write
+concurrency:
+  group: phase26-32-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    name: "Fallback verification (1 -> 2 -> 3)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Attempt 1 - Node 22 + clean npm ci
+        id: attempt1
+        continue-on-error: true
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: rewrite/package-lock.json
+      - name: Run primary install, tests and production build
+        id: primary
+        if: steps.attempt1.outcome == 'success'
+        continue-on-error: true
+        working-directory: rewrite
+        run: |
+          npm ci
+          npm test -- --reporter=verbose
+          npm run build
+      - name: Attempt 2 - switch to Node 20 and clean npm install
+        id: fallback2
+        if: steps.attempt1.outcome != 'success' || steps.primary.outcome != 'success'
+        continue-on-error: true
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run fallback 2
+        id: run2
+        if: steps.fallback2.outcome == 'success'
+        continue-on-error: true
+        working-directory: rewrite
+        run: |
+          rm -rf node_modules
+          npm install --no-audit --no-fund
+          npm test -- --reporter=verbose
+          npm run build
+      - name: Attempt 3 - Node 22 dependency recovery
+        id: fallback3
+        if: (steps.attempt1.outcome != 'success' || steps.primary.outcome != 'success') && (steps.fallback2.outcome != 'success' || steps.run2.outcome != 'success')
+        continue-on-error: true
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run fallback 3
+        id: run3
+        if: steps.fallback3.outcome == 'success'
+        continue-on-error: true
+        working-directory: rewrite
+        run: |
+          rm -rf node_modules
+          npm install --legacy-peer-deps --no-audit --no-fund
+          npm test -- --reporter=verbose
+          npm run build
+      - name: Final gate - at least one complete attempt must pass
+        if: always()
+        run: |
+          echo "Attempt 1: setup=${{ steps.attempt1.outcome }}, test/build=${{ steps.primary.outcome }}"
+          echo "Attempt 2: setup=${{ steps.fallback2.outcome }}, test/build=${{ steps.run2.outcome }}"
+          echo "Attempt 3: setup=${{ steps.fallback3.outcome }}, test/build=${{ steps.run3.outcome }}"
+          if [[ "${{ steps.primary.outcome }}" == "success" || "${{ steps.run2.outcome }}" == "success" || "${{ steps.run3.outcome }}" == "success" ]]; then
+            echo "At least one complete test + build attempt passed."
+            exit 0
+          fi
+          echo "::error::All three verification attempts failed. See attempt logs; do not merge."
+          exit 1
