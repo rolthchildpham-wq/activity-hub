@@ -46,6 +46,12 @@ async function main() {
     const inactive = env.authenticatedContext('inactiveA').database();
     const crossTenant = env.authenticatedContext('adminB').database();
 
+    // A signed-in user can fetch only their own membership row to hydrate the session.
+    await assertSucceeds(admin.ref('activity_hub_staging/club-a/members/adminA').once('value'));
+    await assertFails(admin.ref('activity_hub_staging/club-a/members/organizerA').once('value'));
+    await assertFails(admin.ref('activity_hub_staging/club-a/members').once('value'));
+    await assertFails(admin.ref('activity_hub_staging/club-b/members/adminB').once('value'));
+
     // Membership, not global token role/scope claims, authorizes tenant access.
     await assertFails(anon.ref('activity_hub_staging/club-a/events').once('value'));
     for (const client of [admin, organizer, umpire, manager, viewer]) {
