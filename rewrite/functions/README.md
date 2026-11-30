@@ -1,21 +1,29 @@
-# Trusted tenant membership function
+# Trusted Activity Hub Functions
 
-Deploy this function only to a dedicated Activity Hub staging Firebase project.
-It writes only to `activity_hub_staging/<scope>/members` and the corresponding
-staging audit path. It does not touch legacy TOPKEY/Vlog roots.
+Deploy these functions only to a dedicated Activity Hub staging Firebase project.
+They write only under `activity_hub_staging/<scope>`; they do not touch legacy
+TOPKEY/Vlog roots or production data.
 
-## Callable contract
+## Tenant membership
 
 `setTenantMember({ scope, uid, role, active })` requires Firebase Authentication,
-App Check, an admin custom claim scoped to the tenant, and a matching active
-admin membership record in the Realtime Database. The target UID cannot equal
-the caller UID. Roles are restricted to admin, organizer, umpire,
-team_manager and viewer. A transaction prevents removal/demotion of the final
-active tenant admin. Every committed change emits an audit record.
+App Check, a tenant-scoped admin custom claim, and a matching active admin
+membership record. It prevents self-change and removal of the final active
+tenant admin, and emits an audit record.
 
-The function intentionally does not mint global custom claims for the target:
-a user may belong to multiple tenants with different roles. The RTDB membership
-record is the tenant-scoped authorization source used by the staging rules.
+## Public registration
+
+`submitPublicRegistration({ scope, eventId, token, kind, name, contact, members })`
+is callable without a Firebase user session but requires Firebase App Check.
+The event must be active, have matching `competitionOps` version/sport data,
+and explicitly enable public registration. The per-event registration token
+must match. Inputs are normalized and bounded, duplicate name/contact entries
+are rejected, and the registration is appended transactionally with status
+`pending` and an audit record. Review/approval remains an authenticated
+organizer/admin operation; this endpoint cannot approve registrations.
+
+App Check is an abuse-reduction control, not a substitute for operational
+monitoring or additional rate limiting at a public edge/API gateway.
 
 ## Setup and deployment
 
@@ -29,4 +37,4 @@ record is the tenant-scoped authorization source used by the staging rules.
 6. Deploy from this directory with the Firebase CLI to the staging project
    after setting the project explicitly.
 
-Do not deploy this function to the production TOPKEY/Vlog Firebase project.
+Do not deploy these functions to the production TOPKEY/Vlog Firebase project.
