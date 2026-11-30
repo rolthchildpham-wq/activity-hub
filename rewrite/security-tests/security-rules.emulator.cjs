@@ -33,9 +33,12 @@ async function main() {
       const db = context.database();
       await db.ref(pathFor('club-a', 'members')).set({
         admin: { role: 'admin', active: true },
+        organizer: { role: 'organizer', active: true },
         umpire: { role: 'umpire', active: true },
+        team_manager: { role: 'team_manager', active: true },
         viewer: { role: 'viewer', active: true },
-        disabled: { role: 'admin', active: false }
+        disabled: { role: 'admin', active: false },
+        invalidRole: { role: 'superuser', active: true }
       });
       await db.ref(pathFor('club-b', 'members')).set({
         otherClubAdmin: { role: 'admin', active: true }
@@ -45,9 +48,12 @@ async function main() {
 
     const anon = env.unauthenticatedContext().database();
     const admin = env.authenticatedContext('admin').database();
+    const organizer = env.authenticatedContext('organizer').database();
     const umpire = env.authenticatedContext('umpire').database();
+    const teamManager = env.authenticatedContext('team_manager').database();
     const viewer = env.authenticatedContext('viewer').database();
     const disabled = env.authenticatedContext('disabled').database();
+    const invalidRole = env.authenticatedContext('invalidRole').database();
     const outsider = env.authenticatedContext('otherClubAdmin').database();
 
     await assertFails(anon.ref(pathFor('club-a', 'events')).once('value'));
@@ -55,16 +61,17 @@ async function main() {
     await assertFails(outsider.ref(pathFor('club-a', 'events')).once('value'));
     await assertFails(outsider.ref(pathFor('club-a', 'events/event-cross-tenant')).set(event));
     await assertFails(disabled.ref(pathFor('club-a', 'events')).once('value'));
+    await assertFails(invalidRole.ref(pathFor('club-a', 'events')).once('value'));
 
     await assertSucceeds(admin.ref(pathFor('club-a', 'events')).once('value'));
     await assertSucceeds(admin.ref(pathFor('club-a', 'events/event-admin')).set({ ...event, id: 'event-admin' }));
     await assertSucceeds(admin.ref(pathFor('club-a', 'events/event-admin')).update({ title: 'Updated staging cup' }));
     await assertSucceeds(admin.ref(pathFor('club-a', 'events/event-admin')).remove());
 
-    await assertSucceeds(umpire.ref(pathFor('club-a', 'events')).once('value'));
-    await assertFails(umpire.ref(pathFor('club-a', 'events/event-umpire')).set({ ...event, id: 'event-umpire' }));
-    await assertSucceeds(viewer.ref(pathFor('club-a', 'events')).once('value'));
-    await assertFails(viewer.ref(pathFor('club-a', 'events/event-viewer')).set({ ...event, id: 'event-viewer' }));
+    for (const member of [organizer, umpire, teamManager, viewer]) {
+      await assertSucceeds(member.ref(pathFor('club-a', 'events')).once('value'));
+      await assertFails(member.ref(pathFor('club-a', `events/event-denied-${Object.keys({organizer,umpire,teamManager,viewer}).find(k => ({organizer,umpire,teamManager,viewer})[k] === member)}`)).set(event));
+    }
 
     await assertFails(admin.ref(pathFor('club-a', 'members/admin')).set({ role: 'viewer', active: true }));
     await assertFails(admin.ref(pathFor('club-a', 'events/event-wrong-id')).set({ ...event, id: 'different-id' }));
@@ -72,7 +79,7 @@ async function main() {
     await assertFails(admin.ref(pathFor('club-a', 'events/event-bad-status')).set({ ...event, id: 'event-bad-status', status: 'deleted' }));
     await assertFails(admin.ref(pathFor('club-a', 'events/event-no-title')).set({ ...event, id: 'event-no-title', title: '' }));
 
-    console.log('PASS Activity Hub staging Firebase Rules: 18 authorization and validation assertions');
+    console.log('PASS Activity Hub staging Firebase Rules: authorization and validation assertions');
   } finally {
     await env.cleanup();
   }
