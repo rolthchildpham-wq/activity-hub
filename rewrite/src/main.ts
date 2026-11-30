@@ -5,6 +5,7 @@ import "./report-studio.css";
 import "./competition-operations.css";
 import {renderReportDesigner,bindReportDesigner} from "./modules/report-studio/workspace";
 import {createFirebaseAuthPort,createFirebaseEventRepository} from "./core/firebase-client";
+import {renderPublicRegistration} from "./modules/competition-operations/public-registration";
 import {EventService} from "./core/event-service";
 import type {Event} from "./core/domain";
 import {bindBadmintonWorkspace,renderBadmintonWorkspace} from "./modules/badminton/workspace";
@@ -60,7 +61,7 @@ let persistenceRevision=0;
 const actorScopes=()=>authSession.actor?.scopes.filter(scope=>scope.trim()&&scope!=="*"&&!scope.includes("/"))??[];
 // Unauthenticated preview is an isolated in-memory demo. Never elevate an authenticated Firebase session.
 const operationsRole=():string=>authPort?(authSession.actor?.role??"viewer"):"admin";
-function render(){
+function render(){if(new URLSearchParams(location.search).get("register")==="1"){renderPublicRegistration(app!,new URLSearchParams(location.search));return;}
  const visible=filterEvents(events,{query,module:selected,status:statusFilter,from:dateFrom,to:dateTo});
  const counts=countEventStatuses(events);
  const upcoming=upcomingEvents(events,today(),4);
@@ -83,7 +84,7 @@ function render(){
    <section id="event-list" class="event-list">${persistenceLoading?'<div class="empty"><h3>Đang tải dữ liệu…</h3></div>':visible.length?visible.map(e=>`<article class="event-card"><div class="event-symbol">${modules.find(m=>m.id===e.module)?.icon}</div><div class="event-info"><div class="event-meta">${modules.find(m=>m.id===e.module)?.name} <span class="pill ${e.status}">${statusLabel(e.status)}</span></div><h3>${esc(e.title)}</h3><p>${esc(e.startDate)} — ${esc(e.endDate)}</p></div><button class="quiet" data-ops-open="'+e.id+'">Điều hành giải</button>${e.module==="badminton"?'<button class="quiet" data-badminton-open="'+e.id+'">Quản lý giải</button>':e.module==="volleyball"||e.module==="football"?'<button class="quiet" data-team-open="'+e.id+'">Quản lý giải</button>':["running","shuttle","cooking","handmade"].includes(e.module)?'<button class="quiet" data-activity-open="'+e.id+'">Mở workspace</button>':""}<button class="quiet" data-report-open="'+e.id+'">Thiết kế báo cáo</button>${canManageEvents?'<div class="event-actions"><button class="quiet" data-status="'+e.id+'">'+(e.status==="draft"?"Kích hoạt":e.status==="active"?"Kết thúc":"Mở lại")+'</button><button class="quiet danger" data-delete="'+e.id+'" aria-label="Xóa '+esc(e.title)+'">Xóa</button></div>':""}</article>`).join(""):`<div class="empty"><div class="empty-icon">＋</div><h3>${query?"Không tìm thấy sự kiện":"Chưa có sự kiện nào"}</h3><p>${query?"Thử từ khóa khác hoặc đổi bộ lọc.":"Tạo sự kiện đầu tiên để bắt đầu quản lý hoạt động."}</p>${canManageEvents?'<button class="primary" id="empty-create">Tạo sự kiện</button>':""}</div>`}</section>
    ${selectedBadmintonEventId&&events.find(e=>e.id===selectedBadmintonEventId)?.module==="badminton"?renderBadmintonWorkspace(events.find(e=>e.id===selectedBadmintonEventId)!,canManageEvents):""}
    ${selectedTeamEventId&&events.find(e=>e.id===selectedTeamEventId)&&["volleyball","football"].includes(events.find(e=>e.id===selectedTeamEventId)!.module)?renderTeamSportWorkspace(events.find(e=>e.id===selectedTeamEventId)!,canManageEvents):""}\n   ${selectedActivityEventId&&events.find(e=>e.id===selectedActivityEventId)&&["running","shuttle","cooking","handmade"].includes(events.find(e=>e.id===selectedActivityEventId)!.module)?renderActivityWorkspace(events.find(e=>e.id===selectedActivityEventId)!,canManageEvents):""}
-   ${selectedOpsEventId&&events.find(e=>e.id===selectedOpsEventId)?renderOperationsWorkspace(events.find(e=>e.id===selectedOpsEventId)!,events.find(e=>e.id===selectedOpsEventId)!.competitionOps??defaultOps(events.find(e=>e.id===selectedOpsEventId)!.module),authSession.actor?.role??"viewer"):""}
+   ${selectedOpsEventId&&events.find(e=>e.id===selectedOpsEventId)?renderOperationsWorkspace(events.find(e=>e.id===selectedOpsEventId)!,events.find(e=>e.id===selectedOpsEventId)!.competitionOps??defaultOps(events.find(e=>e.id===selectedOpsEventId)!.module),authSession.actor?.role??"viewer",persistenceScope):""}
    ${selectedReportEventId&&events.find(e=>e.id===selectedReportEventId)?renderReportDesigner(events.find(e=>e.id===selectedReportEventId)!):""}
    <section class="section-head module-heading"><div><div class="eyebrow">SEVEN SPECIALIZED WORKSPACES</div><h2>Chọn module hoạt động</h2></div></section>
    <section class="module-grid">${modules.map((m,i)=>`<button class="module-card" data-open="${m.id}"><span class="module-index">0${i+1} / MODULE</span><span class="module-icon">${m.icon}</span><strong>${m.name}</strong><small>${m.description}</small><span class="module-link">Mở workspace ↗</span></button>`).join("")}</section>

@@ -4,8 +4,8 @@ import {addLedgerEntry,addReferee,assertPermission,assignReferees,buildSchedule,
 type Save=(ops:CompetitionOps)=>Promise<void>;
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
 const can=(role:string,action:string)=>{try{assertPermission(role,action);return true}catch{return false}};
-export function renderOperationsWorkspace(event:Event,ops:CompetitionOps,role:string):string{
- const link=location.origin+location.pathname+"?register="+encodeURIComponent(ops.registrationToken);
+export function renderOperationsWorkspace(event:Event,ops:CompetitionOps,role:string,scope=""):string{
+ const link=location.origin+location.pathname+"?register=1&scope="+encodeURIComponent(scope)+"&eventId="+encodeURIComponent(event.id)+"&token="+encodeURIComponent(ops.registrationToken);
  const rows=standings(ops);
  const html:string[]=[];
  html.push('<div class="ops-panel" data-panel="dashboard"><h3>Tổng quan giải</h3><p>'+ops.registrations.length+' hồ sơ · '+ops.registrations.filter(x=>x.status==="approved").length+' đã duyệt · '+ops.fixtures.length+' trận · '+ops.fixtures.filter(x=>x.status==="live").length+' live</p><h3>Bảng xếp hạng</h3><table><thead><tr><th>#</th><th>Đội/VĐV</th><th>Trận</th><th>Thắng</th><th>Điểm</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+r.played+'</td><td>'+r.won+'</td><td>'+r.points+'</td></tr>').join("")+'</tbody></table><h3>Nhật ký</h3><ul>'+ops.audit.slice(0,10).map(a=>'<li>'+esc(a.at)+' · '+esc(a.actor)+' · '+esc(a.action)+' · '+esc(a.target)+'</li>').join("")+'</ul></div>');
