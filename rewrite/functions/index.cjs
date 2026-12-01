@@ -196,6 +196,8 @@ exports.submitPublicRegistration = onCall({ enforceAppCheck: true, timeoutSecond
       REGISTRATION_CLOSED: ['failed-precondition', 'Giải chưa mở hoặc đã đóng đăng ký.'],
       OPERATIONS_NOT_CONFIGURED: ['failed-precondition', 'Giải chưa cấu hình đăng ký.'],
       PUBLIC_REGISTRATION_DISABLED: ['permission-denied', 'Giải không nhận đăng ký công khai.'],
+      REGISTRATION_CAPACITY_REACHED: ['failed-precondition', 'Giải đã đủ sức chứa đăng ký.'],
+      INVALID_REGISTRATION_CAPACITY: ['failed-precondition', 'Sức chứa đăng ký chưa được cấu hình hợp lệ.'],
       ROSTER_FROZEN: ['failed-precondition', 'Danh sách đăng ký đã khóa.'],
       INVALID_TOKEN: ['permission-denied', 'Mã đăng ký không hợp lệ.'],
       DUPLICATE_REGISTRATION: ['already-exists', 'Tên đội/VĐV hoặc liên hệ đã đăng ký.']
