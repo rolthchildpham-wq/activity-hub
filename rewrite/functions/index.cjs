@@ -7,6 +7,7 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { normalizeMembershipRequest, canManageScope, applyMembershipChange } = require('./membership-policy.cjs');
 const { applyTenantEventMutation } = require('./tenant-event-transaction.cjs');
 const { normalizePublicRegistration, applyPublicRegistration } = require('./registration-policy.cjs');
+const { applyRegistrationSecretProvision, applyTenantPublicRegistration } = require('./registration-secret-policy.cjs');
 const { rateLimitKey, applyRateLimit } = require('./registration-rate-limit.cjs');
 const { collectExpiredRateLimitEntries } = require('./registration-rate-limit-cleanup.cjs');
 const { normalizeOwnershipRequest, applyTeamManagerOwnership } = require('./team-manager-ownership.cjs');
@@ -155,6 +156,35 @@ exports.assignTeamManagerRegistrations = onCall({ enforceAppCheck: true, timeout
   return { ok: true, uid: input.uid, registrationIds: input.registrationIds };
 });
 
+exports.getPublicRegistrationSecret = onCall({ enforceAppCheck: true, timeoutSeconds: 20, memory: '256MiB' }, async request => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Authentication required');
+  const scope = typeof request.data?.scope === 'string' ? request.data.scope.trim() : '';
+  const eventId = typeof request.data?.eventId === 'string' ? request.data.eventId.trim() : '';
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{1,63}$/.test(scope) || !/^[A-Za-z0-9_-]{1,128}$/.test(eventId)) {
+    throw new HttpsError('invalid-argument', 'Tenant scope hoặc event ID không hợp lệ');
+  }
+  const tenantRef = getDatabase().ref('activity_hub_staging/' + scope);
+  let policyError = null;
+  const transaction = await tenantRef.transaction(current => {
+    try {
+      policyError = null;
+      return applyRegistrationSecretProvision(current, request.auth.uid, eventId);
+    } catch (error) {
+      policyError = error;
+      return;
+    }
+  }, undefined, false);
+  if (!transaction.committed) {
+    const code = policyError?.message || 'REGISTRATION_SECRET_CONFLICT';
+    const mapped = { TENANT_NOT_FOUND: ['not-found', 'Không tìm thấy tenant.'], TENANT_PERMISSION_REVOKED: ['permission-denied', 'Cần quyền admin hoặc organizer đang hoạt động.'], EVENT_NOT_FOUND: ['not-found', 'Không tìm thấy giải hoặc cấu hình nghiệp vụ.'] };
+    const [status, message] = mapped[code] || ['aborted', 'Không thể cấp mã đăng ký; vui lòng thử lại.'];
+    throw new HttpsError(status, message);
+  }
+  const token = transaction.snapshot.child('registrationSecrets').child(eventId).child('token').val();
+  if (typeof token !== 'string') throw new HttpsError('internal', 'Không thể đọc mã đăng ký sau khi cấp.');
+  return { token };
+});
+
 exports.submitPublicRegistration = onCall({ enforceAppCheck: true, timeoutSeconds: 20, memory: '256MiB' }, async request => {
   let input;
   try {
@@ -172,17 +202,17 @@ exports.submitPublicRegistration = onCall({ enforceAppCheck: true, timeoutSecond
   const limiterRef = db.ref(`activity_hub_staging/registrationRateLimits/${input.scope}/${input.eventId}/${ipKey}`);
   const limiter = await limiterRef.transaction(current => applyRateLimit(current), undefined, false);
   if (!limiter.committed) throw new HttpsError('resource-exhausted', 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau 10 phút.');
-  const eventRef = db.ref(`activity_hub_staging/${input.scope}/events/${input.eventId}`);
+  const tenantRef = db.ref(`activity_hub_staging/${input.scope}`);
   const metadata = {
     id: require('crypto').randomUUID(),
     code: 'REG-' + require('crypto').randomBytes(4).toString('hex').toUpperCase(),
     createdAt: new Date().toISOString()
   };
   let policyError = null;
-  const transaction = await eventRef.transaction(current => {
+  const transaction = await tenantRef.transaction(current => {
     try {
       policyError = null;
-      return applyPublicRegistration(current, input, metadata);
+      return applyTenantPublicRegistration(current, input, metadata);
     } catch (error) {
       policyError = error;
       return;
