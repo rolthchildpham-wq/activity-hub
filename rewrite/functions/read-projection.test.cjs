@@ -7,3 +7,12 @@ test('organizer has module data but no token, ledger or audit',()=>{const x=proj
 test('umpire has no registration contacts, ledger, token or referee phone',()=>{const x=projectEvent(event,'umpire');assert.equal(x.competitionOps.registrationToken,undefined);assert.equal(x.competitionOps.ledger,undefined);assert.equal(x.competitionOps.registrations[0].contact,undefined);assert.equal(x.competitionOps.referees[0].phone,undefined);assert.ok(x.teamCompetition);});
 test('team manager is limited to owned registrations and associated fixtures',()=>{const x=projectEvent(event,'team_manager',['a']);assert.deepEqual(x.competitionOps.registrations.map(r=>r.id),['a']);assert.equal(x.competitionOps.fixtures.length,1);assert.equal(x.competitionOps.registrations[0].contact,'phoneA');assert.equal(x.teamCompetition,undefined);});
 test('viewer gets completed fixtures and approved registrations only',()=>{const x=projectEvent(event,'viewer');assert.equal(x.competitionOps.fixtures.length,1);assert.deepEqual(x.competitionOps.registrations.map(r=>r.id),['a']);assert.equal(x.competitionOps.ledger,undefined);assert.deepEqual(x.matches.map(m=>m.id),['m1']);assert.deepEqual(x.teamCompetition.matches.map(m=>m.id),['tm']);});
+
+test('team manager ownership is isolated to the event being projected',()=>{
+ const otherEvent={...event,id:'other',competitionOps:{...event.competitionOps,registrations:[{id:'a',name:'Different event record',contact:'other-phone',status:'approved'}],fixtures:[]}};
+ const currentOwned=['a'];
+ const current=projectEvent(event,'team_manager',currentOwned);
+ const other=projectEvent(otherEvent,'team_manager',[]);
+ assert.equal(current.competitionOps.registrations[0].contact,'phoneA');
+ assert.deepEqual(other.competitionOps.registrations,[]);
+});
