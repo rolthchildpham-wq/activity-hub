@@ -56,4 +56,21 @@ function applyTenantPublicRegistration(tenant, input, metadata) {
   };
 }
 
-module.exports = { applyRegistrationSecretProvision, applyTenantPublicRegistration };
+function applyAllRegistrationSecretMigrations(tenant, uid) {
+  if (!validTenant(tenant)) throw new Error('TENANT_NOT_FOUND');
+  const member = tenant.members?.[uid];
+  if (member?.active !== true || !ROLES.has(member.role)) throw new Error('TENANT_PERMISSION_REVOKED');
+  const events = tenant.events && typeof tenant.events === 'object' && !Array.isArray(tenant.events)
+    ? tenant.events : {};
+  let next = tenant;
+  for (const [eventId, event] of Object.entries(events)) {
+    if (event?.competitionOps?.version === 1 &&
+        (Object.prototype.hasOwnProperty.call(event.competitionOps, 'registrationToken') ||
+         !next.registrationSecrets?.[eventId]?.token)) {
+      next = applyRegistrationSecretProvision(next, uid, eventId);
+    }
+  }
+  return next;
+}
+
+module.exports = { applyRegistrationSecretProvision, applyTenantPublicRegistration, applyAllRegistrationSecretMigrations };
