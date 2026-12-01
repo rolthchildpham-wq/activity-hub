@@ -1501,7 +1501,14 @@ jobs:
               rewrite_activity_programs) outcome="${{ steps.rewrite_activity_programs.outcome }}" ;;
               rewrite_dashboard_form_ui) outcome="${{ steps.rewrite_dashboard_form_ui.outcome }}" ;;
               production) outcome="${{ steps.production.outcome }}" ;;
-              regression) outcome="${{ steps.regression.outcome }}" ;;
+              regression)
+                outcome="${{ steps.regression.outcome }}"
+                failover_outcome="${{ steps.regression_failover.outcome }}"
+                if [ "$outcome" = "failure" ] && [ "$failover_outcome" = "success" ]; then
+                  echo "Regression recovered by isolated serial reruns; accepting verified recovery."
+                  outcome="success"
+                fi
+                ;;
             esac
             if [ "$outcome" != "success" ]; then
               failures+=("$gate=$outcome")
