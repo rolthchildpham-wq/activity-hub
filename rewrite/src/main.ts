@@ -61,8 +61,9 @@ function render(){if(new URLSearchParams(location.search).get("register")==="1")
  const counts=countEventStatuses(events);
  const upcoming=upcomingEvents(events,today(),4);
  const scopes=actorScopes();
- const canManageEvents=!authPort||(Boolean(eventService)&&(activeRole()==="admin"||activeRole()==="organizer"));
- const canDeleteEvents=!authPort||activeRole()==="admin";
+ const demoEditable=!authSession.actor&&persistenceMode==="demo";
+ const canManageEvents=demoEditable||(Boolean(eventService)&&(activeRole()==="admin"||activeRole()==="organizer"));
+ const canDeleteEvents=demoEditable||activeRole()==="admin";
  const canManageTenant=Boolean(authSession.actor&&persistenceMode==="firebase"&&activeRole()==="admin");
  const authMarkup=!authPort?'<strong>DEMO ADMIN · TOÀN QUYỀN</strong><span>Đang mở workspace ở chế độ demo; dữ liệu chỉ tồn tại trong phiên này.</span>':authSession.loading?'<strong>Đang khôi phục phiên đăng nhập…</strong>':authSession.actor?'<strong>Đã xác thực</strong><span>'+esc(authSession.actor.uid)+' · '+activeRole()+'</span><button class="quiet" id="sign-out" type="button">Đăng xuất</button>':'<form id="auth-form"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Đăng nhập</button></form>';
  const scopeMarkup=authSession.actor&&scopes.length>1?'<label class="scope-picker">TENANT SCOPE<select id="scope-select"><option value="">Chọn scope…</option>'+scopes.map(scope=>'<option value="'+esc(scope)+'" '+(persistenceScope===scope?"selected":"")+'>'+esc(scope)+'</option>').join("")+'</select></label>':"";
@@ -96,7 +97,7 @@ function render(){if(new URLSearchParams(location.search).get("register")==="1")
     </form>
    </section>
    <section class="notice"><strong>${persistenceMode==="firebase"?"Firebase RTDB":"Workspace"}</strong><span>${esc(persistenceMessage)}. Quyền ghi sự kiện trong chế độ Firebase chỉ dành cho Admin; RTDB Security Rules vẫn là lớp bắt buộc.</span></section>
-   ${!authPort&&events.length===0?'<section class="demo-seed-panel"><div><strong>Trải nghiệm nhanh 7 workspace</strong><p>Nạp dữ liệu minh họa vào bộ nhớ phiên để mở từng module. Dữ liệu demo không ghi Firebase và sẽ mất khi tải lại trang.</p></div><button class="primary" id="load-demo-workspaces" type="button">Nạp 7 workspace demo</button></section>':""}
+   ${!authSession.actor&&persistenceMode==="demo"&&events.length===0?'<section class="demo-seed-panel"><div><strong>Trải nghiệm nhanh 7 workspace</strong><p>Nạp dữ liệu minh họa vào bộ nhớ phiên để mở từng module. Dữ liệu demo không ghi Firebase và sẽ mất khi tải lại trang.</p></div><button class="primary" id="load-demo-workspaces" type="button">Nạp 7 workspace demo</button></section>':""}
    <section class="metrics"><article><span>TỔNG SỰ KIỆN</span><b>${counts.total}</b></article><article><span>ĐANG DIỄN RA</span><b>${counts.active}</b></article><article><span>BẢN NHÁP</span><b>${counts.draft}</b></article><article><span>ĐÃ KẾT THÚC</span><b>${counts.completed}</b></article></section>
    <section class="upcoming-panel"><div class="upcoming-title"><div><div class="eyebrow">UP NEXT</div><h2>Lịch hoạt động gần nhất</h2></div><span>${upcoming.length} sự kiện</span></div>${upcoming.length?`<div class="upcoming-list">${upcoming.map(e=>`<article><span class="upcoming-date">${esc(e.startDate)}</span><div><strong>${esc(e.title)}</strong><small>${modules.find(m=>m.id===e.module)?.name} · ${statusLabel(e.status)}</small></div></article>`).join("")}</div>`:`<p class="upcoming-empty">Chưa có hoạt động sắp tới. Lịch sẽ xuất hiện khi có sự kiện thực tế.</p>`}</section>
    <section class="section-head"><div><div class="eyebrow">EVENT MANAGEMENT</div><h2>Sự kiện của bạn</h2></div>${canManageEvents?'<button class="primary" id="new-event">＋ Tạo sự kiện</button>':""}</section>
