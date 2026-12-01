@@ -4,5 +4,14 @@
   },
   "storage": {
     "rules": "firebase.storage.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "**/.*",
+      "**/node_modules/**"
+    ]
   }
 }
