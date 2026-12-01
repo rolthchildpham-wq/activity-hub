@@ -10,7 +10,7 @@ const event = {
   startDate: '2026-12-01', endDate: '2026-12-02', status: 'draft',
   participants: [], matches: [],
   competitionOps: {
-    version: 1, sport: 'badminton', registrationToken: 'ABCD1234EFGH',
+    version: 1, sport: 'badminton',
     rules: { format: 'round_robin', pointsWin: 3, pointsDraw: 1, pointsLoss: 0,
       maxMatchesPerDay: 2, minRestMinutes: 60, registrationFee: 0, publicRegistration: false },
     registrations: [], referees: [], fixtures: [], ledger: [], audit: []
@@ -57,6 +57,16 @@ async function main() {
     await assertFails(admin.ref('activity_hub_staging/club-a/members/organizerA').once('value'));
     await assertFails(admin.ref('activity_hub_staging/club-a/members').once('value'));
     await assertFails(admin.ref('activity_hub_staging/club-b/members/adminB').once('value'));
+
+    // Registration secrets are server-only and cannot be read or written by any client.
+    for (const client of [anon, admin, organizer, umpire, manager, viewer, inactive, crossTenant]) {
+      await assertFails(client.ref('activity_hub_staging/club-a/registrationSecrets').once('value'));
+      await assertFails(client.ref('activity_hub_staging/club-a/registrationSecrets/event-existing/token').set('SECRET123456'));
+    }
+    await assertFails(admin.ref(eventPath('club-a', 'event-token-forbidden')).set({
+      ...event, id: 'event-token-forbidden',
+      competitionOps: { ...event.competitionOps, registrationToken: 'SECRET123456' }
+    }));
 
     // Event data is never readable directly from RTDB. Authenticated clients
     // must use the App Check-enforced readTenantEvents callable projection.
