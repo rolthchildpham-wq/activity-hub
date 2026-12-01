@@ -1,0 +1,47 @@
+name: TOPKEY Autonomous Delivery Loop
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: ["PR Holistic Delivery Gate", "Kiem thu Phase 26-32"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  route:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Run Rewrite tests
+        if: github.event_name == 'pull_request'
+        working-directory: rewrite
+        run: |
+          npm install --no-audit --no-fund
+          npm test -- --reporter=verbose
+      - name: Run Rewrite typecheck
+        if: github.event_name == 'pull_request'
+        working-directory: rewrite
+        run: npx tsc --noEmit
+      - name: Run Rewrite production build
+        if: github.event_name == 'pull_request'
+        working-directory: rewrite
+        run: npm run build
+      - name: Confirm trigger
+        run: echo "TOPKEY autonomous delivery trigger is active."
+      - name: Report PR event
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR" --body "🤖 TOPKEY Autonomous Delivery Loop trigger received this PR event."
+      - name: Report workflow result
+        if: github.event_name == 'workflow_run'
+        run: echo "Observed workflow ${{ github.event.workflow_run.name }} with conclusion ${{ github.event.workflow_run.conclusion }}."

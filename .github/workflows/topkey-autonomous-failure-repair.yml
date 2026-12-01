@@ -1,0 +1,91 @@
+name: TOPKEY Autonomous Failure Repair
+
+on:
+  workflow_run:
+    workflows:
+      - "TOPKEY Autonomous Delivery Loop"
+      - "PR Holistic Delivery Gate"
+      - "Kiem thu Phase 26-32"
+      - "TOPKEY Chrome DevTools MCP full UI verification"
+      - "TOPKEY archive scale and rules regression"
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: topkey-repair-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    if: github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout failed revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - name: Capture failure report and logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p .autofix
+          gh run view "$RUN_ID" --repo "$REPO" --json name,headSha,headBranch,conclusion,jobs,url > .autofix/report.json
+          gh run view "$RUN_ID" --repo "$REPO" --log-failed > .autofix/logs.txt 2>&1 || true
+          {
+            echo "# TOPKEY automatic repair request"
+            echo
+            echo "Master plan: docs/AUTONOMOUS_DELIVERY_PLAN.md"
+            echo
+            cat .autofix/report.json
+            echo
+            echo "## Failed log tail"
+            tail -n 300 .autofix/logs.txt
+          } > .autofix/REPAIR-REQUEST.md
+      - name: Apply repository-declared deterministic safe fixes
+        id: autofix
+        shell: bash
+        run: |
+          set -u
+          if [[ -f rewrite/package.json ]]; then
+            if node -e 'const p=require("./rewrite/package.json");process.exit(p.scripts && p.scripts["lint:fix"] ? 0 : 1)'; then
+              (cd rewrite && npm install --no-audit --no-fund && npm run lint:fix) || true
+            fi
+            if node -e 'const p=require("./rewrite/package.json");process.exit(p.scripts && p.scripts["format:fix"] ? 0 : 1)'; then
+              (cd rewrite && npm run format:fix) || true
+            fi
+          fi
+          if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Create GitHub App installation token
+        id: app_token
+        if: steps.autofix.outputs.changed == 'true' && vars.TOPKEY_AUTOMATION_APP_ID != ''
+        uses: actions/create-github-app-token@v1
+        continue-on-error: true
+        with:
+          app-id: ${{ vars.TOPKEY_AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.TOPKEY_AUTOMATION_PRIVATE_KEY }}
+      - name: Open repair PR and re-run normal gates
+        if: steps.autofix.outputs.changed == 'true' && steps.app_token.outputs.token != ''
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+          branch: automation/repair-run-${{ github.event.workflow_run.id }}
+          delete-branch: true
+          title: "fix(auto): safe repair for failed run ${{ github.event.workflow_run.id }}"
+          body-path: .autofix/REPAIR-REQUEST.md
+          commit-message: "fix(auto): apply repository-declared safe fixes"
+          draft: true
+      - name: Open evidence issue when repair PR is unavailable
+        if: steps.autofix.outputs.changed != 'true' || steps.app_token.outputs.token == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: gh issue create --repo "$REPO" --title "[Autofix required] Failed delivery run $RUN_ID" --body-file .autofix/REPAIR-REQUEST.md
