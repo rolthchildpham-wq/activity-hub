@@ -1,8 +1,8 @@
 import type{Actor,Role}from"./domain";
-export type Permission="event.read"|"event.write"|"score.write"|"settings.write"|"report.export"|"registration.submit"|"registration.review"|"schedule.write"|"referee.write"|"finance.write"|"admin.manage";
+export type Permission="event.read"|"event.write"|"score.write"|"settings.write"|"report.export"|"registration.submit"|"registration.review"|"schedule.write"|"referee.write"|"finance.write"|"checkin.write"|"admin.manage";
 const policy:Record<Role,Permission[]>={
- admin:["event.read","event.write","score.write","settings.write","report.export","registration.submit","registration.review","schedule.write","referee.write","finance.write","admin.manage"],
- organizer:["event.read","event.write","settings.write","report.export","registration.submit","registration.review","schedule.write","referee.write"],
+ admin:["event.read","event.write","score.write","settings.write","report.export","registration.submit","registration.review","schedule.write","referee.write","finance.write","checkin.write","admin.manage"],
+ organizer:["event.read","event.write","settings.write","report.export","registration.submit","registration.review","schedule.write","referee.write","checkin.write"],
  umpire:["event.read","score.write"],
  team_manager:["event.read","registration.submit"],
  viewer:["event.read"]
