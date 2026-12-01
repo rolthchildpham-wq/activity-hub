@@ -69,6 +69,6 @@ a Realtime Database transaction on the event record under
 Supported actions: `schedule` (approved entrants, court/time uniqueness,
 team rest windows and daily caps), `score`, `close_fixture`,
 `add_referee`, `assign_referees` (sport eligibility and double-booking),
-`ledger_entry` (positive integer amounts), and `update_rules`.
+`ledger_entry` (positive integer amounts), `update_rules`, and `check_in` (approved registrations only; admin/organizer; App Check and audit).
 These callable functions are staging-only; production TOPKEY/Vlog roots are
 not read or written.
