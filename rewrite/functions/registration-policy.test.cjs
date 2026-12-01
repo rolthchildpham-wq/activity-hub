@@ -59,6 +59,16 @@ test('rejects closed, disabled, wrong-token, and duplicate registrations', () =>
   }), /DUPLICATE_REGISTRATION/);
 });
 
+test('enforces registration capacity atomically and ignores rejected entries', () => {
+  const normalized = normalizePublicRegistration(input);
+  const full = { ...event, competitionOps: { ...event.competitionOps, rules: { ...event.competitionOps.rules, maxRegistrations: 1 }, registrations: [{ id: 'old', status: 'approved' }] } };
+  assert.throws(() => applyPublicRegistration(full, normalized, {}), /REGISTRATION_CAPACITY_REACHED/);
+  const rejectedOnly = { ...full, competitionOps: { ...full.competitionOps, registrations: [{ id: 'old', status: 'rejected' }] } };
+  const next = applyPublicRegistration(rejectedOnly, normalized, { id: 'new', code: 'REG-NEW123', createdAt: '2026-12-01T00:00:00.000Z' });
+  assert.equal(next.competitionOps.registrations.length, 2);
+  assert.throws(() => applyPublicRegistration({ ...event, competitionOps: { ...event.competitionOps, rules: { ...event.competitionOps.rules, maxRegistrations: 0 } } }, normalized, {}), /INVALID_REGISTRATION_CAPACITY/);
+});
+
 test('individual registration allows at most one member and team requires members', () => {
   assert.throws(() => normalizePublicRegistration({ ...input, kind: 'individual', members: ['A', 'B'] }));
   assert.throws(() => normalizePublicRegistration({ ...input, members: [] }));
