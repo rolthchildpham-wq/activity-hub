@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { applyRegistrationSecretProvision, applyTenantPublicRegistration } = require('./registration-secret-policy.cjs');
+const { applyRegistrationSecretProvision, applyTenantPublicRegistration, applyAllRegistrationSecretMigrations } = require('./registration-secret-policy.cjs');
 
 const tenant = {
   members: { admin: { active: true, role: 'admin' }, organizer: { active: true, role: 'organizer' }, viewer: { active: true, role: 'viewer' } },
@@ -32,6 +32,18 @@ test('only active admin and organizer may provision registration secrets', () =>
   assert.throws(() => applyRegistrationSecretProvision(tenant, 'viewer', 'legacy'), /TENANT_PERMISSION_REVOKED/);
   assert.throws(() => applyRegistrationSecretProvision(tenant, 'missing', 'legacy'), /TENANT_PERMISSION_REVOKED/);
   assert.throws(() => applyRegistrationSecretProvision(tenant, 'admin', 'missing'), /EVENT_NOT_FOUND/);
+});
+
+test('tenant-wide migration removes legacy token fields across events and leaves modern events unchanged', () => {
+  const modern = { id: 'modern', module: 'badminton', status: 'active', competitionOps: { version: 1, sport: 'badminton', rules: {}, registrations: [] } };
+  const mixed = { ...tenant, events: { ...tenant.events, modern } };
+  const next = applyAllRegistrationSecretMigrations(mixed, 'admin');
+  assert.equal(next.events.legacy.competitionOps.registrationToken, undefined);
+  assert.equal(next.registrationSecrets.legacy.token, 'LEGACY123456');
+  assert.equal(next.events.fresh.competitionOps.registrationToken, undefined);
+  assert.equal(next.registrationSecrets.fresh, undefined);
+  assert.equal(next.events.modern, modern);
+  assert.throws(() => applyAllRegistrationSecretMigrations(mixed, 'viewer'), /TENANT_PERMISSION_REVOKED/);
 });
 
 test('public registration uses secret path, preserves capacity policy and strips legacy token', () => {
