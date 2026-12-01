@@ -203,8 +203,7 @@ document.querySelectorAll<HTMLElement>("[data-filter]").forEach(b=>b.addEventLis
  if(canManageTenant)void refreshMembers();
  document.querySelector<HTMLFormElement>("#team-manager-assignment-form")?.addEventListener("submit",async e=>{
   e.preventDefault();const form=e.currentTarget as HTMLFormElement;const data=new FormData(form);const result=document.querySelector<HTMLElement>("#team-manager-result");if(!result)return;
-  const uid=String(data.get("uid")||"").trim(),eventId=String(data.get("eventId")||"").trim();const registrationIds=String(data.get("registrationIds")||"").split(/[\
-,]+/).map(value=>value.trim()).filter(Boolean);
+  const uid=String(data.get("uid")||"").trim(),eventId=String(data.get("eventId")||"").trim();const registrationIds=String(data.get("registrationIds")||"").split(/[\r\n,]+/).map(value=>value.trim()).filter(Boolean);
   result.textContent="Đang phân công hồ sơ…";
   try{if(!persistenceScope)throw new Error("TENANT_SCOPE_REQUIRED");await assignFirebaseTeamManagerRegistrations({scope:persistenceScope,eventId,uid,registrationIds});result.textContent="Đã gán "+registrationIds.length+" hồ sơ cho Team Manager.";form.reset();}catch(error){result.textContent="Không thể phân công: "+(error instanceof Error?error.message:"lỗi không xác định");}
  });
