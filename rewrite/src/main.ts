@@ -142,9 +142,17 @@ function render(){if(new URLSearchParams(location.search).get("register")==="1")
  document.querySelector("#clear-filters")?.addEventListener("click",()=>{query="";selected="all";statusFilter="all";dateFrom="";dateTo="";render();});
  document.querySelectorAll<HTMLElement>("[data-filter]").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.filter as ModuleKey|"all";query="";render();}));
  document.querySelector<HTMLButtonElement>("#load-demo-workspaces")?.addEventListener("click",()=>{
-  if(authPort||persistenceMode!=="demo"||events.length)return;
-  const startDate=today();
-  events=modules.map(module=>({id:"demo-"+module.id,title:"Demo · "+module.name,startDate,endDate:startDate,status:"active",module:module.id,participants:[],matches:[]}));
+  if(authSession.actor||persistenceMode!=="demo"||events.length)return;
+  const base=new Date();const day=(offset:number)=>{const d=new Date(base);d.setDate(d.getDate()+offset);return d.toISOString().slice(0,10);};
+  const names=["Minh Anh","Hoàng Nam","Gia Huy","Tuấn Kiệt","Bảo Ngọc","Khánh Linh","Đức Minh","Phương Thảo"];
+  const titles=["TOPKEY Open · Cầu lông","Giải bóng chuyền nội bộ","TOPKEY Football Cup","TOPKEY Run 5K","Giải đá cầu mở rộng","Thử thách đầu bếp TOPKEY","Sáng tạo Handmade"];
+  events=modules.map((module,index)=>{
+   const offset=[0,0,1,2,3,-2,-2][index];const startDate=day(offset);
+   const status:EventStatus=index<3?"active":index===5?"draft":"completed";
+   const participants=names.slice(0,6).map((name,i)=>({id:module.id+"-p"+(i+1),name,seed:i+1}));
+   const matches=Array.from({length:3},(_,i)=>({id:"demo-"+module.id+"-m"+(i+1),eventId:"demo-"+module.id,module:module.id,date:startDate,court:"Sân "+(i+1),participants:[participants[i],participants[i+3]] as [typeof participants[number],typeof participants[number]],status:(i===0&&status==="active"?"in_progress":i===1?"completed":"scheduled") as "scheduled"|"in_progress"|"completed",...(i===1?{score:{home:2,away:0}}:{})}));
+   return {id:"demo-"+module.id,title:titles[index],startDate,endDate:day(offset+1),status,module:module.id,participants,matches};
+  });
   selected="all";query="";statusFilter="all";dateFrom="";dateTo="";
   render();
   document.querySelector("#event-list")?.scrollIntoView({behavior:"smooth",block:"start"});
