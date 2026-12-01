@@ -6,15 +6,22 @@
 - Legacy TOPKEY/Vlog modules remain separately governed until their operational contracts and permissions are migrated and tested.
 - Production Firebase Rules, tenant scopes, auth claims and data paths are not weakened to force compatibility.
 
-## PR coverage
-- #188–200: Rewrite foundation, auth/session, tenant persistence, seven activity domains, reporting and access matrix.
-- #201: superseded by #200; no unique feature was accepted from this closed unmerged branch.
-- #202–205: report pipeline, designer and editable PPTX export.
-- #207–212: visual direction, dashboard UX, preview pipeline, operations workspaces and mobile fixes.
-- #213–223: staging rules, scheduling integrity, role claims, membership provisioning, public registration and review/QR.
-- #224–227: Phase 26–32 operations, integrity and security hardening.
-- #228–230: Firebase deploy pipeline; #230 switches Hosting to `rewrite/dist`.
-- #231: safe in-memory demo seed for seven Rewrite workspaces; included in this branch.
+## PR coverage (verified against GitHub PR list)
+- #188: independent Rewrite vNext foundation.
+- #189: functional event workspace.
+- #190–196: Firebase persistence, repository hardening, auth/session, scoped tenant persistence, isolated staging rules and fail-closed persistence.
+- #197–199: badminton lifecycle; volleyball/football; running/shuttle/cooking/handmade workspaces.
+- #200: report templates and role/scope access matrix.
+- #201: closed unmerged; no merge commit. It is not treated as an accepted source of truth; any unique desired behavior must be re-reviewed against #200 and later merged code.
+- #202–205: report data pipeline, designer, multipage preview and editable PPTX export.
+- #207–208: approved dashboard direction, schedule, filters and UX acceptance.
+- #209: isolated EdgeOne preview pipeline.
+- #210–212: full sport operations workspace, demo admin access and mobile/trim fixes.
+- #213–218: staging rules, schedule/referee conflict guards, role claims and CompetitionOps validation.
+- #219–223: trusted membership provisioning, transactional public registration, review workflow, QR registration and review queue.
+- #224–227: Phase 26–32 end-to-end operations, acceptance fixes, operations core and security hardening.
+- #228–230: Firebase Hosting deployment corrections; #230 points Hosting to the Rewrite artifact `rewrite/dist`.
+- #231: safe in-memory demo seed for seven Rewrite workspaces; included as a commit ancestor of this unified branch.
 
 ## Next UI integration inventory
 `next-ui/` contains eight sports, read-only tournament snapshot routes, schedule, bracket, live overview, check-in, finance, history, referee hand-off and analytics. Its README states that write operations, sport-specific scoring, admin parity, public registration, complete finance, audit writes and Vlog operations remain on legacy operational modules.
