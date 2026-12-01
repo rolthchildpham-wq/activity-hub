@@ -114,23 +114,23 @@ jobs:
           if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
       - name: Open repair PR when a GitHub App token is configured
         if: steps.autofix.outputs.changed == 'true' && env.HAS_AUTOMATION_APP == 'true'
-        uses: actions/create-github-app-token@v1
-        id: app-token
+        uses: actions/create-github-app_token@v1
+        id: app_token
         with:
           app-id: ${{ vars.TOPKEY_AUTOMATION_APP_ID }}
           private-key: ${{ secrets.TOPKEY_AUTOMATION_PRIVATE_KEY }}
       - name: Publish repair PR
-        if: steps.autofix.outputs.changed == 'true' && steps.app-token.outputs.token != ''
+        if: steps.autofix.outputs.changed == 'true' && steps.app_token.outputs.token != ''
         uses: peter-evans/create-pull-request@v7
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ steps.app_token.outputs.token }}
           branch: automation/repair-run-${{ github.event.workflow_run.id }}
           delete-branch: true
           title: "fix(auto): repair failed run ${{ github.event.workflow_run.id }}"
           body-path: .autofix/REPAIR-REQUEST.md
           commit-message: "fix(auto): apply safe repository autofixes"
       - name: Create actionable issue if no safe PR can be opened
-        if: steps.autofix.outputs.changed != 'true' || steps.app-token.outputs.token == ''
+        if: steps.autofix.outputs.changed != 'true' || steps.app_token.outputs.token == ''
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
