@@ -22,12 +22,15 @@
 ## Ported in this slice
 - Eight-sport catalogue, with Vlog marked `external-vlog` rather than falsely treated as a native Rewrite module.
 - Framework-neutral helpers for live-match deduplication, schedule grouping, bracket grouping, legacy finance aggregation and sports analytics.
-- Contract tests in `next-ui-parity.test.ts`.
+- Rewrite Operations workspace now renders bracket, analytics, check-in and history views alongside existing dashboard, schedule, live score, referee and finance modules.
+- Check-in is a first-class `CompetitionOps` registration field. Staging writes use the App Check protected `manageCompetitionOperations` callable, a tenant role (`admin`/`organizer`) and an audit record; unit tests cover authorization and eligibility.
+- Contract tests in `next-ui-parity.test.ts`, plus trusted-function and operations permission tests.
 
 ## Release blockers
-- Port Next UI schedule/bracket/analytics/finance/history/check-in/referee presentation into Rewrite's single shell and bind it to tenant-scoped EventService/CompetitionOps.
-- Reconcile legacy tournament snapshots with Rewrite Event/CompetitionOps via explicit adapters and fixture tests; no direct cross-writing.
+- Reconcile existing legacy tournament snapshots with Rewrite Event/CompetitionOps via explicit, tenant-scoped read adapters and fixture tests. The old Next UI snapshot reads from the separate `topkey-badminton` RTDB project; no automatic import or cross-project write has been enabled.
+- Validate check-in migration for existing legacy records: new Rewrite registrations support check-in, but historic `teams.checkedIn` values have not yet been bulk imported.
 - Keep Vlog as a permission-preserving external handoff until a reviewed migration exists.
+- Complete head-to-head comparison parity and confirm all eight sport routes map to the appropriate native Rewrite module or an explicitly governed external handoff.
 - Run Rewrite tests/typecheck/build, backend policy tests, security audit and Chrome DevTools desktop/mobile matrix on this branch.
 - Deploy only after reviewed integration merges to `main`; never deploy an unverified branch to production.
 
