@@ -168,7 +168,8 @@ exports.getPublicRegistrationSecret = onCall({ enforceAppCheck: true, timeoutSec
   const transaction = await tenantRef.transaction(current => {
     try {
       policyError = null;
-      const migrated = applyAllRegistrationSecretMigrations(current, request.auth.uid);\n      return applyRegistrationSecretProvision(migrated, request.auth.uid, eventId);
+      const migrated = applyAllRegistrationSecretMigrations(current, request.auth.uid);
+      return applyRegistrationSecretProvision(migrated, request.auth.uid, eventId);
     } catch (error) {
       policyError = error;
       return;
