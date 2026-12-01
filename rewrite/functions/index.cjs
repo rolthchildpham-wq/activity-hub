@@ -6,6 +6,7 @@ const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { normalizeMembershipRequest, canManageScope, applyMembershipChange } = require('./membership-policy.cjs');
 const { applyTenantEventMutation } = require('./tenant-event-transaction.cjs');
 const { normalizePublicRegistration, applyPublicRegistration } = require('./registration-policy.cjs');
+const { rateLimitKey, applyRateLimit } = require('./registration-rate-limit.cjs');
 
 if (!getApps().length) initializeApp();
 exports.readTenantEvents = require('./read-tenant-events.cjs').readTenantEvents;
@@ -79,7 +80,16 @@ exports.submitPublicRegistration = onCall({ enforceAppCheck: true, timeoutSecond
     throw new HttpsError('invalid-argument', error.message);
   }
 
-  const eventRef = getDatabase().ref(`activity_hub_staging/${input.scope}/events/${input.eventId}`);
+  const db = getDatabase();
+  // Hash the network address; never persist raw client IP or contact details in the limiter.
+  const clientIp = request.rawRequest?.ip;
+  let ipKey;
+  try { ipKey = rateLimitKey(clientIp); }
+  catch { throw new HttpsError('failed-precondition', 'Không xác định được nguồn gửi đăng ký an toàn.'); }
+  const limiterRef = db.ref(`activity_hub_staging/registrationRateLimits/${input.scope}/${input.eventId}/${ipKey}`);
+  const limiter = await limiterRef.transaction(current => applyRateLimit(current), undefined, false);
+  if (!limiter.committed) throw new HttpsError('resource-exhausted', 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau 10 phút.');
+  const eventRef = db.ref(`activity_hub_staging/${input.scope}/events/${input.eventId}`);
   const metadata = {
     id: require('crypto').randomUUID(),
     code: 'REG-' + require('crypto').randomBytes(4).toString('hex').toUpperCase(),
