@@ -17,14 +17,19 @@ exports.readTenantEvents=onCall({enforceAppCheck:true,timeoutSeconds:20,memory:'
  const memberSnap=await memberRef.get();
  const member=memberSnap.val();
  if(!activeMember(member))throw new HttpsError('permission-denied','Active tenant membership required');
- if(member.role==='admin'||member.role==='organizer'){
-  const tenantRef=db.ref('activity_hub_staging/'+scope);
-  const migration=await tenantRef.transaction(current=>{
-   try{return applyAllRegistrationSecretMigrations(current,uid);}catch{return;}
-  },undefined,false);
-  if(!migration.committed)throw new HttpsError('aborted','Không thể hoàn tất chuyển mã đăng ký sang vùng bảo mật; vui lòng tải lại.');
+ const eventsRef=db.ref('activity_hub_staging/'+scope+'/events');
+ let eventsSnap=await eventsRef.get();
+ if((member.role==='admin'||member.role==='organizer')&&eventsSnap.exists()){
+  const legacyTokens=Object.values(eventsSnap.val()||{}).some(event=>typeof event?.competitionOps?.registrationToken==='string');
+  if(legacyTokens){
+   const tenantRef=db.ref('activity_hub_staging/'+scope);
+   const migration=await tenantRef.transaction(current=>{
+    try{return applyAllRegistrationSecretMigrations(current,uid);}catch{return;}
+   },undefined,false);
+   if(!migration.committed)throw new HttpsError('aborted','Không thể hoàn tất chuyển mã đăng ký sang vùng bảo mật; vui lòng tải lại.');
+   eventsSnap=await eventsRef.get();
+  }
  }
- const eventsSnap=await db.ref('activity_hub_staging/'+scope+'/events').get();
  const events=eventsSnap.val();
  // Re-check membership after the event read so a concurrent revocation
  // cannot knowingly authorize a response using a stale membership snapshot.
