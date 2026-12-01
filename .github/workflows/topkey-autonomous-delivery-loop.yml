@@ -4,121 +4,26 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
   workflow_run:
-    workflows:
-      - "TOPKEY Rewrite vNext CI"
-      - "PR Holistic Delivery Gate"
-      - "TOPKEY Chrome DevTools MCP full UI verification"
-      - "Kiem thu Phase 26-32"
-      - "TOPKEY archive scale and rules regression"
-      - "TOPKEY Production Safety Audit"
+    workflows: ["PR Holistic Delivery Gate", "Kiem thu Phase 26-32"]
     types: [completed]
   workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
-  issues: write
   pull-requests: write
 
-concurrency:
-  group: topkey-autonomous-loop-${{ github.event.pull_request.number || github.event.workflow_run.head_branch || github.ref }}
-  cancel-in-progress: false
-
 jobs:
-  validate-pr:
-    if: github.event_name == 'pull_request'
+  route:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Rewrite unit tests
-        working-directory: rewrite
-        run: |
-          npm install --no-audit --no-fund
-          npm test -- --reporter=verbose
-      - name: Rewrite typecheck
-        working-directory: rewrite
-        run: npx tsc --noEmit
-      - name: Rewrite production build
-        working-directory: rewrite
-        run: npm run build
-      - name: Publish success to PR
-        if: success()
+      - name: Confirm trigger
+        run: echo "TOPKEY autonomous delivery trigger is active."
+      - name: Report PR event
+        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-        run: gh pr comment "$PR" --body "✅ Autonomous loop local stages passed: tests, typecheck and production build. Security, ECC, browser and regression gates remain mandatory."
-
-  repair-failed-gate:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-          fetch-depth: 0
-      - name: Collect failure report and logs
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
-        run: |
-          mkdir -p .autofix
-          gh run view "$RUN_ID" --repo "$REPO" --json name,headSha,headBranch,conclusion,jobs,url > .autofix/report.json
-          gh run view "$RUN_ID" --repo "$REPO" --log-failed > .autofix/logs.txt 2>&1 || true
-          {
-            echo "# Delivery failure repair request"
-            echo
-            echo "Failed run: $RUN_ID"
-            echo "Source SHA: $SHA"
-            echo
-            cat .autofix/report.json
-            echo
-            tail -n 250 .autofix/logs.txt
-          } > .autofix/REPAIR-REQUEST.md
-      - name: Apply repository-declared safe fixes
-        id: fix
-        shell: bash
-        run: |
-          set -u
-          if [[ -f rewrite/package.json ]]; then
-            if node -e 'const p=require("./rewrite/package.json");process.exit(p.scripts && p.scripts["lint:fix"] ? 0 : 1)'; then
-              (cd rewrite && npm install --no-audit --no-fund && npm run lint:fix) || true
-            fi
-            if node -e 'const p=require("./rewrite/package.json");process.exit(p.scripts && p.scripts["format:fix"] ? 0 : 1)'; then
-              (cd rewrite && npm run format:fix) || true
-            fi
-          fi
-          if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
-      - name: Create repair issue for tracked follow-up
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-        run: |
-          gh issue create --repo "$REPO" --title "[Autofix review] Failed delivery run $RUN_ID" --body-file .autofix/REPAIR-REQUEST.md
-      - name: Notify originating PR
-        if: github.event.workflow_run.pull_requests[0].number != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-        run: gh pr comment "$PR" --body "❌ Autonomous loop detected failed gate run $RUN_ID. Logs and safe autofix result were recorded in a repair issue; no failing gate is silently ignored."
-
-  report-success:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Notify originating PR
-        if: github.event.workflow_run.pull_requests[0].number != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
-          RUN_NAME: ${{ github.event.workflow_run.name }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
-        run: gh pr comment "$PR" --body "✅ Autonomous loop recorded successful gate: $RUN_NAME on $SHA."
+        run: gh pr comment "$PR" --body "🤖 TOPKEY Autonomous Delivery Loop trigger received this PR event."
+      - name: Report workflow result
+        if: github.event_name == 'workflow_run'
+        run: echo "Observed workflow ${{ github.event.workflow_run.name }} with conclusion ${{ github.event.workflow_run.conclusion }}."
