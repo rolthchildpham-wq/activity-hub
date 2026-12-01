@@ -96,6 +96,7 @@ function render(){if(new URLSearchParams(location.search).get("register")==="1")
     </form>
    </section>
    <section class="notice"><strong>${persistenceMode==="firebase"?"Firebase RTDB":"Workspace"}</strong><span>${esc(persistenceMessage)}. Quyền ghi sự kiện trong chế độ Firebase chỉ dành cho Admin; RTDB Security Rules vẫn là lớp bắt buộc.</span></section>
+   ${!authPort&&events.length===0?'<section class="demo-seed-panel"><div><strong>Trải nghiệm nhanh 7 workspace</strong><p>Nạp dữ liệu minh họa vào bộ nhớ phiên để mở từng module. Dữ liệu demo không ghi Firebase và sẽ mất khi tải lại trang.</p></div><button class="primary" id="load-demo-workspaces" type="button">Nạp 7 workspace demo</button></section>':""}
    <section class="metrics"><article><span>TỔNG SỰ KIỆN</span><b>${counts.total}</b></article><article><span>ĐANG DIỄN RA</span><b>${counts.active}</b></article><article><span>BẢN NHÁP</span><b>${counts.draft}</b></article><article><span>ĐÃ KẾT THÚC</span><b>${counts.completed}</b></article></section>
    <section class="upcoming-panel"><div class="upcoming-title"><div><div class="eyebrow">UP NEXT</div><h2>Lịch hoạt động gần nhất</h2></div><span>${upcoming.length} sự kiện</span></div>${upcoming.length?`<div class="upcoming-list">${upcoming.map(e=>`<article><span class="upcoming-date">${esc(e.startDate)}</span><div><strong>${esc(e.title)}</strong><small>${modules.find(m=>m.id===e.module)?.name} · ${statusLabel(e.status)}</small></div></article>`).join("")}</div>`:`<p class="upcoming-empty">Chưa có hoạt động sắp tới. Lịch sẽ xuất hiện khi có sự kiện thực tế.</p>`}</section>
    <section class="section-head"><div><div class="eyebrow">EVENT MANAGEMENT</div><h2>Sự kiện của bạn</h2></div>${canManageEvents?'<button class="primary" id="new-event">＋ Tạo sự kiện</button>':""}</section>
@@ -139,6 +140,14 @@ function render(){if(new URLSearchParams(location.search).get("register")==="1")
  document.querySelector<HTMLInputElement>("#date-to")?.addEventListener("change",e=>{dateTo=(e.target as HTMLInputElement).value;render();});
  document.querySelector("#clear-filters")?.addEventListener("click",()=>{query="";selected="all";statusFilter="all";dateFrom="";dateTo="";render();});
  document.querySelectorAll<HTMLElement>("[data-filter]").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.filter as ModuleKey|"all";query="";render();}));
+ document.querySelector<HTMLButtonElement>("#load-demo-workspaces")?.addEventListener("click",()=>{
+  if(authPort||persistenceMode!=="demo"||events.length)return;
+  const startDate=today();
+  events=modules.map(module=>({id:"demo-"+module.id,title:"Demo · "+module.name,startDate,endDate:startDate,status:"active",module:module.id,participants:[],matches:[]}));
+  selected="all";query="";statusFilter="all";dateFrom="";dateTo="";
+  render();
+  document.querySelector("#event-list")?.scrollIntoView({behavior:"smooth",block:"start"});
+ });
  document.querySelectorAll<HTMLElement>("[data-open]").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.open as ModuleKey;query="";render();window.scrollTo({top:0,behavior:"smooth"});}));
  document.querySelectorAll<HTMLElement>("[data-delete]").forEach(b=>b.addEventListener("click",()=>{if(confirm("Xóa sự kiện?"))void deleteEvent(b.dataset.delete||"");}));
  document.querySelectorAll<HTMLElement>("[data-status]").forEach(b=>b.addEventListener("click",()=>void changeStatus(b.dataset.status||"")));
