@@ -8,6 +8,7 @@ const { applyTenantEventMutation } = require('./tenant-event-transaction.cjs');
 const { normalizePublicRegistration, applyPublicRegistration } = require('./registration-policy.cjs');
 
 if (!getApps().length) initializeApp();
+require('./read-tenant-events.cjs');
 
 exports.setTenantMember = onCall({ enforceAppCheck: true, timeoutSeconds: 20, memory: '256MiB' }, async request => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Authentication required');
