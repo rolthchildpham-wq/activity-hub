@@ -44,6 +44,7 @@ jobs:
           node-version: 22
 
       - name: Deploy Firebase Hosting
+        working-directory: topkey
         run: |
           npm install --global firebase-tools
           firebase deploy --only hosting --project topkey-activity-management --non-interactive
