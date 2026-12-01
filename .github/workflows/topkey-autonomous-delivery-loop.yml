@@ -65,6 +65,8 @@ jobs:
     name: Diagnose failed gate and create repair task
     if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
     runs-on: ubuntu-latest
+    env:
+      HAS_AUTOMATION_APP: ${{ vars.TOPKEY_AUTOMATION_APP_ID != '' && secrets.TOPKEY_AUTOMATION_PRIVATE_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -111,7 +113,7 @@ jobs:
           fi
           if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
       - name: Open repair PR when a GitHub App token is configured
-        if: steps.autofix.outputs.changed == 'true' && vars.TOPKEY_AUTOMATION_APP_ID != '' && secrets.TOPKEY_AUTOMATION_PRIVATE_KEY != ''
+        if: steps.autofix.outputs.changed == 'true' && env.HAS_AUTOMATION_APP == 'true'
         uses: actions/create-github-app-token@v1
         id: app-token
         with:
