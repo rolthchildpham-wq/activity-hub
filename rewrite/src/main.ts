@@ -4,7 +4,7 @@ import "./ui.css";
 import "./report-studio.css";
 import "./competition-operations.css";
 import {renderReportDesigner,bindReportDesigner} from "./modules/report-studio/workspace";
-import {createFirebaseAuthPort,createFirebaseEventRepository,setFirebaseTenantMember,assignFirebaseTeamManagerRegistrations} from "./core/firebase-client";
+import {createFirebaseAuthPort,createFirebaseEventRepository,setFirebaseTenantMember,assignFirebaseTeamManagerRegistrations,listFirebaseTenantMembers} from "./core/firebase-client";
 import {renderPublicRegistration} from "./modules/competition-operations/public-registration";
 import {EventService} from "./core/event-service";
 import {roleForScope} from "./core/policy";
@@ -82,6 +82,11 @@ function render(){if(new URLSearchParams(location.search).get("register")==="1")
       <button class="primary" type="submit">Lưu quyền thành viên</button>
       <p id="tenant-member-result" role="status" aria-live="polite"></p>
     </form>
+    <div class="tenant-members-panel">
+      <div class="tenant-members-heading"><h3>Danh sách thành viên</h3><button class="quiet" id="refresh-tenant-members" type="button">Tải / làm mới</button></div>
+      <p class="tenant-members-hint">Chỉ hiển thị UID, vai trò và trạng thái. Thông tin liên hệ và dữ liệu hồ sơ không được trả về từ API này.</p>
+      <div id="tenant-members-list" aria-live="polite"><p>Nhấn “Tải / làm mới” để xem thành viên tenant.</p></div>
+    </div>
     <form id="team-manager-assignment-form">
       <label>UID Team Manager<input name="uid" required maxlength="128" placeholder="UID thành viên có vai trò Team Manager"></label>
       <label>Event ID<input name="eventId" required maxlength="128" placeholder="ID sự kiện"></label>
@@ -158,6 +163,26 @@ function render(){if(new URLSearchParams(location.search).get("register")==="1")
   result.textContent="Đang cập nhật membership…";
   try{if(!persistenceScope)throw new Error("TENANT_SCOPE_REQUIRED");await setFirebaseTenantMember({scope:persistenceScope,uid,role,active});result.textContent="Đã cập nhật membership. Thành viên cần đăng nhập lại để làm mới phiên và quyền.";form.reset();}catch(error){result.textContent="Không thể cập nhật: "+(error instanceof Error?error.message:"lỗi không xác định");}
  });
+ const memberList=document.querySelector<HTMLElement>("#tenant-members-list");
+ const refreshMembers=async()=>{
+  if(!memberList)return;
+  memberList.textContent="Đang tải danh sách thành viên…";
+  try{
+   if(!persistenceScope)throw new Error("TENANT_SCOPE_REQUIRED");
+   const members=await listFirebaseTenantMembers(persistenceScope);
+   if(!members.length){memberList.innerHTML='<p>Tenant chưa có thành viên nào.</p>';return;}
+   memberList.innerHTML='<div class="tenant-member-table">'+members.map(member=>'<article class="tenant-member-row"><div><strong>'+esc(member.uid)+'</strong><small>'+esc(member.role)+' · '+(member.active?'Đang hoạt động':'Đã vô hiệu hóa')+'</small></div><button class="quiet" type="button" data-edit-member="'+esc(member.uid)+'" data-role="'+esc(member.role)+'" data-active="'+String(member.active)+'">Chỉnh sửa</button></article>').join('')+'</div>';
+   memberList.querySelectorAll<HTMLButtonElement>("[data-edit-member]").forEach(button=>button.addEventListener("click",()=>{
+    const form=document.querySelector<HTMLFormElement>("#tenant-member-form");if(!form)return;
+    (form.elements.namedItem("uid") as HTMLInputElement).value=button.dataset.editMember||"";
+    (form.elements.namedItem("role") as HTMLSelectElement).value=button.dataset.role||"viewer";
+    (form.elements.namedItem("active") as HTMLInputElement).checked=button.dataset.active==="true";
+    form.scrollIntoView({behavior:"smooth",block:"center"});
+   }));
+  }catch(error){memberList.textContent="Không tải được danh sách: "+(error instanceof Error?error.message:"lỗi không xác định");}
+ };
+ document.querySelector("#refresh-tenant-members")?.addEventListener("click",()=>void refreshMembers());
+ if(canManageTenant)void refreshMembers();
  document.querySelector<HTMLFormElement>("#team-manager-assignment-form")?.addEventListener("submit",async e=>{
   e.preventDefault();const form=e.currentTarget as HTMLFormElement;const data=new FormData(form);const result=document.querySelector<HTMLElement>("#team-manager-result");if(!result)return;
   const uid=String(data.get("uid")||"").trim(),eventId=String(data.get("eventId")||"").trim();const registrationIds=String(data.get("registrationIds")||"").split(/[\\n,]+/).map(value=>value.trim()).filter(Boolean);
