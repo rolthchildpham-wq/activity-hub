@@ -23,7 +23,7 @@ describe("FirebaseEventRepository safety and CRUD",()=>{
   expect(refMock).toHaveBeenCalledWith(db,"staging/tenant-a/events");
   await expect(repository().list("tenant-b")).rejects.toThrow("SCOPE_MISMATCH");
  });
- it("reads a scoped event",async()=>{
+ it("uses the trusted projection reader instead of a direct collection read",async()=>{\n  const projected=new FirebaseEventRepository(db as never,mapper,"tenant-a",async()=>[event]);\n  await expect(projected.list("tenant-a")).resolves.toEqual([event]);\n  expect(getMock).not.toHaveBeenCalled();\n  await expect(projected.get("e1")).resolves.toEqual(event);\n  expect(getMock).not.toHaveBeenCalled();\n });\n it("reads a scoped event",async()=>{
   getMock.mockResolvedValueOnce({val:()=>event,exists:()=>true});
   await expect(repository().get("e1")).resolves.toEqual(event);
   expect(refMock).toHaveBeenCalledWith(db,"staging/tenant-a/events/e1");
