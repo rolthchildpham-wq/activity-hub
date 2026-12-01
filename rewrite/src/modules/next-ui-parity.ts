@@ -28,7 +28,7 @@ export function groupSchedule(matches:Record<string,UnifiedMatch>|null|undefined
 }
 const stageOrder=["GROUP","ROUND_ROBIN","GROUP_STAGE","R64","R32","R16","QF","SF","F","FINAL"];
 export function bracketRounds(matches:Record<string,UnifiedMatch>|null|undefined){
- const groups=new Map<string,{name:string;stage:string;matches:Array<UnifiedMatch&{id:string}>>();
+ const groups=new Map<string,{name:string;stage:string;matches:Array<UnifiedMatch&{id:string}>}>();
  for(const [id,match] of validObjects(matches)){const stage=String(match.stage||"Chưa phân vòng"),group=String(match.groupName||match.groupId||match.group||""),category=String(match.category||""),key=[category,stage,group].filter(Boolean).join(" · ");if(!groups.has(key))groups.set(key,{name:key,stage,matches:[]});groups.get(key)!.matches.push({...match,id});}
  for(const group of groups.values())group.matches.sort((a,b)=>(a.code||a.id).localeCompare(b.code||b.id));
  const rank=(stage:string)=>{const index=stageOrder.indexOf(stage.toUpperCase());return index<0?999:index;};
