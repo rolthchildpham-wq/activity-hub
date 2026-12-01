@@ -26,7 +26,6 @@ async function sendServerCommand(scope:string,eventId:string,action:string,paylo
  window.location.reload();
 }
 export function renderOperationsWorkspace(event:Event,ops:CompetitionOps,role:string,scope=""):string{
- const link="";
  const rows=standings(ops);
  const html:string[]=[];
  html.push('<div class="ops-panel" data-panel="dashboard"><h3>Tổng quan giải</h3><p>'+ops.registrations.length+' hồ sơ · '+ops.registrations.filter(x=>x.status==="approved").length+' đã duyệt · '+ops.fixtures.length+' trận · '+ops.fixtures.filter(x=>x.status==="live").length+' live</p><h3>Bảng xếp hạng</h3><table><thead><tr><th>#</th><th>Đội/VĐV</th><th>Trận</th><th>Thắng</th><th>Điểm</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+r.played+'</td><td>'+r.won+'</td><td>'+r.points+'</td></tr>').join("")+'</tbody></table><h3>Nhật ký</h3><ul>'+ops.audit.slice(0,10).map(a=>'<li>'+esc(a.at)+' · '+esc(a.actor)+' · '+esc(a.action)+' · '+esc(a.target)+'</li>').join("")+'</ul></div>');
