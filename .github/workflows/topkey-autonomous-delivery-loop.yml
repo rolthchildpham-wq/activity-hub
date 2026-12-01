@@ -13,18 +13,12 @@ on:
       - "TOPKEY Production Safety Audit"
     types: [completed]
   workflow_dispatch:
-    inputs:
-      source_run_id:
-        description: "Failed workflow run ID to inspect"
-        required: false
-        type: string
 
 permissions:
   actions: read
-  contents: write
+  contents: read
   issues: write
   pull-requests: write
-  checks: read
 
 concurrency:
   group: topkey-autonomous-loop-${{ github.event.pull_request.number || github.event.workflow_run.head_branch || github.ref }}
@@ -32,7 +26,6 @@ concurrency:
 
 jobs:
   validate-pr:
-    name: Continue local validation on every PR update
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -42,7 +35,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Rewrite tests
+      - name: Rewrite unit tests
         working-directory: rewrite
         run: |
           npm install --no-audit --no-fund
@@ -53,101 +46,71 @@ jobs:
       - name: Rewrite production build
         working-directory: rewrite
         run: npm run build
-      - name: Report completed stages
+      - name: Publish success to PR
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-        run: gh pr comment "$PR" --body "✅ Autonomous loop: rewrite tests, typecheck and production build all passed on $SHA. Independent ECC, security, browser and regression gates remain mandatory."
+        run: gh pr comment "$PR" --body "✅ Autonomous loop local stages passed: tests, typecheck and production build. Security, ECC, browser and regression gates remain mandatory."
 
-  repair-failed-workflow:
-    name: Diagnose failed gate and create repair task
+  repair-failed-gate:
     if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
     runs-on: ubuntu-latest
-    env:
-      HAS_AUTOMATION_APP: ${{ vars.TOPKEY_AUTOMATION_APP_ID != '' && secrets.TOPKEY_AUTOMATION_PRIVATE_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Collect source run logs
+      - name: Collect failure report and logs
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.event.workflow_run.head_sha }}
-          BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           mkdir -p .autofix
-          gh run view "$RUN_ID" --repo "$REPO" --json name,headSha,headBranch,conclusion,jobs,url > .autofix/failure-report.json
-          gh run view "$RUN_ID" --repo "$REPO" --log-failed > .autofix/failure-logs.txt 2>&1 || true
+          gh run view "$RUN_ID" --repo "$REPO" --json name,headSha,headBranch,conclusion,jobs,url > .autofix/report.json
+          gh run view "$RUN_ID" --repo "$REPO" --log-failed > .autofix/logs.txt 2>&1 || true
           {
-            echo "# Automated repair request"
+            echo "# Delivery failure repair request"
             echo
-            echo "- Failed run: $RUN_ID"
-            echo "- Source SHA: $SHA"
-            echo "- Branch: $BRANCH"
+            echo "Failed run: $RUN_ID"
+            echo "Source SHA: $SHA"
             echo
-            cat .autofix/failure-report.json
+            cat .autofix/report.json
             echo
-            echo "## Failed log tail"
-            tail -n 250 .autofix/failure-logs.txt
+            tail -n 250 .autofix/logs.txt
           } > .autofix/REPAIR-REQUEST.md
-      - name: Run repository-declared safe autofixes
-        id: autofix
+      - name: Apply repository-declared safe fixes
+        id: fix
         shell: bash
         run: |
           set -u
           if [[ -f rewrite/package.json ]]; then
-            if node -e 'const p=require("./rewrite/package.json");process.exit(p.scripts?.["lint:fix"]?0:1)'; then
+            if node -e 'const p=require("./rewrite/package.json");process.exit(p.scripts && p.scripts["lint:fix"] ? 0 : 1)'; then
               (cd rewrite && npm install --no-audit --no-fund && npm run lint:fix) || true
             fi
-            if node -e 'const p=require("./rewrite/package.json");process.exit(p.scripts?.["format:fix"]?0:1)'; then
+            if node -e 'const p=require("./rewrite/package.json");process.exit(p.scripts && p.scripts["format:fix"] ? 0 : 1)'; then
               (cd rewrite && npm run format:fix) || true
             fi
           fi
           if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
-      - name: Open repair PR when a GitHub App token is configured
-        if: steps.autofix.outputs.changed == 'true' && env.HAS_AUTOMATION_APP == 'true'
-        uses: actions/create-github-app-token@v1
-        id: app_token
-        with:
-          app-id: ${{ vars.TOPKEY_AUTOMATION_APP_ID }}
-          private-key: ${{ secrets.TOPKEY_AUTOMATION_PRIVATE_KEY }}
-      - name: Publish repair PR
-        if: steps.autofix.outputs.changed == 'true' && steps.app_token.outputs.token != ''
-        uses: peter-evans/create-pull-request@v7
-        with:
-          token: ${{ steps.app_token.outputs.token }}
-          branch: automation/repair-run-${{ github.event.workflow_run.id }}
-          delete-branch: true
-          title: "fix(auto): repair failed run ${{ github.event.workflow_run.id }}"
-          body-path: .autofix/REPAIR-REQUEST.md
-          commit-message: "fix(auto): apply safe repository autofixes"
-      - name: Create actionable issue if no safe PR can be opened
-        if: steps.autofix.outputs.changed != 'true' || steps.app_token.outputs.token == ''
+      - name: Create repair issue for tracked follow-up
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
-          title="[Autofix required] Workflow run $RUN_ID failed"
-          gh issue create --repo "$REPO" --title "$title" --body-file .autofix/REPAIR-REQUEST.md
+          gh issue create --repo "$REPO" --title "[Autofix review] Failed delivery run $RUN_ID" --body-file .autofix/REPAIR-REQUEST.md
       - name: Notify originating PR
-        if: always() && github.event.workflow_run.pull_requests[0].number != ''
+        if: github.event.workflow_run.pull_requests[0].number != ''
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.workflow_run.pull_requests[0].number }}
           RUN_ID: ${{ github.event.workflow_run.id }}
-        run: gh pr comment "$PR" --body "❌ Autonomous loop detected failed gate run $RUN_ID. Safe autofixes were attempted; a repair PR is opened when the automation App is configured, otherwise a repair issue is created with logs."
+        run: gh pr comment "$PR" --body "❌ Autonomous loop detected failed gate run $RUN_ID. Logs and safe autofix result were recorded in a repair issue; no failing gate is silently ignored."
 
-  report-successful-gate:
-    name: Report successful external gate
+  report-success:
     if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
@@ -158,4 +121,4 @@ jobs:
           PR: ${{ github.event.workflow_run.pull_requests[0].number }}
           RUN_NAME: ${{ github.event.workflow_run.name }}
           SHA: ${{ github.event.workflow_run.head_sha }}
-        run: gh pr comment "$PR" --body "✅ Autonomous loop recorded successful gate: $RUN_NAME on $SHA. Remaining gates continue independently; merge/deploy is not implied."
+        run: gh pr comment "$PR" --body "✅ Autonomous loop recorded successful gate: $RUN_NAME on $SHA."
