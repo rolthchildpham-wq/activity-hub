@@ -1,0 +1,74 @@
+name: PR Holistic Delivery Gate
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-holistic-gate-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  holistic-delivery-gate:
+    name: Holistic delivery policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate complete-scope PR plan
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" != "pull_request" ]]; then
+            echo "Manual dispatch: policy workflow is installed and available."
+            exit 0
+          fi
+
+          required=(
+            "## Phạm vi tổng thể"
+            "## Phân tích tác động và phụ thuộc"
+            "## Kế hoạch triển khai đồng bộ"
+            "## Kiểm thử tích hợp và hồi quy"
+            "## Rủi ro, bảo mật và phương án rollback"
+            "## Xác nhận hoàn tất"
+          )
+
+          missing=()
+          for heading in "${required[@]}"; do
+            if ! grep -Fqi -- "$heading" <<< "${PR_BODY:-}"; then
+              missing+=("$heading")
+            fi
+          done
+
+          if (("${#missing[@]}" > 0)); then
+            {
+              echo "## PR Holistic Delivery Gate: BLOCKED"
+              echo
+              echo "PR này chưa chứng minh phạm vi được phân tích và triển khai đồng bộ. Bổ sung các mục sau vào mô tả PR:"
+              for heading in "${missing[@]}"; do
+                echo "- $heading"
+              done
+              echo
+              echo "Quy tắc bắt buộc:"
+              echo "- Khảo sát toàn bộ luồng, schema, phụ thuộc, quyền truy cập và UI trước khi sửa."
+              echo "- Gom thay đổi theo cụm chức năng hoàn chỉnh; không tách nhỏ tùy tiện hoặc tạo tầng code thừa."
+              echo "- Sửa backend, frontend, dữ liệu, phân quyền và test liên quan đồng bộ trong cùng phạm vi."
+              echo "- Chạy build, test tích hợp, hồi quy và kiểm tra bảo mật; lỗi phát sinh phải được sửa và chạy lại."
+              echo "- Không đánh dấu hoàn tất nếu còn phần chưa nối, chưa test hoặc chưa nêu rõ giới hạn."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::PR chưa đáp ứng policy triển khai tổng thể. Bổ sung đầy đủ các heading trong PR description."
+            exit 1
+          fi
+
+          {
+            echo "## PR Holistic Delivery Gate: PASSED"
+            echo
+            echo "Đã có đủ các mục bắt buộc trong PR description. Reviewer vẫn phải xác minh nội dung và bằng chứng kiểm thử; việc có heading không tự chứng minh code an toàn hoặc hoàn chỉnh."
+          } >> "$GITHUB_STEP_SUMMARY"
