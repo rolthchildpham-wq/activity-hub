@@ -30,9 +30,11 @@ export function renderActivityWorkspace(event:Event,canManage:boolean):string {
 export function bindActivityWorkspace(event:Event,canManage:boolean,save:SaveProgram):void {
  document.querySelector<HTMLFormElement>("#activity-setup")?.addEventListener("submit",async e=>{
   e.preventDefault();if(!canManage)return;const data=new FormData(e.currentTarget as HTMLFormElement);
+  try{
   const participants=String(data.get("participants")??"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map((line,index)=>{const parts=line.split("|").map(x=>x.trim());if(parts.length<2||!parts[0]||!parts[1])throw new Error("Dòng người tham gia "+(index+1)+" phải có mã | tên.");const [id,name,bib]=parts;return{id,name,...(bib?{bib}:{})};});
   const criteria=String(data.get("criteria")??"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map((line,index)=>{const parts=line.split("|").map(x=>x.trim());if(parts.length!==4||parts.some(part=>!part))throw new Error("Dòng tiêu chí "+(index+1)+" phải đủ 4 cột: mã | tên | trọng số | điểm tối đa. Ví dụ: taste | Hương vị | 40 | 10.");const [id,label,weight,max]=parts;const parsedWeight=Number(weight),parsedMax=Number(max);if(!Number.isFinite(parsedWeight)||!Number.isFinite(parsedMax))throw new Error("Trọng số và điểm tối đa ở dòng "+(index+1)+" phải là số.");return{id,label,weight:parsedWeight,max:parsedMax};});
-  try{await save(createActivityProgram({eventId:event.id,module:event.module,title:String(data.get("title")??""),participants,criteria}));}catch(error){alert(error instanceof Error?error.message:"Không thể tạo hoạt động.");}
+  await save(createActivityProgram({eventId:event.id,module:event.module,title:String(data.get("title")??""),participants,criteria}));
+  }catch(error){alert(error instanceof Error?error.message:"Không thể tạo hoạt động.");}
  });
  document.querySelectorAll<HTMLFormElement>(".activity-runner").forEach(form=>form.addEventListener("submit",async e=>{
   e.preventDefault();if(!canManage)return;const data=new FormData(form),participant=event.activityProgram!.participants.find(p=>p.id===form.dataset.id)!;
