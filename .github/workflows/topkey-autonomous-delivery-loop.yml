@@ -11,8 +11,6 @@ on:
 permissions:
   contents: read
   pull-requests: write
-  actions: read
-  issues: write
 
 jobs:
   route:
@@ -44,30 +42,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: gh pr comment "$PR" --body "🤖 TOPKEY Autonomous Delivery Loop trigger received this PR event."
-      - name: Checkout failed workflow revision
-        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-          fetch-depth: 0
-      - name: Collect failed workflow logs and open repair issue
-        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-          REPO: ${{ github.repository }}
-        run: |
-          mkdir -p .autofix
-          gh run view "$RUN_ID" --repo "$REPO" --json name,headSha,headBranch,conclusion,jobs,url > .autofix/report.json
-          gh run view "$RUN_ID" --repo "$REPO" --log-failed > .autofix/logs.txt 2>&1 || true
-          {
-            echo "# Automated delivery repair request"
-            echo
-            cat .autofix/report.json
-            echo
-            tail -n 250 .autofix/logs.txt
-          } > .autofix/REPAIR-REQUEST.md
-          gh issue create --repo "$REPO" --title "[Autofix review] Delivery run $RUN_ID failed" --body-file .autofix/REPAIR-REQUEST.md
-      - name: Report successful workflow result
-        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
-        run: echo "Successful gate: ${{ github.event.workflow_run.name }} on ${{ github.event.workflow_run.head_sha }}."
+      - name: Report workflow result
+        if: github.event_name == 'workflow_run'
+        run: echo "Observed workflow ${{ github.event.workflow_run.name }} with conclusion ${{ github.event.workflow_run.conclusion }}."
