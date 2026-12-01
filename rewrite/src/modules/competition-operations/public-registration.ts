@@ -25,7 +25,7 @@ export function renderPublicRegistration(root:HTMLElement,params:URLSearchParams
   const data=new FormData(form),kind=String(data.get("kind")) as "team"|"individual",name=String(data.get("name")||"").trim(),contact=String(data.get("contact")||"").trim(),members=String(data.get("members")||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   if(kind==="team"&&!members.length){status.className="public-error";status.textContent="Vui lòng nhập ít nhất một thành viên của đội.";return;}
   if(kind==="individual"&&members.length>1){status.className="public-error";status.textContent="Đăng ký cá nhân chỉ nhận tối đa một thành viên.";return;}
-  const app=getConfiguredFirebaseApp(),siteKey=import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY as string|undefined;
+  const app=getConfiguredFirebaseApp(),siteKey=import.meta.env.VITE_FIREBASE_APPCHECK_RECAPTCHA_SITE_KEY as string|undefined;
   if(!app||!siteKey?.trim()){status.className="public-error";status.textContent="Cổng đăng ký chưa được cấu hình Firebase và App Check. Vui lòng liên hệ ban tổ chức.";return;}
   submit.disabled=true;submit.textContent="Đang gửi hồ sơ…";status.className="";status.textContent="";
   try{
