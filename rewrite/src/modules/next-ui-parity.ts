@@ -50,3 +50,18 @@ export function buildSportsAnalytics(matches:Record<string,UnifiedMatch>|null|un
  const teamRecords=[...stats.values()].map(t=>({...t,winRate:t.played?Math.round(100*t.won/t.played):0})).sort((a,b)=>b.winRate-a.winRate||b.won-a.won||b.pointsFor-a.pointsFor||a.name.localeCompare(b.name));
  return {teams:stats.size,matches:validObjects(matches).length,scoredCompleted,totalPoints,teamRecords,activity:[...days.values()].sort((a,b)=>a.date.localeCompare(b.date)).slice(-14),statusDistribution:[...statuses.entries()].map(([status,count])=>({status,count}))};
 }
+
+export type HeadToHeadSummary={meetings:number;a:{won:number;drawn:number;lost:number;pointsFor:number;pointsAgainst:number};b:{won:number;drawn:number;lost:number;pointsFor:number;pointsAgainst:number}};
+export function headToHead(matches:Record<string,UnifiedMatch>|null|undefined,teamAId:string,teamBId:string):HeadToHeadSummary{
+ const result:HeadToHeadSummary={meetings:0,a:{won:0,drawn:0,lost:0,pointsFor:0,pointsAgainst:0},b:{won:0,drawn:0,lost:0,pointsFor:0,pointsAgainst:0}};
+ if(!teamAId||!teamBId||teamAId===teamBId)return result;
+ for(const [,match] of validObjects(matches)){
+  if(!completed.has(String(match.status||"").toUpperCase())||!Number.isFinite(match.scoreA)||!Number.isFinite(match.scoreB))continue;
+  const direct=match.teamAId===teamAId&&match.teamBId===teamBId,reverse=match.teamAId===teamBId&&match.teamBId===teamAId;
+  if(!direct&&!reverse)continue;
+  const a=direct?match.scoreA as number:match.scoreB as number,b=direct?match.scoreB as number:match.scoreA as number;
+  result.meetings++;result.a.pointsFor+=a;result.a.pointsAgainst+=b;result.b.pointsFor+=b;result.b.pointsAgainst+=a;
+  if(a>b){result.a.won++;result.b.lost++;}else if(b>a){result.b.won++;result.a.lost++;}else{result.a.drawn++;result.b.drawn++;}
+ }
+ return result;
+}
