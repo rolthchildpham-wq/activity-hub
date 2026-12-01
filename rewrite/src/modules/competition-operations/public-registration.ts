@@ -11,7 +11,7 @@ function ensureAppCheck(app:NonNullable<ReturnType<typeof getConfiguredFirebaseA
 }
 function messageFor(error:unknown):string{
  const code=typeof error==="object"&&error!==null&&"code" in error?String((error as {code:unknown}).code):"";
- const known:Record<string,string>={"functions/permission-denied":"Mã QR không hợp lệ hoặc giải không nhận đăng ký.","functions/failed-precondition":"Giải chưa mở đăng ký hoặc đã đóng đăng ký.","functions/already-exists":"Tên đội/VĐV hoặc thông tin liên hệ đã được đăng ký.","functions/not-found":"Không tìm thấy giải đăng ký.","functions/unauthenticated":"Không thể xác thực yêu cầu. Vui lòng tải lại trang.","functions/unavailable":"Dịch vụ tạm thời không khả dụng. Vui lòng thử lại."};
+ const known:Record<string,string>={"functions/permission-denied":"Mã QR không hợp lệ hoặc giải không nhận đăng ký.","functions/failed-precondition":"Giải chưa mở, đã đóng hoặc đã đủ sức chứa đăng ký.","functions/already-exists":"Tên đội/VĐV hoặc thông tin liên hệ đã được đăng ký.","functions/not-found":"Không tìm thấy giải đăng ký.","functions/unauthenticated":"Không thể xác thực yêu cầu. Vui lòng tải lại trang.","functions/unavailable":"Dịch vụ tạm thời không khả dụng. Vui lòng thử lại.","functions/resource-exhausted":"Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau 10 phút."};
  return known[code]||(error instanceof Error?error.message:"Không gửi được hồ sơ. Vui lòng thử lại.");
 }
 export function renderPublicRegistration(root:HTMLElement,params:URLSearchParams):void{
@@ -25,7 +25,7 @@ export function renderPublicRegistration(root:HTMLElement,params:URLSearchParams
   const data=new FormData(form),kind=String(data.get("kind")) as "team"|"individual",name=String(data.get("name")||"").trim(),contact=String(data.get("contact")||"").trim(),members=String(data.get("members")||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   if(kind==="team"&&!members.length){status.className="public-error";status.textContent="Vui lòng nhập ít nhất một thành viên của đội.";return;}
   if(kind==="individual"&&members.length>1){status.className="public-error";status.textContent="Đăng ký cá nhân chỉ nhận tối đa một thành viên.";return;}
-  const app=getConfiguredFirebaseApp(),siteKey=import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY as string|undefined;
+  const app=getConfiguredFirebaseApp(),siteKey=import.meta.env.VITE_FIREBASE_APPCHECK_RECAPTCHA_SITE_KEY as string|undefined;
   if(!app||!siteKey?.trim()){status.className="public-error";status.textContent="Cổng đăng ký chưa được cấu hình Firebase và App Check. Vui lòng liên hệ ban tổ chức.";return;}
   submit.disabled=true;submit.textContent="Đang gửi hồ sơ…";status.className="";status.textContent="";
   try{

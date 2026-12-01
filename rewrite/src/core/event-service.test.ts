@@ -14,7 +14,7 @@ describe("event service tenant-scope authorization",()=>{
  });
  it("creates an event within the authorized tenant scope",async()=>{
   await new EventService(repo).create({...admin},"event-a",event);
-  expect(repo.create).toHaveBeenCalledWith(event);
+  expect(repo.create).toHaveBeenCalledWith({...event,competitionOps:expect.objectContaining({version:1,sport:"football"})});
  });
  it("does not confuse event IDs with tenant scopes",async()=>{
   await expect(new EventService(repo).create({...admin},"evt",event)).rejects.toThrow("PERMISSION_DENIED");

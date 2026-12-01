@@ -14,11 +14,12 @@ test('validates and normalizes tenant membership input', () => {
   ]) assert.throws(() => normalizeMembershipRequest(input));
 });
 
-test('requires both admin token scope and active database admin membership', () => {
-  assert.equal(canManageScope({ role: 'admin', scopes: ['club-a'] }, 'club-a', { role: 'admin', active: true }), true);
-  assert.equal(canManageScope({ role: 'admin', scopes: ['club-b'] }, 'club-a', { role: 'admin', active: true }), false);
-  assert.equal(canManageScope({ role: 'organizer', scopes: ['club-a'] }, 'club-a', { role: 'admin', active: true }), false);
+test('tenant membership is authoritative, independent of global custom claims', () => {
+  assert.equal(canManageScope({}, 'club-a', { role: 'admin', active: true }), true);
+  assert.equal(canManageScope({ role: 'viewer', scopes: [] }, 'club-a', { role: 'admin', active: true }), true);
+  assert.equal(canManageScope({ role: 'admin', scopes: ['club-a'] }, 'club-a', { role: 'organizer', active: true }), false);
   assert.equal(canManageScope({ role: 'admin', scopes: ['club-a'] }, 'club-a', { role: 'admin', active: false }), false);
+  assert.equal(canManageScope(null, 'club-a', { role: 'admin', active: true }), true);
 });
 
 test('prevents self-change and removal of the final active tenant admin', () => {

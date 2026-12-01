@@ -1,6 +1,12 @@
 name: Activity Hub trusted functions tests
 
 on:
+  push:
+    branches:
+      - phase26-32-full-operations
+    paths:
+      - 'rewrite/functions/**'
+      - '.github/workflows/activity-hub-membership-functions.yml'
   pull_request:
     paths:
       - 'rewrite/functions/**'

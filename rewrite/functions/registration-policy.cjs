@@ -28,15 +28,19 @@ function normalizePublicRegistration(data) {
   return { scope, eventId, token, kind, name, contact, members };
 }
 
-function applyPublicRegistration(event, input, metadata) {
+function applyPublicRegistration(event, input, metadata, expectedToken = event?.competitionOps?.registrationToken) {
   if (!event || typeof event !== 'object') throw new Error('EVENT_NOT_FOUND');
   if (event.status !== 'active') throw new Error('REGISTRATION_CLOSED');
   if (event.competitionOps?.rosterFrozenAt) throw new Error('ROSTER_FROZEN');
   const ops = event.competitionOps;
   if (!ops || ops.version !== 1 || ops.sport !== event.module) throw new Error('OPERATIONS_NOT_CONFIGURED');
   if (ops.rules?.publicRegistration !== true) throw new Error('PUBLIC_REGISTRATION_DISABLED');
-  if (typeof ops.registrationToken !== 'string' || ops.registrationToken !== input.token) throw new Error('INVALID_TOKEN');
+  if (typeof expectedToken !== 'string' || expectedToken !== input.token) throw new Error('INVALID_TOKEN');
   const registrations = Array.isArray(ops.registrations) ? ops.registrations : [];
+  const capacity = Number.isInteger(ops.rules?.maxRegistrations) ? ops.rules.maxRegistrations : 500;
+  if (capacity < 1 || capacity > 5000) throw new Error('INVALID_REGISTRATION_CAPACITY');
+  const activeRegistrations = registrations.filter(row => row && row.status !== 'rejected').length;
+  if (activeRegistrations >= capacity) throw new Error('REGISTRATION_CAPACITY_REACHED');
   const nameKey = input.name.toLocaleLowerCase();
   const contactKey = input.contact.toLocaleLowerCase();
   const duplicate = registrations.some(row => row && row.status !== 'rejected' &&

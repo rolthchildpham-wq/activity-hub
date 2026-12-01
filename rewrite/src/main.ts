@@ -4,9 +4,10 @@ import "./ui.css";
 import "./report-studio.css";
 import "./competition-operations.css";
 import {renderReportDesigner,bindReportDesigner} from "./modules/report-studio/workspace";
-import {createFirebaseAuthPort,createFirebaseEventRepository} from "./core/firebase-client";
+import {createFirebaseAuthPort,createFirebaseEventRepository,setFirebaseTenantMember,assignFirebaseTeamManagerRegistrations,listFirebaseTenantMembers} from "./core/firebase-client";
 import {renderPublicRegistration} from "./modules/competition-operations/public-registration";
 import {EventService} from "./core/event-service";
+import {roleForScope} from "./core/policy";
 import type {Event} from "./core/domain";
 import {bindBadmintonWorkspace,renderBadmintonWorkspace} from "./modules/badminton/workspace";
 import type {Tournament} from "./modules/badminton/tournament";
@@ -53,14 +54,17 @@ let persistenceMode:"demo"|"choose-scope"|"firebase"="demo";
 let persistenceRevision=0;
 const actorScopes=()=>authSession.actor?.scopes.filter(scope=>scope.trim()&&scope!=="*"&&!scope.includes("/"))??[];
 // Unauthenticated preview is an isolated in-memory demo. Never elevate an authenticated Firebase session.
-const operationsRole=():string=>authPort?(authSession.actor?.role??"viewer"):"admin";
+const activeRole=()=>authSession.actor&&persistenceScope?roleForScope(authSession.actor,persistenceScope):"viewer";
+const operationsRole=():string=>authPort?activeRole():"admin";
 function render(){if(new URLSearchParams(location.search).get("register")==="1"){renderPublicRegistration(app!,new URLSearchParams(location.search));return;}
  const visible=filterEvents(events,{query,module:selected,status:statusFilter,from:dateFrom,to:dateTo});
  const counts=countEventStatuses(events);
  const upcoming=upcomingEvents(events,today(),4);
  const scopes=actorScopes();
- const canManageEvents=!eventService||authSession.actor?.role==="admin";
- const authMarkup=!authPort?'<strong>DEMO ADMIN · TOÀN QUYỀN</strong><span>Đang mở workspace ở chế độ demo; dữ liệu chỉ tồn tại trong phiên này.</span>':authSession.loading?'<strong>Đang khôi phục phiên đăng nhập…</strong>':authSession.actor?'<strong>Đã xác thực</strong><span>'+esc(authSession.actor.uid)+' · '+authSession.actor.role+'</span><button class="quiet" id="sign-out" type="button">Đăng xuất</button>':'<form id="auth-form"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Đăng nhập</button></form>';
+ const canManageEvents=!authPort||(Boolean(eventService)&&(activeRole()==="admin"||activeRole()==="organizer"));
+ const canDeleteEvents=!authPort||activeRole()==="admin";
+ const canManageTenant=Boolean(authSession.actor&&persistenceMode==="firebase"&&activeRole()==="admin");
+ const authMarkup=!authPort?'<strong>DEMO ADMIN · TOÀN QUYỀN</strong><span>Đang mở workspace ở chế độ demo; dữ liệu chỉ tồn tại trong phiên này.</span>':authSession.loading?'<strong>Đang khôi phục phiên đăng nhập…</strong>':authSession.actor?'<strong>Đã xác thực</strong><span>'+esc(authSession.actor.uid)+' · '+activeRole()+'</span><button class="quiet" id="sign-out" type="button">Đăng xuất</button>':'<form id="auth-form"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Đăng nhập</button></form>';
  const scopeMarkup=authSession.actor&&scopes.length>1?'<label class="scope-picker">TENANT SCOPE<select id="scope-select"><option value="">Chọn scope…</option>'+scopes.map(scope=>'<option value="'+esc(scope)+'" '+(persistenceScope===scope?"selected":"")+'>'+esc(scope)+'</option>').join("")+'</select></label>':"";
  const persistenceMessage=persistenceLoading?"Đang tải sự kiện từ Firebase RTDB…":persistenceMode==="firebase"?"Đang dùng Firebase RTDB · scope "+persistenceScope:persistenceMode==="choose-scope"?"Tài khoản có nhiều scope. Hãy chọn scope để mở dữ liệu.":persistenceError||"Chế độ demo: dữ liệu chỉ lưu trong bộ nhớ phiên, chưa ghi Firebase.";
  app!.innerHTML=`
@@ -69,15 +73,37 @@ function render(){if(new URLSearchParams(location.search).get("register")==="1")
   <main class="main">
    <header class="header"><div><div class="eyebrow">TOPKEY  /  TRUNG TÂM ĐIỀU HÀNH</div><h1>${selected==="all"?"Không gian hoạt động":modules.find(m=>m.id===selected)?.name}</h1><p>Theo dõi giải đấu, lịch hoạt động và kết quả của bạn.</p></div><div class="header-mark">TK<span>●</span></div></header>
    <section class="auth-panel" aria-label="Phiên đăng nhập"><div class="auth-copy"><div class="eyebrow">IDENTITY & SESSION</div><strong>Danh tính người dùng</strong><small>${!authPort?"Demo Admin đang bật. Firebase Auth tạm thời được bỏ qua; không có dữ liệu nào được ghi lên Firebase.":authSession.error?esc(authSession.error):"Phiên xác thực được quản lý bởi Firebase Authentication."}</small></div><div class="auth-controls">${authMarkup}${scopeMarkup}${authActionError?'<span class="auth-error">'+esc(authActionError)+'</span>':""}</div></section>
+   <section class="tenant-admin" aria-label="Quản trị tenant" ${canManageTenant?'':'hidden'}>
+    <div><div class="eyebrow">TENANT ADMINISTRATION</div><h2>Quản trị thành viên & phân quyền</h2><p>Chỉ Admin của tenant đang chọn mới được gọi các thao tác quản trị. Mỗi thay đổi được xác thực lại ở Cloud Functions.</p></div>
+    <form id="tenant-member-form">
+      <label>Firebase UID<input name="uid" required minlength="1" maxlength="128" autocomplete="off" placeholder="UID tài khoản đã đăng ký"></label>
+      <label>Vai trò<select name="role"><option value="organizer">Organizer</option><option value="umpire">Umpire</option><option value="team_manager">Team Manager</option><option value="viewer">Viewer</option><option value="admin">Admin</option></select></label>
+      <label class="inline-check"><input name="active" type="checkbox" checked> Thành viên đang hoạt động</label>
+      <button class="primary" type="submit">Lưu quyền thành viên</button>
+      <p id="tenant-member-result" role="status" aria-live="polite"></p>
+    </form>
+    <div class="tenant-members-panel">
+      <div class="tenant-members-heading"><h3>Danh sách thành viên</h3><button class="quiet" id="refresh-tenant-members" type="button">Tải / làm mới</button></div>
+      <p class="tenant-members-hint">Chỉ hiển thị UID, vai trò và trạng thái. Thông tin liên hệ và dữ liệu hồ sơ không được trả về từ API này.</p>
+      <div id="tenant-members-list" aria-live="polite"><p>Nhấn “Tải / làm mới” để xem thành viên tenant.</p></div>
+    </div>
+    <form id="team-manager-assignment-form">
+      <label>UID Team Manager<input name="uid" required maxlength="128" placeholder="UID thành viên có vai trò Team Manager"></label>
+      <label>Event ID<input name="eventId" required maxlength="128" placeholder="ID sự kiện"></label>
+      <label>Registration IDs đã duyệt<textarea name="registrationIds" required rows="3" placeholder="Mỗi ID một dòng hoặc phân cách bằng dấu phẩy"></textarea></label>
+      <button class="primary" type="submit">Gán hồ sơ cho Team Manager</button>
+      <p id="team-manager-result" role="status" aria-live="polite"></p>
+    </form>
+   </section>
    <section class="notice"><strong>${persistenceMode==="firebase"?"Firebase RTDB":"Workspace"}</strong><span>${esc(persistenceMessage)}. Quyền ghi sự kiện trong chế độ Firebase chỉ dành cho Admin; RTDB Security Rules vẫn là lớp bắt buộc.</span></section>
    <section class="metrics"><article><span>TỔNG SỰ KIỆN</span><b>${counts.total}</b></article><article><span>ĐANG DIỄN RA</span><b>${counts.active}</b></article><article><span>BẢN NHÁP</span><b>${counts.draft}</b></article><article><span>ĐÃ KẾT THÚC</span><b>${counts.completed}</b></article></section>
    <section class="upcoming-panel"><div class="upcoming-title"><div><div class="eyebrow">UP NEXT</div><h2>Lịch hoạt động gần nhất</h2></div><span>${upcoming.length} sự kiện</span></div>${upcoming.length?`<div class="upcoming-list">${upcoming.map(e=>`<article><span class="upcoming-date">${esc(e.startDate)}</span><div><strong>${esc(e.title)}</strong><small>${modules.find(m=>m.id===e.module)?.name} · ${statusLabel(e.status)}</small></div></article>`).join("")}</div>`:`<p class="upcoming-empty">Chưa có hoạt động sắp tới. Lịch sẽ xuất hiện khi có sự kiện thực tế.</p>`}</section>
    <section class="section-head"><div><div class="eyebrow">EVENT MANAGEMENT</div><h2>Sự kiện của bạn</h2></div>${canManageEvents?'<button class="primary" id="new-event">＋ Tạo sự kiện</button>':""}</section>
    <div class="filters"><input id="search" placeholder="Tìm sự kiện hoặc module…" aria-label="Tìm sự kiện" value="${esc(query)}"><select id="module-filter" aria-label="Lọc module"><option value="all">Tất cả module</option>${modules.map(m=>`<option value="${m.id}" ${selected===m.id?"selected":""}>${m.name}</option>`).join("")}</select><select id="status-filter" aria-label="Lọc trạng thái"><option value="all">Mọi trạng thái</option><option value="draft" ${statusFilter==="draft"?"selected":""}>Bản nháp</option><option value="active" ${statusFilter==="active"?"selected":""}>Đang diễn ra</option><option value="completed" ${statusFilter==="completed"?"selected":""}>Đã kết thúc</option></select><label class="date-filter">Từ ngày<input id="date-from" type="date" value="${dateFrom}"></label><label class="date-filter">Đến ngày<input id="date-to" type="date" value="${dateTo}"></label><button class="quiet" id="clear-filters" type="button">Xóa bộ lọc</button></div><div class="filter-summary" aria-live="polite">Hiển thị <strong>${visible.length}</strong> / ${events.length} sự kiện</div>
-   <section id="event-list" class="event-list">${persistenceLoading?'<div class="empty"><h3>Đang tải dữ liệu…</h3></div>':visible.length?visible.map(e=>`<article class="event-card"><div class="event-symbol">${modules.find(m=>m.id===e.module)?.icon}</div><div class="event-info"><div class="event-meta">${modules.find(m=>m.id===e.module)?.name} <span class="pill ${e.status}">${statusLabel(e.status)}</span></div><h3>${esc(e.title)}</h3><p>${esc(e.startDate)} — ${esc(e.endDate)}</p></div><button class="quiet" data-ops-open="'+e.id+'">Điều hành giải</button>${e.module==="badminton"?'<button class="quiet" data-badminton-open="'+e.id+'">Quản lý giải</button>':e.module==="volleyball"||e.module==="football"?'<button class="quiet" data-team-open="'+e.id+'">Quản lý giải</button>':["running","shuttle","cooking","handmade"].includes(e.module)?'<button class="quiet" data-activity-open="'+e.id+'">Mở workspace</button>':""}<button class="quiet" data-report-open="'+e.id+'">Thiết kế báo cáo</button>${canManageEvents?'<div class="event-actions"><button class="quiet" data-status="'+e.id+'">'+(e.status==="draft"?"Kích hoạt":e.status==="active"?"Kết thúc":"Mở lại")+'</button><button class="quiet danger" data-delete="'+e.id+'" aria-label="Xóa '+esc(e.title)+'">Xóa</button></div>':""}</article>`).join(""):`<div class="empty"><div class="empty-icon">＋</div><h3>${query?"Không tìm thấy sự kiện":"Chưa có sự kiện nào"}</h3><p>${query?"Thử từ khóa khác hoặc đổi bộ lọc.":"Tạo sự kiện đầu tiên để bắt đầu quản lý hoạt động."}</p>${canManageEvents?'<button class="primary" id="empty-create">Tạo sự kiện</button>':""}</div>`}</section>
+   <section id="event-list" class="event-list">${persistenceLoading?'<div class="empty"><h3>Đang tải dữ liệu…</h3></div>':visible.length?visible.map(e=>`<article class="event-card"><div class="event-symbol">${modules.find(m=>m.id===e.module)?.icon}</div><div class="event-info"><div class="event-meta">${modules.find(m=>m.id===e.module)?.name} <span class="pill ${e.status}">${statusLabel(e.status)}</span></div><h3>${esc(e.title)}</h3><p>${esc(e.startDate)} — ${esc(e.endDate)}</p></div><button class="quiet" data-ops-open="'+e.id+'">Điều hành giải</button>${e.module==="badminton"?'<button class="quiet" data-badminton-open="'+e.id+'">Quản lý giải</button>':e.module==="volleyball"||e.module==="football"?'<button class="quiet" data-team-open="'+e.id+'">Quản lý giải</button>':["running","shuttle","cooking","handmade"].includes(e.module)?'<button class="quiet" data-activity-open="'+e.id+'">Mở workspace</button>':""}<button class="quiet" data-report-open="'+e.id+'">Thiết kế báo cáo</button>${canManageEvents?'<div class="event-actions"><button class="quiet" data-status="'+e.id+'">'+(e.status==="draft"?"Kích hoạt":e.status==="active"?"Kết thúc":"Mở lại")+'</button>'+(canDeleteEvents?'<button class="quiet danger" data-delete="'+e.id+'" aria-label="Xóa '+esc(e.title)+'">Xóa</button>':'')+'</div>':""}</article>`).join(""):`<div class="empty"><div class="empty-icon">＋</div><h3>${query?"Không tìm thấy sự kiện":"Chưa có sự kiện nào"}</h3><p>${query?"Thử từ khóa khác hoặc đổi bộ lọc.":"Tạo sự kiện đầu tiên để bắt đầu quản lý hoạt động."}</p>${canManageEvents?'<button class="primary" id="empty-create">Tạo sự kiện</button>':""}</div>`}</section>
    ${selectedBadmintonEventId&&events.find(e=>e.id===selectedBadmintonEventId)?.module==="badminton"?renderBadmintonWorkspace(events.find(e=>e.id===selectedBadmintonEventId)!,canManageEvents):""}
    ${selectedTeamEventId&&events.find(e=>e.id===selectedTeamEventId)&&["volleyball","football"].includes(events.find(e=>e.id===selectedTeamEventId)!.module)?renderTeamSportWorkspace(events.find(e=>e.id===selectedTeamEventId)!,canManageEvents):""}\n   ${selectedActivityEventId&&events.find(e=>e.id===selectedActivityEventId)&&["running","shuttle","cooking","handmade"].includes(events.find(e=>e.id===selectedActivityEventId)!.module)?renderActivityWorkspace(events.find(e=>e.id===selectedActivityEventId)!,canManageEvents):""}
-   ${selectedOpsEventId&&events.find(e=>e.id===selectedOpsEventId)?renderOperationsWorkspace(events.find(e=>e.id===selectedOpsEventId)!,events.find(e=>e.id===selectedOpsEventId)!.competitionOps??defaultOps(events.find(e=>e.id===selectedOpsEventId)!.module),authSession.actor?.role??"viewer",persistenceScope):""}
+   ${selectedOpsEventId&&events.find(e=>e.id===selectedOpsEventId)?renderOperationsWorkspace(events.find(e=>e.id===selectedOpsEventId)!,events.find(e=>e.id===selectedOpsEventId)!.competitionOps??defaultOps(events.find(e=>e.id===selectedOpsEventId)!.module),activeRole(),persistenceScope):""}
    ${selectedReportEventId&&events.find(e=>e.id===selectedReportEventId)?renderReportDesigner(events.find(e=>e.id===selectedReportEventId)!):""}
    <section class="section-head module-heading"><div><div class="eyebrow">SEVEN SPECIALIZED WORKSPACES</div><h2>Chọn module hoạt động</h2></div></section>
    <section class="module-grid">${modules.map((m,i)=>`<button class="module-card" data-open="${m.id}"><span class="module-index">0${i+1} / MODULE</span><span class="module-icon">${m.icon}</span><strong>${m.name}</strong><small>${m.description}</small><span class="module-link">Mở workspace ↗</span></button>`).join("")}</section>
@@ -99,7 +125,7 @@ function render(){if(new URLSearchParams(location.search).get("register")==="1")
   const errors=validateEventDraft({title,startDate,endDate});const firstError=Object.keys(errors)[0] as keyof typeof errors|undefined;
   if(firstError){eventFormError=errors[firstError]||"Vui lòng kiểm tra lại thông tin.";const errorNode=document.querySelector<HTMLElement>("#event-form-error");if(errorNode)errorNode.textContent=eventFormError;const target=form.elements.namedItem(firstError) as HTMLElement|null;target?.setAttribute("aria-invalid","true");target?.focus();return;}
   form.querySelectorAll("[aria-invalid=true]").forEach(node=>node.removeAttribute("aria-invalid"));
-  const event:HubEvent={id:crypto.randomUUID(),title:title.trim(),module:f.get("module") as ModuleKey,startDate,endDate,status:"draft",participants:[],matches:[]};
+  const module=f.get("module") as ModuleKey;const event:HubEvent={id:crypto.randomUUID(),title:title.trim(),module,startDate,endDate,status:"draft",participants:[],matches:[],competitionOps:defaultOps(module)};
   eventSaving=true;const submit=form.querySelector<HTMLButtonElement>("#event-submit");if(submit){submit.disabled=true;submit.textContent="Đang lưu…";}
   try{if(eventService&&authSession.actor&&persistenceScope){await eventService.create(authSession.actor,persistenceScope,event);await reloadEvents();}else{events.unshift(event);}}
   catch(error){persistenceError=error instanceof Error?error.message:"Không thể lưu sự kiện";eventFormError="Không thể lưu sự kiện. "+persistenceError+". Dữ liệu bạn đã nhập vẫn được giữ lại.";eventSaving=false;const errorNode=document.querySelector<HTMLElement>("#event-form-error");if(errorNode)errorNode.textContent=eventFormError;const retry=form.querySelector<HTMLButtonElement>("#event-submit");if(retry){retry.disabled=false;retry.textContent="Thử lưu lại";}errorNode?.focus();return;}
@@ -129,8 +155,40 @@ function render(){if(new URLSearchParams(location.search).get("register")==="1")
  if(selectedBadminton?.module==="badminton")bindBadmintonWorkspace(selectedBadminton,canManageEvents,async(tournament: Tournament)=>{const updated={...selectedBadminton,badmintonTournament:tournament};if(eventService&&authSession.actor&&persistenceScope){await eventService.update(authSession.actor,persistenceScope,selectedBadminton.id,{badmintonTournament:tournament});await reloadEvents();}else{events=events.map(item=>item.id===selectedBadminton.id?updated:item);}render();});
  if(selectedTeam&&["volleyball","football"].includes(selectedTeam.module))bindTeamSportWorkspace(selectedTeam,canManageEvents,async(competition:TeamSportCompetition)=>{const updated={...selectedTeam,teamCompetition:competition};if(eventService&&authSession.actor&&persistenceScope){await eventService.update(authSession.actor,persistenceScope,selectedTeam.id,{teamCompetition:competition});await reloadEvents();}else{events=events.map(item=>item.id===selectedTeam.id?updated:item);}render();});
  if(selectedActivity&&["running","shuttle","cooking","handmade"].includes(selectedActivity.module))bindActivityWorkspace(selectedActivity,canManageEvents,async(program:ActivityProgram)=>{const updated={...selectedActivity,activityProgram:program};if(eventService&&authSession.actor&&persistenceScope){await eventService.update(authSession.actor,persistenceScope,selectedActivity.id,{activityProgram:program});await reloadEvents();}else{events=events.map(item=>item.id===selectedActivity.id?updated:item);}render();});
- if(selectedOps)bindOperationsWorkspace(selectedOps,selectedOps.competitionOps??defaultOps(selectedOps.module),authSession.actor?.role??"viewer",async(competitionOps:CompetitionOps)=>{const updated={...selectedOps,competitionOps};if(eventService&&authSession.actor&&persistenceScope){await eventService.update(authSession.actor,persistenceScope,selectedOps.id,{competitionOps});await reloadEvents();}else{events=events.map(item=>item.id===selectedOps.id?updated:item);}render();},persistenceScope);
+ if(selectedOps)bindOperationsWorkspace(selectedOps,selectedOps.competitionOps??defaultOps(selectedOps.module),activeRole(),async(competitionOps:CompetitionOps)=>{const updated={...selectedOps,competitionOps};if(eventService&&authSession.actor&&persistenceScope){await eventService.update(authSession.actor,persistenceScope,selectedOps.id,{competitionOps});await reloadEvents();}else{events=events.map(item=>item.id===selectedOps.id?updated:item);}render();},persistenceScope);
  if(selectedReport)bindReportDesigner(document.querySelector(".report-designer")!,selectedReport,()=>{selectedReportEventId=null;render();});
+ document.querySelector<HTMLFormElement>("#tenant-member-form")?.addEventListener("submit",async e=>{
+  e.preventDefault();const form=e.currentTarget as HTMLFormElement;const data=new FormData(form);const result=document.querySelector<HTMLElement>("#tenant-member-result");if(!result)return;
+  const uid=String(data.get("uid")||"").trim();const role=String(data.get("role")||"viewer") as "admin"|"organizer"|"umpire"|"team_manager"|"viewer";const active=data.get("active")==="on";
+  result.textContent="Đang cập nhật membership…";
+  try{if(!persistenceScope)throw new Error("TENANT_SCOPE_REQUIRED");await setFirebaseTenantMember({scope:persistenceScope,uid,role,active});result.textContent="Đã cập nhật membership. Thành viên cần đăng nhập lại để làm mới phiên và quyền.";form.reset();}catch(error){result.textContent="Không thể cập nhật: "+(error instanceof Error?error.message:"lỗi không xác định");}
+ });
+ const memberList=document.querySelector<HTMLElement>("#tenant-members-list");
+ const refreshMembers=async()=>{
+  if(!memberList)return;
+  memberList.textContent="Đang tải danh sách thành viên…";
+  try{
+   if(!persistenceScope)throw new Error("TENANT_SCOPE_REQUIRED");
+   const members=await listFirebaseTenantMembers(persistenceScope);
+   if(!members.length){memberList.innerHTML='<p>Tenant chưa có thành viên nào.</p>';return;}
+   memberList.innerHTML='<div class="tenant-member-table">'+members.map(member=>'<article class="tenant-member-row"><div><strong>'+esc(member.uid)+'</strong><small>'+esc(member.role)+' · '+(member.active?'Đang hoạt động':'Đã vô hiệu hóa')+'</small></div><button class="quiet" type="button" data-edit-member="'+esc(member.uid)+'" data-role="'+esc(member.role)+'" data-active="'+String(member.active)+'">Chỉnh sửa</button></article>').join('')+'</div>';
+   memberList.querySelectorAll<HTMLButtonElement>("[data-edit-member]").forEach(button=>button.addEventListener("click",()=>{
+    const form=document.querySelector<HTMLFormElement>("#tenant-member-form");if(!form)return;
+    (form.elements.namedItem("uid") as HTMLInputElement).value=button.dataset.editMember||"";
+    (form.elements.namedItem("role") as HTMLSelectElement).value=button.dataset.role||"viewer";
+    (form.elements.namedItem("active") as HTMLInputElement).checked=button.dataset.active==="true";
+    form.scrollIntoView({behavior:"smooth",block:"center"});
+   }));
+  }catch(error){memberList.textContent="Không tải được danh sách: "+(error instanceof Error?error.message:"lỗi không xác định");}
+ };
+ document.querySelector("#refresh-tenant-members")?.addEventListener("click",()=>void refreshMembers());
+ if(canManageTenant)void refreshMembers();
+ document.querySelector<HTMLFormElement>("#team-manager-assignment-form")?.addEventListener("submit",async e=>{
+  e.preventDefault();const form=e.currentTarget as HTMLFormElement;const data=new FormData(form);const result=document.querySelector<HTMLElement>("#team-manager-result");if(!result)return;
+  const uid=String(data.get("uid")||"").trim(),eventId=String(data.get("eventId")||"").trim();const registrationIds=String(data.get("registrationIds")||"").split(/[\\n,]+/).map(value=>value.trim()).filter(Boolean);
+  result.textContent="Đang phân công hồ sơ…";
+  try{if(!persistenceScope)throw new Error("TENANT_SCOPE_REQUIRED");await assignFirebaseTeamManagerRegistrations({scope:persistenceScope,eventId,uid,registrationIds});result.textContent="Đã gán "+registrationIds.length+" hồ sơ cho Team Manager.";form.reset();}catch(error){result.textContent="Không thể phân công: "+(error instanceof Error?error.message:"lỗi không xác định");}
+ });
  document.querySelector<HTMLFormElement>("#auth-form")?.addEventListener("submit",async e=>{
   e.preventDefault();if(!authPort)return;const form=new FormData(e.currentTarget as HTMLFormElement);
   authActionError="";try{await authPort.signIn(String(form.get("email")||""),String(form.get("password")||""));}catch(error){authActionError=error instanceof Error?error.message:"Đăng nhập thất bại";}render();
