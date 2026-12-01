@@ -161,15 +161,25 @@ jobs:
           set -euo pipefail
           changed=false
           if [[ -f rewrite/package.json ]]; then
-            node -e 'const p=require("./rewrite/package.json"); process.exit(p.scripts && p.scripts["lint:fix"] ? 0 : 1)' && (cd rewrite && npm install --no-audit --no-fund && npm run lint:fix) && changed=true || true
+            node -e 'const p=require("./rewrite/package.json"); process.exit(p.scripts && p.scripts["lint:fix"] ? 0 : 1)' && (cd rewrite && npm install --no-audit --no-fund && npm run lint:fix) || true
             node -e 'const p=require("./rewrite/package.json"); process.exit(p.scripts && p.scripts["format:fix"] ? 0 : 1)' && (cd rewrite && npm run format:fix) && changed=true || true
           fi
+          if git diff --quiet; then changed=false; else changed=true; fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
+      - name: Mint automation App token so repair PRs trigger normal checks
+        id: app-token
+        if: steps.fix.outputs.changed == 'true' && secrets.TOPKEY_AUTOMATION_APP_ID != '' && secrets.TOPKEY_AUTOMATION_PRIVATE_KEY != ''
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.TOPKEY_AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.TOPKEY_AUTOMATION_PRIVATE_KEY }}
+
       - name: Open a dedicated repair PR when safe fixes changed code
-        if: steps.fix.outputs.changed == 'true'
+        if: steps.fix.outputs.changed == 'true' && steps.app-token.outputs.token != ''
         uses: peter-evans/create-pull-request@v7
         with:
+          token: ${{ steps.app-token.outputs.token }}
           branch: automation/repair-run-${{ needs.route.outputs.run_id }}
           delete-branch: true
           title: "fix(auto): repair failed delivery run ${{ needs.route.outputs.run_id }}"
@@ -177,8 +187,8 @@ jobs:
           commit-message: "fix(auto): apply repository safe autofixes"
           labels: automated-repair,needs-validation
 
-      - name: Open or update a repair issue when no safe autofix exists
-        if: steps.fix.outputs.changed != 'true'
+      - name: Open or update a repair issue when no safe autofix exists or App token is not configured
+        if: steps.fix.outputs.changed != 'true' || steps.app-token.outputs.token == ''
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -190,7 +200,7 @@ jobs:
           if [[ -n "$existing" ]]; then
             gh issue comment "$existing" --repo "$REPO" --body-file .autofix/REPAIR-REQUEST.md
           else
-            gh issue create --repo "$REPO" --title "$title" --body-file .autofix/REPAIR-REQUEST.md --label "automated-repair"
+            gh issue create --repo "$REPO" --title "$title" --body-file .autofix/REPAIR-REQUEST.md
           fi
 
       - name: Publish failure and repair status
