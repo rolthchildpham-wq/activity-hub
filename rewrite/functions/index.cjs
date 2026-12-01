@@ -10,6 +10,7 @@ const { normalizePublicRegistration, applyPublicRegistration } = require('./regi
 const { rateLimitKey, applyRateLimit } = require('./registration-rate-limit.cjs');
 const { collectExpiredRateLimitEntries } = require('./registration-rate-limit-cleanup.cjs');
 const { normalizeOwnershipRequest, applyTeamManagerOwnership } = require('./team-manager-ownership.cjs');
+const { projectTenantMembers } = require('./tenant-member-projection.cjs');
 
 if (!getApps().length) initializeApp();
 
@@ -91,6 +92,28 @@ exports.setTenantMember = onCall({ enforceAppCheck: true, timeoutSeconds: 20, me
   return { ok: true, uid: input.uid, role: after.role, active: after.active };
 });
 
+
+exports.listTenantMembers = onCall({ enforceAppCheck: true, timeoutSeconds: 20, memory: '256MiB' }, async request => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Authentication required');
+  const scope = typeof request.data?.scope === 'string' ? request.data.scope.trim() : '';
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{1,63}$/.test(scope)) {
+    throw new HttpsError('invalid-argument', 'Tenant scope không hợp lệ');
+  }
+  const membersRef = getDatabase().ref(`activity_hub_staging/${scope}/members`);
+  const callerRef = membersRef.child(request.auth.uid);
+  const caller = await callerRef.get();
+  if (!canManageScope(request.auth.token, scope, caller.val())) {
+    throw new HttpsError('permission-denied', 'Tenant admin permission required');
+  }
+  const members = await membersRef.get();
+  // Re-check live authority after reading the collection to close the
+  // membership-revocation race before returning tenant membership data.
+  const latestCaller = await callerRef.get();
+  if (!canManageScope(null, scope, latestCaller.val())) {
+    throw new HttpsError('permission-denied', 'Tenant admin membership is no longer active');
+  }
+  return projectTenantMembers(members.val());
+});
 
 exports.assignTeamManagerRegistrations = onCall({ enforceAppCheck: true, timeoutSeconds: 30, memory: '256MiB' }, async request => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Authentication required');
