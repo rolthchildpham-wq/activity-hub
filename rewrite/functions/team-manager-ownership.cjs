@@ -33,13 +33,15 @@ function applyTeamManagerOwnership(tenant, request, actorUid, now = Date.now()) 
   const approved = new Set(registrations.filter(row => row?.status === 'approved').map(row => row.id));
   if (request.registrationIds.some(id => !approved.has(id))) throw new Error('REGISTRATION_NOT_APPROVED');
   const members = { ...tenant.members };
-  const previous = Array.isArray(manager.registrationIds) ? manager.registrationIds : [];
+  const assignments = manager.registrationIdsByEvent && typeof manager.registrationIdsByEvent === 'object' && !Array.isArray(manager.registrationIdsByEvent) ? { ...manager.registrationIdsByEvent } : {};
+  const previous = Array.isArray(assignments[request.eventId]) ? assignments[request.eventId] : [];
   const next = new Set(previous);
   for (const row of registrations) {
     if (request.registrationIds.includes(row.id)) next.add(row.id);
     else if (previous.includes(row.id)) next.delete(row.id);
   }
-  members[request.uid] = { ...manager, registrationIds: [...next], updatedAt: now };
+  assignments[request.eventId] = [...next];
+  members[request.uid] = { ...manager, registrationIdsByEvent: assignments, updatedAt: now };
   const audit = { ...(tenant.audit || {}) };
   return { ...tenant, members, audit };
 }
