@@ -32,3 +32,18 @@ export function createFirebaseEventRepository(scope:string):FirebaseEventReposit
  };
  return new FirebaseEventRepository(getDatabase(app),paths,scope,read);
 }
+
+export type TenantMemberInput={scope:string;uid:string;role:"admin"|"organizer"|"umpire"|"team_manager"|"viewer";active:boolean};
+export async function setFirebaseTenantMember(input:TenantMemberInput):Promise<void>{
+ const app=getConfiguredFirebaseApp();
+ if(!app||!ensureAppCheck(app))throw new Error("FIREBASE_APPCHECK_REQUIRED");
+ const call=httpsCallable<TenantMemberInput,{ok:boolean}>(getFunctions(app),"setTenantMember");
+ await call(input);
+}
+export type TeamManagerAssignmentInput={scope:string;eventId:string;uid:string;registrationIds:string[]};
+export async function assignFirebaseTeamManagerRegistrations(input:TeamManagerAssignmentInput):Promise<void>{
+ const app=getConfiguredFirebaseApp();
+ if(!app||!ensureAppCheck(app))throw new Error("FIREBASE_APPCHECK_REQUIRED");
+ const call=httpsCallable<TeamManagerAssignmentInput,{ok:boolean}>(getFunctions(app),"assignTeamManagerRegistrations");
+ await call(input);
+}
