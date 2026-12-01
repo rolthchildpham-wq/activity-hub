@@ -20,6 +20,9 @@ import {validateEventDraft} from "./core/event-form";
 import {bindOperationsWorkspace,renderOperationsWorkspace} from "./modules/competition-operations/workspace";
 import {defaultOps,type CompetitionOps} from "./modules/competition-operations/operations";
 import {MODULES} from "./modules/registry";
+import {createTournament} from "./modules/badminton/tournament";
+import {createTeamCompetition} from "./modules/team-sports/competition";
+import {createActivityProgram} from "./modules/activity-program/program";
 
 type ModuleKey = Event["module"];
 type EventStatus = Event["status"];
@@ -173,7 +176,12 @@ function render(){if(new URLSearchParams(location.search).get("register")==="1")
    const status:EventStatus=index<3?"active":index===5?"draft":"completed";
    const participants=names.slice(0,6).map((name,i)=>({id:module.id+"-p"+(i+1),name,seed:i+1}));
    const matches=Array.from({length:3},(_,i)=>({id:"demo-"+module.id+"-m"+(i+1),eventId:"demo-"+module.id,module:module.id,date:startDate,court:"Sân "+(i+1),participants:[participants[i],participants[i+3]] as [typeof participants[number],typeof participants[number]],status:(i===0&&status==="active"?"in_progress":i===1?"completed":"scheduled") as "scheduled"|"in_progress"|"completed",...(i===1?{score:{home:2,away:0}}:{})}));
-   return {id:"demo-"+module.id,title:titles[index],startDate,endDate:day(offset+1),status,module:module.id,participants,matches};
+   const eventId="demo-"+module.id;
+   const demoEntrants=participants.slice(0,4).map((p,i)=>({id:p.id,name:p.name,seed:i+1}));
+   const badmintonTournament=module.id==="badminton"?createTournament({id:eventId,title:titles[index],format:"round-robin",matchFormat:"21-21-21-change10",entrants:demoEntrants}):undefined;
+   const teamCompetition=module.id==="volleyball"||module.id==="football"?createTeamCompetition({id:eventId,title:titles[index],sport:module.id,teams:demoEntrants}):undefined;
+   const activityProgram=["running","shuttle","cooking","handmade"].includes(module.id)?createActivityProgram({eventId,module:module.id,title:titles[index],participants:participants.slice(0,6).map((p,i)=>({id:p.id,name:p.name,...(module.id==="running"?{bib:String(101+i)}:{})})),criteria:module.id==="cooking"||module.id==="handmade"?[{id:"quality",label:"Chất lượng",weight:40,max:10},{id:"presentation",label:"Trình bày",weight:30,max:10},{id:"creativity",label:"Sáng tạo",weight:30,max:10}]:[]}):undefined;
+   return {id:eventId,title:titles[index],startDate,endDate:day(offset+1),status,module:module.id,participants,matches,...(badmintonTournament?{badmintonTournament}:{}),...(teamCompetition?{teamCompetition}:{}),...(activityProgram?{activityProgram}:{})};
   });
   selected="all";query="";statusFilter="all";dateFrom="";dateTo="";
   render();
