@@ -62,7 +62,8 @@ function render(){if(new URLSearchParams(location.search).get("register")==="1")
  const upcoming=upcomingEvents(events,today(),4);
  const scopes=actorScopes();
  const canManageEvents=!authPort||(Boolean(eventService)&&(activeRole()==="admin"||activeRole()==="organizer"));
- const canDeleteEvents=!authPort||activeRole()==="admin";\n const canManageTenant=Boolean(authSession.actor&&persistenceMode==="firebase"&&activeRole()==="admin");
+ const canDeleteEvents=!authPort||activeRole()==="admin";
+ const canManageTenant=Boolean(authSession.actor&&persistenceMode==="firebase"&&activeRole()==="admin");
  const authMarkup=!authPort?'<strong>DEMO ADMIN · TOÀN QUYỀN</strong><span>Đang mở workspace ở chế độ demo; dữ liệu chỉ tồn tại trong phiên này.</span>':authSession.loading?'<strong>Đang khôi phục phiên đăng nhập…</strong>':authSession.actor?'<strong>Đã xác thực</strong><span>'+esc(authSession.actor.uid)+' · '+activeRole()+'</span><button class="quiet" id="sign-out" type="button">Đăng xuất</button>':'<form id="auth-form"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Đăng nhập</button></form>';
  const scopeMarkup=authSession.actor&&scopes.length>1?'<label class="scope-picker">TENANT SCOPE<select id="scope-select"><option value="">Chọn scope…</option>'+scopes.map(scope=>'<option value="'+esc(scope)+'" '+(persistenceScope===scope?"selected":"")+'>'+esc(scope)+'</option>').join("")+'</select></label>':"";
  const persistenceMessage=persistenceLoading?"Đang tải sự kiện từ Firebase RTDB…":persistenceMode==="firebase"?"Đang dùng Firebase RTDB · scope "+persistenceScope:persistenceMode==="choose-scope"?"Tài khoản có nhiều scope. Hãy chọn scope để mở dữ liệu.":persistenceError||"Chế độ demo: dữ liệu chỉ lưu trong bộ nhớ phiên, chưa ghi Firebase.";
