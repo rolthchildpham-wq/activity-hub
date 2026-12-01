@@ -31,7 +31,7 @@ function projectEvent(event,role,ownedRegistrationIds=[]){
   return {...base,competitionOps:x};
  }
  if(role==='umpire')return {...base,competitionOps:{version:ops.version,sport:ops.sport,rules:{format:ops.rules?.format},fixtures:(ops.fixtures||[]).map(fixture),referees:(ops.referees||[]).map(r=>({id:r.id,name:r.name,sports:r.sports,active:r.active,availableFrom:r.availableFrom,availableTo:r.availableTo})),registrations:(ops.registrations||[]).map(r=>registration(r))}};
- if(role==='team_manager){const owned=new Set(ownedRegistrationIds);return {...base,competitionOps:{version:ops.version,sport:ops.sport,rules:{format:ops.rules?.format},registrations:(ops.registrations||[]).filter(r=>owned.has(r.id)).map(r=>registration(r,true)),fixtures:(ops.fixtures||[]).filter(f=>owned.has(f.home)||owned.has(f.away)).map(fixture),referees:[]}};}
+ if(role==='team_manager'){const owned=new Set(ownedRegistrationIds);return {...base,competitionOps:{version:ops.version,sport:ops.sport,rules:{format:ops.rules?.format},registrations:(ops.registrations||[]).filter(r=>owned.has(r.id)).map(r=>registration(r,true)),fixtures:(ops.fixtures||[]).filter(f=>owned.has(f.home)||owned.has(f.away)).map(fixture),referees:[]}};}
  return {...base,competitionOps:{version:ops.version,sport:ops.sport,rules:{format:ops.rules?.format},fixtures:(ops.fixtures||[]).filter(f=>f.status==='completed').map(fixture),registrations:(ops.registrations||[]).filter(r=>r.status==='approved').map(r=>registration(r)),referees:[]}};
 }
 module.exports={projectEvent};
