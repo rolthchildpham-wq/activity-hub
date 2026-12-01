@@ -3,6 +3,7 @@ name: TOPKEY Autonomous Failure Repair
 on:
   workflow_run:
     workflows:
+      - "TOPKEY Autonomous Delivery Loop"
       - "PR Holistic Delivery Gate"
       - "Kiem thu Phase 26-32"
       - "TOPKEY Chrome DevTools MCP full UI verification"
@@ -14,6 +15,10 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
+
+concurrency:
+  group: topkey-repair-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
 
 jobs:
   repair:
@@ -37,11 +42,14 @@ jobs:
           {
             echo "# TOPKEY automatic repair request"
             echo
+            echo "Master plan: docs/AUTONOMOUS_DELIVERY_PLAN.md"
+            echo
             cat .autofix/report.json
             echo
-            tail -n 250 .autofix/logs.txt
+            echo "## Failed log tail"
+            tail -n 300 .autofix/logs.txt
           } > .autofix/REPAIR-REQUEST.md
-      - name: Apply repository-declared safe fixes
+      - name: Apply repository-declared deterministic safe fixes
         id: autofix
         shell: bash
         run: |
@@ -55,7 +63,27 @@ jobs:
             fi
           fi
           if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
-      - name: Create repair issue with evidence
+      - name: Create GitHub App installation token
+        id: app_token
+        if: steps.autofix.outputs.changed == 'true' && vars.TOPKEY_AUTOMATION_APP_ID != ''
+        uses: actions/create-github-app-token@v1
+        continue-on-error: true
+        with:
+          app-id: ${{ vars.TOPKEY_AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.TOPKEY_AUTOMATION_PRIVATE_KEY }}
+      - name: Open repair PR and re-run normal gates
+        if: steps.autofix.outputs.changed == 'true' && steps.app_token.outputs.token != ''
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+          branch: automation/repair-run-${{ github.event.workflow_run.id }}
+          delete-branch: true
+          title: "fix(auto): safe repair for failed run ${{ github.event.workflow_run.id }}"
+          body-path: .autofix/REPAIR-REQUEST.md
+          commit-message: "fix(auto): apply repository-declared safe fixes"
+          draft: true
+      - name: Open evidence issue when repair PR is unavailable
+        if: steps.autofix.outputs.changed != 'true' || steps.app_token.outputs.token == ''
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
