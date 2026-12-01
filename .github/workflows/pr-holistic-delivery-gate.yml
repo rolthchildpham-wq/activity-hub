@@ -18,7 +18,7 @@ jobs:
     name: Holistic delivery policy
     runs-on: ubuntu-latest
     steps:
-      - name: Validate complete-scope PR plan
+      - name: Validate complete-scope and ECC engineering evidence
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           EVENT_NAME: ${{ github.event_name }}
@@ -38,6 +38,11 @@ jobs:
             "## Kiểm thử tích hợp và hồi quy"
             "## Rủi ro, bảo mật và phương án rollback"
             "## Xác nhận hoàn tất"
+            "## ECC: Phân tích tác động (change-impact)"
+            "## ECC: Regression theo module (module-regression)"
+            "## ECC: Bằng chứng thực thi và xác minh"
+            "## Security Audit Skill: Findings và trạng thái xác minh"
+            "## Chrome DevTools MCP: Kết quả UI thực tế"
           )
 
           missing=()
@@ -51,24 +56,25 @@ jobs:
             {
               echo "## PR Holistic Delivery Gate: BLOCKED"
               echo
-              echo "PR này chưa chứng minh phạm vi được phân tích và triển khai đồng bộ. Bổ sung các mục sau vào mô tả PR:"
+              echo "Thiếu các mục bằng chứng bắt buộc:"
               for heading in "${missing[@]}"; do
                 echo "- $heading"
               done
               echo
-              echo "Quy tắc bắt buộc:"
-              echo "- Khảo sát toàn bộ luồng, schema, phụ thuộc, quyền truy cập và UI trước khi sửa."
-              echo "- Gom thay đổi theo cụm chức năng hoàn chỉnh; không tách nhỏ tùy tiện hoặc tạo tầng code thừa."
-              echo "- Sửa backend, frontend, dữ liệu, phân quyền và test liên quan đồng bộ trong cùng phạm vi."
-              echo "- Chạy build, test tích hợp, hồi quy và kiểm tra bảo mật; lỗi phát sinh phải được sửa và chạy lại."
-              echo "- Không đánh dấu hoàn tất nếu còn phần chưa nối, chưa test hoặc chưa nêu rõ giới hạn."
+              echo "Policy:"
+              echo "- Áp dụng ECC change-impact: chứng minh call paths, schema/data, API contracts, consumers, tests, docs, release và rollback; ghi rõ unknown/unverified."
+              echo "- Áp dụng ECC module-regression: xác định module bị ảnh hưởng, downstream propagation và regression command thực thi được; ghi exit code."
+              echo "- Báo cáo lệnh, commit SHA, workflow/run URL, kết quả và giới hạn; không coi việc có heading hoặc command được khởi chạy là bằng chứng PASS."
+              echo "- Security Audit Skill phải phân loại confirmed / needs_validation / rejected; không gán severity cho mục needs_validation."
+              echo "- Chrome DevTools MCP phải kiểm tra trình duyệt thực tế và lưu artifacts; không thay thế bằng build hoặc DOM test giả lập."
+              echo "- Không đánh dấu hoàn tất khi còn finding chặn, module chưa hồi quy hoặc bằng chứng chưa xác minh."
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::PR chưa đáp ứng policy triển khai tổng thể. Bổ sung đầy đủ các heading trong PR description."
+            echo "::error::PR chưa đáp ứng holistic/ECC evidence policy."
             exit 1
           fi
 
           {
-            echo "## PR Holistic Delivery Gate: PASSED"
+            echo "## PR Holistic Delivery Gate: PASSED (structure only)"
             echo
-            echo "Đã có đủ các mục bắt buộc trong PR description. Reviewer vẫn phải xác minh nội dung và bằng chứng kiểm thử; việc có heading không tự chứng minh code an toàn hoặc hoàn chỉnh."
+            echo "Đã có đủ mục báo cáo. Đây chỉ là kiểm tra cấu trúc PR; reviewer và các workflow chuyên biệt vẫn phải xác minh nội dung, kết quả thực thi và artifacts trên cùng head SHA."
           } >> "$GITHUB_STEP_SUMMARY"
