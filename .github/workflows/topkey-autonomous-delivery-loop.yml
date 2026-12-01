@@ -1,0 +1,220 @@
+name: TOPKEY Autonomous Delivery Loop
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows:
+      - "TOPKEY Rewrite vNext CI"
+      - "PR Holistic Delivery Gate"
+      - "TOPKEY Chrome DevTools MCP full UI verification"
+      - "TOPKEY Phase 26-32 validation"
+      - "TOPKEY Phase 26-32 fallback verification"
+      - "TOPKEY scale and security regression"
+      - "TOPKEY Production Safety Audit"
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Failed GitHub Actions run ID to repair (optional)"
+        required: false
+        type: string
+      mode:
+        description: "Run full delivery audit or handle a failed run"
+        required: true
+        default: "audit"
+        type: choice
+        options: [audit, repair]
+
+permissions:
+  actions: read
+  contents: write
+  issues: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: topkey-autonomous-loop-${{ github.event.pull_request.number || github.event.workflow_run.head_branch || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  route:
+    name: Route result and publish status
+    runs-on: ubuntu-latest
+    outputs:
+      failed: ${{ steps.route.outputs.failed }}
+      sha: ${{ steps.route.outputs.sha }}
+      branch: ${{ steps.route.outputs.branch }}
+      run_id: ${{ steps.route.outputs.run_id }}
+      pr_number: ${{ steps.route.outputs.pr_number }}
+    steps:
+      - id: route
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          INPUT_RUN_ID: ${{ inputs.source_run_id }}
+          INPUT_MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          failed=false
+          sha="${PR_SHA:-$HEAD_SHA}"
+          branch="${PR_BRANCH:-$HEAD_BRANCH}"
+          run_id="${RUN_ID:-$INPUT_RUN_ID}"
+          pr="${PR_NUMBER:-}"
+          if [[ "$EVENT_NAME" == "workflow_run" && "$RUN_CONCLUSION" != "success" ]]; then failed=true; fi
+          if [[ "$EVENT_NAME" == "workflow_dispatch" && "$INPUT_MODE" == "repair" ]]; then failed=true; fi
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "pr_number=$pr" >> "$GITHUB_OUTPUT"
+
+      - name: Publish action status to the originating PR
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$PR" --body "🤖 **Autonomous Delivery Loop started** — SHA `${{ github.event.pull_request.head.sha }}`. I will run the configured validation stages, publish results here, and open a repair PR for safe automated fixes when a workflow fails."
+
+  validate:
+    name: Run next delivery stages
+    needs: route
+    if: needs.route.outputs.failed == 'false' && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.route.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rewrite unit tests
+        working-directory: rewrite
+        run: |
+          npm install --no-audit --no-fund
+          npm test -- --reporter=verbose
+      - name: Rewrite typecheck
+        working-directory: rewrite
+        run: npx tsc --noEmit
+      - name: Rewrite production build
+        working-directory: rewrite
+        run: npm run build
+      - name: Publish stage completion
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR" --body "✅ **Autonomous stages passed** on `${{ needs.route.outputs.sha }}`: unit tests → typecheck → production build. ECC, Security Audit, Chrome DevTools MCP and regression remain required external gates; their own workflow results are monitored by this loop."
+
+  failure-repair:
+    name: Diagnose, safe autofix and open repair PR
+    needs: route
+    if: needs.route.outputs.failed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.route.outputs.sha || 'main' }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Capture failing workflow details
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ needs.route.outputs.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p .autofix
+          if [[ -n "$RUN_ID" ]]; then
+            gh run view "$RUN_ID" --repo "$REPO" --json name,headSha,headBranch,conclusion,jobs,url > .autofix/failure-report.json || true
+            gh run view "$RUN_ID" --repo "$REPO" --log-failed > .autofix/failure-logs.txt 2>&1 || true
+          else
+            echo '{"reason":"Manual repair requested without a run id"}' > .autofix/failure-report.json
+          fi
+          {
+            echo "# Automated failure report"
+            echo
+            echo "- Source SHA: ${{ needs.route.outputs.sha }}"
+            echo "- Workflow run: ${{ needs.route.outputs.run_id }}"
+            echo "- Branch: ${{ needs.route.outputs.branch }}"
+            echo
+            echo "## Failed checks"
+            cat .autofix/failure-report.json
+            echo
+            echo "## Log tail"
+            tail -n 250 .autofix/failure-logs.txt 2>/dev/null || true
+          } > .autofix/REPAIR-REQUEST.md
+
+      - name: Apply only repository-defined safe autofixes
+        id: fix
+        shell: bash
+        run: |
+          set -euo pipefail
+          changed=false
+          if [[ -f rewrite/package.json ]]; then
+            node -e 'const p=require("./rewrite/package.json"); process.exit(p.scripts && p.scripts["lint:fix"] ? 0 : 1)' && (cd rewrite && npm install --no-audit --no-fund && npm run lint:fix) && changed=true || true
+            node -e 'const p=require("./rewrite/package.json"); process.exit(p.scripts && p.scripts["format:fix"] ? 0 : 1)' && (cd rewrite && npm run format:fix) && changed=true || true
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+      - name: Open a dedicated repair PR when safe fixes changed code
+        if: steps.fix.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/repair-run-${{ needs.route.outputs.run_id }}
+          delete-branch: true
+          title: "fix(auto): repair failed delivery run ${{ needs.route.outputs.run_id }}"
+          body-path: .autofix/REPAIR-REQUEST.md
+          commit-message: "fix(auto): apply repository safe autofixes"
+          labels: automated-repair,needs-validation
+
+      - name: Open or update a repair issue when no safe autofix exists
+        if: steps.fix.outputs.changed != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ needs.route.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          title="[Autofix required] Delivery workflow ${RUN_ID} failed"
+          existing="$(gh issue list --repo "$REPO" --state open --search "$title in:title" --json number --jq '.[0].number // empty')"
+          if [[ -n "$existing" ]]; then
+            gh issue comment "$existing" --repo "$REPO" --body-file .autofix/REPAIR-REQUEST.md
+          else
+            gh issue create --repo "$REPO" --title "$title" --body-file .autofix/REPAIR-REQUEST.md --label "automated-repair"
+          fi
+
+      - name: Publish failure and repair status
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.route.outputs.pr_number }}
+          RUN_ID: ${{ needs.route.outputs.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [[ -n "$PR" ]]; then
+            gh pr comment "$PR" --repo "$REPO" --body "❌ **Delivery gate failed** (run $RUN_ID). Safe repository autofixes were attempted. A repair PR was opened if code changes were safe; otherwise an actionable repair issue was created. The originating failed run is preserved for diagnosis."
+          fi
+
+  next-stage:
+    name: Advance pipeline after all configured checks pass
+    needs: [route, validate]
+    if: always() && needs.route.outputs.failed == 'false' && needs.validate.result == 'success' && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish ready-for-next-stage status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ needs.route.outputs.sha }}
+        run: |
+          gh pr comment "$PR" --body "➡️ **Ready for next delivery stage** on $SHA. GitHub Actions will continue the repository's ECC, security, browser, regression and deployment workflows on this revision. No deployment is initiated from this PR-only stage."
