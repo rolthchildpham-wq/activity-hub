@@ -20,6 +20,7 @@ import {validateEventDraft} from "./core/event-form";
 import {bindOperationsWorkspace,renderOperationsWorkspace} from "./modules/competition-operations/workspace";
 import {defaultOps,type CompetitionOps} from "./modules/competition-operations/operations";
 import {MODULES} from "./modules/registry";
+import {normalizeActorScopes} from "./core/actor-scopes";
 
 type ModuleKey = Event["module"];
 type EventStatus = Event["status"];
@@ -52,7 +53,7 @@ let persistenceLoading=false;
 let persistenceError="";
 let persistenceMode:"demo"|"choose-scope"|"firebase"="demo";
 let persistenceRevision=0;
-const actorScopes=()=>authSession.actor?.scopes.filter(scope=>scope.trim()&&scope!=="*"&&!scope.includes("/"))??[];
+const actorScopes=()=>normalizeActorScopes(authSession.actor?.scopes);
 // Unauthenticated preview is an isolated in-memory demo. Never elevate an authenticated Firebase session.
 const activeRole=()=>authSession.actor&&persistenceScope?roleForScope(authSession.actor,persistenceScope):"viewer";
 const operationsRole=():string=>authPort?activeRole():"admin";
