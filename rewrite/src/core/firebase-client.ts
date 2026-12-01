@@ -47,3 +47,13 @@ export async function assignFirebaseTeamManagerRegistrations(input:TeamManagerAs
  const call=httpsCallable<TeamManagerAssignmentInput,{ok:boolean}>(getFunctions(app),"assignTeamManagerRegistrations");
  await call(input);
 }
+
+export type TenantMemberRecord={uid:string;role:"admin"|"organizer"|"umpire"|"team_manager"|"viewer";active:boolean;updatedAt:number|null};
+export async function listFirebaseTenantMembers(scope:string):Promise<TenantMemberRecord[]>{
+ const app=getConfiguredFirebaseApp();
+ if(!app||!ensureAppCheck(app))throw new Error("FIREBASE_APPCHECK_REQUIRED");
+ const call=httpsCallable<{scope:string},TenantMemberRecord[]>(getFunctions(app),"listTenantMembers");
+ const result=await call({scope});
+ if(!Array.isArray(result.data))throw new Error("INVALID_TENANT_MEMBER_RESPONSE");
+ return result.data.filter(member=>member&&typeof member.uid==="string"&&typeof member.active==="boolean");
+}
