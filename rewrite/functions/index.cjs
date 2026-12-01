@@ -3,13 +3,32 @@
 const { initializeApp, getApps } = require('firebase-admin/app');
 const { getDatabase } = require('firebase-admin/database');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { normalizeMembershipRequest, canManageScope, applyMembershipChange } = require('./membership-policy.cjs');
 const { applyTenantEventMutation } = require('./tenant-event-transaction.cjs');
 const { normalizePublicRegistration, applyPublicRegistration } = require('./registration-policy.cjs');
 const { rateLimitKey, applyRateLimit } = require('./registration-rate-limit.cjs');
+const { collectExpiredRateLimitEntries } = require('./registration-rate-limit-cleanup.cjs');
 
 if (!getApps().length) initializeApp();
+
 exports.readTenantEvents = require('./read-tenant-events.cjs').readTenantEvents;
+
+// Rate-limit records are not automatically expired by Realtime Database.
+// Remove expired hashed-IP counters daily; process bounded batches to avoid
+// an unbounded fan-out of writes from a single scheduled invocation.
+exports.cleanupRegistrationRateLimits = onSchedule('every 24 hours', async () => {
+  const root = getDatabase().ref('activity_hub_staging/registrationRateLimits');
+  const snapshot = await root.get();
+  const expired = collectExpiredRateLimitEntries(snapshot.val());
+  for (let offset = 0; offset < expired.length; offset += 200) {
+    const batch = expired.slice(offset, offset + 200);
+    await Promise.all(batch.map(({ scope, eventId, clientKey }) =>
+      root.child(scope).child(eventId).child(clientKey).remove()
+    ));
+  }
+  return { removed: expired.length };
+});
 
 exports.setTenantMember = onCall({ enforceAppCheck: true, timeoutSeconds: 20, memory: '256MiB' }, async request => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Authentication required');
