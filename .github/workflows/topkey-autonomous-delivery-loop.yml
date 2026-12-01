@@ -114,7 +114,7 @@ jobs:
           if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
       - name: Open repair PR when a GitHub App token is configured
         if: steps.autofix.outputs.changed == 'true' && env.HAS_AUTOMATION_APP == 'true'
-        uses: actions/create-github-app_token@v1
+        uses: actions/create-github-app-token@v1
         id: app_token
         with:
           app-id: ${{ vars.TOPKEY_AUTOMATION_APP_ID }}
