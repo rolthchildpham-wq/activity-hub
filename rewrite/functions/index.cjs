@@ -7,7 +7,7 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { normalizeMembershipRequest, canManageScope, applyMembershipChange } = require('./membership-policy.cjs');
 const { applyTenantEventMutation } = require('./tenant-event-transaction.cjs');
 const { normalizePublicRegistration } = require('./registration-policy.cjs');
-const { applyRegistrationSecretProvision, applyTenantPublicRegistration } = require('./registration-secret-policy.cjs');
+const { applyRegistrationSecretProvision, applyTenantPublicRegistration, applyAllRegistrationSecretMigrations } = require('./registration-secret-policy.cjs');
 const { rateLimitKey, applyRateLimit } = require('./registration-rate-limit.cjs');
 const { collectExpiredRateLimitEntries } = require('./registration-rate-limit-cleanup.cjs');
 const { normalizeOwnershipRequest, applyTeamManagerOwnership } = require('./team-manager-ownership.cjs');
@@ -168,7 +168,7 @@ exports.getPublicRegistrationSecret = onCall({ enforceAppCheck: true, timeoutSec
   const transaction = await tenantRef.transaction(current => {
     try {
       policyError = null;
-      return applyRegistrationSecretProvision(current, request.auth.uid, eventId);
+      const migrated = applyAllRegistrationSecretMigrations(current, request.auth.uid);\n      return applyRegistrationSecretProvision(migrated, request.auth.uid, eventId);
     } catch (error) {
       policyError = error;
       return;
