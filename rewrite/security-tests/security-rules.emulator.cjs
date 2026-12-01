@@ -58,14 +58,12 @@ async function main() {
     await assertFails(admin.ref('activity_hub_staging/club-a/members').once('value'));
     await assertFails(admin.ref('activity_hub_staging/club-b/members/adminB').once('value'));
 
-    // Membership, not global token role/scope claims, authorizes tenant access.
-    await assertFails(anon.ref('activity_hub_staging/club-a/events').once('value'));
-    for (const client of [admin, organizer, umpire, manager, viewer]) {
-      await assertSucceeds(client.ref('activity_hub_staging/club-a/events').once('value'));
+    // Event data is never readable directly from RTDB. Authenticated clients
+    // must use the App Check-enforced readTenantEvents callable projection.
+    for (const client of [anon, admin, organizer, umpire, manager, viewer, inactive, crossTenant]) {
+      await assertFails(client.ref('activity_hub_staging/club-a/events').once('value'));
     }
-    await assertFails(inactive.ref('activity_hub_staging/club-a/events').once('value'));
-    await assertFails(crossTenant.ref('activity_hub_staging/club-a/events').once('value'));
-    await assertSucceeds(crossTenant.ref('activity_hub_staging/club-b/events').once('value'));
+    await assertFails(crossTenant.ref('activity_hub_staging/club-b/events').once('value'));
 
     await assertSucceeds(admin.ref(eventPath('club-a', 'event-admin-created')).set({ ...event, id: 'event-admin-created' }));
     const organizerEvent = { ...event, id: 'event-organizer-created' };
@@ -88,7 +86,7 @@ async function main() {
       ...event, id: 'event-bad-ops', competitionOps: { ...event.competitionOps, version: 2 }
     }));
 
-    console.log('PASS production RTDB rules: tenant membership reads, role-based writes, inactive revocation, cross-tenant isolation and schema validation');
+    console.log('PASS production RTDB rules: private event reads, tenant membership reads, role-based writes, inactive revocation, cross-tenant isolation and schema validation');
   } finally {
     await env.cleanup();
   }
