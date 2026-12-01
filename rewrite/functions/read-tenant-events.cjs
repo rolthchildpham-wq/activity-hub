@@ -3,6 +3,7 @@ const { initializeApp, getApps } = require('firebase-admin/app');
 const { getDatabase } = require('firebase-admin/database');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { projectEvent } = require('./read-projection.cjs');
+const { applyAllRegistrationSecretMigrations } = require('./registration-secret-policy.cjs');
 if (!getApps().length) initializeApp();
 const allowed=new Set(['admin','organizer','umpire','team_manager','viewer']);
 const validScope=scope=>typeof scope==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{1,63}$/.test(scope);
@@ -16,6 +17,13 @@ exports.readTenantEvents=onCall({enforceAppCheck:true,timeoutSeconds:20,memory:'
  const memberSnap=await memberRef.get();
  const member=memberSnap.val();
  if(!activeMember(member))throw new HttpsError('permission-denied','Active tenant membership required');
+ if(member.role==='admin'||member.role==='organizer'){
+  const tenantRef=db.ref('activity_hub_staging/'+scope);
+  const migration=await tenantRef.transaction(current=>{
+   try{return applyAllRegistrationSecretMigrations(current,uid);}catch{return;}
+  },undefined,false);
+  if(!migration.committed)throw new HttpsError('aborted','Không thể hoàn tất chuyển mã đăng ký sang vùng bảo mật; vui lòng tải lại.');
+ }
  const eventsSnap=await db.ref('activity_hub_staging/'+scope+'/events').get();
  const events=eventsSnap.val();
  // Re-check membership after the event read so a concurrent revocation
