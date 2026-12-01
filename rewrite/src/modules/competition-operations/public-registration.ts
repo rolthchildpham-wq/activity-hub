@@ -11,7 +11,7 @@ function ensureAppCheck(app:NonNullable<ReturnType<typeof getConfiguredFirebaseA
 }
 function messageFor(error:unknown):string{
  const code=typeof error==="object"&&error!==null&&"code" in error?String((error as {code:unknown}).code):"";
- const known:Record<string,string>={"functions/permission-denied":"Mã QR không hợp lệ hoặc giải không nhận đăng ký.","functions/failed-precondition":"Giải chưa mở đăng ký hoặc đã đóng đăng ký.","functions/already-exists":"Tên đội/VĐV hoặc thông tin liên hệ đã được đăng ký.","functions/not-found":"Không tìm thấy giải đăng ký.","functions/unauthenticated":"Không thể xác thực yêu cầu. Vui lòng tải lại trang.","functions/unavailable":"Dịch vụ tạm thời không khả dụng. Vui lòng thử lại.","functions/resource-exhausted":"Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau 10 phút."};
+ const known:Record<string,string>={"functions/permission-denied":"Mã QR không hợp lệ hoặc giải không nhận đăng ký.","functions/failed-precondition":"Giải chưa mở, đã đóng hoặc đã đủ sức chứa đăng ký.","functions/already-exists":"Tên đội/VĐV hoặc thông tin liên hệ đã được đăng ký.","functions/not-found":"Không tìm thấy giải đăng ký.","functions/unauthenticated":"Không thể xác thực yêu cầu. Vui lòng tải lại trang.","functions/unavailable":"Dịch vụ tạm thời không khả dụng. Vui lòng thử lại.","functions/resource-exhausted":"Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau 10 phút."};
  return known[code]||(error instanceof Error?error.message:"Không gửi được hồ sơ. Vui lòng thử lại.");
 }
 export function renderPublicRegistration(root:HTMLElement,params:URLSearchParams):void{
