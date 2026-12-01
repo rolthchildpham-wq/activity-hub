@@ -37,6 +37,10 @@ function applyPublicRegistration(event, input, metadata) {
   if (ops.rules?.publicRegistration !== true) throw new Error('PUBLIC_REGISTRATION_DISABLED');
   if (typeof ops.registrationToken !== 'string' || ops.registrationToken !== input.token) throw new Error('INVALID_TOKEN');
   const registrations = Array.isArray(ops.registrations) ? ops.registrations : [];
+  const capacity = Number.isInteger(ops.rules?.maxRegistrations) ? ops.rules.maxRegistrations : 500;
+  if (capacity < 1 || capacity > 5000) throw new Error('INVALID_REGISTRATION_CAPACITY');
+  const activeRegistrations = registrations.filter(row => row && row.status !== 'rejected').length;
+  if (activeRegistrations >= capacity) throw new Error('REGISTRATION_CAPACITY_REACHED');
   const nameKey = input.name.toLocaleLowerCase();
   const contactKey = input.contact.toLocaleLowerCase();
   const duplicate = registrations.some(row => row && row.status !== 'rejected' &&
