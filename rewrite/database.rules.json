@@ -7,6 +7,10 @@
         }
       },
       "$scope": {
+        "registrationSecrets": {
+          ".read": false,
+          ".write": false
+        },
         "members": {
           "$uid": {
             ".read": "auth != null && auth.uid === $uid"
@@ -47,7 +51,7 @@
             },
             ".validate": "!newData.exists() || (newData.hasChildren(['id','title','module','startDate','endDate','status']) && newData.child('id').val() === $eventId)",
             "competitionOps": {
-              ".validate": "!newData.exists() || (newData.child('version').val() === 1 && newData.child('sport').val() === newData.parent().child('module').val() && newData.child('registrationToken').isString() && newData.child('registrationToken').val().matches(/^[A-Z0-9]{8,32}$/) && newData.child('rules').hasChildren(['format','pointsWin','pointsDraw','pointsLoss','maxMatchesPerDay','minRestMinutes','registrationFee','publicRegistration']) && newData.child('rules').child('format').val().matches(/^(round_robin|single_elimination|groups_playoff|time_trial|judged)$/))"
+              ".validate": "!newData.exists() || (newData.child('version').val() === 1 && !newData.child('registrationToken').exists() && newData.child('sport').val() === newData.parent().child('module').val() && newData.child('rules').hasChildren(['format','pointsWin','pointsDraw','pointsLoss','maxMatchesPerDay','minRestMinutes','registrationFee','publicRegistration']) && newData.child('rules').child('format').val().matches(/^(round_robin|single_elimination|groups_playoff|time_trial|judged)$/))"
             }
           }
         }
