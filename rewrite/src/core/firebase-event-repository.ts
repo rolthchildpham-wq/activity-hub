@@ -1,4 +1,4 @@
-import {get,ref,set,remove,type Database} from "firebase/database";
+import {ref,set,remove,type Database} from "firebase/database";
 import type {Event} from "./domain";
 import {parseEvent} from "./validation";
 import type {EventRepository} from "./repository";
@@ -8,17 +8,15 @@ const safePath=(value:string,label:string)=>{if(!value.trim()||value.startsWith(
 /** Reads are supplied by a trusted callable projection; writes remain Rules-enforced RTDB operations. */
 export class FirebaseEventRepository implements EventRepository {
  private readonly scope:string;
- constructor(private readonly db:Database,private readonly paths:EventPathMapper,scope:string,private readonly projectedRead?:(scope:string)=>Promise<unknown[]>) {
+ constructor(private readonly db:Database,private readonly paths:EventPathMapper,scope:string,private readonly projectedRead:(scope:string)=>Promise<unknown[]>) {
   if(!scope.trim()||scope.includes("/"))throw new Error("INVALID_SCOPE");this.scope=scope;
  }
  private collection(scope:string){if(scope!==this.scope)throw new Error("SCOPE_MISMATCH");return safePath(this.paths.collection(this.scope),"collection");}
  private item(id:string){if(!id.trim()||id.includes("/")||invalidKey(id))throw new Error("INVALID_EVENT_ID");return safePath(this.paths.item(this.scope,id),"item");}
  async list(scope:string):Promise<Event[]> {
   this.collection(scope);
-  const raw=this.projectedRead?await this.projectedRead(this.scope):(await get(ref(this.db,this.collection(scope)))).val();
-  const value=raw as unknown;
-  if(!value||typeof value!=="object")return [];
-  const rows=Array.isArray(value)?value:Object.entries(value as Record<string,unknown>).flatMap(([id,event])=>{if(!event||typeof event!=="object")return [];const record=event as Record<string,unknown>;if(record.id!==undefined&&record.id!==id)return [];return [{...record,id}];});
+  const rows=await this.projectedRead(this.scope);
+  if(!Array.isArray(rows))return [];
   return rows.flatMap(rawEvent=>{const event=parseEvent(rawEvent);return event?[event]:[];});
  }
  async get(id:string):Promise<Event|null>{this.item(id);const event=(await this.list(this.scope)).find(row=>row.id===id);return event??null;}
