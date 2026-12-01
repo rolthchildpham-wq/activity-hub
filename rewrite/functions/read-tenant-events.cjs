@@ -23,9 +23,9 @@ exports.readTenantEvents=onCall({enforceAppCheck:true,timeoutSeconds:20,memory:'
  const latestMember=(await memberRef.get()).val();
  if(!activeMember(latestMember)||latestMember.role!==member.role)
   throw new HttpsError('permission-denied','Tenant membership changed; reload required');
- const owned=Array.isArray(latestMember.registrationIds)?latestMember.registrationIds:[];
  return events&&typeof events==='object'?Object.entries(events).flatMap(([id,event])=>{
   if(!event||event.id!==id)return [];
+  const owned=latestMember.role==='team_manager'&&latestMember.registrationIdsByEvent&&Array.isArray(latestMember.registrationIdsByEvent[id])?latestMember.registrationIdsByEvent[id]:[];
   try{return [projectEvent(event,latestMember.role,owned)];}catch{return [];}
  }):[];
 });
