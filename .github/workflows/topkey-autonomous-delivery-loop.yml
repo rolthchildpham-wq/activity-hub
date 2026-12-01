@@ -118,6 +118,8 @@ jobs:
     needs: route
     if: needs.route.outputs.failed == 'true'
     runs-on: ubuntu-latest
+    env:
+      HAS_AUTOMATION_APP: ${{ secrets.TOPKEY_AUTOMATION_APP_ID != '' && secrets.TOPKEY_AUTOMATION_PRIVATE_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -169,7 +171,7 @@ jobs:
 
       - name: Mint automation App token so repair PRs trigger normal checks
         id: app-token
-        if: steps.fix.outputs.changed == 'true' && secrets.TOPKEY_AUTOMATION_APP_ID != '' && secrets.TOPKEY_AUTOMATION_PRIVATE_KEY != ''
+        if: steps.fix.outputs.changed == 'true' && env.HAS_AUTOMATION_APP == 'true'
         uses: actions/create-github-app-token@v1
         with:
           app-id: ${{ secrets.TOPKEY_AUTOMATION_APP_ID }}
@@ -185,7 +187,6 @@ jobs:
           title: "fix(auto): repair failed delivery run ${{ needs.route.outputs.run_id }}"
           body-path: .autofix/REPAIR-REQUEST.md
           commit-message: "fix(auto): apply repository safe autofixes"
-          labels: automated-repair,needs-validation
 
       - name: Open or update a repair issue when no safe autofix exists or App token is not configured
         if: steps.fix.outputs.changed != 'true' || steps.app-token.outputs.token == ''
