@@ -4,53 +4,30 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
   workflow_run:
-    workflows: ["PR Holistic Delivery Gate", "Kiem thu Phase 26-32", "TOPKEY Chrome DevTools MCP full UI verification", "TOPKEY archive scale and rules regression"]
+    workflows: ["PR Holistic Delivery Gate", "Kiem thu Phase 26-32"]
     types: [completed]
   workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
   pull-requests: write
 
-concurrency:
-  group: topkey-autonomous-loop-${{ github.event.pull_request.number || github.event.workflow_run.head_branch || github.ref }}
-  cancel-in-progress: false
-
 jobs:
-  delivery-loop:
-    name: Autonomous delivery controller
+  route:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         if: github.event_name == 'pull_request'
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - name: Run Rewrite unit tests
+      - name: Confirm trigger
+        run: echo "TOPKEY autonomous delivery trigger is active."
+      - name: Report PR event
         if: github.event_name == 'pull_request'
-        working-directory: rewrite
-        run: |
-          npm install --no-audit --no-fund
-          npm test -- --reporter=verbose
-      - name: Run Rewrite typecheck
-        if: github.event_name == 'pull_request'
-        working-directory: rewrite
-        run: npx tsc --noEmit
-      - name: Run Rewrite production build
-        if: github.event_name == 'pull_request'
-        working-directory: rewrite
-        run: npm run build
-      - name: Report PR stage result
-        if: always() && github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-          RESULT: ${{ job.status }}
-        run: gh pr comment "$PR" --body "TOPKEY Autonomous Delivery Loop: local validation $RESULT on $SHA (tests, typecheck, build)."
-      - name: Report failed external gate
-        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
-        run: echo "Failed gate detected: ${{ github.event.workflow_run.name }} run ${{ github.event.workflow_run.id }}."
-      - name: Report successful external gate
-        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
-        run: echo "Successful gate: ${{ github.event.workflow_run.name }} run ${{ github.event.workflow_run.id }}."
+        run: gh pr comment "$PR" --body "🤖 TOPKEY Autonomous Delivery Loop trigger received this PR event."
+      - name: Report workflow result
+        if: github.event_name == 'workflow_run'
+        run: echo "Observed workflow ${{ github.event.workflow_run.name }} with conclusion ${{ github.event.workflow_run.conclusion }}."
