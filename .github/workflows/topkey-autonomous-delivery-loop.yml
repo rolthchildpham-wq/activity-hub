@@ -20,6 +20,20 @@ jobs:
         if: github.event_name == 'pull_request'
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+      - name: Run Rewrite tests
+        if: github.event_name == 'pull_request'
+        working-directory: rewrite
+        run: |
+          npm install --no-audit --no-fund
+          npm test -- --reporter=verbose
+      - name: Run Rewrite typecheck
+        if: github.event_name == 'pull_request'
+        working-directory: rewrite
+        run: npx tsc --noEmit
+      - name: Run Rewrite production build
+        if: github.event_name == 'pull_request'
+        working-directory: rewrite
+        run: npm run build
       - name: Confirm trigger
         run: echo "TOPKEY autonomous delivery trigger is active."
       - name: Report PR event
