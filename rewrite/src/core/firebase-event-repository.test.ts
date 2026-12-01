@@ -31,7 +31,7 @@ describe("FirebaseEventRepository safety and CRUD",()=>{
   expect(getMock).not.toHaveBeenCalled();
  });
  it("reads a scoped event",async()=>{
-  getMock.mockResolvedValueOnce({val:()=>event,exists:()=>true});
+  getMock.mockResolvedValueOnce({val:()=>({e1:event}),exists:()=>true});
   await expect(repository().get("e1")).resolves.toEqual(event);
   expect(refMock).toHaveBeenCalledWith(db,"staging/tenant-a/events/e1");
  });
