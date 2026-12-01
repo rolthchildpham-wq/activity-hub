@@ -65,8 +65,7 @@ function applyAllRegistrationSecretMigrations(tenant, uid) {
   let next = tenant;
   for (const [eventId, event] of Object.entries(events)) {
     if (event?.competitionOps?.version === 1 &&
-        (Object.prototype.hasOwnProperty.call(event.competitionOps, 'registrationToken') ||
-         !next.registrationSecrets?.[eventId]?.token)) {
+        Object.prototype.hasOwnProperty.call(event.competitionOps, 'registrationToken')) {
       next = applyRegistrationSecretProvision(next, uid, eventId);
     }
   }
