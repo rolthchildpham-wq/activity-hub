@@ -9,6 +9,7 @@ const { applyTenantEventMutation } = require('./tenant-event-transaction.cjs');
 const { normalizePublicRegistration, applyPublicRegistration } = require('./registration-policy.cjs');
 const { rateLimitKey, applyRateLimit } = require('./registration-rate-limit.cjs');
 const { collectExpiredRateLimitEntries } = require('./registration-rate-limit-cleanup.cjs');
+const { normalizeOwnershipRequest, applyTeamManagerOwnership } = require('./team-manager-ownership.cjs');
 
 if (!getApps().length) initializeApp();
 
@@ -90,6 +91,46 @@ exports.setTenantMember = onCall({ enforceAppCheck: true, timeoutSeconds: 20, me
   return { ok: true, uid: input.uid, role: after.role, active: after.active };
 });
 
+
+exports.assignTeamManagerRegistrations = onCall({ enforceAppCheck: true, timeoutSeconds: 30, memory: '256MiB' }, async request => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Authentication required');
+  let input;
+  try { input = normalizeOwnershipRequest(request.data); }
+  catch (error) { throw new HttpsError('invalid-argument', error.message); }
+  const tenantRef = getDatabase().ref('activity_hub_staging/' + input.scope);
+  let policyError = null;
+  const result = await tenantRef.transaction(current => {
+    try {
+      policyError = null;
+      return applyTeamManagerOwnership(current, input, request.auth.uid);
+    } catch (error) {
+      policyError = error;
+      return;
+    }
+  }, undefined, false);
+  if (!result.committed) {
+    const code = policyError?.message || 'OWNERSHIP_CONFLICT';
+    const errors = {
+      CALLER_NOT_ACTIVE_ADMIN: ['permission-denied', 'Tenant admin permission required'],
+      TARGET_NOT_ACTIVE_TEAM_MANAGER: ['failed-precondition', 'Tài khoản đích chưa là Team Manager đang hoạt động.'],
+      SELF_ASSIGNMENT_DENIED: ['permission-denied', 'Không thể tự gán quyền sở hữu hồ sơ.'],
+      EVENT_NOT_FOUND: ['not-found', 'Không tìm thấy giải.'],
+      REGISTRATIONS_NOT_FOUND: ['failed-precondition', 'Giải chưa có hồ sơ đăng ký.'],
+      REGISTRATION_NOT_APPROVED: ['failed-precondition', 'Chỉ được gán hồ sơ đã duyệt.']
+    };
+    const [status, message] = errors[code] || ['aborted', 'Không thể cập nhật quyền sở hữu; vui lòng tải lại.'];
+    throw new HttpsError(status, message);
+  }
+  await tenantRef.child('audit').push({
+    action: 'team_manager_registration_assignment',
+    actorUid: request.auth.uid,
+    targetUid: input.uid,
+    eventId: input.eventId,
+    registrationIds: input.registrationIds,
+    createdAt: Date.now()
+  });
+  return { ok: true, uid: input.uid, registrationIds: input.registrationIds };
+});
 
 exports.submitPublicRegistration = onCall({ enforceAppCheck: true, timeoutSeconds: 20, memory: '256MiB' }, async request => {
   let input;
