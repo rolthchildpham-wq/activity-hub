@@ -113,11 +113,11 @@ jobs:
 
       - name: Create GitHub App installation token
         id: app_token
-        if: steps.openclaude.outputs.changed == 'true' && vars.TOPKEY_AUTOMATION_APP_ID != ''
+        if: steps.openclaude.outputs.changed == 'true'
         uses: actions/create-github-app-token@v1
         continue-on-error: true
         with:
-          app-id: ${{ vars.TOPKEY_AUTOMATION_APP_ID }}
+          app-id: ${{ secrets.TOPKEY_AUTOMATION_APP_ID }}
           private-key: ${{ secrets.TOPKEY_AUTOMATION_PRIVATE_KEY }}
 
       - name: Record validation result
