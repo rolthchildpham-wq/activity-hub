@@ -1,4 +1,5 @@
 name: TOPKEY Autonomous Delivery Loop
+# Test branch sync: exercise the merged npm test invocation and failure-repair workflow.
 
 on:
   pull_request:
