@@ -1,3 +1,4 @@
+# Preview workflow synchronized with main's Next UI preview trigger.
 name: Activity Hub Firebase Hosting Preview
 
 on:
