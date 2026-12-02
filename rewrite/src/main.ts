@@ -20,6 +20,7 @@ import {validateEventDraft} from "./core/event-form";
 import {bindOperationsWorkspace,renderOperationsWorkspace} from "./modules/competition-operations/workspace";
 import {defaultOps,type CompetitionOps} from "./modules/competition-operations/operations";
 import {MODULES} from "./modules/registry";
+import {createDemoWorkspaces,validateDemoWorkspaces} from "./modules/demo-workspaces";
 import {normalizeActorScopes} from "./core/actor-scopes";
 
 type ModuleKey = Event["module"];
@@ -150,8 +151,10 @@ document.querySelector("#new-event")?.addEventListener("click",open);
 
  document.querySelector<HTMLButtonElement>("#load-demo-workspaces")?.addEventListener("click",()=>{
   if(authPort||persistenceMode!=="demo"||events.length)return;
-  const startDate=today();
-  events=modules.map(module=>({id:"demo-"+module.id,title:"Demo · "+module.name,startDate,endDate:startDate,status:"active",module:module.id,participants:[],matches:[]}));
+  const demoEvents=createDemoWorkspaces();
+  const integrityErrors=validateDemoWorkspaces(demoEvents);
+  if(integrityErrors.length){persistenceError="Không thể nạp demo: "+integrityErrors.join(", ");render();return;}
+  events=demoEvents;
   selected="all";query="";statusFilter="all";dateFrom="";dateTo="";
   render();
   document.querySelector("#event-list")?.scrollIntoView({behavior:"smooth",block:"start"});
