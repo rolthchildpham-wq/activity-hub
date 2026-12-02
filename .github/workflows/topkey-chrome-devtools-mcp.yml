@@ -158,7 +158,7 @@ jobs:
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/hub-desktop.json
           if grep -q 'Error:' artifacts/chrome-devtools/hub-desktop.json; then failed=1; fi
           mcp_tool evaluate_script 'async () => {
-            const wait=ms=>new Promise(resolve=>setTimeout(resolve,120));
+            const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
             document.querySelector("#tk28-language-options [data-lang=\"vi\"]")?.click();
             await wait(180);
             const dashboard=window.TopkeyExecutiveDashboard,host=document.getElementById("executive-dashboard");
@@ -884,14 +884,14 @@ jobs:
             let footballCard=[...document.querySelectorAll(".event-card")].find(x=>x.textContent.includes("Chrome QA Football Cup"));
             const footballButton=footballCard?.querySelector("[data-ops-open]");
             if(!footballButton||footballCard.querySelector("[data-team-open]"))throw new Error("Football event must expose only the Competition Operations entry");
-            footballButton.click();await wait(180);
-            const football={workspace:!!document.querySelector(".ops-workspace"),tabs:[...document.querySelectorAll(".ops-workspace [data-ops-tab]")].map(x=>x.textContent.trim()),panels:document.querySelectorAll(".ops-workspace .ops-panel").length};
-            if(!football.workspace||football.panels<5)throw new Error("Football operations workspace did not render: "+JSON.stringify(football));
+            footballButton.click();await wait(450);
+            const football={workspace:!!document.querySelector(".ops-workspace"),tabs:[...document.querySelectorAll(".ops-workspace [data-tab]")].map(x=>x.textContent.trim()),panels:document.querySelectorAll(".ops-workspace .ops-panel").length};
+            if(!football.workspace||football.panels<5||football.tabs.length<10)throw new Error("Football operations workspace did not render: "+JSON.stringify(football));
             await createEvent("Chrome QA Volleyball Cup","volleyball");
             const volleyballCard=[...document.querySelectorAll(".event-card")].find(x=>x.textContent.includes("Chrome QA Volleyball Cup"));
             const volleyballButton=volleyballCard?.querySelector("[data-team-open]");
             if(!volleyballButton)throw new Error("Volleyball team-sports entry missing");
-            volleyballButton.click();await wait(180);
+            volleyballButton.click();await wait(450);
             const volleyball={workspace:!!document.querySelector(".team-workspace"),opsButton:!!volleyballCard.querySelector("[data-ops-open]")};
             if(!volleyball.workspace||volleyball.opsButton)throw new Error("Volleyball routing changed unexpectedly: "+JSON.stringify(volleyball));
             window.__REWRITE_TEAM_SPORTS_RESULT={football,volleyball};return JSON.stringify(window.__REWRITE_TEAM_SPORTS_RESULT);
