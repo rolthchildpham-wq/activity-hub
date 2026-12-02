@@ -25,7 +25,7 @@ jobs:
         working-directory: rewrite
         run: |
           npm install --no-audit --no-fund
-          npm test -- --reporter=verbose
+          npm test
       - name: Run Rewrite typecheck
         if: github.event_name == 'pull_request'
         working-directory: rewrite
