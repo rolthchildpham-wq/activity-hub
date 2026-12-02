@@ -99,7 +99,7 @@ function render(){if(new URLSearchParams(location.search).get("register")==="1")
     </form>
    </section>
    <section class="notice"><strong>${persistenceMode==="firebase"?"Firebase RTDB":"Workspace"}</strong><span>${esc(persistenceMessage)}. Quyền ghi sự kiện trong chế độ Firebase chỉ dành cho Admin; RTDB Security Rules vẫn là lớp bắt buộc.</span>${persistenceError?'<button class="quiet" id="retry-load" type="button">Thử tải lại</button>':""}</section>
-   ${!authPort&&events.length===0?'<section class="demo-seed-panel"><div><strong>Trải nghiệm nhanh 7 workspace</strong><p>Nạp dữ liệu minh họa vào bộ nhớ phiên để mở từng module. Dữ liệu demo không ghi Firebase và sẽ mất khi tải lại trang.</p></div><button class="primary" id="load-demo-workspaces" type="button">Nạp 7 workspace demo</button></section>':""}
+   ${!authPort&&persistenceMode==="demo"&&events.length===0?'<section class="demo-seed-panel"><div><strong>Trải nghiệm nhanh 7 workspace</strong><p>Nạp dữ liệu minh họa vào bộ nhớ phiên để mở từng module. Dữ liệu demo không ghi Firebase và sẽ mất khi tải lại trang.</p></div><button class="primary" id="load-demo-workspaces" type="button">Nạp 7 workspace demo</button></section>':!authPort&&persistenceMode==="demo"&&events.length>0&&events.every(event=>event.id.startsWith("demo-"))?'<section class="demo-seed-panel"><div><strong>Đang dùng dữ liệu demo cô lập</strong><p>'+events.length+' workspace demo đang ở trong bộ nhớ phiên. Reset sẽ xóa dữ liệu demo hiện tại, không tác động Firebase.</p></div><button class="quiet" id="reset-demo-workspaces" type="button">Đặt lại dữ liệu demo</button></section>':""}
    <section class="metrics"><article><span>TỔNG SỰ KIỆN</span><b>${counts.total}</b></article><article><span>ĐANG DIỄN RA</span><b>${counts.active}</b></article><article><span>BẢN NHÁP</span><b>${counts.draft}</b></article><article><span>ĐÃ KẾT THÚC</span><b>${counts.completed}</b></article></section>
    <section class="featured-activity" aria-label="Hoạt động nổi bật"><div class="featured-copy"><div class="eyebrow">FEATURED ACTIVITY</div><h2>${featured?esc(featured.title):"Không gian sẵn sàng cho hoạt động mới"}</h2><p>${featured?`${modules.find(m=>m.id===featured.module)?.name??"Hoạt động"} · ${esc(featured.startDate)} · ${statusLabel(featured.status)}`:"Tạo sự kiện hoặc nạp dữ liệu demo để xem lịch, kết quả và workspace tại đây."}</p><div class="featured-actions">${featured?`<button class="primary" id="featured-open" type="button">Mở hoạt động ↗</button>`:""}<button class="quiet" id="featured-create" type="button">＋ Tạo sự kiện</button></div></div><div class="featured-art" aria-hidden="true"><span>TOPKEY</span><strong>PLAY<br>TOGETHER</strong><i>ACTIVITY HUB · 2026</i></div></section>
    <section class="upcoming-panel"><div class="upcoming-title"><div><div class="eyebrow">UP NEXT</div><h2>Lịch hoạt động gần nhất</h2></div><span>${upcoming.length} sự kiện</span></div>${upcoming.length?`<div class="upcoming-list">${upcoming.map(e=>`<article><span class="upcoming-date">${esc(e.startDate)}</span><div><strong>${esc(e.title)}</strong><small>${modules.find(m=>m.id===e.module)?.name} · ${statusLabel(e.status)}</small></div></article>`).join("")}</div>`:`<p class="upcoming-empty">Chưa có hoạt động sắp tới. Lịch sẽ xuất hiện khi có sự kiện thực tế.</p>`}</section>
@@ -158,6 +158,18 @@ document.querySelector("#new-event")?.addEventListener("click",open);
   selected="all";query="";statusFilter="all";dateFrom="";dateTo="";
   render();
   document.querySelector("#event-list")?.scrollIntoView({behavior:"smooth",block:"start"});
+ });
+ document.querySelector<HTMLButtonElement>("#reset-demo-workspaces")?.addEventListener("click",()=>{
+  const isIsolatedDemo=!authPort&&persistenceMode==="demo"&&events.length>0&&events.every(event=>event.id.startsWith("demo-"));
+  if(!isIsolatedDemo)return;
+  if(!window.confirm("Đặt lại toàn bộ dữ liệu demo trong phiên này? Dữ liệu Firebase và tenant thật không bị ảnh hưởng."))return;
+  events=[];
+  selected="all";query="";statusFilter="all";dateFrom="";dateTo="";
+  eventFormError="";persistenceError="";
+  selectedBadmintonEventId=null;selectedTeamEventId=null;selectedActivityEventId=null;selectedReportEventId=null;selectedOpsEventId=null;
+  clearWorkspaceSelection();
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
  });
  document.querySelectorAll<HTMLElement>("[data-open]").forEach(b=>b.addEventListener("click",()=>launchModule(b.dataset.open as ModuleKey)));
 document.querySelectorAll<HTMLElement>("[data-filter]").forEach(b=>b.addEventListener("click",()=>{const value=b.dataset.filter as ModuleKey|"all";if(value==="all"){selected="all";clearWorkspaceSelection();render();window.scrollTo({top:0,behavior:"smooth"});}else launchModule(value);}));
