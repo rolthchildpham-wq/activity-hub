@@ -1,8 +1,8 @@
 {
-  "database": {"rules":"firebase.database.rules.json"},
-  "storage": {"rules":"firebase.storage.rules"},
-  "hosting": {
-    "public":"rewrite-dist",
-    "ignore":["firebase.json",".firebaserc","**/.*","**/node_modules/**"]
+  "database": {
+    "rules": "firebase.database.rules.json"
+  },
+  "storage": {
+    "rules": "firebase.storage.rules"
   }
 }
