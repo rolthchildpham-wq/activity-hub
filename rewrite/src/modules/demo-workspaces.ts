@@ -43,13 +43,29 @@ function operations(module: SportModule, eventId: string, people: Participant[])
     name: p.name, contact: `demo+${module}${index + 1}@example.test`,
     members: [p.name], status: "approved", createdAt: `${DEMO_DATE}T08:00:00.000Z`
   }));
-  const fixtures = [{
+  const fixtures = module === "football" ? [
+    { id: `${eventId}-ops-f1`, round: 1, stage: "league" as const, home: registrations[0].id, away: registrations[3].id, court: "Sân A", startsAt: `${DEMO_DATE}T02:00:00.000Z`, endsAt: `${DEMO_DATE}T03:30:00.000Z`, status: "completed" as const, scoreHome: 2, scoreAway: 1, refereeIds: [`${eventId}-ref-1`] },
+    { id: `${eventId}-ops-f2`, round: 1, stage: "league" as const, home: registrations[1].id, away: registrations[2].id, court: "Sân B", startsAt: `${DEMO_DATE}T04:00:00.000Z`, endsAt: `${DEMO_DATE}T05:30:00.000Z`, status: "live" as const, scoreHome: 1, scoreAway: 0, refereeIds: [`${eventId}-ref-1`] },
+    { id: `${eventId}-ops-f3`, round: 2, stage: "league" as const, home: registrations[0].id, away: registrations[2].id, court: "Sân A", startsAt: "2026-12-03T02:00:00.000Z", endsAt: "2026-12-03T03:30:00.000Z", status: "scheduled" as const, scoreHome: 0, scoreAway: 0, refereeIds: [] },
+    { id: `${eventId}-ops-f4`, round: 2, stage: "league" as const, home: registrations[3].id, away: registrations[1].id, court: "Sân B", startsAt: "2026-12-03T04:00:00.000Z", endsAt: "2026-12-03T05:30:00.000Z", status: "scheduled" as const, scoreHome: 0, scoreAway: 0, refereeIds: [] },
+    { id: `${eventId}-ops-f5`, round: 3, stage: "league" as const, home: registrations[0].id, away: registrations[1].id, court: "Sân A", startsAt: "2026-12-04T02:00:00.000Z", endsAt: "2026-12-04T03:30:00.000Z", status: "scheduled" as const, scoreHome: 0, scoreAway: 0, refereeIds: [] },
+    { id: `${eventId}-ops-f6`, round: 3, stage: "league" as const, home: registrations[2].id, away: registrations[3].id, court: "Sân B", startsAt: "2026-12-04T04:00:00.000Z", endsAt: "2026-12-04T05:30:00.000Z", status: "scheduled" as const, scoreHome: 0, scoreAway: 0, refereeIds: [] }
+  ] : [{
     id: `${eventId}-ops-fixture-1`, round: 1, stage: (module === "running" ? "time_trial" : module === "cooking" || module === "handmade" ? "judged" : "league") as "time_trial"|"judged"|"league",
     home: registrations[0].id, away: module === "running" || module === "cooking" || module === "handmade" ? "" : registrations[1].id,
     court: "Khu A", startsAt: `${DEMO_DATE}T09:00:00.000Z`, endsAt: `${DEMO_DATE}T10:00:00.000Z`,
     status: "completed" as const, scoreHome: 21, scoreAway: 18, refereeIds: []
   }];
-  return { ...base, registrations, fixtures, rosterFrozenAt: `${DEMO_DATE}T08:30:00.000Z`, rosterFrozenBy: "demo-seed" };
+  return {
+    ...base,
+    registrations,
+    fixtures,
+    referees: module === "football" ? [{ id: `${eventId}-ref-1`, name: "Trọng tài Demo", phone: "0900000000", sports: ["football"], active: true }] : [],
+    ledger: module === "football" ? [{ id: `${eventId}-ledger-1`, type: "income" as const, category: "Lệ phí", description: "Lệ phí 4 đội demo", amount: 400000, paidAt: DEMO_DATE, reconciled: true, reconciledAt: `${DEMO_DATE}T08:00:00.000Z` }] : [],
+    audit: module === "football" ? [{ id: `${eventId}-audit-1`, at: `${DEMO_DATE}T08:00:00.000Z`, actor: "demo-seed", action: "demo:seed", target: "football-workspace" }] : [],
+    rosterFrozenAt: `${DEMO_DATE}T08:30:00.000Z`,
+    rosterFrozenBy: "demo-seed"
+  };
 }
 export function createDemoWorkspaces(): Event[] {
   const modules: SportModule[] = ["badminton", "volleyball", "football", "running", "shuttle", "cooking", "handmade"];
