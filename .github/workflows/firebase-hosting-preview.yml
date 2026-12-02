@@ -4,7 +4,6 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "rewrite/**"
       - "next-ui/**"
       - "scripts/stage-edgeone-next.mjs"
       - "topkey/firebase.json"
@@ -28,18 +27,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Build composed Next UI and legacy site
-        if: contains(github.event.pull_request.changed_files || '', 'next-ui')
+      - name: Build and validate unified Next UI
         working-directory: next-ui
         run: |
           npm install --no-audit --no-fund
           npm run check
           npm test
           npm run build
-
-      - name: Stage composed Next UI site for preview
-        if: contains(github.event.pull_request.changed_files || '', 'next-ui')
+      - name: Compose legacy site and unified Next UI
         run: |
           set -euo pipefail
           node scripts/stage-edgeone-next.mjs
@@ -48,31 +43,10 @@ jobs:
           mkdir -p topkey/rewrite-dist
           cp -R dist-edgeone/. topkey/rewrite-dist/
           test -s topkey/rewrite-dist/index.html
-
-      - name: Build independent rewrite preview when rewrite files changed
-        if: contains(github.event.pull_request.changed_files || '', 'rewrite')
-        working-directory: rewrite
-        run: |
-          npm install --no-audit --no-fund
-          npm test
-          npx tsc --noEmit
-          npm run build
-
-      - name: Stage independent rewrite
-        if: contains(github.event.pull_request.changed_files || '', 'rewrite')
-        run: |
-          set -euo pipefail
-          test -s rewrite/dist/index.html
-          rm -rf topkey/rewrite-dist
-          mkdir -p topkey/rewrite-dist
-          cp -R rewrite/dist/. topkey/rewrite-dist/
-          test -s topkey/rewrite-dist/index.html
-
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
-
       - name: Deploy isolated Firebase Hosting preview
         working-directory: topkey
         env:
