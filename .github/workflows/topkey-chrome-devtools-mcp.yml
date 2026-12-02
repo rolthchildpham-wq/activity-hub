@@ -813,6 +813,8 @@ jobs:
           sleep 2
           mcp_tool evaluate_script 'async () => {
             const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+            const runtimeErrors=[];window.addEventListener("error",event=>runtimeErrors.push(String(event.message||event.error||"window error")));
+            window.addEventListener("unhandledrejection",event=>runtimeErrors.push(String(event.reason||"unhandled rejection")));
             const set=(node,value)=>{const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(node),"value")?.set;setter?setter.call(node,value):node.value=value;node.dispatchEvent(new Event("input",{bubbles:true}));node.dispatchEvent(new Event("change",{bubbles:true}));};
             const click=selector=>{const node=document.querySelector(selector);if(!node)throw new Error("Missing UI control "+selector);node.click();return node;};
             click("#new-event");await wait(100);
@@ -878,6 +880,8 @@ jobs:
           sleep 2
           mcp_tool evaluate_script 'async () => {
             const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+            const runtimeErrors=[];window.addEventListener("error",event=>runtimeErrors.push(String(event.message||event.error||"window error")));
+            window.addEventListener("unhandledrejection",event=>runtimeErrors.push(String(event.reason||"unhandled rejection")));
             const set=(node,value)=>{const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(node),"value")?.set;setter?setter.call(node,value):node.value=value;node.dispatchEvent(new Event("input",{bubbles:true}));node.dispatchEvent(new Event("change",{bubbles:true}));};
             const createEvent=async(title,module)=>{document.querySelector("#new-event")?.click();await wait(80);const form=document.querySelector("#event-form");if(!form)throw new Error("Event form missing");set(form.elements.namedItem("title"),title);set(form.elements.namedItem("module"),module);set(form.elements.namedItem("startDate"),"2026-12-02");set(form.elements.namedItem("endDate"),"2026-12-02");form.requestSubmit();await wait(1000);};
             await createEvent("Chrome QA Football Cup","football");
@@ -916,6 +920,8 @@ jobs:
           sleep 2
           mcp_tool evaluate_script 'async () => {
             const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+            const runtimeErrors=[];window.addEventListener("error",event=>runtimeErrors.push(String(event.message||event.error||"window error")));
+            window.addEventListener("unhandledrejection",event=>runtimeErrors.push(String(event.reason||"unhandled rejection")));
             const set=(node,value)=>{const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(node),"value")?.set;setter?setter.call(node,value):node.value=value;node.dispatchEvent(new Event("input",{bubbles:true}));node.dispatchEvent(new Event("change",{bubbles:true}));};
             const create=async(title,module)=>{document.querySelector("#new-event").click();await wait(80);const form=document.querySelector("#event-form");set(form.elements.namedItem("title"),title);set(form.elements.namedItem("module"),module);set(form.elements.namedItem("startDate"),"2026-12-03");set(form.elements.namedItem("endDate"),"2026-12-03");form.requestSubmit();await wait(220);const button=document.querySelector("[data-activity-open]");if(!button)throw new Error("Activity workspace button missing: "+module);button.click();await wait(100);};
             const setup=(title,participants,criteria)=>{const form=document.querySelector("#activity-setup");if(!form)throw new Error("Activity setup missing: "+title);set(form.elements.namedItem("title"),title);set(form.elements.namedItem("participants"),participants);if(criteria)set(form.elements.namedItem("criteria"),criteria);form.requestSubmit();};
@@ -1417,6 +1423,8 @@ jobs:
           sleep 2
           mcp_tool evaluate_script 'async () => {
             const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+            const runtimeErrors=[];window.addEventListener("error",event=>runtimeErrors.push(String(event.message||event.error||"window error")));
+            window.addEventListener("unhandledrejection",event=>runtimeErrors.push(String(event.reason||"unhandled rejection")));
             const set=(node,value)=>{const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(node),"value")?.set;setter?setter.call(node,value):node.value=value;node.dispatchEvent(new Event("input",{bubbles:true}));node.dispatchEvent(new Event("change",{bubbles:true}));};
             const click=selector=>{const node=document.querySelector(selector);if(!node)throw new Error("Missing control "+selector);node.click();return node;};
             click("#new-event");await wait(80);
