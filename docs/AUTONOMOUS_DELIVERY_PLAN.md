@@ -4,6 +4,10 @@
 **Product target:** one production application built from `rewrite/`; `next-ui/` is an integration/reference source, not a second deployable product.  
 **Automation rule:** every task below must be completed with code, tests and browser evidence before it is marked done. A green workflow alone does not establish product completion.
 
+## Mandatory agent pipeline
+
+Every PR/commit must follow the ordered repair contract in [`docs/AUTONOMOUS_AGENT_PIPELINE.md`](AUTONOMOUS_AGENT_PIPELINE.md): **OpenClaude → ECC → Security Audit Skill → Chrome DevTools MCP**. Any failed downstream gate returns its findings to OpenClaude and restarts the affected sequence. Merge remains blocked until evidence is attached for the exact SHA. Model-driven OpenClaude execution requires a configured provider secret; GitHub App credentials alone are not model credentials. A security audit without the skill-required sandbox is blocked/incomplete, never a pass.
+
 ## Non-negotiable delivery loop
 
 1. Read this plan, `rewrite/docs/FEATURE_TRACEABILITY.md`, `rewrite/UNIFIED-REWRITE-INTEGRATION.md`, ECC policies and Security Audit Skill before changing product code.
