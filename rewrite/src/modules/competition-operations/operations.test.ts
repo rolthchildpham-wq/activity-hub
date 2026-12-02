@@ -39,6 +39,8 @@ describe("football groups and playoff progression",()=>{
   expect(bracket.fixtures.filter(f=>f.stage==="final")).toHaveLength(1);
   expect(auditIntegrity(bracket).ok).toBe(true);
   const semifinals=bracket.fixtures.filter(f=>f.stage==="playoff");
+  const tiedSemi=updateLiveScore(bracket,semifinals[0].id,1,1,"umpire");
+  expect(()=>closeFixture(tiedSemi,semifinals[0].id,"umpire")).toThrow(/luân lưu/);
   for(const [index,fixture] of semifinals.entries()){
    bracket=updateLiveScore(bracket,fixture.id,index===0?2:0,index===0?0:2,"umpire");
    bracket=closeFixture(bracket,fixture.id,"umpire");
