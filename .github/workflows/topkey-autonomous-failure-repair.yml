@@ -77,7 +77,7 @@ jobs:
           # Native Gemini provider; use Google's free-tier API quota where available.
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLAUDE_CODE_USE_GEMINI: "1"
-                    CI: "true"
+          CI: "true"
         shell: bash
         run: |
           set -euo pipefail
