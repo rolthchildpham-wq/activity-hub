@@ -66,8 +66,7 @@ jobs:
               echo "EdgeOne $path attempt=$attempt HTTP=$code bytes=$(wc -c < /tmp/tk-page.html 2>/dev/null || echo 0)"
               if [ "$code" = "200" ] && [ -s /tmp/tk-page.html ]; then
                 if [ "$path" = "/" ]; then
-                  grep -q 'hub-layout-h209.css' /tmp/tk-page.html
-                  grep -q 'hub-navy-restore.css' /tmp/tk-page.html
+                  grep -q 'styles.css' /tmp/tk-page.html
                   grep -q 'Trung tâm điều hành thể thao' /tmp/tk-page.html
                 fi
                 ok=1
@@ -77,9 +76,6 @@ jobs:
             done
             test "$ok" = "1"
           done
-          curl --fail --silent --show-error --location --max-time 20 "$base/hub-layout-h209.css?verify=${GITHUB_RUN_ID}" -o /tmp/tk-h209.css
-          curl --fail --silent --show-error --location --max-time 20 "$base/hub-navy-restore.css?verify=${GITHUB_RUN_ID}" -o /tmp/tk-navy.css
-          grep -q 'H209' /tmp/tk-h209.css
-          grep -q 'NAVY RESTORE' /tmp/tk-navy.css
-          grep -q '#071325' /tmp/tk-navy.css
-          echo "### EdgeOne serves the H209 + navy restore CSS assets and the updated Hub HTML." >> "$GITHUB_STEP_SUMMARY"
+          curl --fail --silent --show-error --location --max-time 20 "$base/styles.css?verify=${GITHUB_RUN_ID}" -o /tmp/tk-styles.css
+          grep -q -- '--bg:#06111f' /tmp/tk-styles.css
+          echo "### EdgeOne serves the restored original navy Hub stylesheet and HTML." >> "$GITHUB_STEP_SUMMARY"
