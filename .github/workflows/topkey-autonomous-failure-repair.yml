@@ -105,7 +105,7 @@ jobs:
         working-directory: rewrite
         run: |
           npm install --no-audit --no-fund
-          npm test -- --reporter=verbose
+          npm test
           npx tsc --noEmit
           npm run build
 
