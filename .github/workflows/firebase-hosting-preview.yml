@@ -4,7 +4,8 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "rewrite/**"
+      - "next-ui/**"
+      - "scripts/stage-edgeone-next.mjs"
       - "topkey/firebase.json"
       - ".github/workflows/firebase-hosting-preview.yml"
   workflow_dispatch:
@@ -20,26 +21,27 @@ jobs:
   preview:
     name: Build and publish isolated Firebase preview channel
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install, test, typecheck and build rewrite
-        working-directory: rewrite
+      - name: Build and validate unified Next UI
+        working-directory: next-ui
         run: |
           npm install --no-audit --no-fund
+          npm run check
           npm test
-          npx tsc --noEmit
           npm run build
-      - name: Stage rewrite build
+      - name: Compose legacy site and unified Next UI
         run: |
           set -euo pipefail
-          test -s rewrite/dist/index.html
+          node scripts/stage-edgeone-next.mjs
+          test -s dist-edgeone/index.html
           rm -rf topkey/rewrite-dist
           mkdir -p topkey/rewrite-dist
-          cp -R rewrite/dist/. topkey/rewrite-dist/
+          cp -R dist-edgeone/. topkey/rewrite-dist/
           test -s topkey/rewrite-dist/index.html
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
