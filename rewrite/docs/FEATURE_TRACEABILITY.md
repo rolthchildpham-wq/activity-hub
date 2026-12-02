@@ -7,6 +7,7 @@ Source: uploaded FEATURE_CATALOG.md baseline 2026-11-29. Register only; no compl
 - MOD-BAD: tournament, participants/teams, schedule/matches/scoring/results/standings; three specified formats; reschedule only unplayed; cross-discipline daily match cap; per-team/day 2/3/4; date filters; groups A/B.
 - MOD-VOL: teams, schedule/matches, set scores, results, standings.
 - MOD-FOT: teams, schedule/matches, score, results, standings.
+- MOD-FOT delivery mapping (PR in progress): Football opens the Competition Operations workspace as its primary UI; demo fixture coverage includes a four-team round-robin, completed/live/upcoming matches, referee, finance and audit examples. Requirement remains unverified until exact-SHA CI and desktop/mobile browser acceptance plus Firebase staging persistence/security checks pass.
 - MOD-RUN: running events, participants, timing/results, reports.
 - MOD-SHU: jump rope/Shuttlecock; official display name requires source confirmation.
 - MOD-COO/MOD-HAN: activities/contests, teams/participants, judging, reports. Phase 11 workspace/domain implemented; CI, regression and Chrome DevTools MCP full UI gates PASS on PR #199.
