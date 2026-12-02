@@ -32,7 +32,7 @@ jobs:
       - name: Checkout the failed same-repository PR revision
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.pull_requests[0].head.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -54,6 +54,7 @@ jobs:
             echo
             echo "- Failed workflow run: $RUN_ID"
             echo "- Pull request: #$PR"
+          echo "- Failed PR head SHA: ${{ github.event.workflow_run.pull_requests[0].head.sha }}"
             echo "- Master plan: docs/AUTONOMOUS_DELIVERY_PLAN.md"
             echo
             cat .autofix/report.json
