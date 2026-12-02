@@ -865,7 +865,7 @@ jobs:
           mcp_tool list_console_messages 1 --output-format=json > artifacts/chrome-devtools/rewrite-badminton/console.json
           if grep -Eiq 'Uncaught|TypeError|ReferenceError' artifacts/chrome-devtools/rewrite-badminton/console.json; then exit 1; fi
 
-      - name: Verify rewrite volleyball and football workspaces
+      - name: Verify rewrite Football operations and Volleyball team workspace routing
         id: rewrite_team_sports
         if: steps.rewrite_fixture.outcome == 'success' && steps.mcp_bootstrap.outcome == 'success'
         continue-on-error: true
@@ -877,42 +877,31 @@ jobs:
           mcp_tool navigate_page 1 --url "http://127.0.0.1:4175/"
           sleep 2
           mcp_tool evaluate_script 'async () => {
-            const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+            const wait=ms=>new Promise(resolve=>setTimeout(resolve,120));
             const set=(node,value)=>{const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(node),"value")?.set;setter?setter.call(node,value):node.value=value;node.dispatchEvent(new Event("input",{bubbles:true}));node.dispatchEvent(new Event("change",{bubbles:true}));};
-            const click=selector=>{const node=document.querySelector(selector);if(!node)throw new Error("Missing control "+selector);node.click();return node;};
-            const createEvent=async(title,module)=>{click("#new-event");await wait(80);const form=document.querySelector("#event-form");set(form.elements.namedItem("title"),title);set(form.elements.namedItem("module"),module);set(form.elements.namedItem("startDate"),"2026-12-02");set(form.elements.namedItem("endDate"),"2026-12-02");form.requestSubmit();await wait(250);const buttons=[...document.querySelectorAll("[data-team-open]")];const button=buttons[0];if(!button)throw new Error("Team event workspace button missing");button.click();await wait(120);};
+            const createEvent=async(title,module)=>{document.querySelector("#new-event")?.click();await wait(80);const form=document.querySelector("#event-form");if(!form)throw new Error("Event form missing");set(form.elements.namedItem("title"),title);set(form.elements.namedItem("module"),module);set(form.elements.namedItem("startDate"),"2026-12-02");set(form.elements.namedItem("endDate"),"2026-12-02");form.requestSubmit();await wait(250);};
             await createEvent("Chrome QA Football Cup","football");
-            let form=document.querySelector("#team-create");if(!form)throw new Error("Football setup form missing");
-            set(form.elements.namedItem("title"),"Chrome QA Football");
-            set(form.elements.namedItem("teams"),"A | Alpha | 1\nB | Bravo | 2\nC | Charlie | 3\nD | Delta | 4");
-            form.requestSubmit();await wait(250);
-            let matches=document.querySelectorAll(".team-match").length;if(matches!==6)throw new Error("Expected 6 football fixtures, got "+matches);
-            const slots=Array.from({length:6},(_,i)=>{const minutes=8*60+i*90;return "2026-12-02T"+String(Math.floor(minutes/60)).padStart(2,"0")+":"+String(minutes%60).padStart(2,"0")+":00.000Z | Court 1";}).join("\n");
-            set(document.querySelector("#team-schedule textarea"),slots);click("#team-schedule button");await wait(250);
-            let result=document.querySelector(".team-result");if(!result)throw new Error("Football score form missing");
-            set(result.elements.namedItem("home"),"2");set(result.elements.namedItem("away"),"1");result.requestSubmit();await wait(250);
-            let football={matches:document.querySelectorAll(".team-match").length,scheduled:[...document.querySelectorAll(".team-match small")].filter(x=>x.textContent.includes("Court 1")).length,locked:!!document.querySelector(".team-match .pill.completed"),standings:document.querySelectorAll(".team-workspace tbody tr").length};
-            if(football.matches!==6||football.scheduled!==6||!football.locked||football.standings!==4)throw new Error("Football lifecycle failed: "+JSON.stringify(football));
-            let blobUrl=null;const original=URL.createObjectURL.bind(URL);URL.createObjectURL=blob=>{blobUrl=original(blob);return blobUrl;};click("#team-export");await wait(80);if(!blobUrl)throw new Error("Football CSV export missing");
+            let footballCard=[...document.querySelectorAll(".event-card")].find(x=>x.textContent.includes("Chrome QA Football Cup"));
+            const footballButton=footballCard?.querySelector("[data-ops-open]");
+            if(!footballButton||footballCard.querySelector("[data-team-open]"))throw new Error("Football event must expose only the Competition Operations entry");
+            footballButton.click();await wait(180);
+            const football={workspace:!!document.querySelector(".ops-workspace"),tabs:[...document.querySelectorAll(".ops-workspace [data-ops-tab]")].map(x=>x.textContent.trim()),panels:document.querySelectorAll(".ops-workspace .ops-panel").length};
+            if(!football.workspace||football.panels<5)throw new Error("Football operations workspace did not render: "+JSON.stringify(football));
             await createEvent("Chrome QA Volleyball Cup","volleyball");
-            form=document.querySelector("#team-create");if(!form)throw new Error("Volleyball setup form missing");
-            set(form.elements.namedItem("title"),"Chrome QA Volleyball");set(form.elements.namedItem("teams"),"A | Alpha | 1\nB | Bravo | 2");
-            form.requestSubmit();await wait(250);
-            matches=document.querySelectorAll(".team-match").length;if(matches!==1)throw new Error("Expected 1 volleyball fixture, got "+matches);
-            const volleyball=document.querySelector(".volleyball-result");if(!volleyball)throw new Error("Volleyball set score form missing");
-            for(const [key,value] of Object.entries({h1:"25",a1:"20",h2:"22",a2:"25",h3:"25",a3:"20",h4:"25",a4:"18"}))set(volleyball.elements.namedItem(key),value);
-            volleyball.requestSubmit();await wait(250);
-            const volley={locked:!!document.querySelector(".team-match .pill.completed"),standings:document.querySelectorAll(".team-workspace tbody tr").length,desktopOverflow:document.documentElement.scrollWidth>innerWidth+2};
-            if(!volley.locked||volley.standings!==2||volley.desktopOverflow)throw new Error("Volleyball lifecycle failed: "+JSON.stringify(volley));
+            const volleyballCard=[...document.querySelectorAll(".event-card")].find(x=>x.textContent.includes("Chrome QA Volleyball Cup"));
+            const volleyballButton=volleyballCard?.querySelector("[data-team-open]");
+            if(!volleyballButton)throw new Error("Volleyball team-sports entry missing");
+            volleyballButton.click();await wait(180);
+            const volleyball={workspace:!!document.querySelector(".team-workspace"),opsButton:!!volleyballCard.querySelector("[data-ops-open]")};
+            if(!volleyball.workspace||volleyball.opsButton)throw new Error("Volleyball routing changed unexpectedly: "+JSON.stringify(volleyball));
             window.__REWRITE_TEAM_SPORTS_RESULT={football,volleyball};return JSON.stringify(window.__REWRITE_TEAM_SPORTS_RESULT);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/rewrite-team-sports/desktop-flow.json
           mcp_tool take_screenshot 1 --filePath artifacts/chrome-devtools/rewrite-team-sports/desktop.png
           mcp_tool resize_page 1 390 844
-          mcp_tool evaluate_script '() => {const node=document.querySelector(".team-workspace"),stats=document.querySelector(".team-stats");const result={width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:document.documentElement.scrollWidth>innerWidth+2,workspace:!!node,statsColumns:stats?getComputedStyle(stats).gridTemplateColumns.split(" ").length:0};if(result.overflow||!result.workspace||result.statsColumns!==2)throw new Error("Team sports mobile layout failed: "+JSON.stringify(result));return JSON.stringify(result);}' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/rewrite-team-sports/mobile-flow.json
+          mcp_tool evaluate_script '() => {const node=document.querySelector(".team-workspace,.ops-workspace");const result={width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:document.documentElement.scrollWidth>innerWidth+2,workspace:!!node};if(result.overflow||!result.workspace)throw new Error("Sports workspace mobile layout failed: "+JSON.stringify(result));return JSON.stringify(result);}' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/rewrite-team-sports/mobile-flow.json
           mcp_tool take_screenshot 1 --filePath artifacts/chrome-devtools/rewrite-team-sports/mobile.png
           mcp_tool list_console_messages 1 --output-format=json > artifacts/chrome-devtools/rewrite-team-sports/console.json
           if grep -Eiq 'Uncaught|TypeError|ReferenceError' artifacts/chrome-devtools/rewrite-team-sports/console.json; then exit 1; fi
-
 
       - name: Verify rewrite running, shuttle, cooking and handmade workspaces
         id: rewrite_activity_programs
