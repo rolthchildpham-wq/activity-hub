@@ -41,7 +41,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-        run: gh pr comment "$PR" --body "🤖 TOPKEY Autonomous Delivery Loop trigger received this PR event."
+        run: |
+          gh pr comment "$PR" --body "🤖 TOPKEY Autonomous Delivery Loop trigger received this PR event." || echo "::warning::GitHub comment API unavailable; delivery checks remain authoritative."
       - name: Report workflow result
         if: github.event_name == 'workflow_run'
         run: echo "Observed workflow ${{ github.event.workflow_run.name }} with conclusion ${{ github.event.workflow_run.conclusion }}."

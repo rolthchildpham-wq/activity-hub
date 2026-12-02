@@ -13,6 +13,13 @@ describe("deterministic demo workspaces", () => {
     expect(events.find(event => event.module === "shuttle")?.activityProgram?.attempts).toHaveLength(4);
     expect(events.find(event => event.module === "cooking")?.activityProgram?.judgedResults).toHaveLength(4);
     expect(events.every(event => event.competitionOps?.registrations.length === 4)).toBe(true);
+    const football = events.find(event => event.module === "football")?.competitionOps;
+    expect(football?.fixtures).toHaveLength(6);
+    expect(football?.fixtures.filter(fixture => fixture.status === "completed")).toHaveLength(1);
+    expect(football?.fixtures.filter(fixture => fixture.status === "live")).toHaveLength(1);
+    expect(football?.referees).toHaveLength(1);
+    expect(football?.ledger).toHaveLength(1);
+    expect(football?.audit[0].action).toBe("demo:seed");
   });
   it("is deterministic across invocations and creates isolated object graphs", () => {
     const first = createDemoWorkspaces();

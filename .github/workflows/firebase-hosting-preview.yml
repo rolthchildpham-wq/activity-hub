@@ -1,0 +1,54 @@
+name: Activity Hub Firebase Hosting Preview
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "rewrite/**"
+      - "topkey/firebase.json"
+      - ".github/workflows/firebase-hosting-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Build and publish isolated Firebase preview channel
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install, test, typecheck and build rewrite
+        working-directory: rewrite
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+          npx tsc --noEmit
+          npm run build
+      - name: Stage rewrite build
+        run: |
+          set -euo pipefail
+          test -s rewrite/dist/index.html
+          rm -rf topkey/rewrite-dist
+          mkdir -p topkey/rewrite-dist
+          cp -R rewrite/dist/. topkey/rewrite-dist/
+          test -s topkey/rewrite-dist/index.html
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+      - name: Deploy isolated Firebase Hosting preview
+        working-directory: topkey
+        env:
+          CHANNEL_ID: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || 'manual-preview' }}
+        run: |
+          npm install --global firebase-tools
+          firebase hosting:channel:deploy "$CHANNEL_ID" --project topkey-activity-management --expires 7d --non-interactive
