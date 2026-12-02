@@ -66,7 +66,7 @@ export function createDemoWorkspaces(): Event[] {
     if (module === "badminton") {
       event.badmintonTournament = createTournament({
         id: `${id}-tournament`, title: "Demo Badminton Open", format: "round-robin",
-        matchFormat: "best-of-3-21", entrants: people.map(p => ({ id: p.id, name: p.name, seed: p.seed }))
+        matchFormat: "21-21-21-change10", entrants: people.map(p => ({ id: p.id, name: p.name, seed: p.seed }))
       }, `${DEMO_DATE}T08:00:00.000Z`);
     } else if (module === "volleyball" || module === "football") {
       event.teamCompetition = createTeamCompetition({
