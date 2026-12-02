@@ -76,8 +76,14 @@ The GitHub App must be installed on `rolthchildpham-wq/activity-hub` and have re
 
 Subscribe the App/webhook only if a separate external service needs webhook events; GitHub Actions `workflow_run` does not require an App webhook.
 
-### AI coding agent (for genuine model-driven code repairs)
-GitHub App credentials only authorize GitHub operations. They do not provide an LLM. To let a model diagnose arbitrary failures and generate code, configure a supported coding agent or model API integration separately, store its provider credential as a repository secret, constrain it to a repair branch/PR, and require all normal gates and human review before merge. Never put provider keys in workflow YAML, logs, issue bodies or commits.
+### AI coding agent (genuine model-driven code repairs)
+- The failure-repair workflow installs the official `@twigpine/openclaude` CLI on Node.js 24.22.1 and invokes it in non-interactive print mode against the failed same-repository PR revision.
+- Configure `OPENAI_API_KEY` as a repository Actions secret. The workflow selects the OpenAI-compatible provider with `CLAUDE_CODE_USE_OPENAI=1` and `OPENAI_MODEL=gpt-4o`; the provider key is supplied only to the OpenClaude invocation step.
+- OpenClaude is restricted to `Read, Edit, Glob, Grep` tools and `acceptEdits` permission mode. It receives no GitHub token and no shell/Bash tool. GitHub App credentials are minted in a separate later step, only for opening a draft repair PR.
+- The workflow accepts only failed workflow runs associated with a PR from this same repository; fork PRs are deliberately excluded from privileged model/credential execution.
+- After model edits, the workflow reruns Rewrite tests, typecheck and production build without exposing the provider key. It opens a draft repair PR when changes exist, even if validation still fails, so normal PR gates can report the remaining failures. It never auto-merges or deploys.
+- GitHub App credentials only authorize GitHub operations; they do not provide model inference. Never put provider keys in workflow YAML, logs, issue bodies or commits.
+- A successful workflow installation is not proof of successful inference. Verify the first real run's OpenClaude version, provider request, model response, generated diff, validation outcome and draft PR.
 
 ### Limits that must be reported honestly
 - GitHub Actions can run while this chat is closed, but it cannot send a live message into this ChatGPT conversation using the repository workflow alone. Use GitHub Actions run notifications, PR comments and Issues for persistent status.
