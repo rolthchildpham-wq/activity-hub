@@ -170,7 +170,7 @@ jobs:
           # Firebase session. Do not mistake those expected backend limitations
           # for broken frontend assets. Still fail on uncaught JS exceptions,
           # missing static files (404), or browser network transport errors.
-          if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|404 \\(Not Found\\)|net::ERR_(ABORTED|CONNECTION|NAME_NOT_RESOLVED|TIMED_OUT|CERT|SSL)' artifacts/chrome-devtools/console-messages.txt artifacts/chrome-devtools/network-requests.txt; then
+          if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|404 \(Not Found\)|net::ERR_(ABORTED|CONNECTION|NAME_NOT_RESOLVED|TIMED_OUT|CERT|SSL)' artifacts/chrome-devtools/console-messages.txt artifacts/chrome-devtools/network-requests.txt; then
             echo "Browser console/network reported an uncaught runtime or missing-asset failure" >&2
             exit 1
           fi
