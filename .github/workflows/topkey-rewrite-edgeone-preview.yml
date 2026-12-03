@@ -39,6 +39,24 @@ jobs:
         if: always()
         continue-on-error: true
         run: npm test
+      - name: Setup Java for Firebase Emulator
+        if: always()
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Firebase security test dependencies
+        id: security_install
+        if: always()
+        continue-on-error: true
+        working-directory: rewrite/security-tests
+        run: npm install --no-package-lock
+      - name: Run Firebase Realtime Database Emulator security tests
+        id: security_tests
+        if: always()
+        continue-on-error: true
+        working-directory: rewrite/security-tests
+        run: npm run test:emulator
       - name: Build static site
         id: build
         if: always()
@@ -75,6 +93,8 @@ jobs:
         env:
           INSTALL_OUTCOME: ${{ steps.install.outcome }}
           TEST_OUTCOME: ${{ steps.tests.outcome }}
+          SECURITY_INSTALL_OUTCOME: ${{ steps.security_install.outcome }}
+          SECURITY_TEST_OUTCOME: ${{ steps.security_tests.outcome }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
           OUTPUT_OUTCOME: ${{ steps.output.outcome }}
           ARTIFACT_OUTCOME: ${{ steps.artifact.outcome }}
@@ -85,6 +105,8 @@ jobs:
             echo "|---|---|"
             echo "| Install | ${INSTALL_OUTCOME} |"
             echo "| Unit/regression tests | ${TEST_OUTCOME} |"
+            echo "| Firebase security dependencies | ${SECURITY_INSTALL_OUTCOME} |"
+            echo "| Firebase Emulator security tests | ${SECURITY_TEST_OUTCOME} |"
             echo "| Production build | ${BUILD_OUTCOME} |"
             echo "| Static output validation | ${OUTPUT_OUTCOME} |"
             echo "| Artifact upload | ${ARTIFACT_OUTCOME:-skipped} |"
@@ -96,12 +118,14 @@ jobs:
         env:
           INSTALL_OUTCOME: ${{ steps.install.outcome }}
           TEST_OUTCOME: ${{ steps.tests.outcome }}
+          SECURITY_INSTALL_OUTCOME: ${{ steps.security_install.outcome }}
+          SECURITY_TEST_OUTCOME: ${{ steps.security_tests.outcome }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
           OUTPUT_OUTCOME: ${{ steps.output.outcome }}
           ARTIFACT_OUTCOME: ${{ steps.artifact.outcome }}
         run: |
           failed=0
-          for check in INSTALL TEST BUILD OUTPUT; do
+          for check in INSTALL TEST SECURITY_INSTALL SECURITY_TEST BUILD OUTPUT; do
             var="${check}_OUTCOME"
             outcome="${!var}"
             if [ "$outcome" != "success" ]; then

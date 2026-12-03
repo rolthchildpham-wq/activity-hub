@@ -1,0 +1,32 @@
+name: Activity Hub trusted functions tests
+
+on:
+  push:
+    branches:
+      - phase26-32-full-operations
+    paths:
+      - 'rewrite/functions/**'
+      - '.github/workflows/activity-hub-membership-functions.yml'
+  pull_request:
+    paths:
+      - 'rewrite/functions/**'
+      - '.github/workflows/activity-hub-membership-functions.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  membership-policy:
+    name: Trusted functions policy unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: rewrite/functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run all trusted function policy tests
+        run: npm test

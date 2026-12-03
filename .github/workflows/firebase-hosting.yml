@@ -1,0 +1,74 @@
+name: Activity Hub Firebase Hosting Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "rewrite/**"
+      - "topkey/firebase.json"
+      - ".github/workflows/firebase-hosting.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build independent rewrite and deploy to Firebase Hosting
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install rewrite dependencies
+        working-directory: rewrite
+        run: npm install --no-audit --no-fund
+
+      - name: Run rewrite tests
+        working-directory: rewrite
+        run: npm test
+
+      - name: Typecheck rewrite
+        working-directory: rewrite
+        run: npx tsc --noEmit
+
+      - name: Build independent rewrite
+        working-directory: rewrite
+        run: npm run build
+
+      - name: Stage rewrite build for Firebase Hosting
+        run: |
+          set -euo pipefail
+          test -f rewrite/dist/index.html
+          rm -rf topkey/rewrite-dist
+          mkdir -p topkey/rewrite-dist
+          cp -R rewrite/dist/. topkey/rewrite-dist/
+          test -f topkey/rewrite-dist/index.html
+
+      - name: Validate hosting payload
+        run: |
+          set -euo pipefail
+          test -f topkey/firebase.json
+          test -f topkey/.firebaserc
+          test -f topkey/rewrite-dist/index.html
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+
+      - name: Deploy Firebase Hosting
+        working-directory: topkey
+        run: |
+          npm install --global firebase-tools
+          firebase deploy --only hosting --project topkey-activity-management --non-interactive
