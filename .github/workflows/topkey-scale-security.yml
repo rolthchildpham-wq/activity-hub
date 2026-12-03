@@ -33,3 +33,16 @@ jobs:
         env:
           NODE_PATH: /tmp/topkey-tests/node_modules
         run: /tmp/topkey-tests/node_modules/.bin/firebase emulators:exec --only database --project demo-topkey-scale 'node tests/rules-legacy-emulator.cjs'
+      - name: Vlog Firebase Rules emulator authorization tests
+        working-directory: topkey
+        env:
+          NODE_PATH: /tmp/topkey-tests/node_modules
+        run: /tmp/topkey-tests/node_modules/.bin/firebase emulators:exec --only database --project demo-topkey-vlog 'node tests/vlog-rules-emulator.test.cjs'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: TikTok reader worker unit tests
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r topkey/sports/diy-vlog/reader-worker/requirements.txt
+          python -m unittest discover -s topkey/sports/diy-vlog/reader-worker -p 'test_*.py' -v
