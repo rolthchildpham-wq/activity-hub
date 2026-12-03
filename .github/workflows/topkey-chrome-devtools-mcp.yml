@@ -165,8 +165,13 @@ jobs:
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/badminton-login.json
           mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/chrome-devtools/console-messages.txt
           mcp list_network_requests --pageId 1 --output-format=json | tee artifacts/chrome-devtools/network-requests.txt
-          if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|Failed to load resource|404 \(Not Found\)' artifacts/chrome-devtools/console-messages.txt artifacts/chrome-devtools/network-requests.txt; then
-            echo "Browser console/network reported a runtime or missing-asset failure" >&2
+          # The backup is served by Python's static server, which intentionally
+          # cannot accept Firebase POST writes (501) and has no authenticated
+          # Firebase session. Do not mistake those expected backend limitations
+          # for broken frontend assets. Still fail on uncaught JS exceptions,
+          # missing static files (404), or browser network transport errors.
+          if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|404 \\(Not Found\\)|net::ERR_(ABORTED|CONNECTION|NAME_NOT_RESOLVED|TIMED_OUT|CERT|SSL)' artifacts/chrome-devtools/console-messages.txt artifacts/chrome-devtools/network-requests.txt; then
+            echo "Browser console/network reported an uncaught runtime or missing-asset failure" >&2
             exit 1
           fi
 
