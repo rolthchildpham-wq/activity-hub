@@ -30,6 +30,7 @@ jobs:
           node topkey/tests/h119/policy_rules_parity.cjs
           node --test topkey/services/live-gateway/tests/*.test.cjs
           node --experimental-strip-types --test next-ui/tests/*.test.mjs
+          node --test topkey/tests/security-headers-static.test.cjs
       - name: Real Firebase Database emulator authorization tests
         working-directory: topkey
         env:
