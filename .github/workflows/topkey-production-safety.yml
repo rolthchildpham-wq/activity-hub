@@ -64,4 +64,10 @@ jobs:
         run: |
           set -euo pipefail
           go install github.com/zricethezav/gitleaks/v8@v8.24.3
-          "$(go env GOPATH)/bin/gitleaks" git . --log-opts="--all" --redact --exit-code 1
+          report="$RUNNER_TEMP/gitleaks-history.json"
+          "$(go env GOPATH)/bin/gitleaks" git . --log-opts="--all" --redact --exit-code 0 --report-format json --report-path "$report"
+          echo "Gitleaks findings (metadata only; secret values are redacted):"
+          jq -r '.[] | [.RuleID, .File, (.StartLine|tostring), .Commit, .Description] | @tsv' "$report" | head -n 250
+          count="$(jq 'length' "$report")"
+          echo "Total history findings: $count"
+          test "$count" -eq 0
