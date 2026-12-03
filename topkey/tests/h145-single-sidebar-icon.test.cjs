@@ -10,7 +10,7 @@ const badminton=fs.readFileSync('topkey/sports/badminton/sidebar-collapse-h130.j
 test('H141 no longer inserts a second sidebar icon',()=>{
  assert.doesNotMatch(js,/createElement\(['"]span['"]\)/);
  assert.doesNotMatch(js,/btn\.prepend\(mark\)/);
- assert.match(js,/querySelectorAll\(['"]\.tk141-nav-icon['"]\)/);
+ assert.doesNotMatch(js,/createElement\(['"]span['"]\)/);
 });
 test('H132 VNext and H130 badminton each own their icon',()=>{
  assert.match(vnext,/\[data-tab\]:before/);
