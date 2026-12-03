@@ -1,4 +1,4 @@
-name: TOPKEY EdgeOne rollback deployment
+name: TOPKEY EdgeOne Git-provider readiness
 
 on:
   workflow_dispatch:
@@ -6,7 +6,76 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/topkey-edgeone-preview.yml'
-      - 'topkey/**'
+      - 'topkey/index.html'
+      - 'topkey/release.json'
+      - 'topkey/build.json'
+      - 'topkey/edgeone.json'
+      - 'topkey/build.json'
+      - 'topkey/release-runtime.js'
+      - 'topkey/sports/vnext/workspace-redesign-h218.css'
+      - 'topkey/sports/badminton/workspace-redesign-h218.css'
+      - 'topkey/tests/sport-workspace-redesign-h218.test.cjs'
+      - 'topkey/hub-contrast-readable-h216.css'
+      - 'topkey/hub-dashboard-reference-h219.css'
+      - 'topkey/tests/hub-dashboard-h219.test.cjs'
+      - 'topkey/tests/hub-calendar-responsive-h220.test.cjs'
+      - 'topkey/tests/hub-bi-visual-regression.test.cjs'
+      - '.github/workflows/topkey-chrome-devtools-mcp.yml'
+      - 'topkey/sports/vnext/contrast-global-h217.css'
+      - 'topkey/sports/badminton/contrast-global-h217.css'
+      - 'topkey/sports-hub-bi.css'
+      - 'topkey/executive-dashboard.css'
+      - 'topkey/executive-dashboard.js'
+      - 'topkey/sports/badminton/index.html'
+      - 'topkey/sports/badminton/ux-responsive-h214.css'
+      - 'topkey/sports/badminton/contrast-awards-h215.css'
+      - 'topkey/sports/diy-vlog/**'
+      - 'topkey/tests/vlog-*.test.cjs'
+      - 'topkey/sports/vnext/index.html'
+      - 'topkey/sports/vnext/dashboard-live-h227.css'
+      - 'topkey/sports/vnext/src/dashboard-live-h227.js'
+      - 'topkey/sports/vnext/ux-responsive-h214.css'
+      - 'topkey/sports/vnext/contrast-awards-h215.css'
+      - 'topkey/tests/sport-workspaces-ux-h214.test.cjs'
+      - 'topkey/l/index.html'
+      - 'topkey/build_h97.py'
+      - 'topkey/sports/vnext/src/**'
+      - 'topkey/sports/vnext/upgrade53.js'
+      - 'topkey/sports/vnext/production-loader.js'
+      - 'topkey/sports/vnext/h97-vnext.bundle.js'
+      - 'topkey/h112-ppt-template.js'
+      - 'topkey/h106-final-report-pdf.js'
+      - 'topkey/tests/h97-bundle-builder.test.cjs'
+      - 'topkey/sports/vnext/src/idb.js'
+      - 'topkey/sports/vnext/sw.js'
+      - 'topkey/sports/vnext/tests/badminton-indexeddb-v3-compat.test.cjs'
+      - 'topkey/sports/vnext/contrast-surfaces-h232.css'
+      - 'topkey/tests/sports-group-standings.test.cjs'
+      - 'topkey/tests/executive-dashboard-live-calendar.test.cjs'
+      - 'topkey/tests/short-public-links-h136.test.cjs'
+      - 'topkey/sports/vnext/sport-identities-h132.css'
+      - 'topkey/sports/vnext/sport-identities-h132.js'
+      - 'topkey/tests/sport-themes-h132.test.cjs'
+      - 'topkey/sports/badminton/fast-start-h124.js'
+      - 'topkey/tests/badminton-fast-start-h124.test.cjs'
+      - 'topkey/sports/badminton/production-loader.js'
+      - 'topkey/sports/badminton/upgrade122-hotfix55.js'
+      - 'topkey/sports/badminton/upgrade122-hotfix76.js'
+      - 'topkey/tests/badminton-report-polling-h135.test.cjs'
+      - 'topkey/sports/badminton/dashboard-smooth-h129.css'
+      - 'topkey/sports/badminton/dashboard-smooth-h129.js'
+      - 'topkey/sports/badminton/tab-perf-h133.js'
+      - 'topkey/tests/badminton-rapid-tabs-h133.test.cjs'
+      - 'topkey/tests/badminton-dashboard-smooth-h129.test.cjs'
+      - 'topkey/hub-compact-h130.css'
+      - 'topkey/hub-layout-h209.css'
+      - 'topkey/hub-compact-h130.js'
+      - 'topkey/sports/badminton/sidebar-collapse-h130.css'
+      - 'topkey/sports/badminton/sidebar-collapse-h130.js'
+      - 'topkey/tests/hub-sidebar-full-patch-h130.test.cjs'
+      - 'topkey/sports/badminton/upgrade122-hotfix5.js'
+      - 'topkey/tests/badminton-no-autoheal-h128.test.cjs'
+      - 'topkey/sports/badminton/perf-diagnostics-h125.js'
 
 permissions:
   contents: read
@@ -16,72 +85,176 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-
-      - name: Validate restored 2026-11-16 static snapshot
+      - name: Validate static website assets
         shell: bash
         run: |
           set -euo pipefail
-          test -s topkey/index.html
-          test -s topkey/sports/diy-vlog/index.html
-          test -s topkey/topkey-shared-auth.js
+          test -f topkey/index.html
+          test -f topkey/sports/badminton/index.html
+          test -f topkey/topkey-shared-auth.js
           node --check topkey/topkey-shared-auth.js
+          node --check topkey/sports/badminton/production-loader.js
+          node topkey/tests/auth-profile-pending.test.cjs
+          node --check topkey/sports/badminton/fast-start-h124.js
+          node --check topkey/sports/badminton/production-loader.js
+          node --check topkey/sports/badminton/perf-diagnostics-h125.js
+          node topkey/tests/badminton-fast-start-h124.test.cjs
+          node topkey/tests/badminton-no-autoheal-h128.test.cjs
+          node --check topkey/sports/badminton/dashboard-smooth-h129.js
+          node topkey/tests/badminton-dashboard-smooth-h129.test.cjs
+          node --check topkey/sports/badminton/tab-perf-h133.js
+          node topkey/tests/badminton-rapid-tabs-h133.test.cjs
+          node --check topkey/sports/badminton/upgrade122-hotfix55.js
+          node --check topkey/sports/badminton/upgrade122-hotfix76.js
+          node topkey/tests/badminton-report-polling-h135.test.cjs
+          node topkey/tests/short-public-links-h136.test.cjs
+          node topkey/tests/sports-group-standings.test.cjs
+          node topkey/tests/executive-dashboard-live-calendar.test.cjs
+          node --check topkey/tests/vlog-create-entry-save.test.cjs
+          node topkey/tests/vlog-create-entry-save.test.cjs
+          node --check topkey/hub-compact-h130.js
+          node --check topkey/sports/badminton/sidebar-collapse-h130.js
+          python3 topkey/build_h97.py
+          git diff --exit-code -- topkey/sports/vnext/h97-vnext.bundle.js
+          node topkey/tests/h97-bundle-builder.test.cjs
+          node topkey/tests/hub-sidebar-full-patch-h130.test.cjs
+          node topkey/sports/vnext/tests/badminton-indexeddb-v3-compat.test.cjs
+          node --check topkey/sports/vnext/sport-identities-h132.js
+          node topkey/tests/sport-themes-h132.test.cjs
+          node topkey/tests/sport-workspaces-ux-h214.test.cjs
+          node topkey/tests/sport-workspace-redesign-h218.test.cjs
+          node --check topkey/executive-dashboard.js
+          node topkey/tests/hub-dashboard-h219.test.cjs
+          node topkey/tests/hub-bi-visual-regression.test.cjs
+          node topkey/tests/edgeone-host-redirect.test.cjs
           python3 - <<'PY'
           import json
           from pathlib import Path
-          root = Path("topkey")
-          for name in ("edgeone.json", "firebase.json", "firebase.database.rules.json"):
-              path = root / name
-              if path.exists():
-                  json.loads(path.read_text(encoding="utf-8"))
-          print("Restored TOPKEY Hub + Vlog static snapshot validated")
+          root=Path('topkey')
+          for f in ('edgeone.json','firebase.json','firebase.database.rules.json'):
+              json.loads((root/f).read_text(encoding='utf-8'))
+          print('TOPKEY static artifacts and auth regression validated')
           PY
-
-      - name: Trigger EdgeOne production deployment
+      - name: Trigger EdgeOne deployment if configured
         shell: bash
         env:
           EDGEONE_DEPLOY_HOOK: ${{ secrets.EDGEONE_DEPLOY_HOOK }}
         run: |
           set -euo pipefail
           if [ -z "${EDGEONE_DEPLOY_HOOK}" ]; then
-            echo "::error::EDGEONE_DEPLOY_HOOK is not available to this workflow. No deployment was triggered."
-            exit 1
+            echo "::warning::EdgeOne has NOT been deployed. Configure repository secret EDGEONE_DEPLOY_HOOK from the EdgeOne Pages project's Deploy Hook settings."
+            echo "### EdgeOne deployment NOT triggered" >> "$GITHUB_STEP_SUMMARY"
+            echo "No EDGEONE_DEPLOY_HOOK repository secret. GitHub source is newer than live EdgeOne." >> "$GITHUB_STEP_SUMMARY"
+          else
+            curl --fail --silent --show-error --max-time 35 --request POST "${EDGEONE_DEPLOY_HOOK}" --output /dev/null
+            echo "### EdgeOne deploy hook submitted" >> "$GITHUB_STEP_SUMMARY"
+            echo "EdgeOne must still finish its own production deployment; check EdgeOne build history to confirm." >> "$GITHUB_STEP_SUMMARY"
           fi
-          curl --fail --silent --show-error --max-time 35 --request POST "${EDGEONE_DEPLOY_HOOK}" --output /dev/null
-          echo "### EdgeOne production deploy hook submitted for rollback snapshot" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Wait for restored snapshot to become live on EdgeOne
+      - name: Verify current Canva Hub and unified Sports VNext release on live EdgeOne
         shell: bash
         run: |
           set -euo pipefail
           base="https://topkey-activity-management.edgeone.dev"
           ok=0
-          for attempt in $(seq 1 36); do
-            code="$(curl --silent --show-error --max-time 20 --location --output /tmp/tk-live.html --write-out '%{http_code}' "$base/?rollback_verify=${GITHUB_RUN_ID}-${attempt}" || true)"
-            bytes="$(wc -c < /tmp/tk-live.html 2>/dev/null || echo 0)"
-            if [ "$code" = "200" ] && [ -s /tmp/tk-live.html ] && grep -q 'hub-compact-h130.css' /tmp/tk-live.html && grep -q 'TOPKEY Sports Hub VNext 2026' /tmp/tk-live.html; then
-              echo "Hub HTML matches the restored 2026-11-16 snapshot: HTTP=$code bytes=$bytes attempt=$attempt"
+          for attempt in $(seq 1 18); do
+            stamp="__canva_release=${GITHUB_RUN_ID}-${attempt}"
+            root_code="$(curl --silent --show-error --max-time 15 --location --output /tmp/tk-live-hub.html --write-out '%{http_code}' "$base/index.html?$stamp" || true)"
+            vnext_code="$(curl --silent --show-error --max-time 15 --location --output /tmp/tk-live-vnext.html --write-out '%{http_code}' "$base/sports/vnext/index.html?sport=badminton&$stamp" || true)"
+            badminton_code="$(curl --silent --show-error --max-time 15 --location --output /tmp/tk-live-badminton-entry.html --write-out '%{http_code}' "$base/sports/vnext/badminton.html?sport=badminton&$stamp" || true)"
+            root_hub_css=0; root_workspace=0; root_activity=0; root_theme=0; vnext_css=0; vnext_loader=0; vnext_bundle=0; vnext_contrast=0
+            grep -Fq 'canva-ui-system.css?v=canva-ui-v7-20261129' /tmp/tk-live-hub.html && root_hub_css=1 || true
+            grep -Fq 'hub-workspace-h240.js?v=h240-single-workspace-20261127' /tmp/tk-live-hub.html && root_workspace=1 || true
+            grep -Fq 'activity-command-h260.js?v=h260-activity-command-20261129' /tmp/tk-live-hub.html && root_activity=1 || true
+            grep -Fq 'retro-diner-theme.css?v=liberty-diner-v3-activity-command-20261129' /tmp/tk-live-hub.html && root_theme=1 || true
+            grep -Fq 'canva-sports-ui.css?v=canva-sports-v6-20261128' /tmp/tk-live-vnext.html && vnext_css=1 || true
+            grep -Fq 'production-loader.js?v=h218-sports-redesign-20261124' /tmp/tk-live-vnext.html && vnext_loader=1 || true
+            grep -Fq 'h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129' /tmp/tk-live-vnext.html && vnext_bundle=1 || true
+            grep -Fq 'workspace-contrast-runtime-h238.js?v=h252-settings-clock-targeted-aa-20261128' /tmp/tk-live-vnext.html && vnext_contrast=1 || true
+            echo "Canva release attempt=$attempt root=$root_code vnext=$vnext_code badminton_entry=$badminton_code markers hub_css=$root_hub_css hub_workspace=$root_workspace activity_h260=$root_activity activity_theme=$root_theme sports_css=$vnext_css loader=$vnext_loader bundle_h255=$vnext_bundle contrast_h252=$vnext_contrast"
+            if [ "$root_code" = "200" ] && [ "$vnext_code" = "200" ] && [ "$badminton_code" = "200" ] &&
+              grep -Fq 'canva-ui-system.css?v=canva-ui-v7-20261129' /tmp/tk-live-hub.html &&
+              grep -Fq 'hub-workspace-h240.js?v=h240-single-workspace-20261127' /tmp/tk-live-hub.html &&
+              grep -Fq 'activity-command-h260.js?v=h260-activity-command-20261129' /tmp/tk-live-hub.html &&
+              grep -Fq 'retro-diner-theme.css?v=liberty-diner-v3-activity-command-20261129' /tmp/tk-live-hub.html &&
+              grep -Fq 'canva-sports-ui.css?v=canva-sports-v6-20261128' /tmp/tk-live-vnext.html &&
+              grep -Fq 'production-loader.js?v=h218-sports-redesign-20261124' /tmp/tk-live-vnext.html &&
+              grep -Fq 'h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129' /tmp/tk-live-vnext.html &&
+              grep -Fq 'workspace-contrast-runtime-h238.js?v=h252-settings-clock-targeted-aa-20261128' /tmp/tk-live-vnext.html; then
               ok=1
               break
             fi
-            echo "Waiting for EdgeOne propagation: attempt=$attempt HTTP=$code bytes=$bytes"
-            sleep 10
+            sleep 8
           done
-          test "$ok" = "1"
-          css_ok=0
-          for attempt in $(seq 1 18); do
-            code="$(curl --silent --show-error --max-time 20 --location --output /tmp/tk-live.css --write-out '%{http_code}' "$base/styles.css?rollback_verify=${GITHUB_RUN_ID}-${attempt}" || true)"
-            if [ "$code" = "200" ] && grep -q -- '--bg:#06111f' /tmp/tk-live.css; then
-              echo "Original navy stylesheet is live: HTTP=$code bytes=$(wc -c < /tmp/tk-live.css)"
-              css_ok=1
-              break
+          if [ "$ok" != "1" ]; then
+            echo "::error::The current Canva Hub / unified Sports VNext HTML has not propagated to EdgeOne Production."
+            exit 1
+          fi
+
+          for asset in canva-ui-system.css hub-workspace-h240.js activity-command-h260.js retro-diner-theme.css; do
+            code="$(curl --silent --show-error --max-time 15 --location --output "/tmp/tk-$asset" --write-out '%{http_code}' "$base/$asset?__canva_asset=$GITHUB_RUN_ID" || true)"
+            echo "Hub asset $asset HTTP=$code bytes=$(wc -c < "/tmp/tk-$asset" 2>/dev/null || echo 0)"
+            test "$code" = "200"
+            test -s "/tmp/tk-$asset"
+          done
+          for asset in canva-sports-ui.css production-loader.js workspace-contrast-runtime-h238.js; do
+            code="$(curl --silent --show-error --max-time 15 --location --output "/tmp/tk-vnext-$asset" --write-out '%{http_code}' "$base/sports/vnext/$asset?__canva_asset=$GITHUB_RUN_ID" || true)"
+            echo "VNext asset $asset HTTP=$code bytes=$(wc -c < "/tmp/tk-vnext-$asset" 2>/dev/null || echo 0)"
+            test "$code" = "200"
+            test -s "/tmp/tk-vnext-$asset"
+            if [ "$asset" = "workspace-contrast-runtime-h238.js" ]; then
+              grep -Fq 'h252-settings-clock-targeted-aa-20261128' "/tmp/tk-vnext-$asset"
             fi
-            echo "Waiting for navy CSS propagation: attempt=$attempt HTTP=$code"
-            sleep 10
           done
-          test "$css_ok" = "1"
-          echo "### Production now serves the original 2026-11-16 Hub HTML and navy stylesheet." >> "$GITHUB_STEP_SUMMARY"
+
+          bundle_code="$(curl --silent --show-error --max-time 30 --location --output /tmp/tk-vnext-h97-bundle.js --write-out '%{http_code}' "$base/sports/vnext/h97-vnext.bundle.js?v=h255-indexeddb-v3-20261129&__canva_asset=$GITHUB_RUN_ID" || true)"
+          echo "VNext H97 bundle HTTP=$bundle_code bytes=$(wc -c < /tmp/tk-vnext-h97-bundle.js 2>/dev/null || echo 0)"
+          test "$bundle_code" = "200"
+          grep -Fq 'const DB_VERSION = 3;' /tmp/tk-vnext-h97-bundle.js
+          grep -Fq "loadFeature?.('reports')" /tmp/tk-vnext-h97-bundle.js
+          for asset in h112-ppt-template.js h106-final-report-pdf.js; do
+            code="$(curl --silent --show-error --max-time 15 --location --output "/tmp/tk-$asset" --write-out '%{http_code}' "$base/$asset?__canva_asset=$GITHUB_RUN_ID" || true)"
+            echo "Report asset $asset HTTP=$code bytes=$(wc -c < "/tmp/tk-$asset" 2>/dev/null || echo 0)"
+            test "$code" = "200"
+            test -s "/tmp/tk-$asset"
+          done
+          grep -Fq '../../h112-ppt-template.js' /tmp/tk-vnext-production-loader.js
+          grep -Fq '../../h106-final-report-pdf.js' /tmp/tk-vnext-production-loader.js
+
+          sports="badminton football volleyball running handmade shuttle cooking"
+          for sport in $sports; do
+            code="$(curl --silent --show-error --max-time 15 --location --output "/tmp/tk-sport-$sport.html" --write-out '%{http_code}' "$base/sports/vnext/index.html?sport=$sport&__canva_sport=$GITHUB_RUN_ID" || true)"
+            if [ "$code" != "200" ] || ! grep -Fq 'canva-sports-ui.css?v=canva-sports-v6-20261128' "/tmp/tk-sport-$sport.html"; then
+              echo "::error::Unified Canva workspace missing for sport=$sport HTTP=$code"
+              exit 1
+            fi
+            echo "PASS unified sport=$sport HTTP=$code"
+          done
+          echo "### Live EdgeOne Canva Hub + unified 7-sport VNext HTML/assets verified." >> "$GITHUB_STEP_SUMMARY"
+      - name: Document EdgeOne release settings
+        shell: bash
+        env:
+          EDGEONE_PROJECT_NAME: ${{ vars.EDGEONE_PROJECT_NAME }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## TOPKEY checked; EdgeOne deployment is triggered only when EDGEONE_DEPLOY_HOOK is configured"
+            echo ""
+            echo "The existing EdgeOne project \`topkey-activity-management\` is a GitHub-provider project."
+            echo "Its CLI rejects folder/ZIP upload; the GitHub integration in EdgeOne must be configured."
+            echo ""
+            echo "Project name variable: \`${EDGEONE_PROJECT_NAME:-not-set}\`."
+            echo "Expected GitHub repository: \`rolthchildpham-wq/activity-hub\`."
+            echo "Expected branch: \`main\`."
+            echo "Site root directory: \`topkey\`."
+            echo "Output directory relative to root: \`.\`."
+            echo "Framework preset: \`Other/Static\`; no build command."
+            echo ""
+            echo "Go to EdgeOne Makers > project > Settings > Build and Deployment, confirm repo and settings, then request preview redeploy in EdgeOne."
+            echo ""
+            echo "**This workflow validates source and optionally triggers the EdgeOne deploy hook. It never changes Firebase Rules.**"
+          } >> "$GITHUB_STEP_SUMMARY"

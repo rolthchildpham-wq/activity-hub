@@ -11,7 +11,6 @@ export interface TeamMatch {
   status: TeamMatchStatus;
   scheduledAt?: string;
   court?: string;
-  durationMinutes?: number;
   score?: { home: number; away: number; sets?: SetResult[] };
 }
 export interface TeamSportCompetition {
@@ -26,7 +25,7 @@ export interface TeamStanding {
   teamId: string; name: string; played: number; won: number; drawn: number;
   lost: number; scored: number; conceded: number; difference: number; points: number; rank: number;
 }
-export interface TeamScheduleSlot { startsAt: string; court: string; durationMinutes?: number }
+export interface TeamScheduleSlot { startsAt: string; court: string }
 
 const validId = (value: string) => /^[A-Za-z0-9_-]{1,64}$/.test(value);
 const validDate = (value: string) => Number.isFinite(Date.parse(value));
@@ -94,53 +93,34 @@ export function recordVolleyballResult(
 
 export function scheduleTeamMatches(
   competition: TeamSportCompetition, slots: TeamScheduleSlot[],
-  options: { restMinutes?: number; maxMatchesPerDay?: number; defaultDurationMinutes?: number } = {}
+  options: { restMinutes?: number; maxMatchesPerDay?: number } = {}
 ): TeamSportCompetition {
   const rest = options.restMinutes ?? 30, cap = options.maxMatchesPerDay ?? 12;
-  const defaultDuration = options.defaultDurationMinutes ?? 60;
-  if (!Number.isInteger(rest) || rest < 0 || !Number.isInteger(cap) || cap < 1 ||
-      !Number.isInteger(defaultDuration) || defaultDuration < 1) throw new Error("Giới hạn lịch không hợp lệ.");
+  if (!Number.isInteger(rest) || rest < 0 || !Number.isInteger(cap) || cap < 1) throw new Error("Giới hạn lịch không hợp lệ.");
   const ordered = [...slots].sort((a,b) => a.startsAt.localeCompare(b.startsAt) || a.court.localeCompare(b.court));
-  if (ordered.some(slot => !validDate(slot.startsAt) || !slot.court.trim() ||
-      (slot.durationMinutes !== undefined && (!Number.isInteger(slot.durationMinutes) || slot.durationMinutes < 1)))) {
-    throw new Error("Khung giờ/sân/thời lượng không hợp lệ.");
-  }
-  type Reservation = { start: number; end: number; court: string };
-  const reservations: Reservation[] = [];
-  const dayCounts = new Map<string,number>();
-  const teamReservations = new Map<string,Array<{start:number;end:number}>>();
-  const reserve = (match: TeamMatch, start: number, court: string, duration: number) => {
-    const end = start + duration * 60_000;
-    const day = new Date(start).toISOString().slice(0,10);
+  if (ordered.some(slot => !validDate(slot.startsAt) || !slot.court.trim())) throw new Error("Khung giờ/sân không hợp lệ.");
+  const courtKeys = new Set<string>(), dayCounts = new Map<string,number>(), teamTimes = new Map<string,number[]>();
+  const reserve = (match: TeamMatch, time: number, court: string) => {
+    const day = new Date(time).toISOString().slice(0,10);
     dayCounts.set(day,(dayCounts.get(day)??0)+1);
-    reservations.push({start,end,court});
-    for (const id of [match.homeTeamId,match.awayTeamId]) {
-      teamReservations.set(id,[...(teamReservations.get(id)??[]),{start,end}]);
-    }
+    for (const id of [match.homeTeamId,match.awayTeamId]) teamTimes.set(id,[...(teamTimes.get(id)??[]),time]);
+    courtKeys.add(new Date(time).toISOString()+"|"+court);
   };
-  for (const match of competition.matches) if (match.scheduledAt) {
-    if (!validDate(match.scheduledAt)) throw new Error("Lịch trận đã có không hợp lệ.");
-    reserve(match,Date.parse(match.scheduledAt),match.court??"",match.durationMinutes??defaultDuration);
-  }
+  for (const match of competition.matches) if (match.scheduledAt) reserve(match,Date.parse(match.scheduledAt),match.court??"");
   const pending = competition.matches.filter(match => match.status === "scheduled" && !match.scheduledAt);
   const assignments = new Map<string,TeamScheduleSlot>();
   for (const match of pending) {
     const slot = ordered.find(candidate => {
-      const time = Date.parse(candidate.startsAt), duration = candidate.durationMinutes ?? defaultDuration;
-      const end = time + duration * 60_000, day = new Date(time).toISOString().slice(0,10);
-      const courtAvailable = reservations.every(r => r.court !== candidate.court || end <= r.start || time >= r.end);
-      const teamsAvailable = [match.homeTeamId,match.awayTeamId].every(id =>
-        (teamReservations.get(id)??[]).every(previous =>
-          time >= previous.end + rest*60_000 || end + rest*60_000 <= previous.start));
-      return courtAvailable && teamsAvailable && (dayCounts.get(day)??0) < cap;
+      const time = Date.parse(candidate.startsAt), day = new Date(time).toISOString().slice(0,10);
+      return !courtKeys.has(new Date(time).toISOString()+"|"+candidate.court) &&
+        (dayCounts.get(day)??0) < cap &&
+        [match.homeTeamId,match.awayTeamId].every(id => (teamTimes.get(id)??[]).every(previous => Math.abs(time-previous)>=rest*60_000));
     });
     if (!slot) throw new Error(`Không đủ khung giờ/sân hoặc thời gian nghỉ cho trận ${match.id}.`);
-    assignments.set(match.id,slot);
-    reserve(match,Date.parse(slot.startsAt),slot.court,slot.durationMinutes??defaultDuration);
+    assignments.set(match.id,slot); reserve(match,Date.parse(slot.startsAt),slot.court);
   }
   return { ...competition, matches: competition.matches.map(match => {
-    const slot=assignments.get(match.id);
-    return slot ? {...match,scheduledAt:slot.startsAt,court:slot.court,durationMinutes:slot.durationMinutes??defaultDuration} : match;
+    const slot=assignments.get(match.id); return slot ? {...match,scheduledAt:slot.startsAt,court:slot.court} : match;
   }) };
 }
 

@@ -1,0 +1,13 @@
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const vnext=fs.readFileSync('topkey/sports/vnext/index.html','utf8');
+const legacy=fs.readFileSync('topkey/sports/badminton/index.html','utf8');
+const css=fs.readFileSync('topkey/sports/vnext/canva-sports-ui.css','utf8');
+for(const sport of ['football','volleyball','running','handmade','shuttle','cooking','badminton'])assert.ok(vnext.includes("'"+sport+"'"),'missing VNext sport identity: '+sport);
+assert.ok(/canva-sports-ui\.css\?v=canva-sports-v\d+-202611\d+/.test(vnext));
+assert.ok(!vnext.includes('ux-responsive-h214.css')&&!vnext.includes('contrast-awards-h215.css'));
+assert.ok(legacy.includes("query.set('sport', 'badminton')"));
+assert.ok(legacy.includes("../vnext/index.html"));
+for(const token of ['#tk79-prize-list','.tk79-prize-row','#0A2237','#F5FAFD','@media(max-width:760px)','@media(max-width:420px)','prefers-reduced-motion:reduce','.table-wrap','overflow:auto','.form-grid','grid-template-columns'])assert.ok(css.includes(token),'Canva responsive/prize contract missing '+token);
+for(const tab of ['overview','control','teams','schedule','umpire','live','finance','announcements','audit','health','settings'])assert.ok(vnext.includes('data-tab="'+tab+'"'),'VNext missing function tab '+tab);
+console.log('Canva responsive UI contracts passed: 7 sports, 11 modules, mobile tables/forms and prize editor.');
