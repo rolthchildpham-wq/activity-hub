@@ -20,12 +20,21 @@ jobs:
           java-version: '21'
       - name: Install isolated test dependencies
         run: npm install --prefix /tmp/topkey-tests firebase-tools@14 @firebase/rules-unit-testing@4 firebase@11 jsdom@26
-      - name: Runtime ordering and 1000 synthetic tournaments
+      - name: Runtime initialization ordering
+        timeout-minutes: 3
+        env:
+          NODE_PATH: /tmp/topkey-tests/node_modules
+        run: node topkey/tests/runtime-order.cjs
+      - name: 1000 synthetic tournament archive and dashboard scale
+        timeout-minutes: 5
+        env:
+          NODE_PATH: /tmp/topkey-tests/node_modules
+        run: node topkey/tests/scale-1000.cjs
+      - name: Admin tabs, policy parity, Gateway, Next UI and security headers
+        timeout-minutes: 5
         env:
           NODE_PATH: /tmp/topkey-tests/node_modules
         run: |
-          node topkey/tests/runtime-order.cjs
-          node topkey/tests/scale-1000.cjs
           node topkey/tests/closed-admin-tabs.cjs
           node topkey/tests/h119/policy_rules_parity.cjs
           node --test topkey/services/live-gateway/tests/*.test.cjs
