@@ -17,11 +17,11 @@ function createHarness(stream={type:'EMBED',status:'LIVE',url:'https://www.youtu
    appendChild(item){item.parent=this;this.children.push(item)},
    replaceChildren(...items){this.children=[];this.append(...items)},
    remove(){if(this.parent)this.parent.children=this.parent.children.filter(i=>i!==this)},
-   querySelector:()=>null};
+   closest:()=>null,querySelector:()=>null};
   created.push(x);return x;
  }
  for(const id of ['public-spectator','spectator-schedule','spectator-live','spectator-title','login-screen','app-shell'])nodes[id]=elem();
- nodes['public-spectator'].querySelector=()=>({after(){}});
+ nodes['public-spectator'].querySelector=selector=>selector==='.split'?{style:{},after(){}}:selector==='.grid.g2'?{style:{}}:null;
  const data={
   matches:{m1:{id:'m1',code:'M001',teamAId:'t1',teamBId:'t2',status:'LIVE',courtId:'c1'}},
   teams:{t1:{name:'Đội Xanh'},t2:{name:'Đội Đỏ'}},

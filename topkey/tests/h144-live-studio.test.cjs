@@ -9,10 +9,10 @@ const css=fs.readFileSync('topkey/sports/vnext/live-studio-h144.css','utf8');
 const html=fs.readFileSync('topkey/sports/vnext/index.html','utf8');
 
 function harness({sport='volleyball',umpire=true}={}){
- const els=new Map();
+ const els=new Map(),all=[];
  class Element {
   constructor(tag='div',id=''){
-   this.tagName=tag.toUpperCase();this.id=id;this.children=[];this.parentNode=null;
+   all.push(this);this.tagName=tag.toUpperCase();this.id=id;this.children=[];this.parentNode=null;
    this.dataset={};this.hidden=false;this.listeners={};this.value='auto';this.textContent='';
    this.classList={values:new Set(),add:x=>this.classList.values.add(x),
      remove:x=>this.classList.values.delete(x),
@@ -44,7 +44,7 @@ function harness({sport='volleyball',umpire=true}={}){
   closest(selector){return selector==='.card'?this.parentNode:null}
   requestFullscreen=async()=>{document.fullscreenElement=this};
  }
- const get=id=>{if(!els.has(id))els.set(id,new Element('div',id));return els.get(id)};
+ const get=id=>{if(!els.has(id)){const existing=all.find(x=>x.id===id);if(existing)return existing;els.set(id,new Element('div',id))}return els.get(id)};
  const live=get('page-live'),grid=new Element();grid.className='grid';live.appendChild(grid);
  const videoCard=new Element();videoCard.className='card';grid.appendChild(videoCard);
  videoCard.appendChild(get('video-box'));
