@@ -60,7 +60,7 @@ jobs:
           live_navy="$(mktemp)"
           ok=0
           for attempt in $(seq 1 18); do
-            if curl --fail --silent --show-error --max-time 20 --location "https://topkey-activity-management.edgeone.dev/index.html?restore=backup-23112026" -o "$live_html" 2>/dev/null &&
+            if curl --fail --silent --show-error --max-time 20 --header "Cache-Control: no-cache" --header "Pragma: no-cache" --location "https://topkey-activity-management.edgeone.dev/index.html?restore=backup-23112026&build=71715a113d4ab874701706f4a842ac4bb3d2be4e" -o "$live_html" 2>/dev/null &&
                grep -Fq 'hub-visual-h200.css?v=h200-20261123' "$live_html" &&
                grep -Fq 'visual-contrast-h203.css?v=h203-20261123' "$live_html" &&
                grep -Fq 'hub-navy-restore.css?v=navy-restore-20261202' "$live_html" &&
@@ -76,6 +76,16 @@ jobs:
           done
           if [ "$ok" -ne 1 ]; then
             echo "::error::EdgeOne did not serve the expected backup markers and CSS assets within the verification window."
+            if [ -s "$live_html" ]; then
+              echo "Live HTML CSS references observed:"
+              grep -Eo 'href="[^"]+\.css[^"]*"' "$live_html" | tail -n 18 || true
+            else
+              echo "Live index response body was empty or unavailable."
+            fi
+            for asset in hub-visual-h200.css visual-contrast-h203.css hub-navy-restore.css; do
+              printf '%s ' "$asset"
+              curl --silent --show-error --location --max-time 15 --output /dev/null --write-out 'HTTP %{http_code}\n' "https://topkey-activity-management.edgeone.dev/$asset?diagnostic=71715a113d4ab874701706f4a842ac4bb3d2be4e" || true
+            done
             exit 1
           fi
           echo "Verified live EdgeOne backup HTML, H200/H203 assets, and dark navy overlay."
