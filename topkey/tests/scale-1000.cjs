@@ -46,7 +46,10 @@ async function main(){
  let authCallback,indexReads=0;
  cached.window.firebase={auth:()=>({onAuthStateChanged:fn=>{authCallback=fn}}),database:()=>({ref:p=>({once:async()=>{if(p.endsWith('/tournamentIndex'))indexReads++;return{val:()=>p.includes('/users/')?{role:'ADMIN'}:p.endsWith('/associationDashboard')?{snapshot:dashboard}:{badminton:data}}},update:async()=>{}})})};
  cached.window.eval(read('executive-dashboard.js'));
- await new Promise(resolve=>cached.window.addEventListener('DOMContentLoaded',resolve,{once:true}));
+ // The dashboard may boot immediately when readyState is already complete;
+ // wait one event-loop turn instead of subscribing after DOMContentLoaded may have fired.
+ await new Promise(resolve=>cached.window.setTimeout(resolve,0));
+ assert.equal(typeof authCallback,'function','dashboard boot registers auth callback');
  await authCallback({uid:'admin'});
  assert.equal(indexReads,0,'cached dashboard must not fetch archives at boot');
  const cachedBootArchiveBytes=indexReads*bytes(data);
