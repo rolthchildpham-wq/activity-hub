@@ -1,0 +1,73 @@
+name: TOPKEY backup 2026-11-23 restore deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/topkey-backup-restore-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-backup-20261123-restore
+  cancel-in-progress: false
+
+jobs:
+  deploy-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate the selected backup snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f topkey/index.html
+          grep -Fq 'hub-visual-h200.css?v=h200-20261123' topkey/index.html
+          grep -Fq 'visual-contrast-h203.css?v=h203-20261123' topkey/index.html
+          grep -Fq 'meta content="#071426" name="theme-color"' topkey/index.html
+          test -f topkey/hub-visual-h200.css
+          test -f topkey/visual-contrast-h203.css
+          echo "Selected 2026-11-23 navy backup markers verified."
+
+      - name: Trigger EdgeOne production deployment
+        shell: bash
+        env:
+          EDGEONE_DEPLOY_HOOK: ${{ secrets.EDGEONE_DEPLOY_HOOK }}
+        run: |
+          set -euo pipefail
+          if [ -z "${EDGEONE_DEPLOY_HOOK}" ]; then
+            echo "::error::EDGEONE_DEPLOY_HOOK is not configured."
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 45 --request POST "${EDGEONE_DEPLOY_HOOK}" --output /dev/null
+          echo "EdgeOne production deploy hook accepted."
+
+      - name: Verify live Hub uses the 2026-11-23 backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          live_html="$(mktemp)"
+          live_h200="$(mktemp)"
+          live_h203="$(mktemp)"
+          ok=0
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --show-error --max-time 20 --location "https://topkey-activity-management.edgeone.dev/index.html?restore=backup-23112026" -o "$live_html" 2>/dev/null &&
+               grep -Fq 'hub-visual-h200.css?v=h200-20261123' "$live_html" &&
+               grep -Fq 'visual-contrast-h203.css?v=h203-20261123' "$live_html" &&
+               curl --fail --silent --show-error --max-time 20 --location "https://topkey-activity-management.edgeone.dev/hub-visual-h200.css?v=h200-20261123" -o "$live_h200" 2>/dev/null &&
+               curl --fail --silent --show-error --max-time 20 --location "https://topkey-activity-management.edgeone.dev/visual-contrast-h203.css?v=h203-20261123" -o "$live_h203" 2>/dev/null &&
+               test -s "$live_h200" && test -s "$live_h203"; then
+              ok=1
+              break
+            fi
+            sleep 10
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "::error::EdgeOne did not serve the expected backup markers and CSS assets within the verification window."
+            exit 1
+          fi
+          echo "Verified live EdgeOne Hub HTML and both 2026-11-23 CSS assets."
