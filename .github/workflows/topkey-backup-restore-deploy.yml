@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'topkey/**'
       - '.github/workflows/topkey-backup-restore-deploy.yml'
   workflow_dispatch:
 
@@ -29,9 +30,12 @@ jobs:
           grep -Fq 'hub-visual-h200.css?v=h200-20261123' topkey/index.html
           grep -Fq 'visual-contrast-h203.css?v=h203-20261123' topkey/index.html
           grep -Fq 'meta content="#071426" name="theme-color"' topkey/index.html
+          grep -Fq 'hub-navy-restore.css?v=navy-restore-20261202' topkey/index.html
           test -f topkey/hub-visual-h200.css
           test -f topkey/visual-contrast-h203.css
-          echo "Selected 2026-11-23 navy backup markers verified."
+          test -f topkey/hub-navy-restore.css
+          grep -Fq 'background:#071325' topkey/hub-navy-restore.css
+          echo "Selected Nov 23 functional backup with verified dark navy Hub overlay."
 
       - name: Trigger EdgeOne production deployment
         shell: bash
@@ -53,14 +57,18 @@ jobs:
           live_html="$(mktemp)"
           live_h200="$(mktemp)"
           live_h203="$(mktemp)"
+          live_navy="$(mktemp)"
           ok=0
           for attempt in $(seq 1 18); do
             if curl --fail --silent --show-error --max-time 20 --location "https://topkey-activity-management.edgeone.dev/index.html?restore=backup-23112026" -o "$live_html" 2>/dev/null &&
                grep -Fq 'hub-visual-h200.css?v=h200-20261123' "$live_html" &&
                grep -Fq 'visual-contrast-h203.css?v=h203-20261123' "$live_html" &&
+               grep -Fq 'hub-navy-restore.css?v=navy-restore-20261202' "$live_html" &&
                curl --fail --silent --show-error --max-time 20 --location "https://topkey-activity-management.edgeone.dev/hub-visual-h200.css?v=h200-20261123" -o "$live_h200" 2>/dev/null &&
                curl --fail --silent --show-error --max-time 20 --location "https://topkey-activity-management.edgeone.dev/visual-contrast-h203.css?v=h203-20261123" -o "$live_h203" 2>/dev/null &&
-               test -s "$live_h200" && test -s "$live_h203"; then
+               curl --fail --silent --show-error --max-time 20 --location "https://topkey-activity-management.edgeone.dev/hub-navy-restore.css?v=navy-restore-20261202" -o "$live_navy" 2>/dev/null &&
+               grep -Fq 'background:#071325' "$live_navy" &&
+               test -s "$live_h200" && test -s "$live_h203" && test -s "$live_navy"; then
               ok=1
               break
             fi
@@ -70,4 +78,19 @@ jobs:
             echo "::error::EdgeOne did not serve the expected backup markers and CSS assets within the verification window."
             exit 1
           fi
-          echo "Verified live EdgeOne Hub HTML and both 2026-11-23 CSS assets."
+          echo "Verified live EdgeOne backup HTML, H200/H203 assets, and dark navy overlay."
+
+          live_headers="$(curl --fail --silent --show-error --head --location --max-time 20 "https://topkey-activity-management.edgeone.dev/index.html?restore=backup-23112026")"
+          for expected in \
+            "strict-transport-security: max-age=31536000" \
+            "x-content-type-options: nosniff" \
+            "x-frame-options: SAMEORIGIN" \
+            "referrer-policy: strict-origin-when-cross-origin" \
+            "permissions-policy: camera=(self), microphone=(self), geolocation=()"; do
+            if ! printf '%s\n' "$live_headers" | grep -Fqi "$expected"; then
+              echo "::error::Missing EdgeOne security header: $expected"
+              printf '%s\n' "$live_headers"
+              exit 1
+            fi
+          done
+          echo "Verified all five EdgeOne response security headers."

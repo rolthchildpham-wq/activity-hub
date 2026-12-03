@@ -40,7 +40,6 @@
     // H132 renders VNext icons with ::before; badminton H130 renders its own
     // .tk-h130-icon. Do not inject a third icon from H141.
     nav.querySelectorAll('[data-tab]').forEach(btn=>{
-      btn.querySelectorAll('.tk141-nav-icon').forEach(icon=>icon.remove());
       const label=btn.querySelector('.tk-h130-label')?.textContent || btn.textContent;
       btn.title=String(label||'').trim();
     });

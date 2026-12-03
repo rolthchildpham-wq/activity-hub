@@ -20,16 +20,41 @@ jobs:
           java-version: '21'
       - name: Install isolated test dependencies
         run: npm install --prefix /tmp/topkey-tests firebase-tools@14 @firebase/rules-unit-testing@4 firebase@11 jsdom@26
-      - name: Runtime ordering and 1000 synthetic tournaments
+      - name: Runtime initialization ordering
+        timeout-minutes: 3
+        env:
+          NODE_PATH: /tmp/topkey-tests/node_modules
+        run: node topkey/tests/runtime-order.cjs
+      - name: 1000 synthetic tournament archive and dashboard scale
+        timeout-minutes: 5
+        env:
+          NODE_PATH: /tmp/topkey-tests/node_modules
+        run: node topkey/tests/scale-1000.cjs
+      - name: Admin tabs, policy parity, Gateway, Next UI and security headers
+        timeout-minutes: 5
         env:
           NODE_PATH: /tmp/topkey-tests/node_modules
         run: |
-          node topkey/tests/runtime-order.cjs
-          node topkey/tests/scale-1000.cjs
           node topkey/tests/closed-admin-tabs.cjs
           node topkey/tests/h119/policy_rules_parity.cjs
+          node --test topkey/services/live-gateway/tests/*.test.cjs
+          node --experimental-strip-types --test next-ui/tests/*.test.mjs
+          node --test topkey/tests/security-headers-static.test.cjs
       - name: Real Firebase Database emulator authorization tests
         working-directory: topkey
         env:
           NODE_PATH: /tmp/topkey-tests/node_modules
         run: /tmp/topkey-tests/node_modules/.bin/firebase emulators:exec --only database --project demo-topkey-scale 'node tests/rules-legacy-emulator.cjs'
+      - name: Vlog Firebase Rules emulator authorization tests
+        working-directory: topkey
+        env:
+          NODE_PATH: /tmp/topkey-tests/node_modules
+        run: /tmp/topkey-tests/node_modules/.bin/firebase emulators:exec --only database --project demo-topkey-vlog 'node tests/vlog-rules-emulator.test.cjs'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: TikTok reader worker unit tests
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r topkey/sports/diy-vlog/reader-worker/requirements.txt
+          python -m unittest discover -s topkey/sports/diy-vlog/reader-worker -p 'test_*.py' -v

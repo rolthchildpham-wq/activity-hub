@@ -1,0 +1,334 @@
+name: TOPKEY Chrome DevTools MCP backup QA
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  workflow_run:
+    workflows: ["TOPKEY backup 2026-11-23 restore deploy"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-chrome-devtools-backup-${{ github.event.pull_request.number || github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  chrome-devtools-backup:
+    if: github.event_name != 'workflow_run'
+    name: Chrome DevTools MCP – Nov 23 backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Serve the exact TOPKEY backup tree
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --directory topkey > /tmp/topkey-http.log 2>&1 &
+          echo $! > /tmp/topkey-http.pid
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4173/ >/dev/null
+          curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html >/dev/null
+          curl --silent --show-error --fail http://127.0.0.1:4173/sports/badminton/index.html >/dev/null
+
+      - name: Build official Chrome DevTools MCP
+        run: |
+          set -euo pipefail
+          mkdir -p .tools artifacts/chrome-devtools
+          git clone https://github.com/ChromeDevTools/chrome-devtools-mcp.git .tools/chrome-devtools-mcp
+          git -C .tools/chrome-devtools-mcp checkout 8c43179464d368a6a3c7f8ce2ee024e1e736b795
+          npm ci --prefix .tools/chrome-devtools-mcp
+          cd .tools/chrome-devtools-mcp
+          git submodule update --init
+          node scripts/gclient-sync.ts
+          npm run build
+          cd "$GITHUB_WORKSPACE"
+          test -f .tools/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js
+
+      - name: Start persistent official MCP client
+        env:
+          TOPKEY_MCP_START_URL: http://127.0.0.1:4173/
+        run: |
+          set -euo pipefail
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-mcp-bridge.log 2>&1 &
+          echo $! > /tmp/topkey-mcp-bridge.pid
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:4174/health >/dev/null; then break; fi
+            if ! kill -0 "$(cat /tmp/topkey-mcp-bridge.pid)" 2>/dev/null; then
+              cat /tmp/topkey-mcp-bridge.log
+              exit 1
+            fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/chrome-devtools/mcp-health.json
+          cat /tmp/topkey-mcp-bridge.log | tee artifacts/chrome-devtools/mcp-bootstrap.log
+
+      - name: Verify Hub desktop layout and backup identity
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp navigate_page 1 --url "http://127.0.0.1:4173/"
+          mcp take_snapshot 1 --filePath artifacts/chrome-devtools/hub-desktop.txt
+          mcp evaluate_script '() => {
+            const cards=[...document.querySelectorAll("#topkey-sports .sport")];
+            const css=[...document.querySelectorAll("link[rel=stylesheet]")].map(x=>x.href);
+            const result={title:document.title,cardCount:cards.length,
+              sports:cards.map(x=>x.querySelector("h3")?.textContent?.trim()),
+              backupH200:css.some(x=>x.includes("hub-visual-h200.css")),
+              backupH203:css.some(x=>x.includes("visual-contrast-h203.css")),
+              navyTheme:css.some(x=>x.includes("hub-navy-restore.css")),
+              noRetroDiner:!css.some(x=>x.includes("retro-diner")),
+              bodyBackground:getComputedStyle(document.body).backgroundColor,
+              colorScheme:getComputedStyle(document.documentElement).colorScheme,
+              overflow:document.documentElement.scrollWidth>innerWidth+2};
+            if(cards.length!==8||!result.backupH200||!result.backupH203||!result.navyTheme||!result.noRetroDiner||
+              result.bodyBackground!=="rgb(7, 19, 37)"||result.colorScheme!=="dark"||result.overflow)
+              throw new Error("Nov 23 backup Hub contract failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/hub-desktop.json
+          mcp take_screenshot 1 --filePath artifacts/chrome-devtools/hub-desktop.png
+
+      - name: Verify Hub mobile layout
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp resize_page 1 390 844
+          mcp evaluate_script '() => {
+            const result={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,
+              bodyWidth:document.body.scrollWidth,cardCount:document.querySelectorAll("#topkey-sports .sport").length,
+              navyBackground:getComputedStyle(document.body).backgroundColor,
+              cardsVisible:[...document.querySelectorAll("#topkey-sports .sport")].every(x=>x.getBoundingClientRect().width>0)};
+            if(result.cardCount!==8||!result.cardsVisible||result.navyBackground!=="rgb(7, 19, 37)"||result.documentWidth>innerWidth+2)
+              throw new Error("Mobile Hub layout failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/hub-mobile.json
+          mcp take_screenshot 1 --filePath artifacts/chrome-devtools/hub-mobile.png
+
+      - name: Verify all six VNext public viewer entrypoints
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          base="http://127.0.0.1:4173"
+          for sport in football volleyball running handmade shuttle cooking; do
+            echo "=== Chrome DevTools MCP: $sport ==="
+            mcp navigate_page 1 --url "$base/sports/vnext/index.html?sport=$sport&tid=main_2026#spectator"
+            sleep 2
+            mcp evaluate_script '() => {
+              const root=document.getElementById("public-spectator");
+              const login=document.getElementById("login-screen");
+              const result={sport:new URLSearchParams(location.search).get("sport"),
+                route:window.__TOPKEY_PUBLIC_ROUTE,
+                spectatorExists:!!root,
+                spectatorVisible:!!root&&getComputedStyle(root).display!=="none",
+                loginHidden:!!login&&getComputedStyle(login).display==="none",
+                status:document.getElementById("tk137-status")?.textContent||""};
+              if(result.route!=="spectator"||!result.spectatorExists||!result.spectatorVisible||!result.loginHidden)
+                throw new Error("Public viewer entry failed: "+JSON.stringify(result));
+              return JSON.stringify(result);
+            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools/viewer-$sport.json"
+            mcp take_snapshot 1 --filePath "artifacts/chrome-devtools/viewer-$sport.txt" >/dev/null
+          done
+
+      - name: Verify Badminton login route and collect browser diagnostics
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp navigate_page 1 --url "http://127.0.0.1:4173/"
+          sleep 1
+          mcp evaluate_script '() => {
+            const card=document.querySelector("#topkey-sports a.badminton");
+            if(!card)throw new Error("Badminton Hub card missing");
+            card.click();
+            return "clicked real Hub badminton card";
+          }' --pageId 1 --output-format=json
+          sleep 3
+          mcp evaluate_script '() => {
+            const url=new URL(location.href),login=document.getElementById("login-screen");
+            const result={title:document.title,path:url.pathname,sport:url.searchParams.get("sport"),
+              entry:url.searchParams.get("entry"),hubTicket:!!url.searchParams.get("hubTicket"),
+              loginForm:!!document.querySelector("#login-form"),
+              loginVisible:!!login&&getComputedStyle(login).display!=="none",
+              authGuardPresent:!!document.querySelector("script[src*=" + JSON.stringify("hub-entry-guard.js") + "]")};
+            if(!result.path.includes("/sports/badminton/")||result.sport!=="badminton"||result.entry!=="hub"||
+              !result.hubTicket||!result.loginForm||!result.loginVisible||!result.authGuardPresent)
+              throw new Error("Badminton Hub ticket/auth entry failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/badminton-login.json
+          mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/chrome-devtools/console-messages.txt
+          mcp list_network_requests --pageId 1 --output-format=json | tee artifacts/chrome-devtools/network-requests.txt
+          # The backup is served by Python's static server, which intentionally
+          # cannot accept Firebase POST writes (501) and has no authenticated
+          # Firebase session. Do not mistake those expected backend limitations
+          # for broken frontend assets. Still fail on uncaught JS exceptions,
+          # missing static files (404), or browser network transport errors.
+          if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|404 \(Not Found\)|net::ERR_(ABORTED|CONNECTION|NAME_NOT_RESOLVED|TIMED_OUT|CERT|SSL)' artifacts/chrome-devtools/console-messages.txt artifacts/chrome-devtools/network-requests.txt; then
+            echo "Browser console/network reported an uncaught runtime or missing-asset failure" >&2
+            exit 1
+          fi
+
+      - name: Upload Chrome DevTools evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-chrome-devtools-backup-qa
+          path: |
+            artifacts/chrome-devtools/
+            /tmp/topkey-http.log
+            /tmp/topkey-mcp-bridge.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  chrome-devtools-production:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    name: Chrome DevTools MCP – EdgeOne production acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Confirm EdgeOne endpoint responds
+        run: |
+          set -euo pipefail
+          curl --silent --show-error --fail --head --location --max-time 30 "https://topkey-activity-management.edgeone.dev/"
+
+      - name: Build official Chrome DevTools MCP
+        run: |
+          set -euo pipefail
+          mkdir -p .tools artifacts/chrome-devtools-production
+          git clone https://github.com/ChromeDevTools/chrome-devtools-mcp.git .tools/chrome-devtools-mcp
+          git -C .tools/chrome-devtools-mcp checkout 8c43179464d368a6a3c7f8ce2ee024e1e736b795
+          npm ci --prefix .tools/chrome-devtools-mcp
+          cd .tools/chrome-devtools-mcp
+          git submodule update --init
+          node scripts/gclient-sync.ts
+          npm run build
+          cd "$GITHUB_WORKSPACE"
+          test -f .tools/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js
+
+      - name: Start official MCP against deployed EdgeOne
+        env:
+          TOPKEY_MCP_START_URL: https://topkey-activity-management.edgeone.dev/
+        run: |
+          set -euo pipefail
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-mcp-production.log 2>&1 &
+          echo $! > /tmp/topkey-mcp-production.pid
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:4174/health >/dev/null; then break; fi
+            if ! kill -0 "$(cat /tmp/topkey-mcp-production.pid)" 2>/dev/null; then cat /tmp/topkey-mcp-production.log; exit 1; fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/chrome-devtools-production/mcp-health.json
+
+      - name: Verify deployed build, visual theme and security headers
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp navigate_page 1 --url "https://topkey-activity-management.edgeone.dev/?qa=backup-23112026"
+          sleep 2
+          mcp evaluate_script 'async () => {
+            const response=await fetch(location.href,{cache:"no-store"});
+            const headers=response.headers;
+            const cards=[...document.querySelectorAll("#topkey-sports .sport")];
+            const css=[...document.querySelectorAll("link[rel=stylesheet]")].map(x=>x.href);
+            const result={url:location.href,title:document.title,cardCount:cards.length,
+              h200:css.some(x=>x.includes("hub-visual-h200.css")),
+              h203:css.some(x=>x.includes("visual-contrast-h203.css")),
+              navyStylesheet:css.some(x=>x.includes("hub-navy-restore.css")),
+              bodyBackground:getComputedStyle(document.body).backgroundColor,
+              colorScheme:getComputedStyle(document.documentElement).colorScheme,
+              retroDiner:css.some(x=>x.includes("retro-diner")),
+              strictTransportSecurity:headers.get("strict-transport-security"),
+              nosniff:headers.get("x-content-type-options"),
+              frameOptions:headers.get("x-frame-options"),
+              referrerPolicy:headers.get("referrer-policy"),
+              permissionsPolicy:headers.get("permissions-policy"),
+              overflow:document.documentElement.scrollWidth>innerWidth+2};
+            if(response.status!==200||cards.length!==8||!result.h200||!result.h203||!result.navyStylesheet||
+              result.bodyBackground!=="rgb(7, 19, 37)"||result.colorScheme!=="dark"||result.retroDiner||result.overflow||
+              result.strictTransportSecurity!=="max-age=31536000"||result.nosniff!=="nosniff"||
+              result.frameOptions!=="SAMEORIGIN"||result.referrerPolicy!=="strict-origin-when-cross-origin"||
+              result.permissionsPolicy!=="camera=(self), microphone=(self), geolocation=()")
+              throw new Error("EdgeOne active build acceptance failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools-production/production-build.json
+          mcp take_snapshot 1 --filePath artifacts/chrome-devtools-production/production-hub.txt
+          mcp take_screenshot 1 --filePath artifacts/chrome-devtools-production/production-desktop.png
+
+      - name: Verify production mobile and six public viewer routes
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          base="https://topkey-activity-management.edgeone.dev"
+          mcp resize_page 1 390 844
+          mcp evaluate_script '() => {
+            const result={width:innerWidth,documentWidth:document.documentElement.scrollWidth,
+              cards:document.querySelectorAll("#topkey-sports .sport").length};
+            if(result.cards!==8||result.documentWidth>innerWidth+2)throw new Error("Production mobile overflow: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools-production/production-mobile.json
+          mcp take_screenshot 1 --filePath artifacts/chrome-devtools-production/production-mobile.png
+          for sport in football volleyball running handmade shuttle cooking; do
+            mcp navigate_page 1 --url "$base/sports/vnext/index.html?sport=$sport&tid=main_2026#spectator"
+            sleep 2
+            mcp evaluate_script '() => {
+              const root=document.getElementById("public-spectator"),login=document.getElementById("login-screen");
+              const result={sport:new URLSearchParams(location.search).get("sport"),route:window.__TOPKEY_PUBLIC_ROUTE,
+                spectator:!!root&&getComputedStyle(root).display!=="none",
+                loginHidden:!!login&&getComputedStyle(login).display==="none"};
+              if(result.route!=="spectator"||!result.spectator||!result.loginHidden)throw new Error("Production viewer failed: "+JSON.stringify(result));
+              return JSON.stringify(result);
+            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-production/viewer-$sport.json"
+          done
+
+      - name: Verify production Badminton Hub ticket and browser diagnostics
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp navigate_page 1 --url "https://topkey-activity-management.edgeone.dev/?qa=badminton-entry"
+          sleep 1
+          mcp evaluate_script '() => {const card=document.querySelector("#topkey-sports a.badminton");if(!card)throw new Error("Badminton card missing");card.click();return "clicked";}' --pageId 1 --output-format=json
+          sleep 3
+          mcp evaluate_script '() => {
+            const url=new URL(location.href),login=document.getElementById("login-screen");
+            const result={path:url.pathname,sport:url.searchParams.get("sport"),entry:url.searchParams.get("entry"),
+              hubTicket:!!url.searchParams.get("hubTicket"),loginForm:!!document.querySelector("#login-form"),
+              loginVisible:!!login&&getComputedStyle(login).display!=="none"};
+            if(!result.path.includes("/sports/badminton/")||result.sport!=="badminton"||result.entry!=="hub"||
+              !result.hubTicket||!result.loginForm||!result.loginVisible)
+              throw new Error("Production Badminton entry failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools-production/badminton-entry.json
+          mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/chrome-devtools-production/console.txt
+          mcp list_network_requests --pageId 1 --output-format=json | tee artifacts/chrome-devtools-production/network.txt
+          if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|Failed to load resource|404 \(Not Found\)' artifacts/chrome-devtools-production/console.txt artifacts/chrome-devtools-production/network.txt; then
+            echo "Production browser console/network failure" >&2
+            exit 1
+          fi
+
+      - name: Upload production Chrome DevTools evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-edgeone-production-acceptance
+          path: artifacts/chrome-devtools-production/
+          if-no-files-found: warn
+          retention-days: 30

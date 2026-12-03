@@ -1,0 +1,19 @@
+title = "TOPKEY Gitleaks allowlist for verified non-secret client values"
+
+[[allowlists]]
+description = "Firebase Web API key embedded in the public browser SDK configuration. This identifies the Firebase project; authorization is enforced by Firebase Auth and Database/Storage Rules. Keep Google API restrictions enabled."
+regexTarget = "match"
+regexes = ['''AIzaSyBSr7buP3bMf6HTg_YDWH_Xk5aNhyvfSRg''']
+
+[[allowlists]]
+description = "Namespaced TOPKEY browser storage keys and app roots; these are identifiers, not credentials."
+regexTarget = "match"
+regexes = ['''^topkey_[A-Za-z0-9_]+$''']
+
+[[allowlists]]
+description = "Synthetic registration tokens in isolated policy and emulator test fixtures only."
+paths = [
+  '''rewrite/functions/registration-policy\.test\.cjs$''',
+  '''rewrite/functions/registration-secret-policy\.test\.cjs$''',
+  '''rewrite/security-tests/security-rules\.emulator\.cjs$'''
+]

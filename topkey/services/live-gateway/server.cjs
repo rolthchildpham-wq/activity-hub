@@ -29,14 +29,20 @@ async function body(req,max=50000){
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}
  catch{throw Object.assign(new Error('Invalid JSON'),{status:400})}
 }
+function isBlockedProfile(profile){
+ return !profile || profile.active===false || profile.disabled===true ||
+  profile.locked===true || profile.enabled===false || profile.isActive===false ||
+  ['DISABLED','BLOCKED','SUSPENDED','INACTIVE'].includes(String(profile.status||'').toUpperCase());
+}
 async function auth(req){
  const token=/^Bearer (.+)$/i.exec(req.headers.authorization||'')?.[1];
  if(!token)throw Object.assign(new Error('Firebase login required'),{status:401});
  let decoded;try{decoded=await admin.auth().verifyIdToken(token,true)}
  catch{throw Object.assign(new Error('Invalid Firebase identity'),{status:401})}
  const snap=await db.ref('topkey_badminton_vnext_2026/users/'+decoded.uid).get();
- if(!snap.exists()||snap.val()?.disabled===true)throw Object.assign(new Error('Account disabled'),{status:403});
- return {uid:decoded.uid,user:snap.val()};
+ const user=snap.val();
+ if(!snap.exists()||isBlockedProfile(user))throw Object.assign(new Error('Account disabled'),{status:403});
+ return {uid:decoded.uid,user};
 }
 async function checkPublish(identity,sport,tid,court){
  const {uid,user}=identity,role=String(user.role||'').toUpperCase();
