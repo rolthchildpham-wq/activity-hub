@@ -4,20 +4,20 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const {Readable}=require('node:stream');
 const source=fs.readFileSync('topkey/services/live-gateway/server.cjs','utf8');
-function harness(){
+function harness({user={role:'ADMIN'}}={}){
  const requests=[];
  const db={ref:path=>({get:async()=>({
   exists:()=>path.includes('/courts/')||path.endsWith('/users/admin'),
-  val:()=>path.endsWith('/users/admin')?{role:'ADMIN'}:{stream:{type:'WEBRTC',status:'LIVE'}}
+  val:()=>path.endsWith('/users/admin')?user:{stream:{type:'WEBRTC',status:'LIVE'}}
  })})};
  const mockAdmin={apps:[],credential:{applicationDefault:()=>({})},
   initializeApp(){this.apps.push({})},database:()=>db,
-  auth:()=>({verifyIdToken:async token=>{if(token!=='valid')throw Error('invalid');return {uid:'admin'}})}
+  auth:()=>({verifyIdToken:async token=>{if(token!=='valid')throw Error('invalid');return {uid:'admin'}}})}
  };
  const fakeRequire=name=>name==='node:http'?{}:name==='node:url'?{URL}:name==='firebase-admin'?mockAdmin:require(name);
  fakeRequire.main=null;
- const module={exports:{}};
- const sandbox={require:fakeRequire,module,process:{env:{FIREBASE_DATABASE_URL:'https://example.firebaseio.com',
+ const fakeModule={exports:{}};
+ const sandbox={require:fakeRequire,module:fakeModule,process:{env:{FIREBASE_DATABASE_URL:'https://example.firebaseio.com',
    ALLOWED_ORIGINS:'https://topkey-activity-management.edgeone.dev',
    SRS_API_TOKEN:'private-token',NEURAL_VOICE_VI:'vi_voice',KOKOROTTS_API_KEY:'tts-secret'}},
    URL,Buffer,AbortSignal,Date,JSON,setInterval:()=>({unref(){}}),
@@ -29,19 +29,19 @@ function harness(){
    }};
  vm.runInNewContext(source,sandbox,{timeout:1000});
  async function call(path,payload,token){
-  const req=Readable.from([JSON.stringify(payload)]);
+  const req=Readable.from([Buffer.from(JSON.stringify(payload))]);
   req.method='POST';req.url=path;req.socket={remoteAddress:'test-visitor'};
   req.headers={origin:'https://topkey-activity-management.edgeone.dev',
    ...(token?{authorization:'Bearer '+token}:{})};
   const result={status:0,headers:{},body:null};
   const res={writeHead(status,headers){result.status=status;result.headers=headers},
    end(body){result.body=body}};
-  await module.exports.handler(req,res);
+  await fakeModule.exports.handler(req,res);
   return result;
  }
- return {call,requests,api:module.exports};
+ return {call,requests,api:fakeModule.exports};
 }
-const request={sport:'volleyball',tid:'test_demo',court:'c1',mode:'publish',sdp:'v=0\r\na=offer-padding-for-sdp\r\n'};
+const request={sport:'volleyball',tid:'test_demo',court:'c1',mode:'publish',sdp:'v=0\r\na=offer-padding-for-sdp-012345678901234567890123456789\r\n'};
 test('public spectator can WHEP-play an explicitly LIVE stream',async()=>{
  const h=harness();
  const r=await h.call('/api/rtc/offer',{...request,mode:'play'});
@@ -77,4 +77,19 @@ test('stream name is namespaced by sport/tournament/court',()=>{
  const h=harness();
  assert.equal(h.api.streamName('volleyball','test','c1'),'tk_volleyball_test_c1');
  assert.equal(h.api.idOk('../unauthorized'),false);
+});
+
+test('blocked and inactive Firebase profiles cannot publish or request TTS',async()=>{
+ const blocked=[
+  {active:false},{disabled:true},{locked:true},{enabled:false},{isActive:false},
+  {status:'DISABLED'},{status:'BLOCKED'},{status:'SUSPENDED'},{status:'INACTIVE'}
+ ];
+ for(const user of blocked){
+  const h=harness({user:{role:'ADMIN',...user}});
+  assert.equal((await h.call('/api/rtc/offer',request,'valid')).status,403,
+   'blocked profile must be rejected: '+JSON.stringify(user));
+  assert.equal((await h.call('/api/tts/speak',{text:'hello',language:'en'},'valid')).status,403,
+   'blocked profile must not call TTS: '+JSON.stringify(user));
+  assert.equal(h.requests.length,0,'blocked profile must not reach private services');
+ }
 });
