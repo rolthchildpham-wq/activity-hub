@@ -1,1 +1,0 @@
-export {volleyballResult} from "../team-sports/scoring";

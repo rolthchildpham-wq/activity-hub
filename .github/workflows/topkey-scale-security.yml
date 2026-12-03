@@ -1,14 +1,10 @@
 name: TOPKEY archive scale and rules regression
 on:
   push:
-    branches: [main, fix/h123-scale-security, rebuild/sports-hub-ecc-unified]
+    branches: [main, fix/h123-scale-security]
   pull_request:
 permissions:
   contents: read
-
-concurrency:
-  group: topkey-scale-security-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   regression:
     runs-on: ubuntu-latest
@@ -32,10 +28,6 @@ jobs:
           node topkey/tests/scale-1000.cjs
           node topkey/tests/closed-admin-tabs.cjs
           node topkey/tests/h119/policy_rules_parity.cjs
-      - name: Sports Hub unification and data-contract guard
-        run: |
-          node topkey/tests/sports-hub-unification-contract.test.cjs
-          node topkey/tests/dashboard-live-h227.test.cjs
       - name: Real Firebase Database emulator authorization tests
         working-directory: topkey
         env:

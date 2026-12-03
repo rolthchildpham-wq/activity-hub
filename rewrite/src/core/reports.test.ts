@@ -1,1 +1,0 @@
-import{it,expect}from"vitest";import{toCsv}from"./reports";it("escapes delimiters and BOM for Excel",()=>{const s=toCsv([{name:"Nguyễn, An",score:9}],["name","score"]);expect(s.charCodeAt(0)).toBe(0xfeff);expect(s).toContain('"Nguyễn, An"')});

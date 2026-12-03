@@ -1,1 +1,0 @@
-export {rubricTotal} from "../rubric/scoring";export type {Criterion,Mark} from "../rubric/scoring";
