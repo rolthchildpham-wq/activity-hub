@@ -137,13 +137,25 @@ jobs:
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          mcp navigate_page 1 --url "http://127.0.0.1:4173/sports/badminton/index.html"
-          sleep 2
+          mcp navigate_page 1 --url "http://127.0.0.1:4173/"
+          sleep 1
           mcp evaluate_script '() => {
-            const result={title:document.title,loginForm:!!document.querySelector("#login-form"),
-              authGuardPresent:!!document.querySelector("script[src*=\"hub-entry-guard.js\"]")};
-            if(!result.loginForm||!result.authGuardPresent)
-              throw new Error("Badminton auth entry missing: "+JSON.stringify(result));
+            const card=document.querySelector("#topkey-sports a.badminton");
+            if(!card)throw new Error("Badminton Hub card missing");
+            card.click();
+            return "clicked real Hub badminton card";
+          }' --pageId 1 --output-format=json
+          sleep 3
+          mcp evaluate_script '() => {
+            const url=new URL(location.href),login=document.getElementById("login-screen");
+            const result={title:document.title,path:url.pathname,sport:url.searchParams.get("sport"),
+              entry:url.searchParams.get("entry"),hubTicket:!!url.searchParams.get("hubTicket"),
+              loginForm:!!document.querySelector("#login-form"),
+              loginVisible:!!login&&getComputedStyle(login).display!=="none",
+              authGuardPresent:!!document.querySelector("script[src*=" + JSON.stringify("hub-entry-guard.js") + "]")};
+            if(!result.path.includes("/sports/badminton/")||result.sport!=="badminton"||result.entry!=="hub"||
+              !result.hubTicket||!result.loginForm||!result.loginVisible||!result.authGuardPresent)
+              throw new Error("Badminton Hub ticket/auth entry failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/badminton-login.json
           mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/chrome-devtools/console-messages.txt
