@@ -1,0 +1,190 @@
+/* UI UX PRO MAX — TOPKEY production Hub design system
+   Scoped to the Hub landing page. Presentation only: no auth, data, routing or role logic.
+   Palette: midnight navy / slate / restrained teal. System fonts only; no remote assets.
+*/
+:root{
+  --tkpm-bg:#071325;--tkpm-surface:#0b1c30;--tkpm-surface-2:#10263d;
+  --tkpm-border:#203b56;--tkpm-text:#edf5ff;--tkpm-muted:#a8bbcf;
+  --tkpm-accent:#48d6c2;--tkpm-accent-strong:#12a99b;--tkpm-focus:#8cf5e4;
+  --tkpm-radius:18px;--tkpm-shadow:0 18px 44px rgba(0,0,0,.24);
+}
+html:has(body.tk-bi-hub){background:var(--tkpm-bg);color-scheme:dark}
+body.tk-bi-hub{
+  background:
+    radial-gradient(ellipse at 82% -10%,rgba(27,107,127,.19),transparent 42%),
+    radial-gradient(ellipse at 0 18%,rgba(37,77,128,.16),transparent 38%),
+    var(--tkpm-bg)!important;
+  color:var(--tkpm-text)!important;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  font-size:14px;line-height:1.55;letter-spacing:0;
+}
+body.tk-bi-hub .top{
+  position:sticky!important;top:0;z-index:30;
+  padding:12px clamp(16px,3vw,44px)!important;
+  background:rgba(6,18,33,.94)!important;
+  border-bottom:1px solid rgba(72,214,194,.19)!important;
+  box-shadow:0 8px 30px rgba(0,0,0,.2)!important;
+  backdrop-filter:blur(18px);
+}
+body.tk-bi-hub .top .brand{max-width:1600px;min-height:58px;gap:20px}
+body.tk-bi-hub .top .brand-main{gap:15px;min-width:0}
+body.tk-bi-hub .top .brand-logo-wrap{
+  width:132px!important;min-width:132px!important;height:54px!important;
+  padding:6px 9px!important;border-radius:12px!important;
+  background:#fff!important;border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 5px 18px rgba(0,0,0,.2)!important;
+}
+body.tk-bi-hub .top .brand-title{border-left:1px solid #29465f!important;padding-left:17px!important}
+body.tk-bi-hub .top .brand-title h1{
+  color:#f4f8ff!important;font-size:clamp(15px,1.35vw,21px)!important;
+  line-height:1.25!important;font-weight:780!important;letter-spacing:.015em!important;
+}
+body.tk-bi-hub .top .brand-title .eyebrow{
+  color:#76e5d3!important;font-size:9px!important;letter-spacing:1.35px!important;
+  font-weight:750;margin-top:5px!important;
+}
+body.tk-bi-hub .top .status{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+body.tk-bi-hub .top .status .pill{
+  background:#10263b!important;color:#b8d5e2!important;border:1px solid #29485e!important;
+  border-radius:9px!important;padding:6px 9px!important;font-size:10px!important;
+  font-weight:650;white-space:nowrap;
+}
+body.tk-bi-hub .wrap{max-width:1600px!important;padding:26px clamp(16px,3vw,44px) 64px!important}
+body.tk-bi-hub .tk-bi-hero{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center;gap:24px;min-height:166px;
+  padding:27px clamp(22px,3vw,38px)!important;margin:0 0 24px!important;
+  border:1px solid #2c6570!important;border-radius:22px!important;
+  background:
+    radial-gradient(circle at 90% 15%,rgba(72,214,194,.18),transparent 28%),
+    linear-gradient(112deg,#102b43 0%,#10394b 58%,#104c50 100%)!important;
+  box-shadow:var(--tkpm-shadow)!important;overflow:hidden;position:relative;
+}
+body.tk-bi-hub .tk-bi-hero::after{
+  content:"";position:absolute;width:280px;height:280px;right:10%;top:-210px;
+  border:1px solid rgba(166,255,239,.17);border-radius:50%;
+  box-shadow:0 0 0 38px rgba(166,255,239,.035),0 0 0 78px rgba(166,255,239,.025);
+  pointer-events:none;
+}
+body.tk-bi-hub .tk-bi-hero>*{position:relative;z-index:1}
+body.tk-bi-hub .tk-bi-hero-kicker{color:#8ef0df!important;font-size:10px!important;letter-spacing:2px!important;font-weight:800}
+body.tk-bi-hub .tk-bi-hero h2{color:#f4fbff!important;font-size:clamp(24px,2.2vw,34px)!important;line-height:1.2!important;letter-spacing:-.6px!important;margin:11px 0 8px!important}
+body.tk-bi-hub .tk-bi-hero p{color:#c1d8e3!important;font-size:13px!important;line-height:1.7!important;max-width:720px}
+body.tk-bi-hub .tk-bi-hero-cta{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+body.tk-bi-hub .tk-bi-link{
+  min-height:44px;padding:10px 16px!important;border-radius:11px!important;
+  border:1px solid #527184!important;background:rgba(255,255,255,.07)!important;
+  color:#effaff!important;font-size:12px!important;font-weight:750!important;
+  text-decoration:none!important;transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+body.tk-bi-hub .tk-bi-link.primary{
+  background:linear-gradient(135deg,#0b9d91,#087b83)!important;
+  border-color:#43d7c4!important;color:#fff!important;
+  box-shadow:0 7px 18px rgba(0,0,0,.18);
+}
+body.tk-bi-hub .tk-bi-link:hover{transform:translateY(-1px);border-color:#79e7d7!important;background:rgba(255,255,255,.13)!important}
+body.tk-bi-hub .tk-bi-link.primary:hover{background:linear-gradient(135deg,#12b5a5,#0b9296)!important}
+body.tk-bi-hub .tk-bi-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px!important}
+body.tk-bi-hub .tk-bi-section-heading h2{color:#edf7ff!important;font-size:16px!important;font-weight:780!important;letter-spacing:.01em}
+body.tk-bi-hub .tk-bi-section-heading small{color:#91a9be!important;font-size:11px!important}
+body.tk-bi-hub #topkey-sports.cards{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:15px!important;margin-top:0!important;
+}
+body.tk-bi-hub #topkey-sports .sport{
+  min-width:0;min-height:250px!important;padding:19px!important;
+  display:flex!important;flex-direction:column;align-items:flex-start;gap:9px;
+  border-radius:17px!important;border:1px solid #29445e!important;
+  background:linear-gradient(155deg,rgba(17,43,67,.98),rgba(9,25,43,.98))!important;
+  color:var(--tkpm-text)!important;box-shadow:0 8px 24px rgba(0,0,0,.17)!important;
+  text-decoration:none!important;overflow:hidden;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+body.tk-bi-hub #topkey-sports .sport::before{
+  content:"";position:absolute;inset:0 0 auto;height:2px;
+  background:linear-gradient(90deg,transparent,#42cdbb,transparent);opacity:.0;transition:opacity .18s ease;
+}
+body.tk-bi-hub #topkey-sports .sport:hover,
+body.tk-bi-hub #topkey-sports .sport:focus-visible{
+  transform:translateY(-3px);border-color:#3ba99f!important;
+  box-shadow:0 16px 34px rgba(0,0,0,.27)!important;background:linear-gradient(155deg,#153a55,#0d293d)!important;
+}
+body.tk-bi-hub #topkey-sports .sport:hover::before{opacity:1}
+body.tk-bi-hub #topkey-sports .sport .emoji{
+  display:grid;place-items:center;width:48px;height:48px;margin:2px 0 1px;
+  border-radius:14px;background:#173c52;border:1px solid #285a6b;
+  font-size:26px;line-height:1;
+}
+body.tk-bi-hub #topkey-sports .sport h3{margin:1px 0 0!important;color:#f1f8ff!important;font-size:17px!important;font-weight:780!important;letter-spacing:-.15px}
+body.tk-bi-hub #topkey-sports .sport p{margin:0!important;color:#b3c6d7!important;font-size:12px!important;line-height:1.65!important;flex:1}
+body.tk-bi-hub #topkey-sports .sport .badge{
+  position:static!important;align-self:flex-start;max-width:100%;
+  padding:5px 8px!important;border-radius:7px!important;
+  background:#102f43!important;border:1px solid #2b5967!important;
+  color:#9ce9dc!important;font-size:9px!important;font-weight:750!important;
+  letter-spacing:.035em;line-height:1.35;white-space:normal;
+}
+body.tk-bi-hub #topkey-sports .sport .open{
+  display:inline-flex;align-items:center;gap:7px;margin-top:5px!important;
+  min-height:37px;padding:8px 11px;border-radius:9px;
+  background:rgba(18,169,155,.12)!important;border:1px solid rgba(72,214,194,.25);
+  color:#8ce9dc!important;font-size:11px!important;font-weight:780!important;
+}
+body.tk-bi-hub #topkey-sports .sport.badminton{border-color:#287c6b!important}
+body.tk-bi-hub #topkey-sports .sport.badminton .emoji{background:#123f3e;border-color:#286f64}
+body.tk-bi-hub .wrap>.panel{
+  background:linear-gradient(150deg,#102941,#0b1e32)!important;
+  border:1px solid #29455e!important;border-radius:16px!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.18)!important;color:#eaf5ff!important;
+}
+body.tk-bi-hub .wrap>.panel h2{color:#f0f8ff!important}
+body.tk-bi-hub .wrap>.panel p,body.tk-bi-hub .wrap>.panel .muted{color:#b4c8d9!important}
+body.tk-bi-hub .wrap>.panel .feature{
+  background:#0b2034!important;border:1px solid #29455e!important;border-radius:12px!important;
+}
+body.tk-bi-hub .wrap>.panel :is(input,select,textarea){
+  min-height:44px;border-radius:9px;color:#eff8ff!important;
+  background:#071a2c!important;border:1px solid #36556d!important;
+}
+body.tk-bi-hub .wrap>.panel :is(button,a):focus-visible,
+body.tk-bi-hub #topkey-sports .sport:focus-visible,
+body.tk-bi-hub .tk-bi-link:focus-visible{
+  outline:3px solid var(--tkpm-focus)!important;outline-offset:3px;
+}
+body.tk-bi-hub .footer{margin-top:30px;padding-top:19px;border-top:1px solid #203b55;color:#91a9be!important;font-size:11px}
+@media(max-width:1100px){
+  body.tk-bi-hub #topkey-sports.cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  body.tk-bi-hub .top .brand{flex-wrap:wrap}
+  body.tk-bi-hub .top .status{width:100%;justify-content:flex-start}
+}
+@media(max-width:760px){
+  body.tk-bi-hub .top{position:relative!important}
+  body.tk-bi-hub .tk-bi-hero{grid-template-columns:1fr!important;gap:15px;min-height:0}
+  body.tk-bi-hub .tk-bi-hero-cta{justify-content:flex-start}
+  body.tk-bi-hub #topkey-sports.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+  body.tk-bi-hub #topkey-sports .sport{min-height:235px!important;padding:14px!important}
+  body.tk-bi-hub .wrap{padding:18px 14px 46px!important}
+}
+@media(max-width:480px){
+  body.tk-bi-hub .top{padding:10px 12px!important}
+  body.tk-bi-hub .top .brand-main{gap:9px}
+  body.tk-bi-hub .top .brand-logo-wrap{width:82px!important;min-width:82px!important;height:39px!important}
+  body.tk-bi-hub .top .brand-title{padding-left:9px!important}
+  body.tk-bi-hub .top .brand-title h1{font-size:12px!important;line-height:1.22!important}
+  body.tk-bi-hub .top .brand-title .eyebrow{font-size:8px!important;letter-spacing:.6px!important}
+  body.tk-bi-hub .top .status{gap:5px}
+  body.tk-bi-hub .top .status .pill{font-size:9px!important;padding:5px 7px!important}
+  body.tk-bi-hub .tk-bi-hero{padding:19px 16px!important;border-radius:16px!important}
+  body.tk-bi-hub .tk-bi-hero h2{font-size:22px!important}
+  body.tk-bi-hub .tk-bi-hero p{font-size:12px!important}
+  body.tk-bi-hub .tk-bi-section-heading{align-items:flex-start;flex-direction:column;gap:3px}
+  body.tk-bi-hub #topkey-sports .sport{min-height:0!important;padding:12px!important;gap:8px}
+  body.tk-bi-hub #topkey-sports .sport .emoji{width:40px;height:40px;font-size:22px}
+  body.tk-bi-hub #topkey-sports .sport h3{font-size:14px!important}
+  body.tk-bi-hub #topkey-sports .sport p{font-size:10.5px!important;line-height:1.55!important}
+  body.tk-bi-hub #topkey-sports .sport .badge{font-size:8px!important}
+  body.tk-bi-hub #topkey-sports .sport .open{font-size:10px!important;min-height:34px;padding:7px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.tk-bi-hub *,body.tk-bi-hub *::before,body.tk-bi-hub *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
