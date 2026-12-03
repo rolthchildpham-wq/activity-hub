@@ -3,7 +3,7 @@
    Palette: midnight navy / slate / restrained teal. System fonts only; no remote assets.
 */
 :root{
-  --tkpm-bg:#071426;--tkpm-surface:#0b1c30;--tkpm-surface-2:#10263d;
+  --tkpm-bg:#071325;--tkpm-surface:#0b1c30;--tkpm-surface-2:#10263d;
   --tkpm-border:#203b56;--tkpm-text:#edf5ff;--tkpm-muted:#a8bbcf;
   --tkpm-accent:#48d6c2;--tkpm-accent-strong:#12a99b;--tkpm-focus:#8cf5e4;
   --tkpm-radius:18px;--tkpm-shadow:0 18px 44px rgba(0,0,0,.24);
