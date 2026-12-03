@@ -87,12 +87,15 @@ jobs:
             const css=[...document.querySelectorAll("link[rel=stylesheet]")].map(x=>x.href);
             const result={title:document.title,cardCount:cards.length,
               sports:cards.map(x=>x.querySelector("h3")?.textContent?.trim()),
-              navyTheme:css.some(x=>x.includes("hub-visual-h200.css")),
-              contrastTheme:css.some(x=>x.includes("visual-contrast-h203.css")),
+              backupH200:css.some(x=>x.includes("hub-visual-h200.css")),
+              backupH203:css.some(x=>x.includes("visual-contrast-h203.css")),
+              navyTheme:css.some(x=>x.includes("hub-navy-restore.css")),
               noRetroDiner:!css.some(x=>x.includes("retro-diner")),
               bodyBackground:getComputedStyle(document.body).backgroundColor,
+              colorScheme:getComputedStyle(document.documentElement).colorScheme,
               overflow:document.documentElement.scrollWidth>innerWidth+2};
-            if(cards.length!==8||!result.navyTheme||!result.contrastTheme||!result.noRetroDiner||result.overflow)
+            if(cards.length!==8||!result.backupH200||!result.backupH203||!result.navyTheme||!result.noRetroDiner||
+              result.bodyBackground!=="rgb(7, 19, 37)"||result.colorScheme!=="dark"||result.overflow)
               throw new Error("Nov 23 backup Hub contract failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/hub-desktop.json
@@ -106,8 +109,9 @@ jobs:
           mcp evaluate_script '() => {
             const result={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,
               bodyWidth:document.body.scrollWidth,cardCount:document.querySelectorAll("#topkey-sports .sport").length,
+              navyBackground:getComputedStyle(document.body).backgroundColor,
               cardsVisible:[...document.querySelectorAll("#topkey-sports .sport")].every(x=>x.getBoundingClientRect().width>0)};
-            if(result.cardCount!==8||!result.cardsVisible||result.documentWidth>innerWidth+2)
+            if(result.cardCount!==8||!result.cardsVisible||result.navyBackground!=="rgb(7, 19, 37)"||result.documentWidth>innerWidth+2)
               throw new Error("Mobile Hub layout failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/hub-mobile.json
@@ -245,10 +249,12 @@ jobs:
             const headers=response.headers;
             const cards=[...document.querySelectorAll("#topkey-sports .sport")];
             const css=[...document.querySelectorAll("link[rel=stylesheet]")].map(x=>x.href);
-            const theme=css.some(x=>x.includes("hub-navy-restore.css"))?"navy-restore":"h200-ivory-teal";
-            const result={url:location.href,title:document.title,cardCount:cards.length,theme,
+            const result={url:location.href,title:document.title,cardCount:cards.length,
               h200:css.some(x=>x.includes("hub-visual-h200.css")),
               h203:css.some(x=>x.includes("visual-contrast-h203.css")),
+              navyStylesheet:css.some(x=>x.includes("hub-navy-restore.css")),
+              bodyBackground:getComputedStyle(document.body).backgroundColor,
+              colorScheme:getComputedStyle(document.documentElement).colorScheme,
               retroDiner:css.some(x=>x.includes("retro-diner")),
               strictTransportSecurity:headers.get("strict-transport-security"),
               nosniff:headers.get("x-content-type-options"),
@@ -256,7 +262,8 @@ jobs:
               referrerPolicy:headers.get("referrer-policy"),
               permissionsPolicy:headers.get("permissions-policy"),
               overflow:document.documentElement.scrollWidth>innerWidth+2};
-            if(response.status!==200||cards.length!==8||!result.h200||!result.h203||result.retroDiner||result.overflow||
+            if(response.status!==200||cards.length!==8||!result.h200||!result.h203||!result.navyStylesheet||
+              result.bodyBackground!=="rgb(7, 19, 37)"||result.colorScheme!=="dark"||result.retroDiner||result.overflow||
               result.strictTransportSecurity!=="max-age=31536000"||result.nosniff!=="nosniff"||
               result.frameOptions!=="SAMEORIGIN"||result.referrerPolicy!=="strict-origin-when-cross-origin"||
               result.permissionsPolicy!=="camera=(self), microphone=(self), geolocation=()")
