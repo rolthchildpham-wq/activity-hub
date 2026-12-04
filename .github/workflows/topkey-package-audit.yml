@@ -1,6 +1,12 @@
 name: TOPKEY audit and production ZIP
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'topkey/**'
+      - 'scripts/static_gate.py'
+      - '.github/workflows/topkey-package-audit.yml'
   pull_request:
     paths:
       - 'topkey/**'
