@@ -2,11 +2,7 @@ name: TOPKEY deploy current main to EdgeOne production
 # Production rollout revision: H146 verified on 2026-12-04.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'topkey/**'
-      - '.github/workflows/topkey-backup-restore-deploy.yml'
+  # Production deployment is intentionally manual; package ZIP is built by topkey-package-audit.yml.
   workflow_dispatch:
 
 permissions:
