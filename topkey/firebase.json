@@ -17,7 +17,26 @@
       "**/H*_*.json",
       "**/*_TEST*.json",
       "**/*_AUDIT*.json",
-      "**/*_REPORT*.json"
+      "**/*_REPORT*.json",
+      "**/*.py",
+      "**/*.xlsx",
+      "**/*.txt",
+      "**/*.yaml",
+      "**/*.yml",
+      "**/tests/**",
+      "**/*-tests/**",
+      "**/*-tools/**",
+      "**/docs/**",
+      "**/cloud-functions/**",
+      "**/services/**",
+      "**/*_TEST*.json",
+      "**/*_VERIFICATION*.json",
+      "**/*_REPORT*.json",
+      "**/*_AUDIT*.json",
+      "**/*_MATRIX*.json",
+      "**/*_RESULTS*.json",
+      "**/*_SUMMARY*.json",
+      "**/*_MANIFEST*.json"
     ],
     "headers": [
       {
