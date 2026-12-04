@@ -31,7 +31,7 @@ body.tk146-nav-collapsed #app-shell>.shell{margin-left:88px!important}
 #app-shell .tk146-tree-list a::before{content:"├─";color:#54c8b6;margin-right:7px}
 #app-shell .tk146-tree-list a:hover{background:#123650;color:#fff}
 #app-shell [data-tk146-card="1"]>.tk146-card-toggle{float:right;margin:0 0 8px 12px;min-height:34px;padding:6px 10px;border:1px solid #397b91;border-radius:8px;background:#123b52;color:#eafaff;font-size:11px;font-weight:800;cursor:pointer}
-#app-shell [data-tk146-card="1"].tk146-card-folded>:not(.tk146-card-toggle){display:none!important}
+#app-shell [data-tk146-card="1"].tk146-card-folded>:not(.tk146-card-toggle):not(h2):not(h3):not(h4){display:none!important}
 #app-shell [data-tk146-card="1"].tk146-card-folded{min-height:0!important;height:auto!important;padding:12px 14px!important}
 @media(max-width:700px){
  #app-shell .topbar>.nav{top:64px;width:min(82vw,280px);min-width:min(82vw,280px);transform:translateX(-105%);transition:transform .18s ease}
@@ -54,7 +54,7 @@ body.tk146-admin-collapsed:has(.section-nav) main.wrap{margin-left:88px!importan
 body:has(.section-nav) .tk146-admin-toggle{min-width:42px;min-height:40px;padding:8px 12px;border:1px solid #397b91;border-radius:10px;background:#123b52;color:#f1fbff;font-weight:800;cursor:pointer}
 body:has(.section-nav) main.wrap> #app>section.card{position:relative}
 body:has(.section-nav) main.wrap .tk146-admin-fold{float:right;min-height:34px;padding:6px 10px;border:1px solid #397b91;border-radius:8px;background:#123b52;color:#eafaff;font-size:11px;font-weight:800;cursor:pointer}
-body:has(.section-nav) main.wrap .tk146-admin-folded>:not(.tk146-admin-fold){display:none!important}
+body:has(.section-nav) main.wrap .tk146-admin-folded>:not(.tk146-admin-fold):not(h2):not(h3):not(h4){display:none!important}
 body:has(.section-nav) main.wrap .tk146-admin-folded{min-height:0!important;height:auto!important;padding:12px 14px!important}
 body:has(.section-nav) .tk146-admin-tree{clear:both;margin:10px 0 14px;padding:10px 12px;border:1px solid #2b526c;border-radius:12px;background:#091d30}
 body:has(.section-nav) .tk146-admin-tree summary{cursor:pointer;color:#8fe5d8;font-size:12px;font-weight:800}
