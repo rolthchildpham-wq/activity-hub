@@ -176,7 +176,8 @@ function parseLegacy(argv) {
     case 'evaluate_script':
       return {name: 'evaluate_script', arguments: {
         pageId: targetPage, function: positional[0], format: 'function',
-        ...(flags['wait-for-stable-dom'] ? {waitForStableDom: true} : {}),
+        // Firebase realtime listeners keep the DOM active; checks already wait explicitly before evaluation.
+        waitForStableDom: Boolean(flags['wait-for-stable-dom']),
       }};
     case 'take_snapshot':
       return {name: 'take_snapshot', arguments: {pageId: targetPage,
