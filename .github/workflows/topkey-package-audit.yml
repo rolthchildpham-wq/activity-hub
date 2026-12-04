@@ -1,0 +1,58 @@
+name: TOPKEY audit and production ZIP
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'topkey/**'
+      - 'scripts/static_gate.py'
+      - '.github/workflows/topkey-package-audit.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Static ECC gate
+        run: python scripts/static_gate.py topkey
+      - name: Validate H146 wiring and role gates
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          checks = {
+            'topkey/sports/badminton/index.html': ['navigation-h146.css?v=h146-20261204', 'navigation-h146.js?v=h146-20261204'],
+            'topkey/sports/vnext/index.html': ['navigation-h146.css?v=h146-20261204', 'navigation-h146.js?v=h146-20261204'],
+            'topkey/system-admin.html': ['navigation-h146.css?v=h146-20261204', 'navigation-h146.js?v=h146-20261204'],
+          }
+          for name, needles in checks.items():
+            data = Path(name).read_text(encoding='utf-8')
+            for needle in needles:
+              assert needle in data, f'{name}: missing {needle}'
+          admin = Path('topkey/system-admin.js').read_text(encoding='utf-8')
+          assert "if(r==='ADMIN')return'edit'" in admin
+          assert "systemAdmin:access" in admin
+          print('H146 wiring + server-side role gate source checks: PASS')
+          PY
+      - name: Build production ZIP
+        run: |
+          mkdir -p dist
+          zip -qr dist/TOPKEY_Production_Hub_H146.zip topkey \
+            -x 'topkey/tests/*' 'topkey/**/tests/*' 'topkey/*.md' 'topkey/**/*.md' \
+               'topkey/*.pptx' 'topkey/**/*.pptx' 'topkey/*.pdf' 'topkey/**/*.pdf' \
+               'topkey/report-templates/*' 'topkey/**/report-templates/*'
+          sha256sum dist/TOPKEY_Production_Hub_H146.zip | tee dist/SHA256SUMS.txt
+          printf 'Source commit: %s\n' "$GITHUB_SHA" > dist/BUILD.txt
+          printf 'Package scope: topkey/ production static application; tests, audit docs, report templates and reference PDFs excluded.\n' >> dist/BUILD.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TOPKEY-Production-H146
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
