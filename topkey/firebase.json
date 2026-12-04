@@ -4,5 +4,83 @@
   },
   "storage": {
     "rules": "firebase.storage.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firebase.*.json",
+      "*.rules",
+      "**/*.md",
+      "**/.*",
+      "**/node_modules/**",
+      "**/H*_*.json",
+      "**/*_TEST*.json",
+      "**/*_AUDIT*.json",
+      "**/*_REPORT*.json",
+      "**/*.py",
+      "**/*.xlsx",
+      "**/*.txt",
+      "**/*.yaml",
+      "**/*.yml",
+      "**/tests/**",
+      "**/*-tests/**",
+      "**/*-tools/**",
+      "**/docs/**",
+      "**/cloud-functions/**",
+      "**/services/**",
+      "**/*_VERIFICATION*.json",
+      "**/*_MATRIX*.json",
+      "**/*_RESULTS*.json",
+      "**/*_SUMMARY*.json",
+      "**/*_MANIFEST*.json",
+      "**/firebase*.json",
+      "**/*rules*.json",
+      "**/*.csv",
+      "**/*.pdf",
+      "**/*.pptx",
+      "**/*.zip",
+      "**/*.log",
+      "**/*.bak",
+      "**/*.backup",
+      "**/*.db",
+      "**/*.sqlite",
+      "**/*.pem",
+      "**/*.key",
+      "**/*.p12",
+      "**/*.pfx",
+      "**/*.env",
+      "**/*.env.*",
+      "**/*service-account*.json",
+      "**/*credentials*.json",
+      "**/*secrets*.json",
+      "**/*_MAP.json",
+      "**/*_REGISTRY.json",
+      "**/*_CONTRACT.json",
+      "**/*_INDEX.json",
+      "**/*_migration_*.json",
+      "**/*_MIGRATION_*.json",
+      "**/sample-data/**"
+    ],
+    "headers": [
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(js|css|json|webmanifest)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
   }
 }
