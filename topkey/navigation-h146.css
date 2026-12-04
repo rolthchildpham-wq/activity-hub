@@ -1,0 +1,44 @@
+/* H146: stable left navigation rail + nested feature trees. UI-only. */
+#app-shell .topbar{display:block!important;position:sticky!important;top:0;z-index:90}
+#app-shell .topbar>.brand{display:flex;align-items:center;gap:12px;min-height:64px}
+#app-shell .topbar>.nav{position:fixed!important;z-index:80;left:0;top:76px;bottom:0;width:248px;min-width:248px;max-height:calc(100dvh - 76px);overflow:auto;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:12px!important;background:#091a2c!important;border:0!important;border-right:1px solid #29445e!important;border-radius:0!important;box-shadow:12px 0 30px #0002!important;transition:width .18s ease,min-width .18s ease}
+#app-shell .topbar>.nav [data-tab]{display:flex!important;align-items:center;gap:11px;width:100%;min-height:44px;text-align:left;white-space:nowrap;border-radius:10px!important;padding:10px 12px!important;background:transparent!important;color:#c9d9e8!important;border:1px solid transparent!important;font-size:13px!important}
+#app-shell .topbar>.nav [data-tab]:hover,#app-shell .topbar>.nav [data-tab].active{background:#123650!important;border-color:#286579!important;color:#f4fbff!important}
+#app-shell>.shell{margin-left:268px!important;min-width:0;transition:margin-left .18s ease}
+#app-shell .tk146-nav-toggle{margin-left:auto;min-width:42px;min-height:40px;padding:8px 12px;border:1px solid #397b91;border-radius:10px;background:#123b52;color:#f1fbff;font-weight:800;cursor:pointer}
+body.tk146-nav-collapsed #app-shell .topbar>.nav{width:68px;min-width:68px;padding:10px 8px!important}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab]{justify-content:center;padding:10px 4px!important;font-size:0!important;gap:0}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab]::before{font-size:20px;line-height:1}
+body.tk146-nav-collapsed #app-shell>.shell{margin-left:88px!important}
+#app-shell .topbar>.nav [data-tab="overview"]::before{content:"⌂"}
+#app-shell .topbar>.nav [data-tab="control"]::before{content:"◈"}
+#app-shell .topbar>.nav [data-tab="teams"]::before{content:"♙"}
+#app-shell .topbar>.nav [data-tab="schedule"]::before{content:"▦"}
+#app-shell .topbar>.nav [data-tab="umpire"]::before{content:"⚑"}
+#app-shell .topbar>.nav [data-tab="live"]::before{content:"◉"}
+#app-shell .topbar>.nav [data-tab="finance"]::before{content:"＄"}
+#app-shell .topbar>.nav [data-tab="announcements"]::before{content:"▤"}
+#app-shell .topbar>.nav [data-tab="audit"]::before{content:"✓"}
+#app-shell .topbar>.nav [data-tab="health"]::before{content:"♡"}
+#app-shell .topbar>.nav [data-tab="settings"]::before{content:"⚙"}
+#app-shell .tk146-feature-tree{clear:both;margin:10px 0 14px;padding:10px 12px;border:1px solid #2b526c;border-radius:12px;background:#091d30}
+#app-shell .tk146-feature-tree summary{cursor:pointer;color:#8fe5d8;font-size:12px;font-weight:800;list-style:none}
+#app-shell .tk146-feature-tree summary::-webkit-details-marker{display:none}
+#app-shell .tk146-feature-tree summary::before{content:"⌄";display:inline-block;margin-right:8px}
+#app-shell .tk146-feature-tree[open] summary::before{content:"⌃"}
+#app-shell .tk146-tree-list{list-style:none;margin:9px 0 0 8px;padding:0 0 0 16px;border-left:1px solid #39758a;display:grid;gap:5px}
+#app-shell .tk146-tree-list a{display:block;color:#c3d7e7;text-decoration:none;font-size:12px;padding:4px 7px;border-radius:6px}
+#app-shell .tk146-tree-list a::before{content:"├─";color:#54c8b6;margin-right:7px}
+#app-shell .tk146-tree-list a:hover{background:#123650;color:#fff}
+#app-shell [data-tk146-card="1"]>.tk146-card-toggle{float:right;margin:0 0 8px 12px;min-height:34px;padding:6px 10px;border:1px solid #397b91;border-radius:8px;background:#123b52;color:#eafaff;font-size:11px;font-weight:800;cursor:pointer}
+#app-shell [data-tk146-card="1"].tk146-card-folded>:not(.tk146-card-toggle){display:none!important}
+#app-shell [data-tk146-card="1"].tk146-card-folded{min-height:0!important;height:auto!important;padding:12px 14px!important}
+@media(max-width:700px){
+ #app-shell .topbar>.nav{top:64px;width:min(82vw,280px);min-width:min(82vw,280px);transform:translateX(-105%);transition:transform .18s ease}
+ body:not(.tk146-nav-collapsed) #app-shell .topbar>.nav{transform:translateX(0)}
+ body.tk146-nav-collapsed #app-shell .topbar>.nav{width:min(82vw,280px);min-width:min(82vw,280px)}
+ #app-shell>.shell,body.tk146-nav-collapsed #app-shell>.shell{margin-left:0!important}
+ #app-shell .topbar>.brand{flex-wrap:wrap}
+ #app-shell .tk146-nav-toggle{margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){#app-shell .topbar>.nav,#app-shell>.shell{transition:none!important}}
