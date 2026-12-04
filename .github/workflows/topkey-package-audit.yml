@@ -28,7 +28,7 @@ jobs:
           node-version: '22'
       - name: Static ECC gate
         run: python scripts/static_gate.py topkey
-      - name: Validate H146 wiring and role gates
+      - name: Validate H147 wiring and role gates
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -49,21 +49,21 @@ jobs:
           assert "ul.className='tk146-tree-list'" in nav, 'tree list must match the CSS selector'
           assert "prefers-reduced-motion: reduce" in nav, 'tree navigation must respect reduced motion'
           assert "document.getElementById(el.id)!==el" in nav, 'generated IDs must avoid collisions with existing IDs'
-          print('H146 wiring, unique feature-tree IDs, reduced motion + admin role gate: PASS')
+          print('H147 wiring, unique feature-tree IDs, reduced motion + admin role gate: PASS')
           PY
       - name: Build production ZIP
         run: |
           mkdir -p dist
-          zip -qr dist/TOPKEY_Production_Hub_H146.zip topkey \
+          zip -qr dist/TOPKEY_Production_Hub_H147.zip topkey \
             -x 'topkey/tests/*' 'topkey/**/tests/*' 'topkey/*.md' 'topkey/**/*.md' \
                'topkey/*.pptx' 'topkey/**/*.pptx' 'topkey/*.pdf' 'topkey/**/*.pdf' \
                'topkey/report-templates/*' 'topkey/**/report-templates/*'
-          sha256sum dist/TOPKEY_Production_Hub_H146.zip | tee dist/SHA256SUMS.txt
+          sha256sum dist/TOPKEY_Production_Hub_H147.zip | tee dist/SHA256SUMS.txt
           printf 'Source commit: %s\n' "$GITHUB_SHA" > dist/BUILD.txt
           printf 'Package scope: topkey/ production static application; tests, audit docs, report templates and reference PDFs excluded.\n' >> dist/BUILD.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: TOPKEY-Production-H146
+          name: TOPKEY-Production-H147
           path: dist/
           if-no-files-found: error
           retention-days: 14
