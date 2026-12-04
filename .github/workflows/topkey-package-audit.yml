@@ -48,7 +48,7 @@ jobs:
           assert "cardSequence=0" in nav, 'feature tree IDs must use a per-card sequence'
           assert "ul.className='tk146-tree-list'" in nav, 'tree list must match the CSS selector'
           assert "prefers-reduced-motion: reduce" in nav, 'tree navigation must respect reduced motion'
-          assert "document.getElementById(id)!==el" in nav, 'generated IDs must avoid collisions with existing IDs'
+          assert "document.getElementById(el.id)!==el" in nav, 'generated IDs must avoid collisions with existing IDs'
           print('H146 wiring, unique feature-tree IDs, reduced motion + admin role gate: PASS')
           PY
       - name: Build production ZIP
