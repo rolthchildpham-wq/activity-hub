@@ -10,17 +10,17 @@ body.tk146-nav-collapsed #app-shell .topbar>.nav{width:68px;min-width:68px;paddi
 body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab]{justify-content:center;padding:10px 4px!important;font-size:0!important;gap:0}
 body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab]::before{font-size:20px;line-height:1}
 body.tk146-nav-collapsed #app-shell>.shell{margin-left:88px!important}
-#app-shell .topbar>.nav [data-tab="overview"]::before{content:"⌂"}
-#app-shell .topbar>.nav [data-tab="control"]::before{content:"◈"}
-#app-shell .topbar>.nav [data-tab="teams"]::before{content:"♙"}
-#app-shell .topbar>.nav [data-tab="schedule"]::before{content:"▦"}
-#app-shell .topbar>.nav [data-tab="umpire"]::before{content:"⚑"}
-#app-shell .topbar>.nav [data-tab="live"]::before{content:"◉"}
-#app-shell .topbar>.nav [data-tab="finance"]::before{content:"＄"}
-#app-shell .topbar>.nav [data-tab="announcements"]::before{content:"▤"}
-#app-shell .topbar>.nav [data-tab="audit"]::before{content:"✓"}
-#app-shell .topbar>.nav [data-tab="health"]::before{content:"♡"}
-#app-shell .topbar>.nav [data-tab="settings"]::before{content:"⚙"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="overview"]::before{content:"⌂"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="control"]::before{content:"◈"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="teams"]::before{content:"♙"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="schedule"]::before{content:"▦"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="umpire"]::before{content:"⚑"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="live"]::before{content:"◉"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="finance"]::before{content:"＄"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="announcements"]::before{content:"▤"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="audit"]::before{content:"✓"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="health"]::before{content:"♡"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="settings"]::before{content:"⚙"}
 #app-shell .tk146-feature-tree{clear:both;margin:10px 0 14px;padding:10px 12px;border:1px solid #2b526c;border-radius:12px;background:#091d30}
 #app-shell .tk146-feature-tree summary{cursor:pointer;color:#8fe5d8;font-size:12px;font-weight:800;list-style:none}
 #app-shell .tk146-feature-tree summary::-webkit-details-marker{display:none}
@@ -65,3 +65,5 @@ body:has(.section-nav) .tk146-admin-tree a::before{content:"├─";color:#54c8b
 
 body.tk146-admin-collapsed:has(.section-nav) .section-nav a::before{content:attr(data-icon);font-size:19px;color:#8fe5d8}
 @media(max-width:700px){body:has(.section-nav) .section-nav{transform:translateX(-105%)}body:not(.tk146-admin-collapsed):has(.section-nav) .section-nav{transform:translateX(0)}}
+
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab]>.tk-h130-icon{display:none!important}
