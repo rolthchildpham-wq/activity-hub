@@ -4,5 +4,40 @@
   },
   "storage": {
     "rules": "firebase.storage.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firebase.*.json",
+      "*.rules",
+      "**/*.md",
+      "**/.*",
+      "**/node_modules/**",
+      "**/H*_*.json",
+      "**/*_TEST*.json",
+      "**/*_AUDIT*.json",
+      "**/*_REPORT*.json"
+    ],
+    "headers": [
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(js|css|json|webmanifest)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
   }
 }
