@@ -3,18 +3,20 @@
  if(window.TopkeyNavigationH146)return;
  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
  const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+ let cardSequence=0;
  const key='topkey_h146_nav_'+location.pathname.replace(/[^a-z0-9]/gi,'_');
  const mobile=()=>matchMedia('(max-width:700px)').matches;
  function makeTree(card,admin=false){
   const cls=admin?'tk146-admin-tree':'tk146-feature-tree';if($('.'+cls,card))return;
+  const cardId=card.dataset.tk146CardId||(card.dataset.tk146CardId='c'+(++cardSequence));
   const first=$('h2,h3,h4',card),items=[],seen=new Set();
   [...$$('h2,h3,h4',card).filter(x=>x!==first),...$$('label',card),...$$('button',card).filter(x=>!x.classList.contains('tk146-card-toggle')&&!x.classList.contains('tk146-admin-fold'))].forEach(el=>{
    const t=(el.textContent||'').trim().replace(/\s+/g,' ').slice(0,90);if(!t||seen.has(t)||el.closest('.'+cls))return;seen.add(t);
-   if(!el.id)el.id='tk146-node-'+items.length+'-'+key.slice(-5);items.push({el,t});
+   if(!el.id||document.getElementById(el.id)!==el){let id='tk146-node-'+key.slice(-5)+'-'+cardId+'-'+items.length;let n=1;while(document.getElementById(id))id='tk146-node-'+key.slice(-5)+'-'+cardId+'-'+items.length+'-'+(n++);el.id=id}items.push({el,t});
   });
   if(!items.length)return;
   const d=document.createElement('details');d.className=cls;const s=document.createElement('summary');s.textContent='Cây tính năng trong thẻ ('+items.length+')';d.append(s);
-  const ul=document.createElement('ul');items.forEach(({el,t})=>{const li=document.createElement('li'),a=document.createElement('a');a.href='#'+el.id;a.textContent=t;a.addEventListener('click',e=>{e.preventDefault();el.scrollIntoView({behavior:'smooth',block:'center'})});li.append(a);ul.append(li)});d.append(ul);
+  const ul=document.createElement('ul');ul.className='tk146-tree-list';items.forEach(({el,t})=>{const li=document.createElement('li'),a=document.createElement('a');a.href='#'+el.id;a.textContent=t;a.addEventListener('click',e=>{e.preventDefault();el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});li.append(a);ul.append(li)});d.append(ul);
   if(first)first.insertAdjacentElement('afterend',d);else card.prepend(d);
  }
  function setupSportNav(){
