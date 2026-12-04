@@ -1,4 +1,4 @@
-name: TOPKEY backup 2026-11-23 restore deploy
+name: TOPKEY deploy current main to EdgeOne production
 
 on:
   push:
@@ -12,30 +12,31 @@ permissions:
   contents: read
 
 concurrency:
-  group: topkey-backup-20261123-restore
+  group: topkey-edgeone-production
   cancel-in-progress: false
 
 jobs:
   deploy-and-verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate the selected backup snapshot
+      - name: Validate current main build
         shell: bash
         run: |
           set -euo pipefail
           test -f topkey/index.html
-          grep -Fq 'hub-visual-h200.css?v=h200-20261123' topkey/index.html
-          grep -Fq 'visual-contrast-h203.css?v=h203-20261123' topkey/index.html
-          grep -Fq 'meta content="#071426" name="theme-color"' topkey/index.html
-          grep -Fq 'hub-navy-restore.css?v=navy-restore-20261202' topkey/index.html
-          test -f topkey/hub-visual-h200.css
-          test -f topkey/visual-contrast-h203.css
-          test -f topkey/hub-navy-restore.css
-          grep -Fq 'background:#071325' topkey/hub-navy-restore.css
-          echo "Selected Nov 23 functional backup with verified dark navy Hub overlay."
+          test -f topkey/navigation-h146.css
+          test -f topkey/navigation-h146.js
+          for page in topkey/sports/badminton/index.html topkey/sports/vnext/index.html topkey/system-admin.html; do
+            test -f "$page"
+            grep -Fq 'navigation-h146.css?v=h146-20261204' "$page"
+            grep -Fq 'navigation-h146.js?v=h146-20261204' "$page"
+          done
+          grep -Fq "if(r==='ADMIN')return'edit'" topkey/system-admin.js
+          grep -Fq 'systemAdmin:access' topkey/system-admin.js
+          echo "Current main contains H146 navigation and preserved admin role gates."
 
       - name: Trigger EdgeOne production deployment
         shell: bash
@@ -48,49 +49,46 @@ jobs:
             exit 1
           fi
           curl --fail --silent --show-error --max-time 45 --request POST "${EDGEONE_DEPLOY_HOOK}" --output /dev/null
-          echo "EdgeOne production deploy hook accepted."
+          echo "EdgeOne production deploy hook accepted for commit ${GITHUB_SHA}."
 
-      - name: Verify live Hub uses the 2026-11-23 backup
+      - name: Verify live H146 pages and assets
         shell: bash
         run: |
           set -euo pipefail
-          live_html="$(mktemp)"
-          live_h200="$(mktemp)"
-          live_h203="$(mktemp)"
-          live_navy="$(mktemp)"
+          base="https://topkey-activity-management.edgeone.dev"
+          tmp="$(mktemp -d)"
           ok=0
           for attempt in $(seq 1 18); do
-            if curl --fail --silent --show-error --max-time 20 --header "Cache-Control: no-cache" --header "Pragma: no-cache" --location "https://topkey-activity-management.edgeone.dev/index.html?restore=backup-23112026&build=71715a113d4ab874701706f4a842ac4bb3d2be4e" -o "$live_html" 2>/dev/null &&
-               grep -Fq 'hub-visual-h200.css?v=h200-20261123' "$live_html" &&
-               grep -Fq 'visual-contrast-h203.css?v=h203-20261123' "$live_html" &&
-               grep -Fq 'hub-navy-restore.css?v=navy-restore-20261202' "$live_html" &&
-               curl --fail --silent --show-error --max-time 20 --location "https://topkey-activity-management.edgeone.dev/hub-visual-h200.css?v=h200-20261123" -o "$live_h200" 2>/dev/null &&
-               curl --fail --silent --show-error --max-time 20 --location "https://topkey-activity-management.edgeone.dev/visual-contrast-h203.css?v=h203-20261123" -o "$live_h203" 2>/dev/null &&
-               curl --fail --silent --show-error --max-time 20 --location "https://topkey-activity-management.edgeone.dev/hub-navy-restore.css?v=navy-restore-20261202" -o "$live_navy" 2>/dev/null &&
-               grep -Fq 'background:#071325' "$live_navy" &&
-               test -s "$live_h200" && test -s "$live_h203" && test -s "$live_navy"; then
+            if curl --fail --silent --show-error --max-time 20 --location "${base}/sports/badminton/index.html?build=${GITHUB_SHA}" -o "$tmp/badminton" 2>/dev/null &&
+               curl --fail --silent --show-error --max-time 20 --location "${base}/sports/vnext/index.html?build=${GITHUB_SHA}" -o "$tmp/vnext" 2>/dev/null &&
+               curl --fail --silent --show-error --max-time 20 --location "${base}/system-admin.html?build=${GITHUB_SHA}" -o "$tmp/admin" 2>/dev/null &&
+               grep -Fq 'navigation-h146.css?v=h146-20261204' "$tmp/badminton" &&
+               grep -Fq 'navigation-h146.js?v=h146-20261204' "$tmp/badminton" &&
+               grep -Fq 'navigation-h146.css?v=h146-20261204' "$tmp/vnext" &&
+               grep -Fq 'navigation-h146.js?v=h146-20261204' "$tmp/vnext" &&
+               grep -Fq 'navigation-h146.css?v=h146-20261204' "$tmp/admin" &&
+               grep -Fq 'navigation-h146.js?v=h146-20261204' "$tmp/admin" &&
+               curl --fail --silent --show-error --max-time 20 --location "${base}/navigation-h146.css?v=h146-20261204" -o "$tmp/navigation.css" 2>/dev/null &&
+               curl --fail --silent --show-error --max-time 20 --location "${base}/navigation-h146.js?v=h146-20261204" -o "$tmp/navigation.js" 2>/dev/null &&
+               grep -Fq 'tk146-feature-tree' "$tmp/navigation.css" &&
+               grep -Fq 'tk146-admin-tree' "$tmp/navigation.css" &&
+               grep -Fq 'TopkeyNavigationH146' "$tmp/navigation.js"; then
               ok=1
               break
             fi
             sleep 10
           done
           if [ "$ok" -ne 1 ]; then
-            echo "::error::EdgeOne did not serve the expected backup markers and CSS assets within the verification window."
-            if [ -s "$live_html" ]; then
-              echo "Live HTML CSS references observed:"
-              grep -Eo 'href="[^"]+\.css[^"]*"' "$live_html" | tail -n 18 || true
-            else
-              echo "Live index response body was empty or unavailable."
-            fi
-            for asset in hub-visual-h200.css visual-contrast-h203.css hub-navy-restore.css; do
-              printf '%s ' "$asset"
-              curl --silent --show-error --location --max-time 15 --output /dev/null --write-out 'HTTP %{http_code}\n' "https://topkey-activity-management.edgeone.dev/$asset?diagnostic=71715a113d4ab874701706f4a842ac4bb3d2be4e" || true
+            echo "::error::EdgeOne did not serve the current main H146 pages and assets."
+            for path in sports/badminton/index.html sports/vnext/index.html system-admin.html navigation-h146.css navigation-h146.js; do
+              printf '%s ' "$path"
+              curl --silent --show-error --location --max-time 15 --output /dev/null --write-out 'HTTP %{http_code}\n' "${base}/$path?diagnostic=${GITHUB_SHA}" || true
             done
             exit 1
           fi
-          echo "Verified live EdgeOne backup HTML, H200/H203 assets, and dark navy overlay."
+          echo "Verified H146 HTML, CSS and JS on EdgeOne production."
 
-          live_headers="$(curl --fail --silent --show-error --head --location --max-time 20 "https://topkey-activity-management.edgeone.dev/index.html?restore=backup-23112026")"
+          live_headers="$(curl --fail --silent --show-error --head --location --max-time 20 "${base}/index.html?build=${GITHUB_SHA}")"
           for expected in \
             "strict-transport-security: max-age=31536000" \
             "x-content-type-options: nosniff" \
