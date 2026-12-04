@@ -42,3 +42,23 @@ body.tk146-nav-collapsed #app-shell>.shell{margin-left:88px!important}
  #app-shell .tk146-nav-toggle{margin-left:auto}
 }
 @media(prefers-reduced-motion:reduce){#app-shell .topbar>.nav,#app-shell>.shell{transition:none!important}}
+
+/* H146 system-admin page: same persistent rail and foldable feature cards. */
+body:has(.section-nav) .section-nav{position:fixed!important;z-index:70;left:0;top:76px;bottom:0;width:248px;overflow:auto;display:flex!important;flex-direction:column;align-items:stretch;gap:6px;padding:12px!important;margin:0!important;border:0;border-right:1px solid #29445e;background:#091a2c}
+body:has(.section-nav) .section-nav a{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;border-radius:9px;background:transparent;color:#c9d9e8;border:1px solid transparent;padding:10px 12px;font-size:13px;white-space:nowrap}
+body:has(.section-nav) .section-nav a:hover{background:#123650;border-color:#286579;color:#fff}
+body:has(.section-nav) main.wrap{margin-left:268px!important;max-width:none!important;transition:margin-left .18s ease}
+body.tk146-admin-collapsed:has(.section-nav) .section-nav{width:68px}
+body.tk146-admin-collapsed:has(.section-nav) .section-nav a{justify-content:center;padding:10px 4px;font-size:0}
+body.tk146-admin-collapsed:has(.section-nav) main.wrap{margin-left:88px!important}
+body:has(.section-nav) .tk146-admin-toggle{min-width:42px;min-height:40px;padding:8px 12px;border:1px solid #397b91;border-radius:10px;background:#123b52;color:#f1fbff;font-weight:800;cursor:pointer}
+body:has(.section-nav) main.wrap> #app>section.card{position:relative}
+body:has(.section-nav) main.wrap .tk146-admin-fold{float:right;min-height:34px;padding:6px 10px;border:1px solid #397b91;border-radius:8px;background:#123b52;color:#eafaff;font-size:11px;font-weight:800;cursor:pointer}
+body:has(.section-nav) main.wrap .tk146-admin-folded>:not(.tk146-admin-fold){display:none!important}
+body:has(.section-nav) main.wrap .tk146-admin-folded{min-height:0!important;height:auto!important;padding:12px 14px!important}
+body:has(.section-nav) .tk146-admin-tree{clear:both;margin:10px 0 14px;padding:10px 12px;border:1px solid #2b526c;border-radius:12px;background:#091d30}
+body:has(.section-nav) .tk146-admin-tree summary{cursor:pointer;color:#8fe5d8;font-size:12px;font-weight:800}
+body:has(.section-nav) .tk146-admin-tree ul{list-style:none;margin:9px 0 0 8px;padding:0 0 0 16px;border-left:1px solid #39758a;display:grid;gap:5px}
+body:has(.section-nav) .tk146-admin-tree a{display:block;color:#c3d7e7;text-decoration:none;font-size:12px;padding:4px 7px;border-radius:6px}
+body:has(.section-nav) .tk146-admin-tree a::before{content:"├─";color:#54c8b6;margin-right:7px}
+@media(max-width:700px){body:has(.section-nav) .section-nav{top:64px;width:min(82vw,280px);transform:translateX(-105%);transition:transform .18s ease}body:not(.tk146-admin-collapsed):has(.section-nav) .section-nav{transform:translateX(0)}body:has(.section-nav) main.wrap,body.tk146-admin-collapsed:has(.section-nav) main.wrap{margin-left:0!important}}
