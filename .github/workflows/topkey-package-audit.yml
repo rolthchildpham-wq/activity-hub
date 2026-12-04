@@ -44,7 +44,12 @@ jobs:
           admin = Path('topkey/system-admin.js').read_text(encoding='utf-8')
           assert "if(r==='ADMIN')return'edit'" in admin
           assert "systemAdmin:access" in admin
-          print('H146 wiring + server-side role gate source checks: PASS')
+          nav = Path('topkey/navigation-h146.js').read_text(encoding='utf-8')
+          assert "cardSequence=0" in nav, 'feature tree IDs must use a per-card sequence'
+          assert "ul.className='tk146-tree-list'" in nav, 'tree list must match the CSS selector'
+          assert "prefers-reduced-motion: reduce" in nav, 'tree navigation must respect reduced motion'
+          assert "document.getElementById(id)!==el" in nav, 'generated IDs must avoid collisions with existing IDs'
+          print('H146 wiring, unique feature-tree IDs, reduced motion + admin role gate: PASS')
           PY
       - name: Build production ZIP
         run: |
