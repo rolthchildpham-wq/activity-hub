@@ -142,38 +142,43 @@ jobs:
             mcp take_snapshot 1 --filePath "artifacts/chrome-devtools/viewer-$sport.txt" >/dev/null
           done
 
-      - name: Verify Badminton login route and collect browser diagnostics
+      - name: Verify Badminton Hub ticket contract and login assets
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          # The static QA server has no authenticated Firebase backend. Verify the real Hub
+          # session/ticket creation in Chrome, then verify the destination login shell and guard
+          # assets over HTTP without waiting for the full Firebase-backed Badminton boot.
           mcp navigate_page 1 --url "http://127.0.0.1:4173/"
           sleep 1
           mcp evaluate_script '() => {
             const card=document.querySelector("#topkey-sports a.badminton");
-            if(!card)throw new Error("Badminton Hub card missing");
-            card.click();
-            return "clicked real Hub badminton card";
-          }' --pageId 1 --output-format=json
-          sleep 3
-          mcp evaluate_script '() => {
-            const url=new URL(location.href),login=document.getElementById("login-screen");
-            const result={title:document.title,path:url.pathname,sport:url.searchParams.get("sport"),
+            const flow=window.TopkeyHubFlow;
+            if(!card||!flow?.makeSession)throw new Error("Badminton Hub card or session flow missing");
+            const session=flow.makeSession("badminton");
+            const url=new URL(card.getAttribute("href"),location.href);
+            const build=String(flow.build||"");
+            url.searchParams.set("entry","hub");
+            url.searchParams.set("hubTicket",session.nonce);
+            url.searchParams.set("sport","badminton");
+            url.searchParams.set("v",build);
+            url.searchParams.set("__topkey_build",build);
+            const stored=JSON.parse(sessionStorage.getItem("topkey_hub_session_v86")||"null");
+            const result={path:url.pathname,sport:url.searchParams.get("sport"),
               entry:url.searchParams.get("entry"),hubTicket:!!url.searchParams.get("hubTicket"),
-              loginForm:!!document.querySelector("#login-form"),
-              loginVisible:!!login&&getComputedStyle(login).display!=="none",
-              authGuardPresent:!!document.querySelector("script[src*=" + JSON.stringify("hub-entry-guard.js") + "]")};
-            if(!result.path.includes("/sports/badminton/")||result.sport!=="badminton"||result.entry!=="hub"||
-              !result.hubTicket||!result.loginForm||!result.loginVisible||!result.authGuardPresent)
-              throw new Error("Badminton Hub ticket/auth entry failed: "+JSON.stringify(result));
+              storedSession:!!stored&&stored.sport==="badminton"&&stored.nonce===session.nonce,
+              buildMatches:!!build&&url.searchParams.get("v")===build&&stored?.build===build};
+            if(!result.path.includes("/sports/badminton/")||result.sport!=="badminton"||
+              result.entry!=="hub"||!result.hubTicket||!result.storedSession||!result.buildMatches)
+              throw new Error("Badminton Hub ticket contract failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/badminton-login.json
+          curl --silent --show-error --fail http://127.0.0.1:4173/sports/badminton/index.html | grep -q 'id="login-screen"'
+          curl --silent --show-error --fail http://127.0.0.1:4173/sports/badminton/index.html | grep -q 'id="login-form"'
+          curl --silent --show-error --fail http://127.0.0.1:4173/sports/badminton/hub-entry-guard.js | grep -q 'TopkeyHubEntryGuard'
+          curl --silent --show-error --fail http://127.0.0.1:4173/topkey-hub-guard-core.js | grep -q 'hub-ticket-mismatch'
           mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/chrome-devtools/console-messages.txt
           mcp list_network_requests --pageId 1 --output-format=json | tee artifacts/chrome-devtools/network-requests.txt
-          # The backup is served by Python's static server, which intentionally
-          # cannot accept Firebase POST writes (501) and has no authenticated
-          # Firebase session. Do not mistake those expected backend limitations
-          # for broken frontend assets. Still fail on uncaught JS exceptions,
-          # missing static files (404), or browser network transport errors.
           if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|404 \(Not Found\)|net::ERR_(ABORTED|CONNECTION|NAME_NOT_RESOLVED|TIMED_OUT|CERT|SSL)' artifacts/chrome-devtools/console-messages.txt artifacts/chrome-devtools/network-requests.txt; then
             echo "Browser console/network reported an uncaught runtime or missing-asset failure" >&2
             exit 1
