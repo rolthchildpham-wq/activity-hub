@@ -62,3 +62,6 @@ body:has(.section-nav) .tk146-admin-tree ul{list-style:none;margin:9px 0 0 8px;p
 body:has(.section-nav) .tk146-admin-tree a{display:block;color:#c3d7e7;text-decoration:none;font-size:12px;padding:4px 7px;border-radius:6px}
 body:has(.section-nav) .tk146-admin-tree a::before{content:"├─";color:#54c8b6;margin-right:7px}
 @media(max-width:700px){body:has(.section-nav) .section-nav{top:64px;width:min(82vw,280px);transform:translateX(-105%);transition:transform .18s ease}body:not(.tk146-admin-collapsed):has(.section-nav) .section-nav{transform:translateX(0)}body:has(.section-nav) main.wrap,body.tk146-admin-collapsed:has(.section-nav) main.wrap{margin-left:0!important}}
+
+body.tk146-admin-collapsed:has(.section-nav) .section-nav a::before{content:attr(data-icon);font-size:19px;color:#8fe5d8}
+@media(max-width:700px){body:has(.section-nav) .section-nav{transform:translateX(-105%)}body:not(.tk146-admin-collapsed):has(.section-nav) .section-nav{transform:translateX(0)}}
