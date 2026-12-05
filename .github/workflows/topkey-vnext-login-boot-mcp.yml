@@ -153,6 +153,9 @@ jobs:
             # renders. Do not make Chrome's load-event completion a prerequisite for first paint.
             mcp navigate_fast 1 --url "$target_url"
             sleep 8
+            # Capture screenshot/accessibility evidence before renderer-side JS evaluation.
+            mcp take_screenshot 1 --filePath "artifacts/chrome-devtools-vnext-login/$sport-login-before-dom.png"
+            mcp take_snapshot 1 --filePath "artifacts/chrome-devtools-vnext-login/$sport-login-before-dom.txt"
             mcp evaluate_script '() => {
               const login=document.getElementById("login-screen");
               const form=document.getElementById("login-form");
