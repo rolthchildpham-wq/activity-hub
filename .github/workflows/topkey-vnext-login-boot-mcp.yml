@@ -149,7 +149,9 @@ jobs:
             target_url="$(grep -Eo 'https?://[^" ]+' "artifacts/chrome-devtools-vnext-login/entry-$sport.txt" | tail -n 1 | sed 's/[",]$//')"
             test -n "$target_url"
             echo "MCP navigate to validated Hub ticket: $target_url"
-            mcp navigate_page 1 --timeout 30000 --url "$target_url"
+            # VNext boot deliberately keeps Firebase hydration active while the login shell
+            # renders. Do not make Chrome's load-event completion a prerequisite for first paint.
+            mcp navigate_fast 1 --url "$target_url"
             sleep 8
             mcp evaluate_script '() => {
               const login=document.getElementById("login-screen");
