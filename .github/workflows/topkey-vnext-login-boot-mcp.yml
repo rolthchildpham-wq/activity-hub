@@ -149,6 +149,26 @@ jobs:
             target_url="$(grep -Eo 'https?://[^" ]+' "artifacts/chrome-devtools-vnext-login/entry-$sport.txt" | tail -n 1 | sed 's/[",]$//')"
             test -n "$target_url"
             echo "MCP navigate to validated Hub ticket: $target_url"
+            # Diagnostic copy retains real login DOM, Firebase, Hub-entry guard and auth adapter,
+            # while stripping optional sport add-ons to isolate parser/main-thread blockers.
+            minimal_url="${target_url}&__qa_minimal=1"
+            mcp navigate_fast 1 --url "$minimal_url"
+            sleep 3
+            mcp take_screenshot 1 --filePath "artifacts/chrome-devtools-vnext-login/$sport-minimal-shell.png"
+            mcp evaluate_script '() => {
+              const login=document.getElementById("login-screen");
+              const form=document.getElementById("login-form");
+              const fields=[...document.querySelectorAll("#login-form input")];
+              const result={sport:new URLSearchParams(location.search).get("sport"),
+                minimal:new URLSearchParams(location.search).get("__qa_minimal"),
+                readyState:document.readyState,loginVisible:!!login&&login.getBoundingClientRect().width>0,
+                formVisible:!!form&&form.getBoundingClientRect().width>0,
+                fieldsReady:fields.length>=2&&fields.every(x=>!x.disabled)};
+              if(result.minimal!=="1"||!result.loginVisible||!result.formVisible||!result.fieldsReady)
+                throw new Error("Minimal login shell failed: "+JSON.stringify(result));
+              return JSON.stringify(result);
+            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-vnext-login/$sport-minimal-shell.json"
+            # Return to the unmodified VNext page using the same validated Hub session.
             # VNext boot deliberately keeps Firebase hydration active while the login shell
             # renders. Do not make Chrome's load-event completion a prerequisite for first paint.
             mcp navigate_fast 1 --url "$target_url"
