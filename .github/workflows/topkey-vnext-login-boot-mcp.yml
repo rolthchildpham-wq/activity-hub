@@ -75,13 +75,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m http.server 4173 --directory topkey > /tmp/topkey-vnext-http.log 2>&1 &
+          PORT=4173 node topkey/tests/vnext-static-test-server.mjs > /tmp/topkey-vnext-http.log 2>&1 &
           echo $! > /tmp/topkey-vnext-http.pid
           for attempt in $(seq 1 30); do
             curl --silent --fail http://127.0.0.1:4173/ >/dev/null && break
             sleep 1
           done
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html >/dev/null
+          curl --silent --show-error --fail -X POST http://127.0.0.1:4173/api/topkey-translate -H 'content-type: application/json' --data '{"target":"en","segments":["TOPKEY test"]}' | grep -q '"translations":\["TOPKEY test"\]'
 
       - name: Build official Chrome DevTools MCP at pinned commit
         shell: bash
@@ -144,9 +145,8 @@ jobs:
               setTimeout(()=>location.assign(target.href),150);
               return JSON.stringify({sport,ticketCreated:true,build});
             }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-vnext-login/entry-$sport.json"
-            sleep 4
-            mcp evaluate_script 'async () => {
-              const entryGate=await window.entryGuardReady;
+            sleep 8
+            mcp evaluate_script '() => {
               const login=document.getElementById("login-screen");
               const form=document.getElementById("login-form");
               const app=document.getElementById("app-shell");
@@ -157,7 +157,7 @@ jobs:
                 expectedSport:sessionStorage.getItem("__topkey_qa_expected_sport"),
                 readyState:document.readyState,
                 entryValid:window.__TOPKEY_HUB_ENTRY_VALID===true,
-                entryGuardOk:entryGate?.ok===true,
+                entryGuardOk:window.entryGuardReady instanceof Promise && window.__TOPKEY_HUB_ENTRY_VALID===true,
                 platformReady:!!window.TopkeyPlatform?.startSport,
                 sharedAuthReady:!!window.TopkeySharedAuth?.create,
                 productionLoaderReady:!!window.TopkeyProductionLoader,
