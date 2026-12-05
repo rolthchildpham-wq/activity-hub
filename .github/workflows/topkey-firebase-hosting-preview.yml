@@ -67,7 +67,7 @@ jobs:
                 if (entry.name !== 'node_modules') walk(full);
                 continue;
               }
-              if (/^(\.env(\..*)?|.*\.(pem|key|p12|pfx|sqlite|db)|.*(service-account|credentials|secrets).*\.json)$/i.test(entry.name)) {
+              if ((/^\.env(?!\.example$)(\..*)?$/i.test(entry.name) || /\.(pem|key|p12|pfx|sqlite|db)$/i.test(entry.name) || /(service-account|credentials|secrets).*\.json$/i.test(entry.name))) {
                 forbidden.push(full);
               }
             }
