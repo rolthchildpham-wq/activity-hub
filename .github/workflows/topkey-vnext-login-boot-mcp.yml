@@ -29,6 +29,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -39,7 +40,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git diff --check
+          git fetch origin main --depth=1
+          git diff --check origin/main...HEAD
           node --input-type=module <<'NODE'
           import {readFileSync} from 'node:fs';
           const html = readFileSync('topkey/sports/vnext/index.html', 'utf8');
@@ -48,11 +50,14 @@ jobs:
             '<script defer src="../badminton/production-loader.js?v=ppt-upload-20261111"></script>',
             'window.TopkeyPlatform.startSport(',
             'window.__TOPKEY_SPORT_BOOT=controller.ready',
-            'window.__TOPKEY_ENSURE_CORE=controller.ensureCore',
-            'window.__TOPKEY_HUB_ENTRY_VALID'
+            'window.__TOPKEY_ENSURE_CORE=controller.ensureCore'
           ];
           const missing = required.filter(value => !html.includes(value));
           if (missing.length) throw new Error('VNext boot/security contract missing: ' + missing.join(', '));
+          const guard = readFileSync('topkey/h108-auth-guard.js', 'utf8');
+          if (!guard.includes('window.entryGuardReady') || !guard.includes('window.__TOPKEY_HUB_ENTRY_VALID')) {
+            throw new Error('Auth entry guard no longer requires a valid Hub ticket');
+          }
           for (const file of [
             'topkey/firebase.database.rules.json',
             'topkey/firebase.storage',
@@ -61,7 +66,7 @@ jobs:
             'topkey/h108-auth-guard.js'
           ]) {
             const {execFileSync} = await import('node:child_process');
-            execFileSync('git', ['diff', '--exit-code', '--', file], {stdio: 'inherit'});
+            execFileSync('git', ['diff', '--exit-code', 'origin/main...HEAD', '--', file], {stdio: 'inherit'});
           }
           console.log('PASS: non-critical head scripts deferred; Auth, entry guard, Firebase config/rules unchanged');
           NODE
@@ -120,22 +125,25 @@ jobs:
           base="http://127.0.0.1:4173"
           for sport in football volleyball running handmade shuttle cooking; do
             echo "=== VNext login boot: $sport ==="
-            mcp navigate_page 1 --url "$base/"
-            mcp evaluate_script "() => {
+            mcp navigate_page 1 --url "$base/?qaSport=$sport"
+            mcp evaluate_script '() => {
+              const sport=new URLSearchParams(location.search).get("qaSport");
               const flow=window.TopkeyHubFlow;
-              if(!flow?.makeSession) throw new Error('Hub session flow unavailable');
-              const session=flow.makeSession('$sport');
-              const build=String(flow.build||'');
-              if(!session?.nonce||!build) throw new Error('Hub session/build not created');
-              const target=new URL('/sports/vnext/index.html',location.origin);
-              target.searchParams.set('sport','$sport');
-              target.searchParams.set('entry','hub');
-              target.searchParams.set('hubTicket',session.nonce);
-              target.searchParams.set('v',build);
-              target.searchParams.set('__topkey_build',build);
+              if(!["football","volleyball","running","handmade","shuttle","cooking"].includes(sport)||!flow?.makeSession)
+                throw new Error("Hub session flow or requested sport unavailable: "+sport);
+              const session=flow.makeSession(sport);
+              const build=String(flow.build||"");
+              if(!session?.nonce||!build) throw new Error("Hub session/build not created");
+              sessionStorage.setItem("__topkey_qa_expected_sport",sport);
+              const target=new URL("/sports/vnext/index.html",location.origin);
+              target.searchParams.set("sport",sport);
+              target.searchParams.set("entry","hub");
+              target.searchParams.set("hubTicket",session.nonce);
+              target.searchParams.set("v",build);
+              target.searchParams.set("__topkey_build",build);
               setTimeout(()=>location.assign(target.href),150);
-              return JSON.stringify({sport:'$sport',ticketCreated:true,build});
-            }" --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-vnext-login/entry-$sport.json"
+              return JSON.stringify({sport,ticketCreated:true,build});
+            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-vnext-login/entry-$sport.json"
             sleep 4
             mcp evaluate_script '() => {
               const login=document.getElementById("login-screen");
@@ -145,11 +153,13 @@ jobs:
               const rect=login?.getBoundingClientRect();
               const result={
                 sport:new URLSearchParams(location.search).get("sport"),
+                expectedSport:sessionStorage.getItem("__topkey_qa_expected_sport"),
                 readyState:document.readyState,
                 entryValid:window.__TOPKEY_HUB_ENTRY_VALID===true,
                 entryGuardOk:window.entryGuardReady?.ok===true,
                 platformReady:!!window.TopkeyPlatform?.startSport,
                 sharedAuthReady:!!window.TopkeySharedAuth?.create,
+                productionLoaderReady:!!window.TopkeyProductionLoader,
                 deferredQr:document.querySelector("script[src*=\"qrcode.min.js\"]")?.defer===true,
                 deferredBadmintonLoader:document.querySelector("script[src*=\"production-loader.js\"]")?.defer===true,
                 loginVisible:!!login&&getComputedStyle(login).display!=="none"&&getComputedStyle(login).visibility!=="hidden"&&rect.width>0&&rect.height>0,
@@ -157,7 +167,7 @@ jobs:
                 fieldsReady:fields.length>=2&&fields.every(x=>!x.disabled),
                 appStillHidden:!!app&&(app.classList.contains("hidden")||getComputedStyle(app).display==="none")
               };
-              if(result.sport!==new URLSearchParams(location.search).get("sport")||
+              if(result.sport!==result.expectedSport||!result.productionLoaderReady||
                 !result.entryValid||!result.entryGuardOk||!result.platformReady||!result.sharedAuthReady||
                 !result.deferredQr||!result.deferredBadmintonLoader||!result.loginVisible||
                 !result.formVisible||!result.fieldsReady||!result.appStillHidden)
