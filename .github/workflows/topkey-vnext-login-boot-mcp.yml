@@ -145,7 +145,8 @@ jobs:
               return JSON.stringify({sport,ticketCreated:true,build});
             }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-vnext-login/entry-$sport.json"
             sleep 4
-            mcp evaluate_script '() => {
+            mcp evaluate_script 'async () => {
+              const entryGate=await window.entryGuardReady;
               const login=document.getElementById("login-screen");
               const form=document.getElementById("login-form");
               const app=document.getElementById("app-shell");
@@ -156,7 +157,7 @@ jobs:
                 expectedSport:sessionStorage.getItem("__topkey_qa_expected_sport"),
                 readyState:document.readyState,
                 entryValid:window.__TOPKEY_HUB_ENTRY_VALID===true,
-                entryGuardOk:window.entryGuardReady?.ok===true,
+                entryGuardOk:entryGate?.ok===true,
                 platformReady:!!window.TopkeyPlatform?.startSport,
                 sharedAuthReady:!!window.TopkeySharedAuth?.create,
                 productionLoaderReady:!!window.TopkeyProductionLoader,
