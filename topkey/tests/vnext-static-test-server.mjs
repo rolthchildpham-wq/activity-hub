@@ -37,6 +37,7 @@ const server=http.createServer((req,res)=>{
   });
   return;
  }
+ if(url.pathname==='/favicon.ico'&&(req.method==='GET'||req.method==='HEAD')){res.writeHead(204,{'cache-control':'no-store'});res.end();return}
  if(req.method!=='GET'&&req.method!=='HEAD'){
   res.writeHead(405,{'allow':'GET, HEAD'});res.end('method not allowed');return;
  }
