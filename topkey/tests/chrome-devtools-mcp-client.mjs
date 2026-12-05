@@ -172,7 +172,20 @@ function parseLegacy(argv) {
   const targetPage = pageId;
   switch (command) {
     case 'navigate_page':
-      return {name: 'navigate_page', arguments: {pageId: targetPage, type: 'url', url: flags.url}};
+      return {name: 'navigate_page', arguments: {
+        pageId: targetPage, type: 'url', url: flags.url,
+        timeout: Number(flags.timeout || 30000),
+      }};
+    case 'navigate_fast':
+      // VNext intentionally starts Firebase and app hydration during page load.
+      // navigate_page waits for the load lifecycle and can block on those listeners.
+      // Request navigation through MCP evaluate_script, then poll the rendered DOM
+      // with subsequent MCP calls instead of waiting for the load event.
+      return {name: 'evaluate_script', arguments: {
+        pageId: targetPage,
+        function: '() => { location.assign(' + JSON.stringify(flags.url) + '); return "VNext navigation requested"; }',
+        format: 'function',
+      }};
     case 'evaluate_script':
       return {name: 'evaluate_script', arguments: {
         pageId: targetPage, function: positional[0], format: 'function',

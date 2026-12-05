@@ -1,0 +1,250 @@
+name: TOPKEY VNext login boot — official Chrome DevTools MCP
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "topkey/sports/vnext/index.html"
+      - "topkey/topkey-platform-core.js"
+      - "topkey/topkey-shared-auth.js"
+      - "topkey/h108-auth-guard.js"
+      - "topkey/tests/chrome-devtools-mcp-client.mjs"
+      - "topkey/tests/vnext-static-test-server.mjs"
+      - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-vnext-login-mcp-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vnext-login-boot:
+    name: VNext login boot — Chrome DevTools MCP
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Security and source contract audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main --depth=1
+          git diff --check origin/main...HEAD
+          node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          const html = readFileSync('topkey/sports/vnext/index.html', 'utf8');
+          const required = [
+            '<script defer src="../../vendor/qrcode.min.js?v=h136-20261114"></script>',
+            '<script defer src="../badminton/production-loader.js?v=ppt-upload-20261111"></script>',
+            'window.TopkeyPlatform.startSport(',
+            'window.__TOPKEY_SPORT_BOOT=controller.ready',
+            'window.__TOPKEY_ENSURE_CORE=controller.ensureCore'
+          ];
+          const missing = required.filter(value => !html.includes(value));
+          if (missing.length) throw new Error('VNext boot/security contract missing: ' + missing.join(', '));
+          const guard = readFileSync('topkey/h108-auth-guard.js', 'utf8');
+          if (!guard.includes('window.entryGuardReady') || !guard.includes('window.__TOPKEY_HUB_ENTRY_VALID')) {
+            throw new Error('Auth entry guard no longer requires a valid Hub ticket');
+          }
+          for (const file of [
+            'topkey/firebase.database.rules.json',
+            'topkey/firebase.storage',
+            'topkey/sports/vnext/src/config.js',
+            'topkey/topkey-shared-auth.js',
+            'topkey/h108-auth-guard.js'
+          ]) {
+            const {execFileSync} = await import('node:child_process');
+            execFileSync('git', ['diff', '--exit-code', 'origin/main...HEAD', '--', file], {stdio: 'inherit'});
+          }
+          console.log('PASS: non-critical head scripts deferred; Auth, entry guard, Firebase config/rules unchanged');
+          NODE
+
+      - name: Start static TOPKEY origin
+        shell: bash
+        run: |
+          set -euo pipefail
+          PORT=4173 node topkey/tests/vnext-static-test-server.mjs > /tmp/topkey-vnext-http.log 2>&1 &
+          echo $! > /tmp/topkey-vnext-http.pid
+          for attempt in $(seq 1 30); do
+            curl --silent --fail http://127.0.0.1:4173/ >/dev/null && break
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html >/dev/null
+          curl --silent --show-error --fail -X POST http://127.0.0.1:4173/api/topkey-translate -H 'content-type: application/json' --data '{"target":"en","segments":["TOPKEY test"]}' | grep -q '"translations":\["TOPKEY test"\]'
+
+      - name: Build official Chrome DevTools MCP at pinned commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .tools artifacts/chrome-devtools-vnext-login
+          git clone https://github.com/ChromeDevTools/chrome-devtools-mcp.git .tools/chrome-devtools-mcp
+          git -C .tools/chrome-devtools-mcp checkout 8c43179464d368a6a3c7f8ce2ee024e1e736b795
+          test "$(git -C .tools/chrome-devtools-mcp rev-parse HEAD)" = "8c43179464d368a6a3c7f8ce2ee024e1e736b795"
+          npm ci --prefix .tools/chrome-devtools-mcp
+          cd .tools/chrome-devtools-mcp
+          git submodule update --init
+          node scripts/gclient-sync.ts
+          npm run build
+          cd "$GITHUB_WORKSPACE"
+          test -f .tools/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js
+          git -C .tools/chrome-devtools-mcp rev-parse HEAD | tee artifacts/chrome-devtools-vnext-login/mcp-commit.txt
+
+      - name: Start MCP client and verify MCP handshake
+        env:
+          TOPKEY_MCP_START_URL: http://127.0.0.1:4173/
+          TOPKEY_MCP_BRIDGE_PORT: "4174"
+        shell: bash
+        run: |
+          set -euo pipefail
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-vnext-mcp.log 2>&1 &
+          echo $! > /tmp/topkey-vnext-mcp.pid
+          for attempt in $(seq 1 90); do
+            curl --silent --fail http://127.0.0.1:4174/health >/dev/null && break
+            if ! kill -0 "$(cat /tmp/topkey-vnext-mcp.pid)" 2>/dev/null; then cat /tmp/topkey-vnext-mcp.log; exit 1; fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/chrome-devtools-vnext-login/mcp-health.json
+          cat /tmp/topkey-vnext-mcp.log | tee artifacts/chrome-devtools-vnext-login/mcp-bootstrap.log
+
+      - name: Verify VNext login shell for all six sports through MCP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          base="http://127.0.0.1:4173"
+          for sport in football volleyball running handmade shuttle cooking; do
+            echo "=== VNext login boot: $sport ==="
+            mcp navigate_page 1 --timeout 30000 --url "$base/?qaSport=$sport"
+            mcp evaluate_script '() => {
+              const sport=new URLSearchParams(location.search).get("qaSport");
+              const flow=window.TopkeyHubFlow;
+              if(!["football","volleyball","running","handmade","shuttle","cooking"].includes(sport)||!flow?.makeSession)
+                throw new Error("Hub session flow or requested sport unavailable: "+sport);
+              const session=flow.makeSession(sport);
+              const build=String(flow.build||"");
+              if(!session?.nonce||!build) throw new Error("Hub session/build not created");
+              sessionStorage.setItem("__topkey_qa_expected_sport",sport);
+              const target=new URL("/sports/vnext/index.html",location.origin);
+              target.searchParams.set("sport",sport);
+              target.searchParams.set("entry","hub");
+              target.searchParams.set("hubTicket",session.nonce);
+              target.searchParams.set("v",build);
+              target.searchParams.set("__topkey_build",build);
+              sessionStorage.setItem("__topkey_qa_target_url",target.href);
+              return target.href;
+            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-vnext-login/entry-$sport.txt"
+            target_url="$(grep -Eo 'https?://[^" ]+' "artifacts/chrome-devtools-vnext-login/entry-$sport.txt" | tail -n 1 | sed 's/[",]$//')"
+            test -n "$target_url"
+            echo "MCP navigate to validated Hub ticket: $target_url"
+            # Diagnostic copy retains real login DOM, Firebase, Hub-entry guard and auth adapter,
+            # while stripping optional sport add-ons to isolate parser/main-thread blockers.
+            minimal_url="${target_url}&__qa_minimal=1"
+            mcp navigate_fast 1 --url "$minimal_url"
+            sleep 3
+            mcp take_screenshot 1 --filePath "artifacts/chrome-devtools-vnext-login/$sport-minimal-shell.png"
+            mcp evaluate_script '() => {
+              const login=document.getElementById("login-screen");
+              const form=document.getElementById("login-form");
+              const fields=[...document.querySelectorAll("#login-form input")];
+              const result={sport:new URLSearchParams(location.search).get("sport"),
+                minimal:new URLSearchParams(location.search).get("__qa_minimal"),
+                readyState:document.readyState,loginVisible:!!login&&login.getBoundingClientRect().width>0,
+                formVisible:!!form&&form.getBoundingClientRect().width>0,
+                fieldsReady:fields.length>=2&&fields.every(x=>!x.disabled)};
+              if(result.minimal!=="1"||!result.loginVisible||!result.formVisible||!result.fieldsReady)
+                throw new Error("Minimal login shell failed: "+JSON.stringify(result));
+              return JSON.stringify(result);
+            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-vnext-login/$sport-minimal-shell.json"
+            # Return to the unmodified VNext page using the same validated Hub session.
+            # VNext boot deliberately keeps Firebase hydration active while the login shell
+            # renders. Do not make Chrome's load-event completion a prerequisite for first paint.
+            mcp navigate_fast 1 --url "$target_url"
+            sleep 8
+            # Capture screenshot/accessibility evidence before renderer-side JS evaluation.
+            mcp take_screenshot 1 --filePath "artifacts/chrome-devtools-vnext-login/$sport-login-before-dom.png"
+            mcp take_snapshot 1 --filePath "artifacts/chrome-devtools-vnext-login/$sport-login-before-dom.txt"
+            mcp evaluate_script '() => {
+              const login=document.getElementById("login-screen");
+              const form=document.getElementById("login-form");
+              const app=document.getElementById("app-shell");
+              const fields=[...document.querySelectorAll("#login-form input")];
+              const rect=login?.getBoundingClientRect();
+              const result={
+                sport:new URLSearchParams(location.search).get("sport"),
+                expectedSport:sessionStorage.getItem("__topkey_qa_expected_sport"),
+                readyState:document.readyState,
+                entryValid:window.__TOPKEY_HUB_ENTRY_VALID===true,
+                entryGuardOk:window.entryGuardReady instanceof Promise && window.__TOPKEY_HUB_ENTRY_VALID===true,
+                platformReady:!!window.TopkeyPlatform?.startSport,
+                sharedAuthReady:!!window.TopkeySharedAuth?.create,
+                productionLoaderReady:!!window.TopkeyProductionLoader,
+                deferredQr:document.querySelector("script[src*=\"qrcode.min.js\"]")?.defer===true,
+                deferredBadmintonLoader:document.querySelector("script[src*=\"production-loader.js\"]")?.defer===true,
+                loginVisible:!!login&&getComputedStyle(login).display!=="none"&&getComputedStyle(login).visibility!=="hidden"&&rect.width>0&&rect.height>0,
+                formVisible:!!form&&getComputedStyle(form).display!=="none",
+                fieldsReady:fields.length>=2&&fields.every(x=>!x.disabled),
+                appStillHidden:!!app&&(app.classList.contains("hidden")||getComputedStyle(app).display==="none")
+              };
+              if(result.sport!==result.expectedSport||!result.productionLoaderReady||
+                !result.entryValid||!result.entryGuardOk||!result.platformReady||!result.sharedAuthReady||
+                !result.deferredQr||!result.deferredBadmintonLoader||!result.loginVisible||
+                !result.formVisible||!result.fieldsReady||!result.appStillHidden)
+                throw new Error("VNext login boot failed: "+JSON.stringify(result));
+              return JSON.stringify(result);
+            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-vnext-login/login-$sport.json"
+            if [ "$sport" = "volleyball" ]; then
+              mcp take_snapshot 1 --filePath artifacts/chrome-devtools-vnext-login/volleyball-login.txt
+              mcp take_screenshot 1 --filePath artifacts/chrome-devtools-vnext-login/volleyball-login-desktop.png
+              mcp resize_page 1 390 844
+              mcp evaluate_script '() => {
+                const login=document.getElementById("login-screen");
+                const form=document.getElementById("login-form");
+                const result={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,
+                  loginVisible:!!login&&login.getBoundingClientRect().width>0,
+                  formVisible:!!form&&form.getBoundingClientRect().width>0,
+                  submitVisible:!!form?.querySelector("button[type=submit]")&&form.querySelector("button[type=submit]").getBoundingClientRect().width>0};
+                if(!result.loginVisible||!result.formVisible||!result.submitVisible||result.documentWidth>innerWidth+2)
+                  throw new Error("Mobile login shell failed: "+JSON.stringify(result));
+                return JSON.stringify(result);
+              }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools-vnext-login/login-mobile.json
+              mcp take_screenshot 1 --filePath artifacts/chrome-devtools-vnext-login/volleyball-login-mobile.png
+            fi
+          done
+
+      - name: Capture browser console and network evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/chrome-devtools-vnext-login/console.json
+          mcp list_network_requests --pageId 1 --output-format=json | tee artifacts/chrome-devtools-vnext-login/network.json
+          # Ignore non-critical favicon 404s and expected Firebase permission warnings in static origin.
+          if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|net::ERR_(ABORTED|CONNECTION|NAME_NOT_RESOLVED|TIMED_OUT|CERT|SSL)' artifacts/chrome-devtools-vnext-login/console.json artifacts/chrome-devtools-vnext-login/network.json; then
+            echo "Browser console/network contains a fatal JavaScript or transport failure" >&2
+            exit 1
+          fi
+      - name: Upload MCP evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-vnext-login-chrome-devtools-mcp
+          path: |
+            artifacts/chrome-devtools-vnext-login/
+            /tmp/topkey-vnext-http.log
+            /tmp/topkey-vnext-mcp.log
+          if-no-files-found: warn
+          retention-days: 30
