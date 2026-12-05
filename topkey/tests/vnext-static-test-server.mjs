@@ -51,10 +51,10 @@ const server=http.createServer((req,res)=>{
   createReadStream(path.resolve(root,'.'+url.pathname)).on('data',chunk=>chunks.push(chunk)).on('end',()=>{
    let html=Buffer.concat(chunks).toString('utf8');
    const keepSrc=/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|\/src\/config\.js(?:\?|$)/;
-   html=html.replace(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi,(tag,attrs,body)=>{
-    const src=attrs.match(/\\bsrc=["']([^"']+)["']/i)?.[1];
+   html=html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi,(tag,attrs,body)=>{
+    const src=attrs.match(/\bsrc=["']([^"']+)["']/i)?.[1];
     if(src)return keepSrc.test(src)?tag:'';
-    return /tk88-public-preboot|tk132-sport-prepaint/.test(attrs)||/TopkeyPlatform\\.startSport/.test(body)?tag:'';
+    return /tk88-public-preboot|tk132-sport-prepaint/.test(attrs)||/TopkeyPlatform\.startSport/.test(body)?tag:'';
    });
    const body=Buffer.from(html);
    res.writeHead(200,{'content-type':'text/html; charset=utf-8','content-length':body.length,'cache-control':'no-store'});
