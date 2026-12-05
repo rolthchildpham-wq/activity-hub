@@ -43,6 +43,25 @@ const server=http.createServer((req,res)=>{
  }
  let pathname;
  try{pathname=decodeURIComponent(url.pathname)}catch{res.writeHead(400);res.end('bad path');return}
+ if(url.searchParams.get('__qa_minimal')==='1'&&url.pathname==='/sports/vnext/index.html'){
+  // Diagnostic-only variant: retain the real login shell, entry/auth guards,
+  // Firebase bootstrap and sport config; omit optional VNext add-ons to isolate
+  // parser/main-thread blockers. Never used by production hosting.
+  const chunks=[];
+  createReadStream(path.resolve(root,'.'+url.pathname)).on('data',chunk=>chunks.push(chunk)).on('end',()=>{
+   let html=Buffer.concat(chunks).toString('utf8');
+   const keepSrc=/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|\/src\/config\.js(?:\?|$)/;
+   html=html.replace(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi,(tag,attrs,body)=>{
+    const src=attrs.match(/\\bsrc=["']([^"']+)["']/i)?.[1];
+    if(src)return keepSrc.test(src)?tag:'';
+    return /tk88-public-preboot|tk132-sport-prepaint/.test(attrs)||/TopkeyPlatform\\.startSport/.test(body)?tag:'';
+   });
+   const body=Buffer.from(html);
+   res.writeHead(200,{'content-type':'text/html; charset=utf-8','content-length':body.length,'cache-control':'no-store'});
+   res.end(body);
+  }).on('error',()=>{res.writeHead(500);res.end('diagnostic transform failed')});
+  return;
+ }
  if(pathname==='/')pathname='/index.html';
  const file=path.resolve(root,'.'+pathname);
  if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403);res.end('forbidden');return}
