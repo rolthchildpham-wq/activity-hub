@@ -1,0 +1,115 @@
+name: TOPKEY Firebase Hosting preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Firebase Hosting preview channel ID
+        required: true
+        default: migration-preview
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-firebase-hosting-preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    name: Validate and deploy Firebase Hosting preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout production source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pinned Firebase CLI
+        run: npm install --global firebase-tools@15.38.1
+
+      - name: Validate Firebase Hosting target and public-file safeguards
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd topkey
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const config = JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
+          const rc = JSON.parse(fs.readFileSync('.firebaserc', 'utf8'));
+          if (rc.projects?.default !== 'topkey-activity-management') {
+            throw new Error('Unexpected Firebase default project; refusing to deploy.');
+          }
+          if (config.hosting?.public !== '.') {
+            throw new Error('Unexpected Hosting public directory; refusing to deploy.');
+          }
+          const ignore = config.hosting?.ignore || [];
+          const required = [
+            'firebase.json', '**/.*', '**/*.md', '**/*.env', '**/*.env.*',
+            '**/*.pem', '**/*.key', '**/*.db', '**/*.sqlite',
+            '**/*service-account*.json', '**/*credentials*.json', '**/*secrets*.json',
+            '**/*.zip', '*.rules', '**/tests/**', '**/*-tests/**'
+          ];
+          for (const pattern of required) {
+            if (!ignore.includes(pattern)) throw new Error('Missing Hosting ignore rule: ' + pattern);
+          }
+          const forbidden = [];
+          function walk(dir) {
+            for (const entry of fs.readdirSync(dir, {withFileTypes:true})) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                if (entry.name !== 'node_modules') walk(full);
+                continue;
+              }
+              if (/^(\.env(\..*)?|.*\.(pem|key|p12|pfx|sqlite|db)|.*(service-account|credentials|secrets).*\.json)$/i.test(entry.name)) {
+                forbidden.push(full);
+              }
+            }
+          }
+          walk('.');
+          if (forbidden.length) throw new Error('Potential secret/private files found: ' + forbidden.join(', '));
+          console.log('Firebase project, public root, ignore rules and secret-file scan passed.');
+          NODE
+
+      - name: Authenticate to the existing Firebase project
+        shell: bash
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT}" ]; then
+            echo "::error::Missing GitHub Actions secret FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT."
+            echo "Add the Firebase service-account JSON as a repository Actions secret; do not commit it or paste it into chat."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
+
+      - name: Deploy preview channel only (no Auth, Database or Storage rules)
+        working-directory: topkey
+        env:
+          CHANNEL_ID: ${{ inputs.channel }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! [[ "${CHANNEL_ID}" =~ ^[a-z0-9][a-z0-9-]{0,39}$ ]]; then
+            echo "::error::Invalid Firebase Hosting channel ID."
+            exit 1
+          fi
+          firebase hosting:channel:deploy "${CHANNEL_ID}" \
+            --project topkey-activity-management \
+            --expires 7d \
+            --non-interactive
+
+      - name: Remove temporary service-account file
+        if: always()
+        shell: bash
+        run: |
+          rm -f "${RUNNER_TEMP}/firebase-service-account.json"

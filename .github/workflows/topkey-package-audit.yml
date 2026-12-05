@@ -7,11 +7,17 @@ on:
       - 'topkey/**'
       - 'scripts/static_gate.py'
       - '.github/workflows/topkey-package-audit.yml'
+      - '.github/workflows/topkey-firebase-hosting-preview.yml'
+      - 'topkey/firebase.json'
+      - 'topkey/.firebaserc'
   pull_request:
     paths:
       - 'topkey/**'
       - 'scripts/static_gate.py'
       - '.github/workflows/topkey-package-audit.yml'
+      - '.github/workflows/topkey-firebase-hosting-preview.yml'
+      - 'topkey/firebase.json'
+      - 'topkey/.firebaserc'
 permissions:
   contents: read
   actions: read
