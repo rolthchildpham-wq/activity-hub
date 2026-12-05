@@ -9,6 +9,7 @@ on:
       - "topkey/topkey-shared-auth.js"
       - "topkey/h108-auth-guard.js"
       - "topkey/tests/chrome-devtools-mcp-client.mjs"
+      - "topkey/tests/vnext-static-test-server.mjs"
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
   workflow_dispatch:
 
