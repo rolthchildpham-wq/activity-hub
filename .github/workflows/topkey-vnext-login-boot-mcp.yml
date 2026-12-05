@@ -143,9 +143,13 @@ jobs:
               target.searchParams.set("hubTicket",session.nonce);
               target.searchParams.set("v",build);
               target.searchParams.set("__topkey_build",build);
-              setTimeout(()=>location.assign(target.href),150);
-              return JSON.stringify({sport,ticketCreated:true,build});
-            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-vnext-login/entry-$sport.json"
+              sessionStorage.setItem("__topkey_qa_target_url",target.href);
+              return target.href;
+            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-vnext-login/entry-$sport.txt"
+            target_url="$(grep -Eo 'https?://[^" ]+' "artifacts/chrome-devtools-vnext-login/entry-$sport.txt" | tail -n 1 | sed 's/[",]$//')"
+            test -n "$target_url"
+            echo "MCP navigate to validated Hub ticket: $target_url"
+            mcp navigate_page 1 --url "$target_url"
             sleep 8
             mcp evaluate_script '() => {
               const login=document.getElementById("login-screen");
