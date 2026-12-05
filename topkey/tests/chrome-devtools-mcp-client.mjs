@@ -172,7 +172,12 @@ function parseLegacy(argv) {
   const targetPage = pageId;
   switch (command) {
     case 'navigate_page':
-      return {name: 'navigate_page', arguments: {pageId: targetPage, type: 'url', url: flags.url}};
+      return {name: 'navigate_page', arguments: {
+        pageId: targetPage, type: 'url', url: flags.url,
+        // The VNext boot loads several real local modules and Firebase SDK resources.
+        // Give navigation enough time while keeping the outer MCP call below its 60s cap.
+        timeout: Number(flags.timeout || 30000),
+      }};
     case 'evaluate_script':
       return {name: 'evaluate_script', arguments: {
         pageId: targetPage, function: positional[0], format: 'function',
