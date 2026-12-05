@@ -54,7 +54,7 @@ jobs:
             'firebase.json', '**/.*', '**/*.md', '**/*.env', '**/*.env.*',
             '**/*.pem', '**/*.key', '**/*.db', '**/*.sqlite',
             '**/*service-account*.json', '**/*credentials*.json', '**/*secrets*.json',
-            '**/*.zip', '**/*.rules', '**/tests/**', '**/*-tests/**'
+            '**/*.zip', '*.rules', '**/tests/**', '**/*-tests/**'
           ];
           for (const pattern of required) {
             if (!ignore.includes(pattern)) throw new Error('Missing Hosting ignore rule: ' + pattern);
