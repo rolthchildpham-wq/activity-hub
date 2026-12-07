@@ -179,7 +179,12 @@ jobs:
           base="http://127.0.0.1:4173"
           for sport in football volleyball running handmade shuttle cooking; do
             echo "=== VNext login boot: $sport ==="
-            mcp navigate_page 1 --timeout 30000 --url "$base/?qaSport=$sport"
+            page_output="$(mcp new_page --url "$base/?qaSport=$sport")"
+            printf '%s\\n' "$page_output"
+            page_id="$(printf '%s\\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
+            test -n "$page_id"
+            echo "Using isolated MCP pageId=$page_id"
+            mcp navigate_page --pageId "$page_id" --timeout 30000 --url "$base/?qaSport=$sport"
             mcp evaluate_script '() => {
               const sport=new URLSearchParams(location.search).get("qaSport");
               const flow=window.TopkeyHubFlow;
@@ -197,16 +202,16 @@ jobs:
               target.searchParams.set("__topkey_build",build);
               sessionStorage.setItem("__topkey_qa_target_url",target.href);
               return target.href;
-            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-vnext-login/entry-$sport.txt"
+            }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/entry-$sport.txt"
             target_url="$(grep -Eo 'https?://[^" ]+' "artifacts/chrome-devtools-vnext-login/entry-$sport.txt" | tail -n 1 | sed 's/[",]$//')"
             test -n "$target_url"
             echo "MCP navigate to validated Hub ticket: $target_url"
             # Diagnostic copy retains real login DOM, Firebase, Hub-entry guard and auth adapter,
             # while stripping optional sport add-ons to isolate parser/main-thread blockers.
             minimal_url="${target_url}&__qa_minimal=1"
-            mcp navigate_fast 1 --url "$minimal_url"
+            mcp navigate_fast --pageId "$page_id" --url "$minimal_url"
             sleep 3
-            mcp take_screenshot 1 --filePath "artifacts/chrome-devtools-vnext-login/$sport-minimal-shell.png"
+            mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/$sport-minimal-shell.png"
             mcp evaluate_script '() => {
               const login=document.getElementById("login-screen");
               const form=document.getElementById("login-form");
@@ -219,15 +224,15 @@ jobs:
               if(result.minimal!=="1"||!result.loginVisible||!result.formVisible||!result.fieldsReady)
                 throw new Error("Minimal login shell failed: "+JSON.stringify(result));
               return JSON.stringify(result);
-            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-vnext-login/$sport-minimal-shell.json"
+            }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/$sport-minimal-shell.json"
             # Return to the unmodified VNext page using the same validated Hub session.
             # VNext boot deliberately keeps Firebase hydration active while the login shell
             # renders. Do not make Chrome's load-event completion a prerequisite for first paint.
-            mcp navigate_fast 1 --url "$target_url"
+            mcp navigate_fast --pageId "$page_id" --url "$target_url"
             sleep 8
             # Capture screenshot/accessibility evidence before renderer-side JS evaluation.
-            mcp take_screenshot 1 --filePath "artifacts/chrome-devtools-vnext-login/$sport-login-before-dom.png"
-            mcp take_snapshot 1 --filePath "artifacts/chrome-devtools-vnext-login/$sport-login-before-dom.txt"
+            mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/$sport-login-before-dom.png"
+            mcp take_snapshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/$sport-login-before-dom.txt"
             mcp evaluate_script '() => {
               const login=document.getElementById("login-screen");
               const form=document.getElementById("login-form");
@@ -256,11 +261,11 @@ jobs:
                 !result.formVisible||!result.fieldsReady||!result.appStillHidden)
                 throw new Error("VNext login boot failed: "+JSON.stringify(result));
               return JSON.stringify(result);
-            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-vnext-login/login-$sport.json"
+            }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/login-$sport.json"
             if [ "$sport" = "volleyball" ]; then
-              mcp take_snapshot 1 --filePath artifacts/chrome-devtools-vnext-login/volleyball-login.txt
-              mcp take_screenshot 1 --filePath artifacts/chrome-devtools-vnext-login/volleyball-login-desktop.png
-              mcp resize_page 1 390 844
+              mcp take_snapshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/volleyball-login.txt
+              mcp take_screenshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/volleyball-login-desktop.png
+              mcp resize_page --pageId "$page_id" 390 844
               mcp evaluate_script '() => {
                 const login=document.getElementById("login-screen");
                 const form=document.getElementById("login-form");
@@ -271,8 +276,8 @@ jobs:
                 if(!result.loginVisible||!result.formVisible||!result.submitVisible||result.documentWidth>innerWidth+2)
                   throw new Error("Mobile login shell failed: "+JSON.stringify(result));
                 return JSON.stringify(result);
-              }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools-vnext-login/login-mobile.json
-              mcp take_screenshot 1 --filePath artifacts/chrome-devtools-vnext-login/volleyball-login-mobile.png
+              }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-vnext-login/login-mobile.json
+              mcp take_screenshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/volleyball-login-mobile.png
             fi
           done
 
