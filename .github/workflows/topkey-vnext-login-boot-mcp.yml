@@ -138,6 +138,34 @@ jobs:
           curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/chrome-devtools-vnext-login/mcp-health.json
           cat /tmp/topkey-vnext-mcp.log | tee artifacts/chrome-devtools-vnext-login/mcp-bootstrap.log
 
+      - name: Isolate VNext script groups through fresh MCP pages
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -u
+          mkdir -p artifacts/chrome-devtools-vnext-login/profiles
+          base="http://127.0.0.1:4173/sports/vnext/index.html?sport=football&entry=hub&hubTicket=qa-diagnostic&v=u122h123-20261111&__topkey_build=u122h123-20261111"
+          for profile in minimal sport schedule live; do
+            echo "=== VNext diagnostic profile: $profile ==="
+            output="$(node topkey/tests/chrome-devtools-mcp-client.mjs call new_page --url "${base}&__qa_profile=${profile}" 2>&1)" || {
+              echo "NEW_PAGE_FAIL profile=$profile: $output" | tee "artifacts/chrome-devtools-vnext-login/profiles/$profile.log"
+              continue
+            }
+            printf '%s\n' "$output" | tee "artifacts/chrome-devtools-vnext-login/profiles/$profile.log"
+            page_id="$(printf '%s\n' "$output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
+            if [ -z "$page_id" ]; then
+              echo "PAGE_ID_MISSING profile=$profile" | tee -a "artifacts/chrome-devtools-vnext-login/profiles/$profile.log"
+              continue
+            fi
+            sleep 3
+            if node topkey/tests/chrome-devtools-mcp-client.mjs call take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/profiles/$profile.png" >>"artifacts/chrome-devtools-vnext-login/profiles/$profile.log" 2>&1; then
+              echo "PROFILE_SCREENSHOT_PASS profile=$profile pageId=$page_id"
+              node topkey/tests/chrome-devtools-mcp-client.mjs call evaluate_script '() => JSON.stringify({profile:new URLSearchParams(location.search).get("__qa_profile"),readyState:document.readyState,loginVisible:!!document.querySelector("#login-screen")&&document.querySelector("#login-screen").getBoundingClientRect().width>0,scriptCount:document.scripts.length})' --pageId "$page_id" >>"artifacts/chrome-devtools-vnext-login/profiles/$profile.log" 2>&1 || true
+            else
+              echo "PROFILE_RENDERER_UNRESPONSIVE profile=$profile pageId=$page_id"
+            fi
+          done
+
       - name: Verify VNext login shell for all six sports through MCP
         shell: bash
         run: |
