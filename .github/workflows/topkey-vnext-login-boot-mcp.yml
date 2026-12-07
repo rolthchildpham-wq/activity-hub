@@ -11,6 +11,9 @@ on:
       - "topkey/tests/chrome-devtools-mcp-client.mjs"
       - "topkey/tests/vnext-static-test-server.mjs"
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
+      - "AGENTS.md"
+      - "docs/engineering/TOPKEY-ENGINEERING-EXECUTION-STANDARD.md"
+      - ".github/TOPKEY-UI-DESIGN-QUALITY.md"
   workflow_dispatch:
 
 permissions:
@@ -71,6 +74,22 @@ jobs:
           }
           console.log('PASS: non-critical head scripts deferred; Auth, entry guard, Firebase config/rules unchanged');
           NODE
+
+      - name: Enforce TOPKEY agent operating rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s AGENTS.md
+          test -s docs/engineering/TOPKEY-ENGINEERING-EXECUTION-STANDARD.md
+          test -s .github/TOPKEY-UI-DESIGN-QUALITY.md
+          grep -q 'f3eb61ab75ce176b36f553cb0c8121a66346a695' AGENTS.md
+          grep -q '22f0b463e7a5e579904dd6211a520321035526f7' AGENTS.md
+          grep -q 'ca56b546e5f12c408a2e75b2499264aacba99065' AGENTS.md
+          grep -q '8c43179464d368a6a3c7f8ce2ee024e1e736b795' AGENTS.md
+          grep -q 'Never deploy a known failing or unverified build' AGENTS.md
+          grep -q 'Default maximum simultaneous code editors: 8' docs/engineering/TOPKEY-ENGINEERING-EXECUTION-STANDARD.md
+          grep -q '1,000 independent' docs/engineering/TOPKEY-ENGINEERING-EXECUTION-STANDARD.md
+          echo 'PASS: ECC, Superpowers, Frontend System Design, CSS/UI, security, MCP and bounded parallel-work rules are present'
 
       - name: Start static TOPKEY origin
         shell: bash
