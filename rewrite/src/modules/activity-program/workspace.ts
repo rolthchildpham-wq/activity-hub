@@ -1,4 +1,5 @@
 import type { Event } from "../../core/domain";
+import { vNextSportProfile } from "../sport-profiles";
 import { activityCsv, activityStandings, createActivityProgram, recordJudging, recordRunner, recordShuttleAttempt, type ActivityProgram } from "./program";
 
 type SaveProgram=(program:ActivityProgram)=>Promise<void>;
@@ -7,13 +8,14 @@ const judged=(module:string)=>module==="cooking"||module==="handmade";
 
 export function renderActivityWorkspace(event:Event,canManage:boolean):string {
  const program=event.activityProgram;
- const label=event.module==="running"?"Chạy bộ":event.module==="shuttle"?"Đá cầu / Shuttle":event.module==="cooking"?"Nấu ăn":"Handmade";
+ const profile=vNextSportProfile(event.module as "running"|"shuttle"|"handmade"|"cooking");
+ const label=profile.name;
  if(!program)return `<section class="activity-workspace">
   <div class="section-head"><div><div class="eyebrow">ACTIVITY WORKSPACE</div><h2>Thiết lập ${label}</h2></div><span class="pill">Chưa khởi tạo</span></div>
   <form id="activity-setup" class="activity-form">
    <label>Tên hoạt động<input name="title" required maxlength="100" value="${esc(event.title)}"></label>
    <label>Người/đội tham gia — mỗi dòng: mã | tên${event.module==="running"?" | số bib":""}<textarea name="participants" rows="5" required placeholder="A | Nguyễn Văn A${event.module==="running"?" | 001":""}&#10;B | Nguyễn Văn B${event.module==="running"?" | 002":""}"></textarea></label>
-   ${judged(event.module)?'<label>Tiêu chí — mỗi dòng: mã | tên | trọng số | điểm tối đa<textarea name="criteria" rows="4" required placeholder="taste | Hương vị | 40 | 10&#10;presentation | Trình bày | 30 | 10"></textarea></label>':""}
+   ${profile.rubric?'<div class="activity-rubric-preview"><strong>Rubric mặc định VNext</strong><ul>'+profile.rubric.map(c=>'<li>'+esc(c.label)+' — '+c.weight+'% (tối đa 10 điểm)</li>').join("")+'</ul></div>':""}
    <button class="primary" type="submit" ${canManage?"":"disabled"}>Tạo workspace</button>
    ${canManage?"":'<p class="form-hint">Bạn chỉ có quyền xem.</p>'}
   </form></section>`;
@@ -31,7 +33,7 @@ export function bindActivityWorkspace(event:Event,canManage:boolean,save:SavePro
  document.querySelector<HTMLFormElement>("#activity-setup")?.addEventListener("submit",async e=>{
   e.preventDefault();if(!canManage)return;const data=new FormData(e.currentTarget as HTMLFormElement);
   const participants=String(data.get("participants")??"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const [id,name,bib]=line.split("|").map(x=>x.trim());return{id,name,...(bib?{bib}:{})};});
-  const criteria=String(data.get("criteria")??"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const [id,label,weight,max]=line.split("|").map(x=>x.trim());return{id,label,weight:Number(weight),max:Number(max)};});
+  const criteria=profile.rubric?.map(item=>({id:item.key,label:item.label,weight:item.weight,max:10}));
   try{await save(createActivityProgram({eventId:event.id,module:event.module,title:String(data.get("title")??""),participants,criteria}));}catch(error){alert(error instanceof Error?error.message:"Không thể tạo hoạt động.");}
  });
  document.querySelectorAll<HTMLFormElement>(".activity-runner").forEach(form=>form.addEventListener("submit",async e=>{
