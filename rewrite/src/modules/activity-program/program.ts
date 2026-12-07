@@ -8,16 +8,19 @@ import { vNextSportProfile } from "../sport-profiles";
 export type IndividualModule = "running" | "shuttle" | "cooking" | "handmade";
 export interface ActivityParticipant { id: string; name: string; bib?: string }
 export interface JudgedResult { participantId: string; marks: Mark[]; total: number }
+export interface ShuttleCompetitionConfig { category: string; stage: string; format: string }
 export interface ActivityProgram {
   eventId: string; module: IndividualModule; title: string;
   participants: ActivityParticipant[]; criteria: Criterion[];
   runnerResults: RunnerResult[]; attempts: Attempt[]; judgedResults: JudgedResult[];
+  shuttleConfig?: ShuttleCompetitionConfig;
 }
 export interface ActivityStanding { participantId: string; name: string; rank: number; result: string; score: number }
 
 export function createActivityProgram(input: {
   eventId: string; module: SportModule; title: string; participants: ActivityParticipant[];
   criteria?: Criterion[];
+  shuttleConfig?: ShuttleCompetitionConfig;
 }): ActivityProgram {
   if (!["running", "shuttle", "cooking", "handmade"].includes(input.module)) throw new Error("Module không hỗ trợ.");
   required(input.eventId, "Mã hoạt động"); required(input.title, "Tên hoạt động");
@@ -33,6 +36,14 @@ export function createActivityProgram(input: {
     if (new Set(bibs).size !== bibs.length) throw new Error("Số bib bị trùng.");
   }
   const profile = vNextSportProfile(input.module as IndividualModule);
+  if (input.module === "shuttle") {
+    const config = input.shuttleConfig;
+    if (config) {
+      if (!(profile.categories as readonly string[]).includes(config.category)) throw new Error("Hạng mục đá cầu không hợp lệ.");
+      if (!(profile.stages as readonly string[]).includes(config.stage)) throw new Error("Vòng thi đá cầu không hợp lệ.");
+      if (!(profile.formats as readonly string[]).includes(config.format)) throw new Error("Thể thức đá cầu không hợp lệ.");
+    }
+  }
   const criteria = input.criteria ?? profile.rubric?.map(item => ({ id: item.key, label: item.label, weight: item.weight, max: 10 })) ?? [];
   if (input.module === "cooking" || input.module === "handmade") {
     if (!criteria.length) throw new Error("Cần cấu hình tiêu chí chấm điểm.");
@@ -40,7 +51,8 @@ export function createActivityProgram(input: {
   }
   return { eventId: input.eventId, module: input.module as IndividualModule, title: input.title.trim(),
     participants: input.participants.map(p => ({ ...p, name: p.name.trim(), bib: p.bib?.trim() })),
-    criteria: criteria.map(c => ({ ...c })), runnerResults: [], attempts: [], judgedResults: [] };
+    criteria: criteria.map(c => ({ ...c })), runnerResults: [], attempts: [], judgedResults: [],
+    ...(input.module === "shuttle" && input.shuttleConfig ? { shuttleConfig: { ...input.shuttleConfig } } : {}) };
 }
 
 export function recordRunner(program: ActivityProgram, result: RunnerResult): ActivityProgram {
