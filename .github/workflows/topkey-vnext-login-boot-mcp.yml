@@ -180,8 +180,8 @@ jobs:
           for sport in football volleyball running handmade shuttle cooking; do
             echo "=== VNext login boot: $sport ==="
             page_output="$(mcp new_page --url "$base/?qaSport=$sport")"
-            printf '%s\\n' "$page_output"
-            page_id="$(printf '%s\\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
+            printf '%s\n' "$page_output"
+            page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
             test -n "$page_id"
             echo "Using isolated MCP pageId=$page_id"
             mcp navigate_page --pageId "$page_id" --timeout 30000 --url "$base/?qaSport=$sport"
