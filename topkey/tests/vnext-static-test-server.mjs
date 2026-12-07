@@ -43,21 +43,28 @@ const server=http.createServer((req,res)=>{
  }
  let pathname;
  try{pathname=decodeURIComponent(url.pathname)}catch{res.writeHead(400);res.end('bad path');return}
- if(url.searchParams.get('__qa_minimal')==='1'&&url.pathname==='/sports/vnext/index.html'){
-  // Diagnostic-only variant: retain the real login shell, entry/auth guards,
-  // Firebase bootstrap and sport config; omit optional VNext add-ons to isolate
-  // parser/main-thread blockers. Never used by production hosting.
+ const qaProfile=url.searchParams.get('__qa_profile')|| (url.searchParams.get('__qa_minimal')==='1'?'minimal':'');
+ if(qaProfile&&url.pathname==='/sports/vnext/index.html'){
+  // Diagnostic-only script isolation. Production responses are never transformed.
+  const profiles={
+   minimal:/\\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\\.js|hub-entry-guard\\.js|\\/src\\/config\\.js(?:\\?|$)/,
+   sport:/\\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\\.js|hub-entry-guard\\.js|\\/src\\/(?:config|testlab-preboot122-hotfix|webrtc-client-h154|sport-identities-h132)\\.js(?:\\?|$)|\\/runtime-lifecycle\\.js/,
+   schedule:/\\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\\.js|hub-entry-guard\\.js|\\/src\\/(?:config|schedule-date-h134|schedule-delete-h138|roster-csv-recovery|volleyball-roster-registration-audit)\\.js(?:\\?|$)|\\/schedule-format-h139\\.js/,
+   live:/\\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\\.js|hub-entry-guard\\.js|\\/src\\/(?:config|live-state-h143|webrtc-client-h154|commentary-pronunciation-h152|smart-commentary-h153|live-publisher-h154|live-studio-h144|live-two-scroll-h155|fullscreen-referee-h156|youtube-live-h157|commentary-audio-h160|score-audio-auto-h162|twitch-mobile-live-h161)\\.js(?:\\?|$)/,
+   all:/\\.js(?:\\?|$)/
+  };
+  const keepSrc=profiles[qaProfile];
+  if(!keepSrc){res.writeHead(400,{'content-type':'text/plain'});res.end('unknown QA profile');return}
   const chunks=[];
   createReadStream(path.resolve(root,'.'+url.pathname)).on('data',chunk=>chunks.push(chunk)).on('end',()=>{
    let html=Buffer.concat(chunks).toString('utf8');
-   const keepSrc=/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|\/src\/config\.js(?:\?|$)/;
-   html=html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi,(tag,attrs,body)=>{
-    const src=attrs.match(/\bsrc=["']([^"']+)["']/i)?.[1];
+   html=html.replace(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi,(tag,attrs,body)=>{
+    const src=attrs.match(/\\bsrc=["']([^"']+)["']/i)?.[1];
     if(src)return keepSrc.test(src)?tag:'';
-    return /tk88-public-preboot|tk132-sport-prepaint/.test(attrs)||/TopkeyPlatform\.startSport/.test(body)?tag:'';
+    return /tk88-public-preboot|tk132-sport-prepaint/.test(attrs)||/TopkeyPlatform\\.startSport/.test(body)?tag:'';
    });
    const body=Buffer.from(html);
-   res.writeHead(200,{'content-type':'text/html; charset=utf-8','content-length':body.length,'cache-control':'no-store'});
+   res.writeHead(200,{'content-type':'text/html; charset=utf-8','content-length':body.length,'cache-control':'no-store','x-topkey-qa-profile':qaProfile});
    res.end(body);
   }).on('error',()=>{res.writeHead(500);res.end('diagnostic transform failed')});
   return;
