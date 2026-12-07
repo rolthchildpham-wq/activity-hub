@@ -3,6 +3,7 @@ import { rankRunners, validateRunnerResult, type RunnerResult } from "../running
 import { summarizeAttempts, type Attempt } from "../shuttle/results";
 import { rubricTotal, type Criterion, type Mark } from "../rubric/scoring";
 import type { SportModule } from "../../core/domain";
+import { vNextSportProfile } from "../sport-profiles";
 
 export type IndividualModule = "running" | "shuttle" | "cooking" | "handmade";
 export interface ActivityParticipant { id: string; name: string; bib?: string }
@@ -31,7 +32,8 @@ export function createActivityProgram(input: {
     const bibs = input.participants.map(p => required(p.bib ?? "", "Số bib"));
     if (new Set(bibs).size !== bibs.length) throw new Error("Số bib bị trùng.");
   }
-  const criteria = input.criteria ?? [];
+  const profile = vNextSportProfile(input.module as IndividualModule);
+  const criteria = input.criteria ?? profile.rubric?.map(item => ({ id: item.key, label: item.label, weight: item.weight, max: 10 })) ?? [];
   if (input.module === "cooking" || input.module === "handmade") {
     if (!criteria.length) throw new Error("Cần cấu hình tiêu chí chấm điểm.");
     rubricTotal(criteria, criteria.map(c => ({ criterionId: c.id, score: 0 })));
