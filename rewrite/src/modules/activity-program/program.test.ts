@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activityCsv, activityStandings, createActivityProgram, recordJudging, recordRunner, recordShuttleAttempt } from "./program";
+import { activityCsv, activityStandings, createActivityProgram, recordJudging, recordRunner, recordShuttleAttempt, updateShuttleAttempt } from "./program";
 
 const people=[{id:"a",name:"Alpha",bib:"01"},{id:"b",name:"Bravo",bib:"02"}];
 describe("individual activity programs",()=>{
@@ -22,6 +22,18 @@ describe("individual activity programs",()=>{
   expect(activityStandings(p)[0].participantId).toBe("b");
   expect(()=>recordShuttleAttempt(p,{participantId:"a",attempt:1,count:50,valid:true})).toThrow();
   expect(()=>recordShuttleAttempt(p,{participantId:"a",attempt:3,count:100001,valid:true})).toThrow();
+ });
+ it("updates a shuttle attempt in place, including invalidating or clearing its count",()=>{
+  let p=createActivityProgram({eventId:"e",module:"shuttle",title:"Shuttle",participants:people});
+  p=recordShuttleAttempt(p,{participantId:"a",attempt:1,count:30,valid:true});
+  p=recordShuttleAttempt(p,{participantId:"a",attempt:2,count:35,valid:true});
+  p=updateShuttleAttempt(p,{participantId:"a",attempt:1,count:null,valid:false});
+  expect(p.attempts).toHaveLength(2);
+  expect(p.attempts[0]).toMatchObject({participantId:"a",attempt:1,count:null,valid:false});
+  expect(activityStandings(p)[0]).toMatchObject({participantId:"a",result:"35"});
+  expect(()=>updateShuttleAttempt(p,{participantId:"b",attempt:1,count:10,valid:true})).toThrow(/không tồn tại/i);
+  expect(()=>updateShuttleAttempt(p,{participantId:"missing",attempt:1,count:10,valid:true})).toThrow(/không tồn tại/i);
+  expect(()=>updateShuttleAttempt(p,{participantId:"a",attempt:1,count:100001,valid:true})).toThrow();
  });
  it("scores cooking and handmade with weighted rubrics and locks judged results",()=>{
   const criteria=[{id:"taste",label:"Taste",weight:2,max:10},{id:"look",label:"Look",weight:1,max:10}];
