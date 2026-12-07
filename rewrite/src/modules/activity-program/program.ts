@@ -61,6 +61,16 @@ export function recordShuttleAttempt(program: ActivityProgram, attempt: Attempt)
   return { ...program, attempts };
 }
 
+export function updateShuttleAttempt(program: ActivityProgram, attempt: Attempt): ActivityProgram {
+  if (program.module !== "shuttle") throw new Error("Không phải nội dung đá cầu / shuttle.");
+  if (!program.participants.some(p => p.id === attempt.participantId)) throw new Error("Người tham gia không tồn tại.");
+  const key = (row: Attempt) => row.participantId + "|" + row.attempt;
+  if (!program.attempts.some(row => key(row) === key(attempt))) throw new Error("Lượt thi cần cập nhật không tồn tại.");
+  const attempts = program.attempts.map(row => key(row) === key(attempt) ? { ...attempt } : row);
+  summarizeAttempts(attempts);
+  return { ...program, attempts };
+}
+
 export function recordJudging(program: ActivityProgram, participantId: string, marks: Mark[]): ActivityProgram {
   if (program.module !== "cooking" && program.module !== "handmade") throw new Error("Module không sử dụng rubric.");
   if (!program.participants.some(p => p.id === participantId)) throw new Error("Người/đội tham gia không tồn tại.");
