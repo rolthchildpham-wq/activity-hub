@@ -169,7 +169,9 @@ function parseLegacy(argv) {
 
   // This workflow deliberately owns one browser page. Ignore the old CLI's
   // hard-coded "1" placeholder and route every call to the MCP-created ID.
-  const targetPage = Number(flags.pageId || pageId);
+  // Older workflows pass pageId=1 as a placeholder; route that to the actual MCP-created page.
+  const requestedPage = Number(flags.pageId);
+  const targetPage = Number.isInteger(requestedPage) && requestedPage > 1 ? requestedPage : pageId;
   switch (command) {
     case 'new_page':
       return {name: 'new_page', arguments: {url: flags.url}};
