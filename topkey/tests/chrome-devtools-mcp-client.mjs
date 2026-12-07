@@ -169,8 +169,10 @@ function parseLegacy(argv) {
 
   // This workflow deliberately owns one browser page. Ignore the old CLI's
   // hard-coded "1" placeholder and route every call to the MCP-created ID.
-  const targetPage = pageId;
+  const targetPage = Number(flags.pageId || pageId);
   switch (command) {
+    case 'new_page':
+      return {name: 'new_page', arguments: {url: flags.url}};
     case 'navigate_page':
       return {name: 'navigate_page', arguments: {
         pageId: targetPage, type: 'url', url: flags.url,
@@ -276,8 +278,12 @@ async function callOne(argv) {
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || 'MCP bridge request failed');
     const result = payload.result;
-    const output = (result.content || []).filter(item => item.type === 'text').map(item => item.text).join('\n');
-    process.stdout.write(output ? output + '\n' : JSON.stringify(result) + '\n');
+    const output = (result.content || []).filter(item => item.type === 'text').map(item => item.text).join('\\n');
+    if (toolCall.name === 'new_page') {
+      const id = extractPageId(result);
+      if (Number.isInteger(id)) process.stdout.write('TOPKEY_PAGE_ID=' + id + '\\n');
+    }
+    process.stdout.write(output ? output + '\\n' : JSON.stringify(result) + '\\n');
   } catch (error) {
     process.stderr.write('MCP_TOOL_ERROR: ' + (error instanceof Error ? error.stack : String(error)) + '\n');
     process.exitCode = 1;
