@@ -14,6 +14,7 @@ export function renderActivityWorkspace(event:Event,canManage:boolean):string {
   <form id="activity-setup" class="activity-form">
    <label>Tên hoạt động<input name="title" required maxlength="100" value="${esc(event.title)}"></label>
    <label>Người/đội tham gia — mỗi dòng: mã | tên${event.module==="running"?" | số bib":""}<textarea name="participants" rows="5" required placeholder="A | Nguyễn Văn A${event.module==="running"?" | 001":""}&#10;B | Nguyễn Văn B${event.module==="running"?" | 002":""}"></textarea></label>
+   ${event.module==="shuttle" ? '<div class="activity-fields"><label>Hạng mục<select name="shuttleCategory" required>'+profile.categories.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("")+'</select></label><label>Vòng thi<select name="shuttleStage" required>'+profile.stages.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("")+'</select></label><label>Thể thức<select name="shuttleFormat" required>'+profile.formats.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("")+'</select></label></div>' : ""}
    ${profile.rubric?'<div class="activity-rubric-preview"><strong>Rubric mặc định VNext</strong><ul>'+profile.rubric.map(c=>'<li>'+esc(c.label)+' — '+c.weight+'% (tối đa 10 điểm)</li>').join("")+'</ul></div>':""}
    <button class="primary" type="submit" ${canManage?"":"disabled"}>Tạo workspace</button>
    ${canManage?"":'<p class="form-hint">Bạn chỉ có quyền xem.</p>'}
@@ -34,7 +35,8 @@ export function bindActivityWorkspace(event:Event,canManage:boolean,save:SavePro
   e.preventDefault();if(!canManage)return;const data=new FormData(e.currentTarget as HTMLFormElement);
   const participants=String(data.get("participants")??"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const [id,name,bib]=line.split("|").map(x=>x.trim());return{id,name,...(bib?{bib}:{})};});
   const criteria=profile.rubric?.map(item=>({id:item.key,label:item.label,weight:item.weight,max:10}));
-  try{await save(createActivityProgram({eventId:event.id,module:event.module,title:String(data.get("title")??""),participants,criteria}));}catch(error){alert(error instanceof Error?error.message:"Không thể tạo hoạt động.");}
+  const shuttleConfig=event.module==="shuttle"?{category:String(data.get("shuttleCategory")??""),stage:String(data.get("shuttleStage")??""),format:String(data.get("shuttleFormat")??"")}:undefined;
+  try{await save(createActivityProgram({eventId:event.id,module:event.module,title:String(data.get("title")??""),participants,criteria,shuttleConfig}));}catch(error){alert(error instanceof Error?error.message:"Không thể tạo hoạt động.");}
  });
  document.querySelectorAll<HTMLFormElement>(".activity-runner").forEach(form=>form.addEventListener("submit",async e=>{
   e.preventDefault();if(!canManage)return;const data=new FormData(form),participant=event.activityProgram!.participants.find(p=>p.id===form.dataset.id)!;
