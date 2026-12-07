@@ -23,6 +23,15 @@ describe("individual activity programs",()=>{
   expect(()=>recordShuttleAttempt(p,{participantId:"a",attempt:1,count:50,valid:true})).toThrow();
   expect(()=>recordShuttleAttempt(p,{participantId:"a",attempt:3,count:100001,valid:true})).toThrow();
  });
+ it("persists only valid VNext shuttle category, stage and format configuration",()=>{
+  const configured=createActivityProgram({eventId:"e",module:"shuttle",title:"Shuttle",participants:people,shuttleConfig:{category:"DOI_NAM_NU",stage:"FINAL",format:"KNOCKOUT"}});
+  expect(configured.shuttleConfig).toEqual({category:"DOI_NAM_NU",stage:"FINAL",format:"KNOCKOUT"});
+  expect(()=>createActivityProgram({eventId:"e",module:"shuttle",title:"Shuttle",participants:people,shuttleConfig:{category:"UNKNOWN",stage:"FINAL",format:"KNOCKOUT"}})).toThrow(/hạng mục/i);
+  expect(()=>createActivityProgram({eventId:"e",module:"shuttle",title:"Shuttle",participants:people,shuttleConfig:{category:"DON_NAM",stage:"UNKNOWN",format:"KNOCKOUT"}})).toThrow(/vòng thi/i);
+  expect(()=>createActivityProgram({eventId:"e",module:"shuttle",title:"Shuttle",participants:people,shuttleConfig:{category:"DON_NAM",stage:"FINAL",format:"UNKNOWN"}})).toThrow(/thể thức/i);
+  const running=createActivityProgram({eventId:"e",module:"running",title:"Run",participants:people});
+  expect(running.shuttleConfig).toBeUndefined();
+ });
  it("scores cooking and handmade with weighted rubrics and locks judged results",()=>{
   const criteria=[{id:"taste",label:"Taste",weight:2,max:10},{id:"look",label:"Look",weight:1,max:10}];
   let p=createActivityProgram({eventId:"e",module:"cooking",title:"Cook",participants:people,criteria});
