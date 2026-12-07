@@ -3,7 +3,7 @@ name: Activity Hub Firebase Hosting Deploy
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, fix/deploy-independent-rewrite-firebase]
     paths:
       - "rewrite/**"
       - "topkey/firebase.json"
