@@ -1,6 +1,5 @@
-import type { SportModule } from "../../core/domain";
+export type VNextSportKey = "football" | "volleyball" | "running" | "shuttle" | "handmade" | "cooking";
 
-export type VNextSportKey = Exclude<SportModule, "badminton">;
 export type VNextCompetitionMode = "score" | "sets" | "time" | "judged";
 export type VNextRegistrationMode =
   | "TEAM_ROSTER" | "INDIVIDUAL_OR_RELAY" | "INDIVIDUAL_OR_TEAM"
@@ -22,7 +21,7 @@ export interface VNextSportProfile {
   categories: readonly string[];
   stages: readonly string[];
   formats: readonly string[];
-  rules: Readonly<Record<string, number | string | readonly string[]>>;
+  rules: Readonly<Record<string, number | string | readonly (string | number)[]>>;
   rubric?: readonly { key: string; label: string; weight: number }[];
   profile?: Readonly<Record<string, string | number | boolean | readonly string[]>>;
 }
