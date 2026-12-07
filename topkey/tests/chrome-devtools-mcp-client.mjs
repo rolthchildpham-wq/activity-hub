@@ -169,10 +169,27 @@ function parseLegacy(argv) {
 
   // This workflow deliberately owns one browser page. Ignore the old CLI's
   // hard-coded "1" placeholder and route every call to the MCP-created ID.
-  const targetPage = pageId;
+  // Older workflows pass pageId=1 as a placeholder; route that to the actual MCP-created page.
+  const requestedPage = Number(flags.pageId);
+  const targetPage = Number.isInteger(requestedPage) && requestedPage > 1 ? requestedPage : pageId;
   switch (command) {
+    case 'new_page':
+      return {name: 'new_page', arguments: {url: flags.url}};
     case 'navigate_page':
-      return {name: 'navigate_page', arguments: {pageId: targetPage, type: 'url', url: flags.url}};
+      return {name: 'navigate_page', arguments: {
+        pageId: targetPage, type: 'url', url: flags.url,
+        timeout: Number(flags.timeout || 30000),
+      }};
+    case 'navigate_fast':
+      // VNext intentionally starts Firebase and app hydration during page load.
+      // navigate_page waits for the load lifecycle and can block on those listeners.
+      // Request navigation through MCP evaluate_script, then poll the rendered DOM
+      // with subsequent MCP calls instead of waiting for the load event.
+      return {name: 'evaluate_script', arguments: {
+        pageId: targetPage,
+        function: '() => { location.assign(' + JSON.stringify(flags.url) + '); return "VNext navigation requested"; }',
+        format: 'function',
+      }};
     case 'evaluate_script':
       return {name: 'evaluate_script', arguments: {
         pageId: targetPage, function: positional[0], format: 'function',
@@ -264,6 +281,10 @@ async function callOne(argv) {
     if (!response.ok) throw new Error(payload.error || 'MCP bridge request failed');
     const result = payload.result;
     const output = (result.content || []).filter(item => item.type === 'text').map(item => item.text).join('\n');
+    if (argv[0] === 'new_page') {
+      const id = extractPageId(result);
+      if (Number.isInteger(id)) process.stdout.write('TOPKEY_PAGE_ID=' + id + '\n');
+    }
     process.stdout.write(output ? output + '\n' : JSON.stringify(result) + '\n');
   } catch (error) {
     process.stderr.write('MCP_TOOL_ERROR: ' + (error instanceof Error ? error.stack : String(error)) + '\n');
