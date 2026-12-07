@@ -4,7 +4,6 @@ import { activityCsv, activityStandings, createActivityProgram, recordJudging, r
 
 type SaveProgram=(program:ActivityProgram)=>Promise<void>;
 const esc=(value:string)=>value.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
-const judged=(module:string)=>module==="cooking"||module==="handmade";
 
 export function renderActivityWorkspace(event:Event,canManage:boolean):string {
  const program=event.activityProgram;
@@ -30,6 +29,7 @@ export function renderActivityWorkspace(event:Event,canManage:boolean):string {
 }
 
 export function bindActivityWorkspace(event:Event,canManage:boolean,save:SaveProgram):void {
+ const profile=vNextSportProfile(event.module as "running"|"shuttle"|"handmade"|"cooking");
  document.querySelector<HTMLFormElement>("#activity-setup")?.addEventListener("submit",async e=>{
   e.preventDefault();if(!canManage)return;const data=new FormData(e.currentTarget as HTMLFormElement);
   const participants=String(data.get("participants")??"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const [id,name,bib]=line.split("|").map(x=>x.trim());return{id,name,...(bib?{bib}:{})};});
