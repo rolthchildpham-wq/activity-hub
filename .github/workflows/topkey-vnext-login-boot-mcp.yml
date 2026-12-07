@@ -157,6 +157,11 @@ jobs:
               echo "PAGE_ID_MISSING profile=$profile" | tee -a "artifacts/chrome-devtools-vnext-login/profiles/$profile.log"
               continue
             fi
+            # new_page creates a blank tab; explicitly navigate that page via MCP before evidence capture.
+            if ! node topkey/tests/chrome-devtools-mcp-client.mjs call navigate_page "$page_id" --url "${base}&__qa_profile=${profile}" >>"artifacts/chrome-devtools-vnext-login/profiles/$profile.log" 2>&1; then
+              echo "PROFILE_NAVIGATION_FAIL profile=$profile pageId=$page_id" | tee -a "artifacts/chrome-devtools-vnext-login/profiles/$profile.log"
+              continue
+            fi
             sleep 3
             if node topkey/tests/chrome-devtools-mcp-client.mjs call take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/profiles/$profile.png" >>"artifacts/chrome-devtools-vnext-login/profiles/$profile.log" 2>&1; then
               echo "PROFILE_SCREENSHOT_PASS profile=$profile pageId=$page_id"
