@@ -230,9 +230,9 @@ jobs:
             # renders. Do not make Chrome's load-event completion a prerequisite for first paint.
             mcp navigate_fast --pageId "$page_id" --url "$target_url"
             sleep 8
-            # Capture screenshot/accessibility evidence before renderer-side JS evaluation.
-            mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/$sport-login-before-dom.png"
-            mcp take_snapshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/$sport-login-before-dom.txt"
+            # Run the login-shell DOM contract before optional visual evidence.
+            # Firebase realtime listeners can keep the renderer busy; screenshot/snapshot
+            # must not block or invalidate the functional first-paint assertion.
             mcp evaluate_script '() => {
               const login=document.getElementById("login-screen");
               const form=document.getElementById("login-form");
@@ -263,8 +263,6 @@ jobs:
               return JSON.stringify(result);
             }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/login-$sport.json"
             if [ "$sport" = "volleyball" ]; then
-              mcp take_snapshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/volleyball-login.txt
-              mcp take_screenshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/volleyball-login-desktop.png
               mcp resize_page --pageId "$page_id" 390 844
               mcp evaluate_script '() => {
                 const login=document.getElementById("login-screen");
@@ -277,7 +275,6 @@ jobs:
                   throw new Error("Mobile login shell failed: "+JSON.stringify(result));
                 return JSON.stringify(result);
               }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-vnext-login/login-mobile.json
-              mcp take_screenshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/volleyball-login-mobile.png
             fi
           done
 
