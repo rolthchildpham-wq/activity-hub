@@ -32,6 +32,14 @@ describe("individual activity programs",()=>{
   expect(()=>recordJudging(p,"a",[{criterionId:"taste",score:1},{criterionId:"look",score:1}])).toThrow(/khóa/i);
   expect(activityCsv(p)).toContain("Alpha");
  });
+ it("scores VNext default Handmade and Cooking rubrics to a normalized 100-point scale",()=>{
+  const handmade=createActivityProgram({eventId:"e",module:"handmade",title:"Craft",participants:people});
+  const fullHandmade=recordJudging(handmade,"a",handmade.criteria.map(c=>({criterionId:c.id,score:10})));
+  expect(fullHandmade.judgedResults[0].total).toBe(100);
+  const cooking=createActivityProgram({eventId:"e",module:"cooking",title:"Cook",participants:people});
+  const fullCooking=recordJudging(cooking,"a",cooking.criteria.map(c=>({criterionId:c.id,score:10})));
+  expect(fullCooking.judgedResults[0].total).toBe(100);
+ });
  it("rejects invalid rubric setup and missing criteria marks",()=>{
   const handmade=createActivityProgram({eventId:"e",module:"handmade",title:"Craft",participants:people});
   expect(handmade.criteria.map(c=>c.weight)).toEqual([30,30,20,20]);
