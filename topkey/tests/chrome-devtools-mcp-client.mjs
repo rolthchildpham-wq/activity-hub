@@ -279,7 +279,7 @@ async function callOne(argv) {
     if (!response.ok) throw new Error(payload.error || 'MCP bridge request failed');
     const result = payload.result;
     const output = (result.content || []).filter(item => item.type === 'text').map(item => item.text).join('\\n');
-    if (toolCall.name === 'new_page') {
+    if (argv[0] === 'new_page') {
       const id = extractPageId(result);
       if (Number.isInteger(id)) process.stdout.write('TOPKEY_PAGE_ID=' + id + '\\n');
     }
