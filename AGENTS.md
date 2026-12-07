@@ -53,3 +53,32 @@ Use the approved TOPKEY design language: warm ivory canvas, white cards, deep na
 ## Completion and deployment
 
 A passing unit test is not a passing UI test. A UI fixture is not proof of Firebase persistence. HTTP 200 is not proof of a successful user journey. A PR merge is not proof of EdgeOne deployment. Do not merge, deploy, change production data or claim success without the corresponding evidence and authorization.
+
+
+## Ponytail coding discipline (adapted from rolthchildpham-wq/ponytail)
+
+Apply this discipline to every code change, alongside—not instead of—the TOPKEY and ECC requirements above.
+
+- **Read before editing:** inspect touched code, all callers, tests, fixtures, exports, configuration and real data flow. Map what can break, be lost or be exposed.
+- **Smallest complete solution:** first check whether the feature is needed; reuse existing TOPKEY helpers, components, services and conventions; prefer platform/native capabilities and already-installed dependencies. Add no speculative options, wrappers, abstractions, dependencies or boilerplate without a demonstrated need.
+- **Fix root causes:** for a bug, find every caller of the affected function and correct the shared cause rather than patching symptoms in individual callers.
+- **Complete the change:** update every affected caller, test, fixture, export and configuration. Moved or ported code must retain its validation, authorization, error handling and data-integrity behavior.
+- **Test risky logic:** every non-trivial branch, loop, parser, money/security path or data write gets a focused regression test that fails when the behavior breaks. Prefer one meaningful test over coverage for its own sake.
+- **Keep code readable, not code-golfed:** shortest working diff wins only after scope and compatibility are understood. Do not compress code into cryptic one-liners.
+- **No speculative architecture:** do not add an abstraction with one implementation, a pass-through wrapper, unused config or a “future-proof” layer unless the current requirement proves it necessary.
+- **Shortcuts must be explicit:** when a known limitation is deliberately accepted, add a nearby comment in the form `shortcut: <the limit>, <when to upgrade>`. This does not excuse a known defect or a violated TOPKEY invariant.
+- **Never cut:** trust-boundary validation, permission checks, tenant isolation, security, data-loss handling, accessibility, required observability, or anything explicitly requested.
+- **Review beyond the diff:** trace affected flows and callers; check edge cases, concurrency/load, security, missing tests, performance and unnecessary code. Every finding must name a reproducible input or situation, its impact and the smallest effective fix.
+- **Report honestly:** finish each coding task with what changed, tests/checks actually run, what was not checked, remaining risks and release/deployment state. Never infer browser, security or deployment PASS from unit tests or CI alone.
+
+### Ponytail decision ladder
+
+After understanding the task and tracing the flow, choose the first option that fully solves it:
+
+1. Do not build it if it is not needed.
+2. Reuse what already exists in this repository.
+3. Use the existing project/platform capability.
+4. Use an already-installed dependency.
+5. Write the minimum new code that is clear, complete and tested.
+
+Reference: `rolthchildpham-wq/ponytail` — `AGENTS.md`, `skills/ponytail/SKILL.md`, `skills/ponytail-review/SKILL.md`, and `skills/ponytail-audit/SKILL.md`. These are adapted as engineering guidance; they do not override TOPKEY architecture, security, QA or release gates.
