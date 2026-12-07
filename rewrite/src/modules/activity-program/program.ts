@@ -8,8 +8,10 @@ import { vNextSportProfile } from "../sport-profiles";
 export type IndividualModule = "running" | "shuttle" | "cooking" | "handmade";
 export interface ActivityParticipant { id: string; name: string; bib?: string }
 export interface JudgedResult { participantId: string; marks: Mark[]; total: number }
+export interface RunningRaceConfig { distance: "3K" | "5K" | "10K" | "RELAY_4X400"; timingMethod: "GUN_TIME" | "CHIP_TIME"; stage: "HEAT" | "QUALIFY" | "FINAL" }
 export interface ActivityProgram {
   eventId: string; module: IndividualModule; title: string;
+  runningConfig?: RunningRaceConfig;
   participants: ActivityParticipant[]; criteria: Criterion[];
   runnerResults: RunnerResult[]; attempts: Attempt[]; judgedResults: JudgedResult[];
 }
@@ -18,6 +20,7 @@ export interface ActivityStanding { participantId: string; name: string; rank: n
 export function createActivityProgram(input: {
   eventId: string; module: SportModule; title: string; participants: ActivityParticipant[];
   criteria?: Criterion[];
+  runningConfig?: RunningRaceConfig;
 }): ActivityProgram {
   if (!["running", "shuttle", "cooking", "handmade"].includes(input.module)) throw new Error("Module không hỗ trợ.");
   required(input.eventId, "Mã hoạt động"); required(input.title, "Tên hoạt động");
@@ -38,7 +41,16 @@ export function createActivityProgram(input: {
     if (!criteria.length) throw new Error("Cần cấu hình tiêu chí chấm điểm.");
     rubricTotal(criteria, criteria.map(c => ({ criterionId: c.id, score: 0 })));
   }
+  if (input.module === "running" && input.runningConfig) {
+    const validDistances = ["3K", "5K", "10K", "RELAY_4X400"];
+    const validTiming = ["GUN_TIME", "CHIP_TIME"];
+    const validStages = ["HEAT", "QUALIFY", "FINAL"];
+    if (!validDistances.includes(input.runningConfig.distance) || !validTiming.includes(input.runningConfig.timingMethod) || !validStages.includes(input.runningConfig.stage)) {
+      throw new Error("Cấu hình cự ly, phương thức tính giờ hoặc vòng chạy không hợp lệ.");
+    }
+  }
   return { eventId: input.eventId, module: input.module as IndividualModule, title: input.title.trim(),
+    ...(input.module === "running" && input.runningConfig ? { runningConfig: { ...input.runningConfig } } : {}),
     participants: input.participants.map(p => ({ ...p, name: p.name.trim(), bib: p.bib?.trim() })),
     criteria: criteria.map(c => ({ ...c })), runnerResults: [], attempts: [], judgedResults: [] };
 }

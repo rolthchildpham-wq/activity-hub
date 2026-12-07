@@ -6,6 +6,11 @@ describe("individual activity programs",()=>{
  it("validates participant identity and unique bibs",()=>{
   expect(()=>createActivityProgram({eventId:"e",module:"running",title:"Run",participants:[people[0],{...people[1],bib:"01"}]})).toThrow(/bib/i);
  });
+ it("persists running distance, timing method and race stage configuration",()=>{
+  const p=createActivityProgram({eventId:"e",module:"running",title:"Run",participants:people,runningConfig:{distance:"5K",timingMethod:"CHIP_TIME",stage:"FINAL"}});
+  expect(p.runningConfig).toEqual({distance:"5K",timingMethod:"CHIP_TIME",stage:"FINAL"});
+  expect(()=>createActivityProgram({eventId:"e",module:"running",title:"Run",participants:people,runningConfig:{distance:"42K" as "3K",timingMethod:"CHIP_TIME",stage:"FINAL"}})).toThrow(/cấu hình/i);
+ });
  it("records and ranks running finishers while retaining DNF",()=>{
   let p=createActivityProgram({eventId:"e",module:"running",title:"Run",participants:people});
   p=recordRunner(p,{participantId:"a",bib:"01",elapsedMs:900,status:"finished"});
