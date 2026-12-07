@@ -33,8 +33,12 @@ describe("individual activity programs",()=>{
   expect(activityCsv(p)).toContain("Alpha");
  });
  it("rejects invalid rubric setup and missing criteria marks",()=>{
-  expect(()=>createActivityProgram({eventId:"e",module:"handmade",title:"Craft",participants:people})).toThrow();
-  const p=createActivityProgram({eventId:"e",module:"handmade",title:"Craft",participants:people,criteria:[{id:"quality",label:"Quality",weight:1,max:10}]});
-  expect(()=>recordJudging(p,"a",[])).toThrow();
+  const handmade=createActivityProgram({eventId:"e",module:"handmade",title:"Craft",participants:people});
+  expect(handmade.criteria.map(c=>c.weight)).toEqual([30,30,20,20]);
+  expect(handmade.criteria.reduce((sum,c)=>sum+c.weight,0)).toBe(100);
+  const cooking=createActivityProgram({eventId:"e",module:"cooking",title:"Cook",participants:people});
+  expect(cooking.criteria.map(c=>c.weight)).toEqual([25,25,50]);
+  expect(cooking.criteria.reduce((sum,c)=>sum+c.weight,0)).toBe(100);
+  expect(()=>recordJudging(handmade,"a",[])).toThrow();
  });
 });
