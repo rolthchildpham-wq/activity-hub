@@ -280,12 +280,12 @@ async function callOne(argv) {
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || 'MCP bridge request failed');
     const result = payload.result;
-    const output = (result.content || []).filter(item => item.type === 'text').map(item => item.text).join('\\n');
+    const output = (result.content || []).filter(item => item.type === 'text').map(item => item.text).join('\n');
     if (argv[0] === 'new_page') {
       const id = extractPageId(result);
-      if (Number.isInteger(id)) process.stdout.write('TOPKEY_PAGE_ID=' + id + '\\n');
+      if (Number.isInteger(id)) process.stdout.write('TOPKEY_PAGE_ID=' + id + '\n');
     }
-    process.stdout.write(output ? output + '\\n' : JSON.stringify(result) + '\\n');
+    process.stdout.write(output ? output + '\n' : JSON.stringify(result) + '\n');
   } catch (error) {
     process.stderr.write('MCP_TOOL_ERROR: ' + (error instanceof Error ? error.stack : String(error)) + '\n');
     process.exitCode = 1;
