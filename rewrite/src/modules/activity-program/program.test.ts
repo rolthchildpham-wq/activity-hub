@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activityCsv, activityStandings, createActivityProgram, recordJudging, recordRunner, recordShuttleAttempt } from "./program";
+import { activityCsv, activityStandings, createActivityProgram, recordJudging, recordRunner, recordShuttleAttempt, updateRunnerResult } from "./program";
 
 const people=[{id:"a",name:"Alpha",bib:"01"},{id:"b",name:"Bravo",bib:"02"}];
 describe("individual activity programs",()=>{
@@ -13,6 +13,17 @@ describe("individual activity programs",()=>{
   expect(activityStandings(p).map(x=>x.participantId)).toEqual(["a","b"]);
   expect(activityStandings(p)[1].result).toBe("DNF");
   expect(()=>recordRunner(p,{participantId:"a",bib:"01",elapsedMs:800,status:"finished"})).toThrow(/đã được ghi/i);
+ });
+ it("allows an authorized workflow to correct an existing running time or status",()=>{
+  let p=createActivityProgram({eventId:"e",module:"running",title:"Run",participants:people});
+  p=recordRunner(p,{participantId:"a",bib:"01",elapsedMs:900,status:"finished"});
+  p=updateRunnerResult(p,{participantId:"a",bib:"01",elapsedMs:850,status:"finished"});
+  expect(p.runnerResults).toHaveLength(1);
+  expect(p.runnerResults[0].elapsedMs).toBe(850);
+  p=updateRunnerResult(p,{participantId:"a",bib:"01",elapsedMs:1,status:"dnf"});
+  expect(p.runnerResults).toHaveLength(1);
+  expect(p.runnerResults[0].status).toBe("dnf");
+  expect(()=>updateRunnerResult(p,{participantId:"missing",bib:"99",elapsedMs:500,status:"finished"})).toThrow(/không tồn tại/i);
  });
  it("uses only valid best shuttle attempts and rejects duplicate attempt numbers",()=>{
   let p=createActivityProgram({eventId:"e",module:"shuttle",title:"Shuttle",participants:people});

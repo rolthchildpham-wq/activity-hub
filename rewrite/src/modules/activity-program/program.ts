@@ -52,6 +52,22 @@ export function recordRunner(program: ActivityProgram, result: RunnerResult): Ac
   return { ...program, runnerResults: [...program.runnerResults, validateRunnerResult(result)] };
 }
 
+/** Replace a participant's timing/status record, or add it when no result exists yet. */
+export function updateRunnerResult(program: ActivityProgram, result: RunnerResult): ActivityProgram {
+  if (program.module !== "running") throw new Error("Không phải hoạt động chạy bộ.");
+  if (!program.participants.some(p => p.id === result.participantId)) throw new Error("Vận động viên không tồn tại.");
+  const participant = program.participants.find(p => p.id === result.participantId)!;
+  if (participant.bib !== result.bib) throw new Error("Số bib không khớp.");
+  const validated = validateRunnerResult(result);
+  const exists = program.runnerResults.some(r => r.participantId === result.participantId);
+  return {
+    ...program,
+    runnerResults: exists
+      ? program.runnerResults.map(r => r.participantId === result.participantId ? validated : r)
+      : [...program.runnerResults, validated]
+  };
+}
+
 export function recordShuttleAttempt(program: ActivityProgram, attempt: Attempt): ActivityProgram {
   if (program.module !== "shuttle") throw new Error("Không phải nội dung đá cầu / shuttle.");
   if (!program.participants.some(p => p.id === attempt.participantId)) throw new Error("Người tham gia không tồn tại.");
