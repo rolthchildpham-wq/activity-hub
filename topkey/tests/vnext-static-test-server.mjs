@@ -47,11 +47,11 @@ const server=http.createServer((req,res)=>{
  if(qaProfile&&url.pathname==='/sports/vnext/index.html'){
   // Diagnostic-only script isolation. Production responses are never transformed.
   const profiles={
-   minimal:/\\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\\.js|hub-entry-guard\\.js|\\/src\\/config\\.js(?:\\?|$)/,
-   sport:/\\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\\.js|hub-entry-guard\\.js|\\/src\\/(?:config|testlab-preboot122-hotfix|webrtc-client-h154|sport-identities-h132)\\.js(?:\\?|$)|\\/runtime-lifecycle\\.js/,
-   schedule:/\\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\\.js|hub-entry-guard\\.js|\\/src\\/(?:config|schedule-date-h134|schedule-delete-h138|roster-csv-recovery|volleyball-roster-registration-audit)\\.js(?:\\?|$)|\\/schedule-format-h139\\.js/,
-   live:/\\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\\.js|hub-entry-guard\\.js|\\/src\\/(?:config|live-state-h143|webrtc-client-h154|commentary-pronunciation-h152|smart-commentary-h153|live-publisher-h154|live-studio-h144|live-two-scroll-h155|fullscreen-referee-h156|youtube-live-h157|commentary-audio-h160|score-audio-auto-h162|twitch-mobile-live-h161)\\.js(?:\\?|$)/,
-   all:/\\.js(?:\\?|$)/
+   minimal:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|\/src\/config\.js(?:\?|$)/,
+   sport:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|\/src\/(?:config|testlab-preboot122-hotfix|webrtc-client-h154|sport-identities-h132)\.js(?:\?|$)|\/runtime-lifecycle\.js/,
+   schedule:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|\/src\/(?:config|schedule-date-h134|schedule-delete-h138|roster-csv-recovery|volleyball-roster-registration-audit)\.js(?:\?|$)|\/schedule-format-h139\.js/,
+   live:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|\/src\/(?:config|live-state-h143|webrtc-client-h154|commentary-pronunciation-h152|smart-commentary-h153|live-publisher-h154|live-studio-h144|live-two-scroll-h155|fullscreen-referee-h156|youtube-live-h157|commentary-audio-h160|score-audio-auto-h162|twitch-mobile-live-h161)\.js(?:\?|$)/,
+   all:/\.js(?:\?|$)/
   };
   const keepSrc=profiles[qaProfile];
   if(!keepSrc){res.writeHead(400,{'content-type':'text/plain'});res.end('unknown QA profile');return}
