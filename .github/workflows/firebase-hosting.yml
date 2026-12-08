@@ -6,7 +6,7 @@ on:
     branches: [main, fix/deploy-independent-rewrite-firebase]
     paths:
       - "rewrite/**"
-      - "topkey/firebase.json"
+      - "topkey/**"
       - ".github/workflows/firebase-hosting.yml"
 
 permissions:
