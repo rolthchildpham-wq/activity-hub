@@ -113,7 +113,7 @@ ${selectedActivityEventId&&events.find(e=>e.id===selectedActivityEventId)&&works
    ${selectedOpsEventId&&events.find(e=>e.id===selectedOpsEventId)?renderOperationsWorkspace(events.find(e=>e.id===selectedOpsEventId)!,events.find(e=>e.id===selectedOpsEventId)!.competitionOps??defaultOps(events.find(e=>e.id===selectedOpsEventId)!.module),operationsRole(),persistenceScope):""}
    ${selectedReportEventId&&events.find(e=>e.id===selectedReportEventId)?renderReportDesigner(events.find(e=>e.id===selectedReportEventId)!):""}
    <section class="section-head module-heading"><div><div class="eyebrow">SEVEN SPECIALIZED WORKSPACES</div><h2>Chọn module hoạt động</h2></div></section>
-   <section class="module-grid">${modules.map((m,i)=>`<a class="module-card" href="/sports/vnext/index.html?sport=${m.id}&amp;v=u122h105-20261108" aria-label="Mở ${m.name} trong VNext"><span class="module-index">0${i+1} / MODULE</span><span class="module-icon">${m.icon}</span><strong>${m.name}</strong><small>${m.description}</small><span class="module-link">Mở workspace ↗</span></a>`).join("")}</section>
+   <section class="module-grid">${modules.map((m,i)=>`<a class="module-card" href="/sports/vnext/index.html?sport=${m.id}" aria-label="Mở ${m.name} trong VNext"><span class="module-index">0${i+1} / MODULE</span><span class="module-icon">${m.icon}</span><strong>${m.name}</strong><small>${m.description}</small><span class="module-link">Mở workspace ↗</span></a>`).join("")}</section>
    <footer>TOPKEY ACTIVITY HUB <span>${persistenceMode==="firebase"?"Firebase RTDB · "+esc(persistenceScope):"Không ghi dữ liệu production"}</span></footer>
   </main>
  </div>
