@@ -5,7 +5,24 @@ import { fileURLToPath } from "node:url";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 const templateRoot = fileURLToPath(new URL("../reference-assets/ppt/report-templates/", import.meta.url));
-const vnextRoot = fileURLToPath(new URL("../topkey/sports/vnext/", import.meta.url));
+const topkeyRoot = fileURLToPath(new URL("../topkey/", import.meta.url));
+const vnextRoot = join(topkeyRoot, "sports/vnext");
+const vnextSharedRuntimeFiles = [
+  "release-runtime.js",
+  "topkey-platform-core.js",
+  "topkey-hub-guard-core.js",
+  "topkey-shared-auth.js",
+  "h108-auth-guard.js",
+  "runtime-lifecycle.js",
+  "topkey-dynamic-i18n.js",
+  "collapsible-panels-h141.js",
+  "sport-dashboard-h201.js",
+  "retro-diner-theme.css",
+  "retro-diner-shell.js",
+  "vendor/qrcode.min.js",
+  "sports/schedule-format-h139.js",
+  "sports/topkey-sports-shell.js"
+];
 const templateNames = ["badminton", "volleyball", "football", "running", "shuttle", "cooking", "handmade"]
   .map(name => name + "-topkey-report.pptx");
 
@@ -46,6 +63,15 @@ function sharedVNextAssets() {
       const out = resolve("dist/sports/vnext");
       mkdirSync(out, { recursive: true });
       cpSync(vnextRoot, out, { recursive: true, force: true });
+      for (const relativePath of vnextSharedRuntimeFiles) {
+        const source = join(topkeyRoot, relativePath);
+        const destination = resolve("dist", relativePath);
+        if (!existsSync(source)) {
+          throw new Error("Missing shared VNext runtime dependency: " + relativePath);
+        }
+        mkdirSync(join(destination, ".."), { recursive: true });
+        copyFileSync(source, destination);
+      }
     }
   } as any;
 }
