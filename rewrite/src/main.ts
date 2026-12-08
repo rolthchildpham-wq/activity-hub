@@ -113,7 +113,7 @@ ${selectedActivityEventId&&events.find(e=>e.id===selectedActivityEventId)&&works
    ${selectedOpsEventId&&events.find(e=>e.id===selectedOpsEventId)?renderOperationsWorkspace(events.find(e=>e.id===selectedOpsEventId)!,events.find(e=>e.id===selectedOpsEventId)!.competitionOps??defaultOps(events.find(e=>e.id===selectedOpsEventId)!.module),operationsRole(),persistenceScope):""}
    ${selectedReportEventId&&events.find(e=>e.id===selectedReportEventId)?renderReportDesigner(events.find(e=>e.id===selectedReportEventId)!):""}
    <section class="section-head module-heading"><div><div class="eyebrow">SEVEN SPECIALIZED WORKSPACES</div><h2>Chọn module hoạt động</h2></div></section>
-   <section class="module-grid">${modules.map((m,i)=>`<button class="module-card" data-open="${m.id}"><span class="module-index">0${i+1} / MODULE</span><span class="module-icon">${m.icon}</span><strong>${m.name}</strong><small>${m.description}</small><span class="module-link">Mở workspace ↗</span></button>`).join("")}</section>
+   <section class="module-grid">${modules.map((m,i)=>`<a class="module-card" href="/sports/vnext/index.html?sport=${m.id}&amp;v=u122h105-20261108" aria-label="Mở ${m.name} trong VNext"><span class="module-index">0${i+1} / MODULE</span><span class="module-icon">${m.icon}</span><strong>${m.name}</strong><small>${m.description}</small><span class="module-link">Mở workspace ↗</span></a>`).join("")}</section>
    <footer>TOPKEY ACTIVITY HUB <span>${persistenceMode==="firebase"?"Firebase RTDB · "+esc(persistenceScope):"Không ghi dữ liệu production"}</span></footer>
   </main>
  </div>
@@ -172,7 +172,6 @@ document.querySelector("#new-event")?.addEventListener("click",open);
   render();
   window.scrollTo({top:0,behavior:"smooth"});
  });
- document.querySelectorAll<HTMLElement>("[data-open]").forEach(b=>b.addEventListener("click",()=>launchModule(b.dataset.open as ModuleKey)));
 document.querySelectorAll<HTMLElement>("[data-filter]").forEach(b=>b.addEventListener("click",()=>{const value=b.dataset.filter as ModuleKey|"all";if(value==="all"){selected="all";clearWorkspaceSelection();render();window.scrollTo({top:0,behavior:"smooth"});}else launchModule(value);}));
  document.querySelectorAll<HTMLElement>("[data-delete]").forEach(b=>b.addEventListener("click",()=>{if(confirm("Xóa sự kiện?"))void deleteEvent(b.dataset.delete||"");}));
  document.querySelectorAll<HTMLElement>("[data-status]").forEach(b=>b.addEventListener("click",()=>void changeStatus(b.dataset.status||"")));
