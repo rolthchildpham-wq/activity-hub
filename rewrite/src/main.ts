@@ -113,7 +113,15 @@ ${selectedActivityEventId&&events.find(e=>e.id===selectedActivityEventId)&&works
    ${selectedOpsEventId&&events.find(e=>e.id===selectedOpsEventId)?renderOperationsWorkspace(events.find(e=>e.id===selectedOpsEventId)!,events.find(e=>e.id===selectedOpsEventId)!.competitionOps??defaultOps(events.find(e=>e.id===selectedOpsEventId)!.module),operationsRole(),persistenceScope):""}
    ${selectedReportEventId&&events.find(e=>e.id===selectedReportEventId)?renderReportDesigner(events.find(e=>e.id===selectedReportEventId)!):""}
    <section class="section-head module-heading"><div><div class="eyebrow">SEVEN SPECIALIZED WORKSPACES</div><h2>Chọn module hoạt động</h2></div></section>
-   <section class="module-grid">${modules.map((m,i)=>`<button class="module-card" data-open="${m.id}"><span class="module-index">0${i+1} / MODULE</span><span class="module-icon">${m.icon}</span><strong>${m.name}</strong><small>${m.description}</small><span class="module-link">Mở workspace ↗</span></button>`).join("")}</section>
+   <section class="module-grid h105-sport-cards" aria-label="Chọn Workspace theo môn thể thao">${([
+    {id:"football",badge:"VNEXT · U122 · FULL PARITY",icon:"⚽",name:"Bóng đá",description:"Đội, check-in, lịch vòng tròn, Smart Scheduler, sân/trọng tài, chấm bàn thắng, BXH, Live, tài chính và audit.",open:"Mở Football VNext →"},
+    {id:"badminton",badge:"U122 · H90 · BADMINTON CONSOLIDATED",icon:"🏸",name:"Cầu lông",description:"Nguyên gói Badminton VNext mới nhất: multi-court, trọng tài, nhập tỷ số nhanh tại lịch, chính sách đội bỏ cuộc/BXH, Smart Scheduler theo khung giờ VĐV, lọc nhanh màn trọng tài, STT trận theo ngày, Live/BLV và finance.",open:"Mở Badminton VNext →"},
+    {id:"volleyball",badge:"VNEXT · U122 · FULL PARITY",icon:"🏐",name:"Bóng chuyền",description:"Best-of-5, set 25 điểm và set quyết định 15 điểm, sân/trọng tài, lịch thông minh, BXH, Live và vận hành giải.",open:"Mở Volleyball VNext →"},
+    {id:"running",badge:"VNEXT · U122 · FULL PARITY",icon:"🏃",name:"Chạy bộ",description:"VĐV, cự ly, lượt chạy, làn/khu, nhập thời gian, xếp hạng thành tích, Smart Scheduler, QR đăng ký và Live.",open:"Mở Running VNext →"},
+    {id:"handmade",badge:"VNEXT · U122 · FULL PARITY",icon:"🧶",name:"DIY / Handmade",description:"Thí sinh/đội, khu trưng bày, lượt chấm, điểm giám khảo, xếp hạng, lịch, đăng ký QR, tài chính và audit.",open:"Mở Handmade VNext →"},
+    {id:"shuttle",badge:"VNEXT · U122 · FULL PARITY",icon:"🪶",name:"Đá cầu",description:"Đơn/đôi/mix, chấm set rally point, sân/trọng tài, BXH, Smart Scheduler nhiều đội, Live/BLV và finance.",open:"Mở Shuttlecock VNext →"},
+    {id:"cooking",badge:"VNEXT · U122 · FULL PARITY",icon:"👨‍🍳",name:"Nấu ăn",description:"Đội thi, bếp/khu thi, lượt chấm, điểm giám khảo, lịch thông minh, QR đăng ký, Live, tài chính và audit.",open:"Mở Cooking VNext →"}
+   ] as const).map((m,i)=>`<button type="button" class="sport h105-sport-card ${m.id}" data-open="${m.id}" aria-label="${m.open}"><span class="badge">${m.badge}</span><span class="emoji" aria-hidden="true">${m.icon}</span><h3>${m.name}</h3><p>${m.description}</p><span class="open">${m.open}</span></button>`).join("")}</section>
    <footer>TOPKEY ACTIVITY HUB <span>${persistenceMode==="firebase"?"Firebase RTDB · "+esc(persistenceScope):"Không ghi dữ liệu production"}</span></footer>
   </main>
  </div>
