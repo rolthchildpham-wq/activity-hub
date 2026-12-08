@@ -46,12 +46,47 @@ jobs:
         working-directory: rewrite
         run: npm run build
 
-      - name: Stage rewrite build for Firebase Hosting
+      - name: Stage Rewrite and shared VNext runtime for Firebase Hosting
         run: |
           set -euo pipefail
           test -f rewrite/dist/index.html
           rm -rf topkey/rewrite-dist
           mkdir -p topkey/rewrite-dist
+
+          # Firebase previously received only Rewrite's Vite output. That dropped
+          # the shared TOPKEY VNext runtime and every /sports/vnext dependency.
+          # Stage the tracked static TOPKEY runtime first, excluding repository
+          # documentation, tests, build tools, server code and Firebase rules.
+          rsync -a \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/rewrite-dist/' \
+            --exclude='/docs/' \
+            --exclude='/tests/' \
+            --exclude='/tools/' \
+            --exclude='/cloud-functions/' \
+            --exclude='/edge-functions/' \
+            --exclude='/diagnostics/' \
+            --exclude='/quality/' \
+            --exclude='/h104-tests/' \
+            --exclude='/h104-tools/' \
+            --exclude='/h105-tests/' \
+            --exclude='/h105-tools/' \
+            --exclude='/h106-tests/' \
+            --exclude='/h113-tests/' \
+            --exclude='/scripts/' \
+            --exclude='/.firebaserc' \
+            --exclude='/firebase*.json' \
+            --exclude='/firebase*.rules' \
+            --exclude='/*.md' \
+            --exclude='/*.txt' \
+            --exclude='/*.xlsx' \
+            --exclude='/*.py' \
+            --exclude='/*.cjs' \
+            topkey/ topkey/rewrite-dist/
+
+          # Rewrite owns the root document; VNext keeps its original /sports
+          # tree and root-relative shared runtime assets alongside it.
           cp -R rewrite/dist/. topkey/rewrite-dist/
           test -f topkey/rewrite-dist/index.html
 
@@ -61,6 +96,18 @@ jobs:
           test -f topkey/firebase.json
           test -f topkey/.firebaserc
           test -f topkey/rewrite-dist/index.html
+          test -f topkey/rewrite-dist/sports/vnext/index.html
+          test -f topkey/rewrite-dist/sports/vnext/production-loader.js
+          test -f topkey/rewrite-dist/sports/vnext/src/config.js
+          test -f topkey/rewrite-dist/release-runtime.js
+          test -f topkey/rewrite-dist/topkey-platform-core.js
+          test -f topkey/rewrite-dist/topkey-hub-guard-core.js
+          test -f topkey/rewrite-dist/topkey-shared-auth.js
+          test -f topkey/rewrite-dist/retro-diner-theme.css
+          test -f topkey/rewrite-dist/vendor/qrcode.min.js
+          test ! -f topkey/rewrite-dist/firebase.database.rules.json
+          test ! -d topkey/rewrite-dist/tests
+          test ! -d topkey/rewrite-dist/cloud-functions
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
