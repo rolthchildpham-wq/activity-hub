@@ -1,10 +1,11 @@
 import { defineConfig } from "vitest/config";
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 const templateRoot = fileURLToPath(new URL("../reference-assets/ppt/report-templates/", import.meta.url));
+const vnextRoot = fileURLToPath(new URL("../topkey/sports/vnext/", import.meta.url));
 const templateNames = ["badminton", "volleyball", "football", "running", "shuttle", "cooking", "handmade"]
   .map(name => name + "-topkey-report.pptx");
 
@@ -34,9 +35,24 @@ function reportTemplateAssets() {
   } as any;
 }
 
+
+function sharedVNextAssets() {
+  return {
+    name: "topkey-shared-vnext-workspaces",
+    closeBundle() {
+      if (!existsSync(join(vnextRoot, "index.html"))) {
+        throw new Error("Missing shared VNext entry point: " + join(vnextRoot, "index.html"));
+      }
+      const out = resolve("dist/sports/vnext");
+      mkdirSync(out, { recursive: true });
+      cpSync(vnextRoot, out, { recursive: true, force: true });
+    }
+  } as any;
+}
+
 export default defineConfig({
   root: ".",
-  plugins: [reportTemplateAssets()],
+  plugins: [reportTemplateAssets(), sharedVNextAssets()],
   build: { outDir: "dist", emptyOutDir: true },
   test: { environment: "node", exclude: ["functions/**", "node_modules/**", "dist/**"] }
 });
