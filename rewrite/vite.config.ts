@@ -9,6 +9,7 @@ const topkeyRoot = fileURLToPath(new URL("../topkey/", import.meta.url));
 const vnextRoot = join(topkeyRoot, "sports/vnext");
 const vnextSharedRuntimeFiles = [
   "release-runtime.js",
+  "h114-runtime-fixes.js",
   "topkey-platform-core.js",
   "topkey-hub-guard-core.js",
   "topkey-shared-auth.js",
