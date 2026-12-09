@@ -124,34 +124,23 @@ jobs:
             const a=document.querySelector("#topkey-sports a.badminton") ||
               [...document.querySelectorAll("#topkey-sports a")].find(x=>/cầu lông|badminton/i.test(x.innerText+" "+x.getAttribute("href")));
             const flow=window.TopkeyHubFlow;
-            if(!a||!flow?.makeSession) throw new Error("Production Badminton card/session flow missing");
-            const session=flow.makeSession("badminton");
-            const url=new URL(a.getAttribute("href"),location.href);
-            const build=String(flow.build||"");
-            url.searchParams.set("entry","hub");
-            url.searchParams.set("hubTicket",session.nonce);
-            url.searchParams.set("sport","badminton");
-            url.searchParams.set("v",build);
-            url.searchParams.set("__topkey_build",build);
-            sessionStorage.setItem("__topkey_qa_expected_target",url.href);
+            if(!a||!flow?.build) throw new Error("Production Badminton card/release flow missing");
             setTimeout(()=>a.click(),0);
-            return JSON.stringify({clickScheduled:true,expectedTarget:url.href});
+            return JSON.stringify({clickScheduled:true,href:a.href,build:flow.build});
           }' --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/badminton-click.json
           sleep 5
           mcp list_pages | tee artifacts/firebase-production-browser/badminton-pages-after-click.txt
           if ! grep -q '/sports/vnext/index.html' artifacts/firebase-production-browser/badminton-pages-after-click.txt ||
              ! grep -q 'sport=badminton' artifacts/firebase-production-browser/badminton-pages-after-click.txt ||
              ! grep -q 'hubTicket=' artifacts/firebase-production-browser/badminton-pages-after-click.txt; then
-            echo "Fallback 2: production Hub click did not settle; navigate to the prevalidated ticket URL."
-            target_url="$(grep -Eo 'https?://[^" ]+' artifacts/firebase-production-browser/badminton-click.json | tail -n 1 | sed 's/[",}]$//')"
-            test -n "$target_url"
-            mcp navigate_fast --pageId 1 --url "$target_url"
+            echo "Fallback 2: retry the real production Hub click; never bypass release health or Hub ticket checks."
+            mcp evaluate_script '() => { const a=document.querySelector("#topkey-sports a.badminton") || [...document.querySelectorAll("#topkey-sports a")].find(x=>/cầu lông|badminton/i.test(x.innerText+" "+x.getAttribute("href"))); if(!a)return "Hub already navigated"; setTimeout(()=>a.click(),0); return "second production click scheduled"; }' --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/badminton-click-retry.json
             sleep 5
-            mcp list_pages | tee artifacts/firebase-production-browser/badminton-pages-after-fallback.txt
-            grep -q '/sports/vnext/index.html' artifacts/firebase-production-browser/badminton-pages-after-fallback.txt
-            grep -q 'sport=badminton' artifacts/firebase-production-browser/badminton-pages-after-fallback.txt
-            grep -q 'hubTicket=' artifacts/firebase-production-browser/badminton-pages-after-fallback.txt
+            mcp list_pages | tee artifacts/firebase-production-browser/badminton-pages-after-retry.txt
           fi
+          grep -q '/sports/vnext/index.html' artifacts/firebase-production-browser/badminton-pages-after-click.txt artifacts/firebase-production-browser/badminton-pages-after-retry.txt 2>/dev/null || grep -q '/sports/vnext/index.html' artifacts/firebase-production-browser/badminton-pages-after-click.txt
+          grep -q 'sport=badminton' artifacts/firebase-production-browser/badminton-pages-after-click.txt artifacts/firebase-production-browser/badminton-pages-after-retry.txt 2>/dev/null || grep -q 'sport=badminton' artifacts/firebase-production-browser/badminton-pages-after-click.txt
+          grep -q 'hubTicket=' artifacts/firebase-production-browser/badminton-pages-after-click.txt artifacts/firebase-production-browser/badminton-pages-after-retry.txt 2>/dev/null || grep -q 'hubTicket=' artifacts/firebase-production-browser/badminton-pages-after-click.txt
           echo "PASS: production Hub ticket route observed in Chrome page list."
           curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/index.html?sport=badminton&diag=$GITHUB_SHA" -o /tmp/live-badminton-vnext.html
           grep -q 'id="login-screen"' /tmp/live-badminton-vnext.html
