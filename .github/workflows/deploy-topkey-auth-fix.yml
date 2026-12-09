@@ -1,0 +1,86 @@
+name: Deploy TOPKEY shared Firebase login fix
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "topkey/topkey-shared-auth.js"
+      - "topkey/tests/auth-profile-pending.test.cjs"
+      - ".github/workflows/deploy-topkey-auth-fix.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-firebase-hosting-production
+  cancel-in-progress: false
+
+jobs:
+  verify-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout deployed commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run auth regression and syntax checks
+        run: |
+          set -euo pipefail
+          node --check topkey/topkey-shared-auth.js
+          node --check topkey/tests/auth-profile-pending.test.cjs
+          node topkey/tests/auth-profile-pending.test.cjs
+
+      - name: Validate Firebase Hosting destination
+        working-directory: topkey
+        run: |
+          set -euo pipefail
+          node -e "const c=require('./firebase.json');const r=require('./.firebaserc');if(r.projects?.default!=='topkey-activity-management'||c.hosting?.public!=='.')process.exit(1);console.log('Hosting target verified: topkey-activity-management')"
+
+      - name: Install pinned Firebase CLI
+        run: npm install --global firebase-tools@15.38.1
+
+      - name: Authenticate to existing Firebase project
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT}" ]; then
+            echo "::error::Missing FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT repository secret."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
+
+      - name: Deploy Hosting only (do not change Auth, Database or Storage rules)
+        working-directory: topkey
+        run: |
+          set -euo pipefail
+          firebase deploy --only hosting --project topkey-activity-management --non-interactive
+
+      - name: Verify live shared-auth asset and sport route
+        run: |
+          set -euo pipefail
+          base="https://topkey-activity-management.web.app"
+          ok=0
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --show-error --location --max-time 20 "${base}/topkey-shared-auth.js?deploy=${GITHUB_SHA}" -o /tmp/live-topkey-shared-auth.js 2>/dev/null &&
+               grep -q '__topkeyEphemeralViewer' /tmp/live-topkey-shared-auth.js &&
+               curl --fail --silent --show-error --location --max-time 20 "${base}/sports/vnext/index.html?sport=football&deploy=${GITHUB_SHA}" -o /tmp/live-vnext.html 2>/dev/null &&
+               grep -q 'TopkeyPlatform.startSport' /tmp/live-vnext.html; then
+              ok=1
+              break
+            fi
+            sleep 10
+          done
+          test "${ok}" = "1"
+          echo "PASS: deployed auth fallback asset and VNext route served from ${base}"
+
+      - name: Remove temporary service-account file
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/firebase-service-account.json"

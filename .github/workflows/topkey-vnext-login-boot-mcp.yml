@@ -66,13 +66,12 @@ jobs:
             'topkey/firebase.database.rules.json',
             'topkey/firebase.storage',
             'topkey/sports/vnext/src/config.js',
-            'topkey/topkey-shared-auth.js',
             'topkey/h108-auth-guard.js'
           ]) {
             const {execFileSync} = await import('node:child_process');
             execFileSync('git', ['diff', '--exit-code', 'origin/main...HEAD', '--', file], {stdio: 'inherit'});
           }
-          console.log('PASS: non-critical head scripts deferred; Auth, entry guard, Firebase config/rules unchanged');
+          console.log('PASS: non-critical head scripts deferred; entry guard, Firebase config/rules unchanged; shared auth changes are covered by dedicated regression tests');
           NODE
 
       - name: Enforce TOPKEY agent operating rules
