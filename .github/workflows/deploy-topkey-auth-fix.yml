@@ -39,7 +39,7 @@ jobs:
         working-directory: topkey
         run: |
           set -euo pipefail
-          node -e "const c=require('./firebase.json');const r=require('./.firebaserc');if(r.projects?.default!=='topkey-activity-management'||c.hosting?.public!=='.')process.exit(1);console.log('Hosting target verified: topkey-activity-management')"
+          node -e "const fs=require('node:fs');const c=JSON.parse(fs.readFileSync('firebase.json','utf8'));const r=JSON.parse(fs.readFileSync('.firebaserc','utf8'));if(r.projects?.default!=='topkey-activity-management'||c.hosting?.public!=='.')process.exit(1);console.log('Hosting target verified: topkey-activity-management')"
 
       - name: Install pinned Firebase CLI
         run: npm install --global firebase-tools@15.38.1
