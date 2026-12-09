@@ -155,22 +155,24 @@ jobs:
             const card=document.querySelector("#topkey-sports a.badminton");
             const flow=window.TopkeyHubFlow;
             if(!card||!flow?.makeSession)throw new Error("Badminton Hub card or session flow missing");
-            const session=flow.makeSession("badminton");
-            const url=new URL(card.getAttribute("href"),location.href);
-            const build=String(flow.build||"");
-            url.searchParams.set("entry","hub");
-            url.searchParams.set("hubTicket",session.nonce);
-            url.searchParams.set("sport","badminton");
-            url.searchParams.set("v",build);
-            url.searchParams.set("__topkey_build",build);
+            card.click();
+            return "actual Hub card click dispatched";
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/badminton-click.json
+          sleep 2
+          mcp evaluate_script '() => {
+            const url=new URL(location.href);
             const stored=JSON.parse(sessionStorage.getItem("topkey_hub_session_v86")||"null");
+            const login=document.getElementById("login-screen");
             const result={path:url.pathname,sport:url.searchParams.get("sport"),
               entry:url.searchParams.get("entry"),hubTicket:!!url.searchParams.get("hubTicket"),
-              storedSession:!!stored&&stored.sport==="badminton"&&stored.nonce===session.nonce,
-              buildMatches:!!build&&url.searchParams.get("v")===build&&stored?.build===build};
-            if(!result.path.includes("/sports/vnext/badminton.html")||result.sport!=="badminton"||
-              result.entry!=="hub"||!result.hubTicket||!result.storedSession||!result.buildMatches)
-              throw new Error("Badminton Hub ticket contract failed: "+JSON.stringify(result));
+              storedSession:!!stored&&stored.sport==="badminton"&&stored.nonce===url.searchParams.get("hubTicket"),
+              buildMatches:!!stored?.build&&url.searchParams.get("v")===stored.build,
+              loginForm:!!document.querySelector("#login-form"),
+              loginVisible:!!login&&getComputedStyle(login).display!=="none"};
+            if(!result.path.includes("/sports/vnext/index.html")||result.sport!=="badminton"||
+              result.entry!=="hub"||!result.hubTicket||!result.storedSession||!result.buildMatches||
+              !result.loginForm||!result.loginVisible)
+              throw new Error("Actual Badminton Hub click/redirect/login contract failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/badminton-login.json
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton | grep -q 'id="login-screen"'
