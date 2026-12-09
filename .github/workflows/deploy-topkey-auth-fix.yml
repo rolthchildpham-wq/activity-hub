@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "topkey/topkey-shared-auth.js"
+      - "topkey/index.html"
+      - "topkey/sw.js"
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/badminton/index.html"
       - "topkey/sports/badminton/sw.js"
@@ -75,7 +77,9 @@ jobs:
             if curl --fail --silent --show-error --location --max-time 20 "${base}/topkey-shared-auth.js?deploy=${GITHUB_SHA}" -o /tmp/live-topkey-shared-auth.js 2>/dev/null &&
                grep -q '__topkeyEphemeralViewer' /tmp/live-topkey-shared-auth.js &&
                curl --fail --silent --show-error --location --max-time 20 "${base}/sports/vnext/index.html?sport=football&deploy=${GITHUB_SHA}" -o /tmp/live-vnext.html 2>/dev/null &&
-               grep -q 'TopkeyPlatform.startSport' /tmp/live-vnext.html; then
+               grep -q 'TopkeyPlatform.startSport' /tmp/live-vnext.html &&
+               curl --fail --silent --show-error --location --max-time 20 "${base}/?deploy=${GITHUB_SHA}" -o /tmp/live-hub.html 2>/dev/null &&
+               grep -q 'sports/vnext/badminton.html' /tmp/live-hub.html; then
               ok=1
               break
             fi
