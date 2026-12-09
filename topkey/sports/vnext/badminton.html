@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>TOPKEY Sports · Cầu lông</title>
+</head>
+<body>
+  <p>Đang mở Cầu lông trong TOPKEY Sports Hub…</p>
+  <script>
+    (() => {
+      'use strict';
+      const query = new URLSearchParams(location.search);
+      query.set('sport', 'badminton');
+      const target = new URL('./index.html', location.href);
+      target.search = query.toString();
+      target.hash = location.hash;
+      location.replace(target.href);
+    })();
+  </script>
+  <noscript><p>Vui lòng bật JavaScript để mở workspace Cầu lông.</p></noscript>
+</body>
+</html>

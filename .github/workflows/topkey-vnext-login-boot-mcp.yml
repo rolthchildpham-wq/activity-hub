@@ -51,7 +51,8 @@ jobs:
           const html = readFileSync('topkey/sports/vnext/index.html', 'utf8');
           const required = [
             '<script defer src="../../vendor/qrcode.min.js?v=h136-20261114"></script>',
-            '<script defer src="../badminton/production-loader.js?v=ppt-upload-20261111"></script>',
+            '<script src="./runtime-contract.js?v=shared-vnext-20261209"></script>',
+            '<script src="./production-loader.js?v=shared-vnext-20261209"></script>',
             'window.TopkeyPlatform.startSport(',
             'window.__TOPKEY_SPORT_BOOT=controller.ready',
             'window.__TOPKEY_ENSURE_CORE=controller.ensureCore'
@@ -65,13 +66,20 @@ jobs:
           for (const file of [
             'topkey/firebase.database.rules.json',
             'topkey/firebase.storage',
-            'topkey/sports/vnext/src/config.js',
             'topkey/h108-auth-guard.js'
           ]) {
             const {execFileSync} = await import('node:child_process');
             execFileSync('git', ['diff', '--exit-code', 'origin/main...HEAD', '--', file], {stdio: 'inherit'});
           }
-          console.log('PASS: non-critical head scripts deferred; entry guard, Firebase config/rules unchanged; shared auth changes are covered by dedicated regression tests');
+          const config = readFileSync('topkey/sports/vnext/src/config.js', 'utf8');
+          for (const contract of [
+            "projectId: 'topkey-badminton'",
+            "T.AUTH_ROOT = 'topkey_badminton_vnext_2026'",
+            "root:'topkey_badminton_vnext_2026'",
+            "schemaVersion:3",
+            "engineAdapter:{kind:'shared-vnext-domain'"
+          ]) if (!config.includes(contract)) throw new Error('Shared badminton config contract missing: ' + contract);
+          console.log('PASS: shared VNext loader/contract, badminton schema-3 adapter, Hub entry guard, Firebase root and rules are protected');
           NODE
 
       - name: Enforce TOPKEY agent operating rules
@@ -170,13 +178,13 @@ jobs:
             fi
           done
 
-      - name: Verify VNext login shell for all six sports through MCP
+      - name: Verify VNext login shell for all seven sports through MCP
         shell: bash
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           base="http://127.0.0.1:4173"
-          for sport in football volleyball running handmade shuttle cooking; do
+          for sport in football volleyball running handmade shuttle cooking badminton; do
             echo "=== VNext login boot: $sport ==="
             page_output="$(mcp new_page --url "$base/?qaSport=$sport")"
             printf '%s\n' "$page_output"
@@ -187,7 +195,7 @@ jobs:
             mcp evaluate_script '() => {
               const sport=new URLSearchParams(location.search).get("qaSport");
               const flow=window.TopkeyHubFlow;
-              if(!["football","volleyball","running","handmade","shuttle","cooking"].includes(sport)||!flow?.makeSession)
+              if(!["football","volleyball","running","handmade","shuttle","cooking","badminton"].includes(sport)||!flow?.makeSession)
                 throw new Error("Hub session flow or requested sport unavailable: "+sport);
               const session=flow.makeSession(sport);
               const build=String(flow.build||"");

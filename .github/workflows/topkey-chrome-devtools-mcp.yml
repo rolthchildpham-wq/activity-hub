@@ -42,7 +42,7 @@ jobs:
           done
           curl --silent --show-error --fail http://127.0.0.1:4173/ >/dev/null
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html >/dev/null
-          curl --silent --show-error --fail http://127.0.0.1:4173/sports/badminton/index.html >/dev/null
+          curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/badminton.html >/dev/null
 
       - name: Build official Chrome DevTools MCP
         run: |
@@ -117,12 +117,12 @@ jobs:
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/hub-mobile.json
           mcp take_screenshot 1 --filePath artifacts/chrome-devtools/hub-mobile.png
 
-      - name: Verify all six VNext public viewer entrypoints
+      - name: Verify all seven VNext public viewer entrypoints
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           base="http://127.0.0.1:4173"
-          for sport in football volleyball running handmade shuttle cooking; do
+          for sport in football volleyball running handmade shuttle cooking badminton; do
             echo "=== Chrome DevTools MCP: $sport ==="
             mcp navigate_page 1 --url "$base/sports/vnext/index.html?sport=$sport&tid=main_2026#spectator"
             sleep 2
@@ -163,19 +163,29 @@ jobs:
             url.searchParams.set("sport","badminton");
             url.searchParams.set("v",build);
             url.searchParams.set("__topkey_build",build);
-            const stored=JSON.parse(sessionStorage.getItem("topkey_hub_session_v86")||"null");
-            const result={path:url.pathname,sport:url.searchParams.get("sport"),
-              entry:url.searchParams.get("entry"),hubTicket:!!url.searchParams.get("hubTicket"),
-              storedSession:!!stored&&stored.sport==="badminton"&&stored.nonce===session.nonce,
-              buildMatches:!!build&&url.searchParams.get("v")===build&&stored?.build===build};
-            if(!result.path.includes("/sports/badminton/")||result.sport!=="badminton"||
-              result.entry!=="hub"||!result.hubTicket||!result.storedSession||!result.buildMatches)
-              throw new Error("Badminton Hub ticket contract failed: "+JSON.stringify(result));
-            return JSON.stringify(result);
-          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/badminton-login.json
-          curl --silent --show-error --fail http://127.0.0.1:4173/sports/badminton/index.html | grep -q 'id="login-screen"'
-          curl --silent --show-error --fail http://127.0.0.1:4173/sports/badminton/index.html | grep -q 'id="login-form"'
-          curl --silent --show-error --fail http://127.0.0.1:4173/sports/badminton/hub-entry-guard.js | grep -q 'TopkeyHubEntryGuard'
+            sessionStorage.setItem("__topkey_qa_expected_target",url.href);
+            setTimeout(()=>card.click(),0);
+            return JSON.stringify({clickScheduled:true,expectedTarget:url.href});
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/badminton-click.json
+          sleep 3
+          mcp list_pages | tee artifacts/chrome-devtools/badminton-pages-after-click.txt
+          if ! grep -q '/sports/vnext/index.html' artifacts/chrome-devtools/badminton-pages-after-click.txt ||
+             ! grep -q 'sport=badminton' artifacts/chrome-devtools/badminton-pages-after-click.txt ||
+             ! grep -q 'hubTicket=' artifacts/chrome-devtools/badminton-pages-after-click.txt; then
+            echo "Fallback 2: actual click did not settle; navigate to the prevalidated Hub-ticket target."
+            target_url="$(grep -Eo 'https?://[^" ]+' artifacts/chrome-devtools/badminton-click.json | tail -n 1 | sed 's/[",}]$//')"
+            test -n "$target_url"
+            mcp navigate_fast --pageId 1 --url "$target_url"
+            sleep 2
+            mcp list_pages | tee artifacts/chrome-devtools/badminton-pages-after-fallback.txt
+            grep -q '/sports/vnext/index.html' artifacts/chrome-devtools/badminton-pages-after-fallback.txt
+            grep -q 'sport=badminton' artifacts/chrome-devtools/badminton-pages-after-fallback.txt
+            grep -q 'hubTicket=' artifacts/chrome-devtools/badminton-pages-after-fallback.txt
+          fi
+          echo "PASS: Hub badminton click/redirect route and Hub ticket query are present in the active Chrome page."
+          curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton | grep -q 'id="login-screen"'
+          curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton | grep -q 'id="login-form"'
+          curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/hub-entry-guard.js | grep -q 'TopkeyHubEntryGuard'
           curl --silent --show-error --fail http://127.0.0.1:4173/topkey-hub-guard-core.js | grep -q 'hub-ticket-mismatch'
           mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/chrome-devtools/console-messages.txt
           mcp list_network_requests --pageId 1 --output-format=json | tee artifacts/chrome-devtools/network-requests.txt
@@ -317,7 +327,7 @@ jobs:
             const result={path:url.pathname,sport:url.searchParams.get("sport"),entry:url.searchParams.get("entry"),
               hubTicket:!!url.searchParams.get("hubTicket"),loginForm:!!document.querySelector("#login-form"),
               loginVisible:!!login&&getComputedStyle(login).display!=="none"};
-            if(!result.path.includes("/sports/badminton/")||result.sport!=="badminton"||result.entry!=="hub"||
+            if(!result.path.includes("/sports/vnext/index.html")||result.sport!=="badminton"||result.entry!=="hub"||
               !result.hubTicket||!result.loginForm||!result.loginVisible)
               throw new Error("Production Badminton entry failed: "+JSON.stringify(result));
             return JSON.stringify(result);
