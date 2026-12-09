@@ -163,14 +163,15 @@ jobs:
           if ! grep -q '/sports/vnext/index.html' artifacts/chrome-devtools/badminton-pages-after-click.txt ||
              ! grep -q 'sport=badminton' artifacts/chrome-devtools/badminton-pages-after-click.txt ||
              ! grep -q 'hubTicket=' artifacts/chrome-devtools/badminton-pages-after-click.txt; then
-            echo "Fallback 2: retry the real Hub card click (never bypass release health or Hub ticket checks).";
-            mcp evaluate_script '() => { const card=document.querySelector("#topkey-sports a.badminton"); if(!card)return "Hub already navigated"; setTimeout(()=>card.click(),0); return "second real click scheduled"; }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/badminton-click-retry.json
+            echo "Fallback 2: wait and re-inspect the real browser page list; no direct navigation or ticket bypass."
             sleep 3
             mcp list_pages | tee artifacts/chrome-devtools/badminton-pages-after-retry.txt
+          else
+            cp artifacts/chrome-devtools/badminton-pages-after-click.txt artifacts/chrome-devtools/badminton-pages-after-retry.txt
           fi
-          grep -q '/sports/vnext/index.html' artifacts/chrome-devtools/badminton-pages-after-click.txt artifacts/chrome-devtools/badminton-pages-after-retry.txt 2>/dev/null || grep -q '/sports/vnext/index.html' artifacts/chrome-devtools/badminton-pages-after-click.txt
-          grep -q 'sport=badminton' artifacts/chrome-devtools/badminton-pages-after-click.txt artifacts/chrome-devtools/badminton-pages-after-retry.txt 2>/dev/null || grep -q 'sport=badminton' artifacts/chrome-devtools/badminton-pages-after-click.txt
-          grep -q 'hubTicket=' artifacts/chrome-devtools/badminton-pages-after-click.txt artifacts/chrome-devtools/badminton-pages-after-retry.txt 2>/dev/null || grep -q 'hubTicket=' artifacts/chrome-devtools/badminton-pages-after-click.txt
+          grep -q '/sports/vnext/index.html' artifacts/chrome-devtools/badminton-pages-after-retry.txt
+          grep -q 'sport=badminton' artifacts/chrome-devtools/badminton-pages-after-retry.txt
+          grep -q 'hubTicket=' artifacts/chrome-devtools/badminton-pages-after-retry.txt
           echo "PASS: Hub badminton click/redirect route and Hub ticket query are present in the active Chrome page."
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton | grep -q 'id="login-screen"'
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton | grep -q 'id="login-form"'
