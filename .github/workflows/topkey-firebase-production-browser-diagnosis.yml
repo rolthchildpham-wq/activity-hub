@@ -143,6 +143,44 @@ jobs:
           grep -q 'sport=badminton' artifacts/firebase-production-browser/badminton-pages-after-retry.txt
           grep -q 'hubTicket=' artifacts/firebase-production-browser/badminton-pages-after-retry.txt
           echo "PASS: production Hub ticket route observed in Chrome page list."
+          echo "Inspecting the actual selected VNext page after Hub navigation (not just URL)."
+          sleep 8
+          mcp take_screenshot 2 --filePath artifacts/firebase-production-browser/firebase-badminton-vnext.png
+          mcp take_snapshot 2 --filePath artifacts/firebase-production-browser/firebase-badminton-vnext.txt
+          mcp evaluate_script 'async () => {
+            const started=Date.now();
+            while(Date.now()-started<45000){
+              const boot=window.__TOPKEY_SPORT_BOOT;
+              if(boot && (document.readyState==="complete")) break;
+              await new Promise(r=>setTimeout(r,500));
+            }
+            const login=document.querySelector("#login-screen");
+            const form=document.querySelector("#login-form");
+            const shell=document.querySelector("#app-shell");
+            const visible=e=>!!e && getComputedStyle(e).display!=="none" && !e.classList.contains("hidden");
+            const result={
+              url:location.href,title:document.title,readyState:document.readyState,
+              sport:new URL(location.href).searchParams.get("sport"),
+              entry:new URL(location.href).searchParams.get("entry"),
+              hubTicketPresent:new URL(location.href).searchParams.has("hubTicket"),
+              loginScreenPresent:!!login,loginScreenVisible:visible(login),
+              loginFormPresent:!!form,loginFormVisible:visible(form),
+              emailInput:!!form?.querySelector('input[name="email"]'),
+              passwordInput:!!form?.querySelector('input[name="password"]'),
+              appShellPresent:!!shell,appShellVisible:visible(shell),
+              bootPresent:!!window.__TOPKEY_SPORT_BOOT,
+              bootState:window.__TOPKEY_SPORT_BOOT?"present":"missing",
+              authHint:document.querySelector("#topkey-auth-hint")?.innerText||"",
+              bodyText:document.body.innerText.slice(0,2200)
+            };
+            if(result.sport!=="badminton"||result.entry!=="hub"||!result.hubTicketPresent||
+              !result.loginScreenPresent||!result.loginFormPresent||!result.emailInput||!result.passwordInput||
+              (!result.loginScreenVisible&&!result.appShellVisible))
+              throw new Error("VNext page did not reach a usable login/app state: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 2 --output-format=json | tee artifacts/firebase-production-browser/badminton-vnext-state.json
+          mcp list_console_messages --pageId 2 --output-format=json | tee artifacts/firebase-production-browser/badminton-vnext-console.json
+          mcp list_network_requests --pageId 2 --output-format=json | tee artifacts/firebase-production-browser/badminton-vnext-network.json
           curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/index.html?sport=badminton&diag=$GITHUB_SHA" -o /tmp/live-badminton-vnext.html
           grep -q 'id="login-screen"' /tmp/live-badminton-vnext.html
           grep -q 'id="login-form"' /tmp/live-badminton-vnext.html
