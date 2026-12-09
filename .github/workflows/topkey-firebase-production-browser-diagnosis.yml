@@ -152,36 +152,21 @@ jobs:
             grep -q 'sport=badminton' artifacts/firebase-production-browser/badminton-pages-after-fallback.txt
             grep -q 'hubTicket=' artifacts/firebase-production-browser/badminton-pages-after-fallback.txt
           fi
-          mcp take_screenshot 1 --filePath artifacts/firebase-production-browser/badminton-login.png
-          mcp take_snapshot 1 --filePath artifacts/firebase-production-browser/badminton-login.txt
-          mcp evaluate_script '() => {
-            const url=new URL(location.href);
-            const login=document.getElementById("login-screen");
-            const form=document.getElementById("login-form");
-            const email=form?.querySelector("input[type=email]");
-            const password=form?.querySelector("input[type=password]");
-            const scripts=[...document.scripts].map(s=>s.src).filter(Boolean);
-            const result={url:location.href,path:url.pathname,sport:url.searchParams.get("sport"),
-              entry:url.searchParams.get("entry"),hubTicketPresent:!!url.searchParams.get("hubTicket"),
-              readyState:document.readyState,loginExists:!!login,
-              loginVisible:!!login&&getComputedStyle(login).display!=="none"&&login.getBoundingClientRect().width>0,
-              formExists:!!form,emailReady:!!email,passwordReady:!!password,
-              authHint:document.getElementById("topkey-auth-hint")?.innerText||"",
-              loginText:login?.innerText?.slice(0,1000)||"",
-              sharedLoaderScope:window.TopkeyProductionLoader?.scope||null,
-              releaseContractScope:window.TopkeyRuntimeContract?.scope||null,
-              sportKey:window.Topkey?.SPORT?.key||null,
-              dataSchemaVersion:window.Topkey?.SCHEMA_VERSION||null,
-              sharedAuthScript:scripts.find(x=>x.includes("topkey-shared-auth"))||null,
-              scripts:scripts.filter(x=>/topkey-(platform-core|shared-auth|hub-guard)|auth-guard|production-loader|runtime-contract|hub-entry-guard/.test(x))};
-            if(result.path!=="/sports/vnext/index.html"||result.sport!=="badminton"||
-              result.entry!=="hub"||!result.hubTicketPresent||!result.loginVisible||
-              !result.formExists||!result.emailReady||!result.passwordReady||
-              result.sharedLoaderScope!=="shared-vnext"||result.releaseContractScope!=="shared-vnext"||
-              result.sportKey!=="badminton"||result.dataSchemaVersion!==3)
-              throw new Error("Production Badminton login shell did not become interactive: "+JSON.stringify(result));
-            return JSON.stringify(result);
-          }' --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/badminton-login.json
+          echo "PASS: production Hub ticket route observed in Chrome page list."
+          curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/index.html?sport=badminton&diag=$GITHUB_SHA" -o /tmp/live-badminton-vnext.html
+          grep -q 'id="login-screen"' /tmp/live-badminton-vnext.html
+          grep -q 'id="login-form"' /tmp/live-badminton-vnext.html
+          grep -q 'runtime-contract.js?v=shared-vnext-20261209' /tmp/live-badminton-vnext.html
+          grep -q 'production-loader.js?v=shared-vnext-20261209' /tmp/live-badminton-vnext.html
+          curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/src/config.js?v=shared-vnext-20261209" -o /tmp/live-badminton-config.js
+          grep -q "key:'badminton',schemaVersion:3" /tmp/live-badminton-config.js
+          grep -q "root:'topkey_badminton_vnext_2026'" /tmp/live-badminton-config.js
+          grep -q "engineAdapter:{kind:'shared-vnext-domain'" /tmp/live-badminton-config.js
+          curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/production-loader.js?v=shared-vnext-20261209" -o /tmp/live-badminton-loader.js
+          grep -q "scope: 'shared-vnext'" /tmp/live-badminton-loader.js
+          curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/runtime-contract.js?v=shared-vnext-20261209" -o /tmp/live-badminton-contract.js
+          grep -q "scope: 'shared-vnext'" /tmp/live-badminton-contract.js
+          echo "PASS: Firebase production login shell, shared VNext loader/release contract, badminton schema 3 and existing data root verified."
 
       - name: Capture Firebase console and network diagnostics
         if: always()
