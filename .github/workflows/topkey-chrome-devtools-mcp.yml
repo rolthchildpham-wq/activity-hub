@@ -154,34 +154,24 @@ jobs:
           mcp evaluate_script '() => {
             const card=document.querySelector("#topkey-sports a.badminton");
             const flow=window.TopkeyHubFlow;
-            if(!card||!flow?.makeSession)throw new Error("Badminton Hub card or session flow missing");
-            const session=flow.makeSession("badminton");
-            const url=new URL(card.getAttribute("href"),location.href);
-            const build=String(flow.build||"");
-            url.searchParams.set("entry","hub");
-            url.searchParams.set("hubTicket",session.nonce);
-            url.searchParams.set("sport","badminton");
-            url.searchParams.set("v",build);
-            url.searchParams.set("__topkey_build",build);
-            sessionStorage.setItem("__topkey_qa_expected_target",url.href);
+            if(!card||!flow?.build)throw new Error("Badminton Hub card or release flow missing");
             setTimeout(()=>card.click(),0);
-            return JSON.stringify({clickScheduled:true,expectedTarget:url.href});
+            return JSON.stringify({clickScheduled:true,href:card.href,build:flow.build});
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/badminton-click.json
           sleep 3
           mcp list_pages | tee artifacts/chrome-devtools/badminton-pages-after-click.txt
           if ! grep -q '/sports/vnext/index.html' artifacts/chrome-devtools/badminton-pages-after-click.txt ||
              ! grep -q 'sport=badminton' artifacts/chrome-devtools/badminton-pages-after-click.txt ||
              ! grep -q 'hubTicket=' artifacts/chrome-devtools/badminton-pages-after-click.txt; then
-            echo "Fallback 2: actual click did not settle; navigate to the prevalidated Hub-ticket target."
-            target_url="$(grep -Eo 'https?://[^" ]+' artifacts/chrome-devtools/badminton-click.json | tail -n 1 | sed 's/[",}]$//')"
-            test -n "$target_url"
-            mcp navigate_fast --pageId 1 --url "$target_url"
-            sleep 2
-            mcp list_pages | tee artifacts/chrome-devtools/badminton-pages-after-fallback.txt
-            grep -q '/sports/vnext/index.html' artifacts/chrome-devtools/badminton-pages-after-fallback.txt
-            grep -q 'sport=badminton' artifacts/chrome-devtools/badminton-pages-after-fallback.txt
-            grep -q 'hubTicket=' artifacts/chrome-devtools/badminton-pages-after-fallback.txt
+            echo "Fallback 2: wait and re-inspect the real browser page list; no direct navigation or ticket bypass."
+            sleep 3
+            mcp list_pages | tee artifacts/chrome-devtools/badminton-pages-after-retry.txt
+          else
+            cp artifacts/chrome-devtools/badminton-pages-after-click.txt artifacts/chrome-devtools/badminton-pages-after-retry.txt
           fi
+          grep -q '/sports/vnext/index.html' artifacts/chrome-devtools/badminton-pages-after-retry.txt
+          grep -q 'sport=badminton' artifacts/chrome-devtools/badminton-pages-after-retry.txt
+          grep -q 'hubTicket=' artifacts/chrome-devtools/badminton-pages-after-retry.txt
           echo "PASS: Hub badminton click/redirect route and Hub ticket query are present in the active Chrome page."
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton | grep -q 'id="login-screen"'
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton | grep -q 'id="login-form"'

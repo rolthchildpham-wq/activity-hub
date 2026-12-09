@@ -25,6 +25,8 @@ jobs:
         env:
           NODE_PATH: /tmp/topkey-tests/node_modules
         run: node topkey/tests/runtime-order.cjs
+      - name: Badminton fast-start and shared-auth cache contract
+        run: node topkey/tests/badminton-fast-start-h124.test.cjs
       - name: 1000 synthetic tournament archive and dashboard scale
         timeout-minutes: 5
         env:
