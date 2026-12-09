@@ -1,0 +1,144 @@
+name: Deploy TOPKEY H139 Vlog ZIP to Firebase Hosting
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-h139-vlog-firebase.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-firebase-live-vlog
+  cancel-in-progress: false
+
+jobs:
+  extract-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Vlog archive safely into the existing Vlog app
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import shutil, re
+
+          archive = Path('TOPKEY_H139_(FULL VLOG 161126 BACKUP).zip')
+          if not archive.is_file():
+              raise SystemExit(f'Missing archive: {archive}')
+
+          stage = Path('/tmp/topkey-h139-extract')
+          if stage.exists():
+              shutil.rmtree(stage)
+          stage.mkdir(parents=True)
+
+          with ZipFile(archive) as z:
+              entries = []
+              for info in z.infolist():
+                  raw = info.filename.replace('\\\\', '/')
+                  p = PurePosixPath(raw)
+                  if p.is_absolute() or '..' in p.parts:
+                      raise SystemExit(f'Unsafe archive path: {raw}')
+                  if info.is_dir():
+                      continue
+                  if re.search(r'(^|/)(\.env(\.|$)|.*service.?account.*\.json$|.*credentials.*\.json$|.*secrets.*\.json$|.*private.?key.*|.*\.pem$|.*\.key$)', raw, re.I):
+                      raise SystemExit(f'Archive contains a credential/private file: {raw}')
+                  target = stage.joinpath(*p.parts)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with z.open(info) as src, target.open('wb') as dst:
+                      shutil.copyfileobj(src, dst)
+                  entries.append(target)
+
+          indexes = [p for p in entries if p.name.lower() == 'index.html']
+          if not indexes:
+              raise SystemExit('ZIP has no index.html; refusing to change production.')
+
+          # Prefer a Vlog-specific app root when the archive contains multiple pages.
+          vlog_indexes = [p for p in indexes if 'vlog' in str(p.relative_to(stage)).lower()]
+          candidates = vlog_indexes or indexes
+          candidates.sort(key=lambda p: (len(p.relative_to(stage).parts), str(p)))
+          app_root = candidates[0].parent
+
+          if not (app_root / 'index.html').is_file():
+              raise SystemExit('Resolved app root has no index.html.')
+          file_count = sum(1 for p in app_root.rglob('*') if p.is_file())
+          if file_count < 2:
+              raise SystemExit(f'Only {file_count} file(s) found in app root; refusing production deploy.')
+
+          # Reject a wrapper that would accidentally copy an entire unrelated site into Vlog.
+          if (app_root / 'sports' / 'diy-vlog' / 'index.html').is_file():
+              app_root = app_root / 'sports' / 'diy-vlog'
+
+          target = Path('topkey/sports/diy-vlog')
+          if not Path('topkey/firebase.json').is_file() or not Path('topkey/.firebaserc').is_file():
+              raise SystemExit('Firebase Hosting config missing under topkey/.')
+          if not target.is_dir():
+              raise SystemExit('Existing TOPKEY Vlog destination is missing; refusing to create a new route implicitly.')
+
+          print(f'Archive: {archive} ({archive.stat().st_size} bytes)')
+          print(f'App root: {app_root}')
+          print(f'Files to deploy: {sum(1 for p in app_root.rglob("*") if p.is_file())}')
+          print('Top-level extracted files:', ', '.join(sorted(p.name for p in app_root.iterdir())[:40]))
+
+          # Replace only the Vlog app folder; preserve the Hub shell and other sports.
+          staged_copy = Path('/tmp/topkey-vlog-ready')
+          if staged_copy.exists():
+              shutil.rmtree(staged_copy)
+          shutil.copytree(app_root, staged_copy)
+          shutil.rmtree(target)
+          shutil.copytree(staged_copy, target)
+          PY
+
+      - name: Install pinned Firebase CLI
+        run: npm install --global firebase-tools@15.38.1
+
+      - name: Authenticate to the existing Firebase project
+        shell: bash
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT}" ]; then
+            echo "::error::Missing GitHub Actions secret FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT."
+            echo "Add the Firebase service-account JSON as a repository Actions secret; do not commit it."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
+
+      - name: Deploy Hosting only (preserve Auth, Database and Storage rules)
+        working-directory: topkey
+        run: |
+          set -euo pipefail
+          test -f sports/diy-vlog/index.html
+          firebase deploy --only hosting --project topkey-activity-management --non-interactive
+
+      - name: Verify live Firebase Vlog route
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://topkey-activity-management.web.app/sports/diy-vlog/index.html?deploy=${GITHUB_SHA}"
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --show-error --location --max-time 20 "$url" -o /tmp/live-vlog.html 2>/dev/null; then
+              if grep -Eiq '<title|<html' /tmp/live-vlog.html; then
+                echo "Firebase live Vlog route verified: $url"
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "::error::Firebase did not serve the Vlog route after deployment."
+          exit 1
+
+      - name: Remove temporary service-account file
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/firebase-service-account.json"
