@@ -154,8 +154,6 @@ jobs:
           fi
           mcp take_screenshot 1 --filePath artifacts/firebase-production-browser/badminton-login.png
           mcp take_snapshot 1 --filePath artifacts/firebase-production-browser/badminton-login.txt
-          mcp take_screenshot 1 --filePath artifacts/firebase-production-browser/badminton-login.png
-          mcp take_snapshot 1 --filePath artifacts/firebase-production-browser/badminton-login.txt
           mcp evaluate_script '() => {
             const url=new URL(location.href);
             const login=document.getElementById("login-screen");
