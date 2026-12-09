@@ -6,6 +6,15 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/topkey-firebase-production-browser-diagnosis.yml"
+      - "topkey/index.html"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/badminton.html"
+      - "topkey/sports/vnext/production-loader.js"
+      - "topkey/sports/vnext/runtime-contract.js"
+      - "topkey/sports/vnext/src/config.js"
+      - "topkey/sports/vnext/h97-vnext.bundle.js"
+      - "topkey/sports/vnext/sw.js"
+      - "topkey/sports/badminton/production-loader.js"
 
 permissions:
   contents: read
@@ -35,12 +44,25 @@ jobs:
         run: |
           set -euo pipefail
           base="https://topkey-activity-management.web.app"
-          curl --silent --show-error --fail --location --max-time 30 "$base/" -o /tmp/hub.html
-          curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/index.html" -o /tmp/vnext.html
+          ready=0
+          for attempt in $(seq 1 90); do
+            if curl --silent --show-error --fail --location --max-time 30 "$base/" -o /tmp/hub.html &&
+              curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/index.html" -o /tmp/vnext.html &&
+              curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/badminton.html" -o /tmp/badminton-entry.html &&
+              grep -q 'sports/vnext/badminton.html' /tmp/hub.html &&
+              grep -q 'runtime-contract.js?v=shared-vnext-20261209' /tmp/vnext.html &&
+              grep -q 'production-loader.js?v=shared-vnext-20261209' /tmp/vnext.html &&
+              grep -q 'query.set.*sport.*badminton' /tmp/badminton-entry.html; then
+              ready=1
+              break
+            fi
+            sleep 5
+          done
+          test "$ready" = "1"
           grep -q 'shared-auth-viewer-fallback-20261209-2' /tmp/vnext.html
           grep -q 'id="login-screen"' /tmp/vnext.html
           grep -q 'id="login-form"' /tmp/vnext.html
-          echo "Firebase Hosting Hub and VNext login shell are reachable."
+          echo "Firebase Hosting has the shared VNext badminton route and login shell."
           grep -oE 'topkey-shared-auth.js[^"]*' /tmp/vnext.html | head -n 1
 
       - name: Build official Chrome DevTools MCP at pinned commit
@@ -122,11 +144,17 @@ jobs:
               formExists:!!form,emailReady:!!email,passwordReady:!!password,
               authHint:document.getElementById("topkey-auth-hint")?.innerText||"",
               loginText:login?.innerText?.slice(0,1000)||"",
+              sharedLoaderScope:window.TopkeyProductionLoader?.scope||null,
+              releaseContractScope:window.TopkeyRuntimeContract?.scope||null,
+              sportKey:window.Topkey?.SPORT?.key||null,
+              dataSchemaVersion:window.Topkey?.SCHEMA_VERSION||null,
               sharedAuthScript:scripts.find(x=>x.includes("topkey-shared-auth"))||null,
-              scripts:scripts.filter(x=>/topkey-(platform-core|shared-auth|hub-guard)|auth-guard|production-loader|hub-entry-guard/.test(x))};
-            if(!result.path.includes("/sports/vnext/")||result.sport!=="badminton"||
+              scripts:scripts.filter(x=>/topkey-(platform-core|shared-auth|hub-guard)|auth-guard|production-loader|runtime-contract|hub-entry-guard/.test(x))};
+            if(result.path!=="/sports/vnext/index.html"||result.sport!=="badminton"||
               result.entry!=="hub"||!result.hubTicketPresent||!result.loginVisible||
-              !result.formExists||!result.emailReady||!result.passwordReady)
+              !result.formExists||!result.emailReady||!result.passwordReady||
+              result.sharedLoaderScope!=="shared-vnext"||result.releaseContractScope!=="shared-vnext"||
+              result.sportKey!=="badminton"||result.dataSchemaVersion!==3)
               throw new Error("Production Badminton login shell did not become interactive: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/badminton-login.json
