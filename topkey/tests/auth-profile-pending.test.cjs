@@ -32,3 +32,34 @@ assert.equal(document.getElementById('topkey-auth-verification-pending'),null,'v
 service._showLogin('Chưa có phiên',false);
 assert.equal(document.getElementById('topkey-auth-verification-pending'),null);
 console.log('Auth second-login UI regression passed');
+
+(async()=>{
+ const user2={uid:'viewer-without-profile',email:'viewer@example.org',isAnonymous:false};
+ let signInCalls=0,dbWrites=0,profileListener=null;
+ const auth2={currentUser:user2,async signInWithEmailAndPassword(email,password){
+  signInCalls++;assert.equal(email,'viewer@example.org');assert.equal(password,'test-password');return {user:user2};
+ }};
+ const ref={once:async()=>({val:()=>null}),on:(event,handler)=>{profileListener=handler},off(){}};
+ const policy2={
+  isBlocked:p=>!p||p.active===false||p.disabled===true||p.locked===true,
+  normalizeRole:r=>r||'VIEWER',normalizeScope:p=>p.sportScope||'',
+  canAccess:p=>!!p&&p.active===true&&(p.role==='ADMIN'||(p.role==='VIEWER'&&!p.sportScope)),
+  canTab:()=>true
+ };
+ const win2={TopkeyPlatform:{policy:policy2},TopkeyHubSession:{read:()=>null,beginLogin(){},markAuthenticated(){}},dispatchEvent(){}};
+ const ctx2={window:win2,document,location:{},console,setTimeout:()=>({}),clearTimeout(){},CustomEvent:function(){},URLSearchParams};
+ vm.runInNewContext(source,ctx2,{filename:'topkey-shared-auth.js'});
+ const T={Data:{auth:auth2,db:{ref:()=>ref}},SPORT:{key:'badminton',name:'Cầu lông'},ROOT:'topkey_badminton_vnext_2026',AUTH_ROOT:'topkey_badminton_vnext_2026',U:{},App:{async afterLogin(){}}};
+ const shared=win2.TopkeySharedAuth.create(T);
+ await shared.login('viewer@example.org','test-password');
+ assert.equal(signInCalls,1,'same Firebase Auth sign-in path is used');
+ assert.equal(shared.profile.role,'VIEWER','missing profile receives least-privilege viewer role');
+ assert.equal(shared.profile.__topkeyEphemeralViewer,true,'fallback is explicitly ephemeral');
+ assert.equal(shared._profileVerifiedUid,user2.uid,'Firebase identity is accepted after successful sign-in');
+ assert.equal(dbWrites,0,'fallback never writes or creates Firebase permission data');
+ assert.ok(profileListener,'realtime profile listener remains attached');
+ await profileListener({val:()=>null});
+ assert.equal(shared._profileVerifiedUid,user2.uid,'initial null realtime value does not revoke the temporary viewer session');
+ console.log('Missing-profile Firebase login falls back to ephemeral read-only VIEWER; no Firebase writes');
+})().catch(error=>{console.error(error);process.exitCode=1});
+
