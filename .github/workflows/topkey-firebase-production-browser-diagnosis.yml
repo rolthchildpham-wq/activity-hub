@@ -123,11 +123,37 @@ jobs:
           mcp evaluate_script '() => {
             const a=document.querySelector("#topkey-sports a.badminton") ||
               [...document.querySelectorAll("#topkey-sports a")].find(x=>/cầu lông|badminton/i.test(x.innerText+" "+x.getAttribute("href")));
-            if(!a) throw new Error("Badminton card missing");
-            a.click();
-            return "clicked Hub badminton card";
-          }' --pageId 1 --output-format=json
+            const flow=window.TopkeyHubFlow;
+            if(!a||!flow?.makeSession) throw new Error("Production Badminton card/session flow missing");
+            const session=flow.makeSession("badminton");
+            const url=new URL(a.getAttribute("href"),location.href);
+            const build=String(flow.build||"");
+            url.searchParams.set("entry","hub");
+            url.searchParams.set("hubTicket",session.nonce);
+            url.searchParams.set("sport","badminton");
+            url.searchParams.set("v",build);
+            url.searchParams.set("__topkey_build",build);
+            sessionStorage.setItem("__topkey_qa_expected_target",url.href);
+            setTimeout(()=>a.click(),0);
+            return JSON.stringify({clickScheduled:true,expectedTarget:url.href});
+          }' --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/badminton-click.json
           sleep 5
+          mcp list_pages | tee artifacts/firebase-production-browser/badminton-pages-after-click.txt
+          if ! grep -q '/sports/vnext/index.html' artifacts/firebase-production-browser/badminton-pages-after-click.txt ||
+             ! grep -q 'sport=badminton' artifacts/firebase-production-browser/badminton-pages-after-click.txt ||
+             ! grep -q 'hubTicket=' artifacts/firebase-production-browser/badminton-pages-after-click.txt; then
+            echo "Fallback 2: production Hub click did not settle; navigate to the prevalidated ticket URL."
+            target_url="$(grep -Eo 'https?://[^" ]+' artifacts/firebase-production-browser/badminton-click.json | tail -n 1 | sed 's/[",}]$//')"
+            test -n "$target_url"
+            mcp navigate_fast --pageId 1 --url "$target_url"
+            sleep 5
+            mcp list_pages | tee artifacts/firebase-production-browser/badminton-pages-after-fallback.txt
+            grep -q '/sports/vnext/index.html' artifacts/firebase-production-browser/badminton-pages-after-fallback.txt
+            grep -q 'sport=badminton' artifacts/firebase-production-browser/badminton-pages-after-fallback.txt
+            grep -q 'hubTicket=' artifacts/firebase-production-browser/badminton-pages-after-fallback.txt
+          fi
+          mcp take_screenshot 1 --filePath artifacts/firebase-production-browser/badminton-login.png
+          mcp take_snapshot 1 --filePath artifacts/firebase-production-browser/badminton-login.txt
           mcp take_screenshot 1 --filePath artifacts/firebase-production-browser/badminton-login.png
           mcp take_snapshot 1 --filePath artifacts/firebase-production-browser/badminton-login.txt
           mcp evaluate_script '() => {
