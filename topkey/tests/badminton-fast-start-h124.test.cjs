@@ -71,5 +71,8 @@ assert.ok(authSource.includes("document.documentElement?.classList?.remove('tk-a
 assert.ok(!authSource.includes("setTimeout(()=>this.recoverProductionTournament().catch(e=>console.warn('Tournament recovery',e)),250)"),'do not synchronously churn tournament during first click');
 assert.ok(perfSource.includes('navigationType:metrics.navType'),'diagnostic navigation type');
 assert.ok(perfSource.includes('unexpectedBootOverlays'),'diagnostic overlay count');
-assert.ok(entrySource.includes('topkey-shared-auth.js?v=h127-auth-visual-stability-20261113'));
+const authAsset=entrySource.match(/topkey-shared-auth\\.js\\?v=([\\w-]+)/);
+assert.ok(authAsset,'Badminton compatibility entry must load shared auth');
+const badmintonSw=fs.readFileSync('topkey/sports/badminton/sw.js','utf8');
+assert.ok(badmintonSw.includes('topkey-shared-auth.js?v='+authAsset[1]),'Badminton service worker must cache the same shared-auth version');
 assert.ok(entrySource.includes('html.tk-auth-verified #topkey-auth-boot-pending'));
