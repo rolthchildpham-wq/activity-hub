@@ -62,4 +62,3 @@ console.log('Auth second-login UI regression passed');
  assert.equal(shared._profileVerifiedUid,user2.uid,'initial null realtime value does not revoke the temporary viewer session');
  console.log('Missing-profile Firebase login falls back to ephemeral read-only VIEWER; no Firebase writes');
 })().catch(error=>{console.error(error);process.exitCode=1});
-
