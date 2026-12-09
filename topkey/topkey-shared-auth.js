@@ -266,10 +266,18 @@
      const ref=T.Data.db.ref(`${authRoot()}/users/${user.uid}`);
      const snapshot=await withTimeout(ref.once('value'),PROFILE_TIMEOUT,'Hết thời gian chờ đọc hồ sơ quyền.');
      const raw=snapshot?.val?.();
-     if(!raw||typeof raw!=='object')throw new Error('Tài khoản chưa có hồ sơ quyền trên Firebase. Hãy liên hệ ADMIN.');
      // Auth changed while this read was in flight: the stale profile must never open the UI.
      if(version!==this._generation||this.ensureAuth()?.currentUser?.uid!==user.uid)throw new Error('Phiên đã thay đổi trong lúc kiểm tra quyền.');
-     const profile=this.normalizeProfile(raw,user);
+     // Firebase Auth is the shared identity provider for Vlog and every sport.
+     // When an authenticated account has no sport-profile record yet, let it
+     // enter with a non-persistent VIEWER profile so the owner can configure
+     // rights later. Existing disabled/blocked profiles are NEVER downgraded
+     // or bypassed, and no role/profile is written to Firebase by this fallback.
+     const missingProfile=!raw||typeof raw!=='object';
+     const profile=this.normalizeProfile(missingProfile?{
+      role:'VIEWER',active:true,permissions:{},sportScope:'',__topkeyEphemeralViewer:true
+     }:raw,user);
+     if(missingProfile)profile.__topkeyEphemeralViewer=true;
      if(!this.hasSportAccess(profile)){
       await this.rejectSportAccess(profile);
       throw new Error('Tài khoản không được cấp quyền môn '+(T.SPORT.name||sport()));
@@ -306,6 +314,10 @@
      if(this.sessionUid!==user.uid||this.ensureAuth()?.currentUser?.uid!==user.uid)return;
      const raw=snap.val();
      if(!raw||typeof raw!=='object'){
+      // A missing profile is a deliberate, read-only VIEWER session until an
+      // administrator creates the persistent profile. Do not revoke it merely
+      // because the initial realtime value is still null.
+      if(this.profile?.__topkeyEphemeralViewer)return;
       if(this._profileRevalidation)return this._profileRevalidation;
       const version=this._generation;
       this.transition('REVALIDATING',{reason:'profile-null'});
@@ -329,7 +341,7 @@
      }
      const next=this.normalizeProfile(raw,user),fingerprint=JSON.stringify(this._permissionFingerprint(next));
      if(!this.hasSportAccess(next)){this.rejectSportAccess(next).catch(e=>console.warn('Permission revoked',e));return}
-     if(fingerprint===this._lastProfileFingerprint)return;
+     if(fingerprint===this._lastProfileFingerprint&&!this.profile?.__topkeyEphemeralViewer)return;
      const prevRole=this.profile?.role,prevPermissions=JSON.stringify(this.profile?.permissions||{});
      this._lastProfileFingerprint=fingerprint;this.profile=next;
      try{
