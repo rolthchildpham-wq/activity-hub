@@ -1,0 +1,157 @@
+name: TOPKEY Firebase production browser diagnosis — official Chrome DevTools MCP
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/topkey-firebase-production-browser-diagnosis.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-firebase-production-browser-diagnosis
+  cancel-in-progress: false
+
+jobs:
+  production-browser-diagnosis:
+    name: Firebase Hosting live browser diagnosis
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout current production source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Confirm Firebase Hosting endpoints and current auth asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://topkey-activity-management.web.app"
+          curl --silent --show-error --fail --location --max-time 30 "$base/" -o /tmp/hub.html
+          curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/index.html" -o /tmp/vnext.html
+          grep -q 'shared-auth-viewer-fallback-20261209-2' /tmp/vnext.html
+          grep -q 'id="login-screen"' /tmp/vnext.html
+          grep -q 'id="login-form"' /tmp/vnext.html
+          echo "Firebase Hosting Hub and VNext login shell are reachable."
+          grep -oE 'topkey-shared-auth.js[^"]*' /tmp/vnext.html | head -n 1
+
+      - name: Build official Chrome DevTools MCP at pinned commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .tools artifacts/firebase-production-browser
+          git clone https://github.com/ChromeDevTools/chrome-devtools-mcp.git .tools/chrome-devtools-mcp
+          git -C .tools/chrome-devtools-mcp checkout 8c43179464d368a6a3c7f8ce2ee024e1e736b795
+          test "$(git -C .tools/chrome-devtools-mcp rev-parse HEAD)" = "8c43179464d368a6a3c7f8ce2ee024e1e736b795"
+          npm ci --prefix .tools/chrome-devtools-mcp
+          cd .tools/chrome-devtools-mcp
+          git submodule update --init
+          node scripts/gclient-sync.ts
+          npm run build
+          cd "$GITHUB_WORKSPACE"
+          test -f .tools/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js
+          git -C .tools/chrome-devtools-mcp rev-parse HEAD | tee artifacts/firebase-production-browser/mcp-commit.txt
+
+      - name: Start official MCP against Firebase production
+        env:
+          TOPKEY_MCP_START_URL: https://topkey-activity-management.web.app/
+          TOPKEY_MCP_BRIDGE_PORT: "4174"
+        shell: bash
+        run: |
+          set -euo pipefail
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-firebase-mcp.log 2>&1 &
+          echo $! > /tmp/topkey-firebase-mcp.pid
+          for attempt in $(seq 1 90); do
+            curl --silent --fail http://127.0.0.1:4174/health >/dev/null && break
+            if ! kill -0 "$(cat /tmp/topkey-firebase-mcp.pid)" 2>/dev/null; then cat /tmp/topkey-firebase-mcp.log; exit 1; fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/firebase-production-browser/mcp-health.json
+          cat /tmp/topkey-firebase-mcp.log | tee artifacts/firebase-production-browser/mcp-bootstrap.log
+
+      - name: Capture production Hub and enter Badminton through real Hub flow
+        shell: bash
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          base="https://topkey-activity-management.web.app"
+          mcp navigate_page 1 --url "$base/?qa=live-firebase-diagnosis"
+          sleep 3
+          mcp take_screenshot 1 --filePath artifacts/firebase-production-browser/firebase-hub.png
+          mcp take_snapshot 1 --filePath artifacts/firebase-production-browser/firebase-hub.txt
+          mcp evaluate_script '() => {
+            const cards=[...document.querySelectorAll("#topkey-sports a")];
+            const badminton=document.querySelector("#topkey-sports a.badminton") ||
+              cards.find(a=>/cầu lông|badminton/i.test(a.innerText+" "+a.getAttribute("href")));
+            const result={url:location.href,title:document.title,readyState:document.readyState,
+              cards:cards.length,badmintonFound:!!badminton,
+              badmintonHref:badminton?.getAttribute("href")||null,
+              bodyText:document.body.innerText.slice(0,1200)};
+            if(!badminton) throw new Error("Production Hub badminton entry not found: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/hub-entry.json
+          mcp evaluate_script '() => {
+            const a=document.querySelector("#topkey-sports a.badminton") ||
+              [...document.querySelectorAll("#topkey-sports a")].find(x=>/cầu lông|badminton/i.test(x.innerText+" "+x.getAttribute("href")));
+            if(!a) throw new Error("Badminton card missing");
+            a.click();
+            return "clicked Hub badminton card";
+          }' --pageId 1 --output-format=json
+          sleep 5
+          mcp take_screenshot 1 --filePath artifacts/firebase-production-browser/badminton-login.png
+          mcp take_snapshot 1 --filePath artifacts/firebase-production-browser/badminton-login.txt
+          mcp evaluate_script '() => {
+            const url=new URL(location.href);
+            const login=document.getElementById("login-screen");
+            const form=document.getElementById("login-form");
+            const email=form?.querySelector("input[type=email]");
+            const password=form?.querySelector("input[type=password]");
+            const scripts=[...document.scripts].map(s=>s.src).filter(Boolean);
+            const result={url:location.href,path:url.pathname,sport:url.searchParams.get("sport"),
+              entry:url.searchParams.get("entry"),hubTicketPresent:!!url.searchParams.get("hubTicket"),
+              readyState:document.readyState,loginExists:!!login,
+              loginVisible:!!login&&getComputedStyle(login).display!=="none"&&login.getBoundingClientRect().width>0,
+              formExists:!!form,emailReady:!!email,passwordReady:!!password,
+              authHint:document.getElementById("topkey-auth-hint")?.innerText||"",
+              loginText:login?.innerText?.slice(0,1000)||"",
+              sharedAuthScript:scripts.find(x=>x.includes("topkey-shared-auth"))||null,
+              scripts:scripts.filter(x=>/topkey-(platform-core|shared-auth|hub-guard)|auth-guard|production-loader|hub-entry-guard/.test(x))};
+            if(!result.path.includes("/sports/vnext/")||result.sport!=="badminton"||
+              result.entry!=="hub"||!result.hubTicketPresent||!result.loginVisible||
+              !result.formExists||!result.emailReady||!result.passwordReady)
+              throw new Error("Production Badminton login shell did not become interactive: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/badminton-login.json
+
+      - name: Capture Firebase console and network diagnostics
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/console.json
+          mcp list_network_requests --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/network.json
+          if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|Failed to load resource|net::ERR_(ABORTED|CONNECTION|NAME_NOT_RESOLVED|TIMED_OUT|CERT|SSL)' artifacts/firebase-production-browser/console.json artifacts/firebase-production-browser/network.json; then
+            echo "Production browser reported a fatal JavaScript, missing asset or transport failure." >&2
+            exit 1
+          fi
+
+      - name: Upload production screenshots and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-firebase-production-browser-diagnosis
+          path: |
+            artifacts/firebase-production-browser/
+            /tmp/topkey-firebase-mcp.log
+          if-no-files-found: warn
+          retention-days: 30
