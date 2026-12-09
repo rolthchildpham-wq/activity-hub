@@ -175,6 +175,8 @@ function parseLegacy(argv) {
   switch (command) {
     case 'new_page':
       return {name: 'new_page', arguments: {url: flags.url}};
+    case 'list_pages':
+      return {name: 'list_pages', arguments: {}};
     case 'navigate_page':
       return {name: 'navigate_page', arguments: {
         pageId: targetPage, type: 'url', url: flags.url,
