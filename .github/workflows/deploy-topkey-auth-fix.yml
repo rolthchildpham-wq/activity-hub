@@ -6,6 +6,8 @@ on:
     paths:
       - "topkey/topkey-shared-auth.js"
       - "topkey/sports/vnext/index.html"
+      - "topkey/sports/badminton/index.html"
+      - "topkey/sports/badminton/sw.js"
       - "topkey/tests/auth-profile-pending.test.cjs"
       - ".github/workflows/deploy-topkey-auth-fix.yml"
 
