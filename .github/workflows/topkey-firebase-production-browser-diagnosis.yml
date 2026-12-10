@@ -145,7 +145,6 @@ jobs:
           echo "PASS: production Hub ticket route observed in Chrome page list."
           echo "Inspecting the actual selected VNext page after Hub navigation (not just URL)."
           sleep 8
-          mcp take_screenshot 2 --filePath artifacts/firebase-production-browser/badminton-vnext-before-dom.png
           # Capture live state and diagnostics before any screenshot/snapshot call;
           # Firebase realtime listeners can make visual capture wait indefinitely.
           mcp evaluate_script '() => JSON.stringify({
@@ -248,7 +247,6 @@ jobs:
           }' --pageId 2 --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-click.json
           sleep 8
           mcp list_pages | tee artifacts/firebase-production-browser/badminton-isolated-pages.txt
-          mcp take_screenshot 2 --filePath artifacts/firebase-production-browser/badminton-isolated-before-dom.png
           mcp list_console_messages --pageId 2 --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-console-before-dom.json
           mcp list_network_requests --pageId 2 --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-network-before-dom.json
           mcp evaluate_script '() => JSON.stringify({
