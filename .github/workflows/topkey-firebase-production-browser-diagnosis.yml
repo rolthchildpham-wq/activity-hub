@@ -212,17 +212,28 @@ jobs:
           grep -q "scope: 'shared-vnext'" /tmp/live-badminton-contract.js
           echo "PASS: Firebase production login shell, shared VNext loader/release contract, badminton schema 3 and existing data root verified."
 
-      - name: Isolate shared VNext boot without Hub ticket (read-only)
+      - name: Isolate shared VNext boot in a fresh MCP browser process (read-only)
         if: always()
         continue-on-error: true
+        env:
+          TOPKEY_MCP_START_URL: https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&diag=isolated-${{ github.sha }}
+          TOPKEY_MCP_BRIDGE_PORT: "4175"
         shell: bash
         run: |
           set -euo pipefail
-          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          base="https://topkey-activity-management.web.app"
-          mcp new_page --url "$base/sports/vnext/index.html?sport=badminton&diag=isolated-$GITHUB_SHA" | tee artifacts/firebase-production-browser/badminton-isolated-page.txt
-          diag_page="$(grep -oE 'TOPKEY_PAGE_ID=[0-9]+' artifacts/firebase-production-browser/badminton-isolated-page.txt | tail -n1 | cut -d= -f2)"
-          test -n "$diag_page"
+          mcp() { TOPKEY_MCP_BRIDGE_PORT=4175 node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          # The Hub browser process may be blocked by a pending renderer evaluation.
+          # Start a separate official MCP client + isolated Chrome process so its
+          # queue and page lifecycle are independent from the Hub navigation.
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-vnext-isolated-mcp.log 2>&1 &
+          echo $! > /tmp/topkey-vnext-isolated-mcp.pid
+          for attempt in $(seq 1 90); do
+            curl --silent --fail http://127.0.0.1:4175/health >/dev/null && break
+            if ! kill -0 "$(cat /tmp/topkey-vnext-isolated-mcp.pid)" 2>/dev/null; then cat /tmp/topkey-vnext-isolated-mcp.log; exit 1; fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4175/health | tee artifacts/firebase-production-browser/badminton-isolated-mcp-health.json
+          cat /tmp/topkey-vnext-isolated-mcp.log | tee artifacts/firebase-production-browser/badminton-isolated-mcp-bootstrap.log
           sleep 8
           mcp evaluate_script '() => JSON.stringify({
             url:location.href,title:document.title,readyState:document.readyState,
@@ -235,9 +246,9 @@ jobs:
             bootPresent:!!window.__TOPKEY_SPORT_BOOT,
             authHint:document.querySelector("#topkey-auth-hint")?.innerText||"",
             bodyText:document.body.innerText.slice(0,1400)
-          })' --pageId "$diag_page" --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-state.json
-          mcp list_console_messages --pageId "$diag_page" --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-console.json
-          mcp list_network_requests --pageId "$diag_page" --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-network.json
+          })' --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-state.json
+          mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-console.json
+          mcp list_network_requests --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-network.json
 
       - name: Capture Firebase console and network diagnostics
         if: always()
