@@ -212,6 +212,33 @@ jobs:
           grep -q "scope: 'shared-vnext'" /tmp/live-badminton-contract.js
           echo "PASS: Firebase production login shell, shared VNext loader/release contract, badminton schema 3 and existing data root verified."
 
+      - name: Isolate shared VNext boot without Hub ticket (read-only)
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          base="https://topkey-activity-management.web.app"
+          mcp new_page --url "$base/sports/vnext/index.html?sport=badminton&diag=isolated-$GITHUB_SHA" | tee artifacts/firebase-production-browser/badminton-isolated-page.txt
+          diag_page="$(grep -oE 'TOPKEY_PAGE_ID=[0-9]+' artifacts/firebase-production-browser/badminton-isolated-page.txt | tail -n1 | cut -d= -f2)"
+          test -n "$diag_page"
+          sleep 8
+          mcp evaluate_script '() => JSON.stringify({
+            url:location.href,title:document.title,readyState:document.readyState,
+            sport:new URL(location.href).searchParams.get("sport"),
+            loginScreen:!!document.querySelector("#login-screen"),
+            loginForm:!!document.querySelector("#login-form"),
+            emailInput:!!document.querySelector("#login-form input[name=email]"),
+            passwordInput:!!document.querySelector("#login-form input[name=password]"),
+            appShell:!!document.querySelector("#app-shell"),
+            bootPresent:!!window.__TOPKEY_SPORT_BOOT,
+            authHint:document.querySelector("#topkey-auth-hint")?.innerText||"",
+            bodyText:document.body.innerText.slice(0,1400)
+          })' --pageId "$diag_page" --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-state.json
+          mcp list_console_messages --pageId "$diag_page" --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-console.json
+          mcp list_network_requests --pageId "$diag_page" --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-network.json
+
       - name: Capture Firebase console and network diagnostics
         if: always()
         continue-on-error: true
@@ -233,6 +260,7 @@ jobs:
           name: topkey-firebase-production-browser-diagnosis
           path: |
             artifacts/firebase-production-browser/
+            artifacts/chrome-devtools/
             /tmp/topkey-firebase-mcp.log
           if-no-files-found: warn
           retention-days: 30
