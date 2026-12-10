@@ -216,7 +216,7 @@ jobs:
         if: always()
         continue-on-error: true
         env:
-          TOPKEY_MCP_START_URL: https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&diag=isolated-${{ github.sha }}
+          TOPKEY_MCP_START_URL: https://topkey-activity-management.web.app/?qa=isolated-vnext-${{ github.sha }}
           TOPKEY_MCP_BRIDGE_PORT: "4175"
         shell: bash
         run: |
@@ -234,10 +234,24 @@ jobs:
           done
           curl --silent --show-error --fail http://127.0.0.1:4175/health | tee artifacts/firebase-production-browser/badminton-isolated-mcp-health.json
           cat /tmp/topkey-vnext-isolated-mcp.log | tee artifacts/firebase-production-browser/badminton-isolated-mcp-bootstrap.log
+          sleep 4
+          # Use the real Hub card in this fresh browser so hubTicket/session
+          # handoff is generated normally; direct VNext URLs are rejected by
+          # hub-entry-guard when no ticket is present.
+          mcp evaluate_script '() => {
+            const a=document.querySelector("#topkey-sports a.badminton") ||
+              [...document.querySelectorAll("#topkey-sports a")].find(x=>/cầu lông|badminton/i.test(x.innerText+" "+x.getAttribute("href")));
+            if(!a || !window.TopkeyHubFlow?.build) throw new Error("Fresh Hub browser cannot find the Badminton card/release flow");
+            setTimeout(()=>a.click(),0);
+            return JSON.stringify({clickScheduled:true,href:a.href,build:window.TopkeyHubFlow.build});
+          }' --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-click.json
           sleep 8
+          mcp list_pages | tee artifacts/firebase-production-browser/badminton-isolated-pages.txt
           mcp evaluate_script '() => JSON.stringify({
             url:location.href,title:document.title,readyState:document.readyState,
             sport:new URL(location.href).searchParams.get("sport"),
+            entry:new URL(location.href).searchParams.get("entry"),
+            hubTicketPresent:new URL(location.href).searchParams.has("hubTicket"),
             loginScreen:!!document.querySelector("#login-screen"),
             loginForm:!!document.querySelector("#login-form"),
             emailInput:!!document.querySelector("#login-form input[name=email]"),
@@ -245,7 +259,7 @@ jobs:
             appShell:!!document.querySelector("#app-shell"),
             bootPresent:!!window.__TOPKEY_SPORT_BOOT,
             authHint:document.querySelector("#topkey-auth-hint")?.innerText||"",
-            bodyText:document.body.innerText.slice(0,1400)
+            bodyText:document.body.innerText.slice(0,1800)
           })' --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-state.json
           mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-console.json
           mcp list_network_requests --pageId 1 --output-format=json | tee artifacts/firebase-production-browser/badminton-isolated-network.json
