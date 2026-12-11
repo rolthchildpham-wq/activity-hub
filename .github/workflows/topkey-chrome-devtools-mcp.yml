@@ -101,6 +101,22 @@ jobs:
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/hub-desktop.json
           mcp take_screenshot 1 --filePath artifacts/chrome-devtools/hub-desktop.png
 
+      - name: Verify Hub tablet layout
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp resize_page 1 820 1180
+          mcp evaluate_script '() => {
+            const cards=[...document.querySelectorAll("#topkey-sports .sport")];
+            const result={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,
+              cardCount:cards.length,cardsVisible:cards.every(x=>x.getBoundingClientRect().width>0),
+              background:getComputedStyle(document.body).backgroundColor};
+            if(result.cardCount!==8||!result.cardsVisible||result.background!=="rgb(7, 17, 31)"||result.documentWidth>innerWidth+2)
+              throw new Error("Tablet Hub layout failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/hub-tablet.json
+          mcp take_screenshot 1 --filePath artifacts/chrome-devtools/hub-tablet.png
+
       - name: Verify Hub mobile layout
         run: |
           set -euo pipefail
@@ -111,7 +127,7 @@ jobs:
               bodyWidth:document.body.scrollWidth,cardCount:document.querySelectorAll("#topkey-sports .sport").length,
               navyBackground:getComputedStyle(document.body).backgroundColor,
               cardsVisible:[...document.querySelectorAll("#topkey-sports .sport")].every(x=>x.getBoundingClientRect().width>0)};
-            if(result.cardCount!==8||!result.cardsVisible||result.navyBackground!=="rgb(7, 19, 37)"||result.documentWidth>innerWidth+2)
+            if(result.cardCount!==8||!result.cardsVisible||result.navyBackground!=="rgb(7, 17, 31)"||result.documentWidth>innerWidth+2)
               throw new Error("Mobile Hub layout failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/hub-mobile.json
