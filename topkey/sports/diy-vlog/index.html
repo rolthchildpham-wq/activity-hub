@@ -368,7 +368,7 @@ $('admin-toggle').addEventListener('click',()=>{if(!isAdmin)return showAdminLogi
 $('admin-sign-out').addEventListener('click',async()=>{if(!auth)return;try{await auth.signOut()}catch(e){authStatus('Lỗi đăng xuất: '+e.message)}});
 $('admin-login-form').addEventListener('submit',async e=>{e.preventDefault();if(loginBusy)return;if(!auth){authStatus('Firebase Authentication chưa khả dụng. Vui lòng tải lại trang.');return}
  const email=$('admin-email').value.trim(),pass=$('admin-password').value,btn=$('admin-submit');loginBusy=true;btn.disabled=true;btn.textContent='Đang đăng nhập…';authStatus('Đang xác thực Firebase và kiểm tra quyền tài khoản…');
- await window.TopkeyFirebaseIdentity.signIn(auth,email,pass);$('admin-password').value='';
+ try{await window.TopkeyFirebaseIdentity.signIn(auth,email,pass);$('admin-password').value=''}
  }catch(err){const msg=({'auth/invalid-credential':'Email hoặc mật khẩu không đúng.','auth/wrong-password':'Mật khẩu không đúng.','auth/user-not-found':'Không tìm thấy tài khoản.','auth/network-request-failed':'Không kết nối được Firebase.','auth/too-many-requests':'Đăng nhập quá nhiều lần. Thử lại sau.','auth/unauthorized-domain':'Tên miền EdgeOne Preview chưa được cấp phép trong Firebase Authentication.'})[err?.code]||String(err?.message||err);authStatus('Đăng nhập thất bại: '+msg)}
  finally{loginBusy=false;btn.disabled=false;btn.textContent='Đăng nhập an toàn'}
 });
