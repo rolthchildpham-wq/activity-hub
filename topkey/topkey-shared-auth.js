@@ -370,13 +370,12 @@
     const promise=(async()=>{
      this.transition('AUTHENTICATING');
      try{window.TopkeyHubSession?.beginLogin?.();sessionStorage.removeItem(this.freshKey())}catch{}
-     try{
-      const p=window.firebase?.auth?.Auth?.Persistence?.LOCAL;
-      if(p&&typeof auth.setPersistence==='function')await auth.setPersistence(p);
-     }catch(e){console.warn('Firebase persistence fallback',e)}
      let credential;
-     try{credential=await auth.signInWithEmailAndPassword(email,password)}
-     catch(e){try{window.TopkeyHubSession?.loginFailed?.()}catch{}throw e}
+     try{
+      const identity=window.TopkeyFirebaseIdentity;
+      if(!identity?.signIn)throw new Error('Lõi xác thực Firebase dùng chung chưa tải được.');
+      credential=await identity.signIn(auth,email,password);
+     }catch(e){try{window.TopkeyHubSession?.loginFailed?.()}catch{}throw e}
      // Same-UID signInWithEmailAndPassword need not trigger onAuthStateChanged.
      // Explicitly coalesce the profile verification with the observer instead of
      // waiting for a callback that Firebase is not required to repeat.
