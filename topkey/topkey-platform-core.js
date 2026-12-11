@@ -223,9 +223,13 @@ function startSport(options={}){
  };
  const onReady=()=>{ensureCore().catch(error=>console.error('TOPKEY sport core hydration',error))};
  W.addEventListener?.('topkey:admin-ready',onReady,{passive:true});
- const ready=shellPromise.then(async T=>{
-  await T.Auth.init?.();
-  if(W.__TOPKEY_ADMIN_READY||T.Auth._profileVerifiedUid)await ensureCore();
+ const ready=shellPromise.then(T=>{
+  // Do not hold the login form behind Firebase's persisted-session restore.
+  // VLog can sign in as soon as Firebase + the shared identity shell are ready;
+  // sport authorization is still verified by Auth.login() before app hydration.
+  Promise.resolve().then(()=>T.Auth.init?.()).then(()=>{
+   if(W.__TOPKEY_ADMIN_READY||T.Auth._profileVerifiedUid)return ensureCore();
+  }).catch(error=>console.warn('TOPKEY background auth restore',error));
   return T;
  });
  state.sportController=Object.freeze({ready,ensureCore,get corePromise(){return corePromise}});

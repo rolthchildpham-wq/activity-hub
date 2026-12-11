@@ -10,6 +10,8 @@ on:
       - "topkey/sports/vnext/sw.js"
       - "topkey/topkey-firebase-identity.js"
       - "topkey/topkey-shared-auth.js"
+      - "topkey/topkey-platform-core.js"
+      - "topkey/tests/auth-restore-does-not-block-login.test.cjs"
       - "topkey/tests/auth-profile-pending.test.cjs"
       - "topkey/tests/shared-sport-login-entry.test.cjs"
       - "topkey/tests/shared-firebase-identity.test.cjs"
@@ -17,6 +19,7 @@ on:
   push:
     branches:
       - "fix/unified-sport-login-entry-20261211"
+      - "fix/auth-restore-nonblocking-20261211"
     paths:
       - "topkey/index.html"
       - "topkey/sports/badminton/index.html"
@@ -50,5 +53,7 @@ jobs:
         run: node topkey/tests/shared-firebase-identity.test.cjs
       - name: Verify one shared sport entry
         run: node topkey/tests/shared-sport-login-entry.test.cjs
+      - name: Verify persisted-session restore never blocks a new login
+        run: node topkey/tests/auth-restore-does-not-block-login.test.cjs
       - name: Verify permission profile regression
         run: node topkey/tests/auth-profile-pending.test.cjs

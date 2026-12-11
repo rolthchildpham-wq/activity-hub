@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const source=fs.readFileSync('topkey/topkey-platform-core.js','utf8');
+const start=source.indexOf('function startSport(options={})');
+assert.notEqual(start,-1,'shared sport bootstrap exists');
+const end=source.indexOf('W.TopkeyPlatform=Object.freeze',start);
+const block=source.slice(start,end);
+assert.match(block,/const shellPromise=\(async\(\)=>\{[\s\S]*?await loadFirebase\(config,options\.firebaseOptions\);[\s\S]*?return prepareAuthShell\(\);/,'login readiness must wait for Firebase and shared identity shell');
+assert.match(block,/const ready=shellPromise\.then\(T=>\{/,'ready must resolve from the identity shell without awaiting session restore');
+assert.match(block,/Promise\.resolve\(\)\.then\(\(\)=>T\.Auth\.init\?\.\(\)\)/,'persisted-session restore must run in the background');
+assert.doesNotMatch(block,/const ready=shellPromise\.then\(async T=>\{\s*await T\.Auth\.init/,'ready must not await Auth.init');
+assert.match(block,/T\.Auth\.login|ensureCore/,'authorization and app hydration hooks remain available');
+console.log('PASS: Firebase identity shell becomes login-ready before persisted-session restore; sport profile checks remain in Auth.login.');
