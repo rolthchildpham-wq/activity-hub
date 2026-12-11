@@ -3,9 +3,16 @@ name: TOPKEY shared sport login entry regression
 on:
   pull_request:
     paths:
-      - "topkey/index.html"\n      - "topkey/topkey-firebase-identity.js"\n      - "topkey/topkey-shared-auth.js"\n      - "topkey/sports/diy-vlog/index.html"\n      - "topkey/sports/vnext/index.html"\n      - "topkey/sports/vnext/sw.js"\n      - "topkey/topkey-firebase-identity.js"\n      - "topkey/topkey-shared-auth.js"\n      - "topkey/sports/diy-vlog/index.html"\n      - "topkey/sports/vnext/index.html"\n      - "topkey/sports/vnext/sw.js"
+      - "topkey/index.html"
       - "topkey/sports/badminton/index.html"
+      - "topkey/sports/diy-vlog/index.html"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/sw.js"
+      - "topkey/topkey-firebase-identity.js"
+      - "topkey/topkey-shared-auth.js"
+      - "topkey/tests/auth-profile-pending.test.cjs"
       - "topkey/tests/shared-sport-login-entry.test.cjs"
+      - "topkey/tests/shared-firebase-identity.test.cjs"
       - ".github/workflows/shared-sport-login-entry.yml"
   push:
     branches:
@@ -13,7 +20,14 @@ on:
     paths:
       - "topkey/index.html"
       - "topkey/sports/badminton/index.html"
+      - "topkey/sports/diy-vlog/index.html"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/sw.js"
+      - "topkey/topkey-firebase-identity.js"
+      - "topkey/topkey-shared-auth.js"
+      - "topkey/tests/auth-profile-pending.test.cjs"
       - "topkey/tests/shared-sport-login-entry.test.cjs"
+      - "topkey/tests/shared-firebase-identity.test.cjs"
       - ".github/workflows/shared-sport-login-entry.yml"
 
 permissions:
@@ -28,9 +42,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verify one shared login entry for every sport
-        run: node topkey/tests/shared-sport-login-entry.test.cjs
-      - name: Verify shared Firebase auth regression
+      - name: Check shared authentication syntax
         run: |
+          node --check topkey/topkey-firebase-identity.js
           node --check topkey/topkey-shared-auth.js
-          node topkey/tests/auth-profile-pending.test.cjs
+      - name: Verify one Firebase identity sign-in implementation
+        run: node topkey/tests/shared-firebase-identity.test.cjs
+      - name: Verify one shared sport entry
+        run: node topkey/tests/shared-sport-login-entry.test.cjs
+      - name: Verify permission profile regression
+        run: node topkey/tests/auth-profile-pending.test.cjs
