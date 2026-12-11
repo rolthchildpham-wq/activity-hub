@@ -3,7 +3,7 @@ name: TOPKEY shared sport login entry regression
 on:
   pull_request:
     paths:
-      - "topkey/index.html"
+      - "topkey/index.html"\n      - "topkey/topkey-firebase-identity.js"\n      - "topkey/topkey-shared-auth.js"\n      - "topkey/sports/diy-vlog/index.html"\n      - "topkey/sports/vnext/index.html"\n      - "topkey/sports/vnext/sw.js"\n      - "topkey/topkey-firebase-identity.js"\n      - "topkey/topkey-shared-auth.js"\n      - "topkey/sports/diy-vlog/index.html"\n      - "topkey/sports/vnext/index.html"\n      - "topkey/sports/vnext/sw.js"
       - "topkey/sports/badminton/index.html"
       - "topkey/tests/shared-sport-login-entry.test.cjs"
       - ".github/workflows/shared-sport-login-entry.yml"
