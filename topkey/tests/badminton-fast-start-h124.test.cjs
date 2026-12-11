@@ -76,4 +76,4 @@ const authAsset=entrySource.match(/topkey-shared-auth\.js\?v=([\w-]+)/);
 assert.ok(authAsset,'Badminton compatibility entry must load shared auth');
 const badmintonSw=fs.readFileSync('topkey/sports/vnext/sw.js','utf8');
 assert.ok(badmintonSw.includes('topkey-shared-auth.js?v='+authAsset[1]),'shared VNext service worker must cache the same shared-auth version');
-assert.ok(entrySource.includes('html.tk-auth-verified #topkey-auth-boot-pending'));
+assert.ok(entrySource.includes('id="login-form"')&&entrySource.includes('id="auth-retry-profile"'),'shared VNext login exposes the common sign-in and permission-retry controls');
