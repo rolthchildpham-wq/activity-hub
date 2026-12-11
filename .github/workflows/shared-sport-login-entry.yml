@@ -1,0 +1,36 @@
+name: TOPKEY shared sport login entry regression
+
+on:
+  pull_request:
+    paths:
+      - "topkey/index.html"
+      - "topkey/sports/badminton/index.html"
+      - "topkey/tests/shared-sport-login-entry.test.cjs"
+      - ".github/workflows/shared-sport-login-entry.yml"
+  push:
+    branches:
+      - "fix/unified-sport-login-entry-20261211"
+    paths:
+      - "topkey/index.html"
+      - "topkey/sports/badminton/index.html"
+      - "topkey/tests/shared-sport-login-entry.test.cjs"
+      - ".github/workflows/shared-sport-login-entry.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  shared-entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify one shared login entry for every sport
+        run: node topkey/tests/shared-sport-login-entry.test.cjs
+      - name: Verify shared Firebase auth regression
+        run: |
+          node --check topkey/topkey-shared-auth.js
+          node topkey/tests/auth-profile-pending.test.cjs
