@@ -1,9 +1,11 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const html=fs.readFileSync('topkey/sports/badminton/index.html','utf8');
-assert.match(html,/<section id="topkey-auth-boot-pending"/,'startup verification placeholder exists');
-assert.match(html,/<section id="login-screen" class="login hidden"/,'password form starts hidden');
+const legacy=fs.readFileSync('topkey/sports/badminton/index.html','utf8');
+const html=fs.readFileSync('topkey/sports/vnext/index.html','utf8');
+assert.match(legacy,/\.\.\/vnext\/index\.html/,'legacy Badminton entry redirects to shared VNext');
+assert.match(html,/<form id="login-form"/,'shared VNext login form exists');
+assert.match(html,/topkey-shared-auth\.js\?v=/,'shared VNext loads the single Firebase auth service');
 const source=fs.readFileSync('topkey/topkey-shared-auth.js','utf8');
 const nodes=new Map();
 function node(tag='div'){
@@ -30,5 +32,5 @@ const service=w.TopkeySharedAuth.create({Data:{auth},SPORT:{key:'badminton'},ROO
  auth.currentUser=user;
  service._showApp();
  assert.ok(!nodes.has('topkey-auth-verification-pending'),'verified app closes recovery');
- console.log('Badminton initial auth + transient null regression passed');
+ console.log('Shared VNext auth boot + transient null regression passed');
 })().catch(e=>{console.error(e);process.exitCode=1});
