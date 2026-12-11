@@ -46,7 +46,7 @@ console.log('Auth second-login UI regression passed');
   canAccess:p=>!!p&&p.active===true&&(p.role==='ADMIN'||(p.role==='VIEWER'&&!p.sportScope)),
   canTab:()=>true
  };
- const win2={TopkeyPlatform:{policy:policy2},TopkeyHubSession:{read:()=>null,beginLogin(){},markAuthenticated(){}},dispatchEvent(){}};
+ const win2={TopkeyPlatform:{policy:policy2},TopkeyHubSession:{read:()=>null,beginLogin(){},markAuthenticated(){}},TopkeyFirebaseIdentity:{signIn:(auth,email,password)=>auth.signInWithEmailAndPassword(email,password)},dispatchEvent(){}};
  const ctx2={window:win2,document,location:{},console,setTimeout:()=>({}),clearTimeout(){},CustomEvent:function(){},URLSearchParams};
  vm.runInNewContext(source,ctx2,{filename:'topkey-shared-auth.js'});
  const T={Data:{auth:auth2,db:{ref:()=>ref}},SPORT:{key:'badminton',name:'Cầu lông'},ROOT:'topkey_badminton_vnext_2026',AUTH_ROOT:'topkey_badminton_vnext_2026',U:{},App:{async afterLogin(){}}};
