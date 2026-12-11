@@ -140,10 +140,14 @@ async function submitLogin(form,options){
    document.documentElement?.classList.remove('tk-public-boot','tk-public-spectator-boot');
   }
   await options.beforeLogin?.();
-  const T=await options.ensureCore();
+  // Match VLog: establish Firebase identity before loading the large sport workspace.
+  // The lightweight shared auth shell is ready at this point; core hydration is post-auth.
+  const T=await (options.ensureIdentity||options.ensureCore)();
   if(!T?.Auth?.login)throw new Error('Module đăng nhập chưa sẵn sàng.');
   await T.Auth.login(email,password);
-  await (options.afterAuthenticated||options.ensureCore?.afterAuthenticated)?.(T);
+  const hydrate=options.afterAuthenticated||options.ensureCore?.afterAuthenticated;
+  if(hydrate)await hydrate(T);
+  else if(options.ensureIdentity&&options.ensureCore)await options.ensureCore();
   status(form,'Đăng nhập thành công.','success');
  }catch(error){status(form,authMessages[error?.code]||String(error?.message||error),'error');console.warn('TOPKEY login:',error?.code||error?.message||error)}
  finally{state.loginBusy=false;if(button){button.disabled=false;button.textContent=label}}
