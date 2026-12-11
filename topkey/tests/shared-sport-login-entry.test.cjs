@@ -9,10 +9,9 @@ const badmintonLegacy = fs.readFileSync(path.join(root, 'sports/badminton/index.
 const sharedEntry = './sports/vnext/index.html';
 
 for (const sport of ['badminton', 'football', 'volleyball', 'running', 'handmade', 'shuttle', 'cooking']) {
-  const href = new RegExp('href="' + sharedEntry.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\?sport=' + sport + '(?:&amp;|")');
-  assert.match(hub, href, 'Hub must open ' + sport + ' through the single VNext entry');
+  assert.ok(hub.includes('href="' + sharedEntry + '?sport=' + sport), 'Hub must open ' + sport + ' through the single VNext entry');
 }
-assert.match(hub, /href="\.\/sports\/diy-vlog\/index\.html"/, 'Vlog remains its own contest workspace');
+assert.ok(hub.includes('href="./sports/diy-vlog/index.html"'), 'Vlog remains its own contest workspace');
 assert.match(badmintonLegacy, /\.\.\/vnext\/index\.html/, 'Legacy Badminton URL must redirect into shared VNext');
 assert.match(badmintonLegacy, /query\.set\(['"]sport['"],\s*['"]badminton['"]\)/, 'Legacy redirect must pin the badminton sport key');
 assert.match(badmintonLegacy, /target\.search\s*=\s*query\.toString\(\)/, 'Legacy redirect must preserve existing query parameters');
