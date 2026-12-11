@@ -1,31 +1,10 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const vm=require('node:vm');
-const html=fs.readFileSync('topkey/sports/badminton/index.html','utf8');
-const match=html.match(/<script id="topkey-auth-boot-cleanup">([\s\S]*?)<\/script>/);
-assert.ok(match,'Independent auth overlay cleanup script exists');
-const listeners={};
-const removed=[];
-let appHidden=false;
-const pending={remove(){removed.push('pending')}};
-const app={classList:{contains(key){return key==='hidden'&&appHidden}}};
-const document={
- getElementById(id){return id==='app-shell'?app:null},
- querySelectorAll(selector){assert.equal(selector,'[id="topkey-auth-boot-pending"]');return [pending]},
- addEventListener(name,handler){listeners['document:'+name]=handler}
-};
-const window={
- addEventListener(name,handler){listeners[name]=handler},
- Topkey:{Auth:{_profileVerifiedUid:''}},
- __TOPKEY_ADMIN_READY:false
-};
-vm.runInNewContext(match[1],{window,document});
-listeners.pageshow();
-assert.equal(removed.length,0,'not removed before authorization');
-appHidden=true;
-listeners['topkey:auth-state']({detail:{state:'AUTHENTICATED',verified:true}});
-assert.equal(removed.length,0,'not removed until app visible');
-appHidden=false;
-listeners.pageshow();
-assert.equal(removed.length,1,'removed after verified app becomes visible');
-console.log('Badminton authenticated app removes stale boot overlay');
+const legacy=fs.readFileSync('topkey/sports/badminton/index.html','utf8');
+const shared=fs.readFileSync('topkey/sports/vnext/index.html','utf8');
+assert.match(legacy,/location\.replace\(target\.href\)/,'legacy Badminton URL must immediately redirect');
+assert.match(legacy,/query\.set\(['"]sport['"],\s*['"]badminton['"]\)/,'legacy redirect must select Badminton');
+assert.match(shared,/<form id="login-form"/,'the shared VNext login form is the only protected sport login UI');
+assert.match(shared,/topkey-shared-auth\.js\?v=/,'the shared VNext page loads the common Firebase Auth service');
+assert.doesNotMatch(legacy,/firebase-auth-compat|topkey-shared-auth|login-form|h97-vnext/i,'legacy URL must not initialize a second login/runtime stack');
+console.log('Legacy Badminton URL redirects into the shared VNext login; no duplicate auth shell remains.');

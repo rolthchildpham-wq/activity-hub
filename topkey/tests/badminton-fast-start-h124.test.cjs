@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const html=fs.readFileSync('topkey/sports/badminton/index.html','utf8');
+const html=fs.readFileSync('topkey/sports/vnext/index.html','utf8');
 const source=fs.readFileSync('topkey/sports/badminton/fast-start-h124.js','utf8');
 const events=[];
 const scheduled=[];
@@ -21,7 +21,8 @@ const auth={
 const context={window:{Topkey:{App:app,Auth:auth,Data:{auth:{currentUser:{uid:'user-a'}}}}},requestIdleCallback:fn=>scheduled.push(fn),setTimeout:fn=>scheduled.push(fn),console};
 vm.runInNewContext(source,context);
 assert.ok(context.window.TopkeyBadmintonFastStart124.installed);
-assert.ok(html.includes("await loadScript('./fast-start-h124.js?v=h126-startup-20261113',7000);await loadScript('./dashboard-smooth-h129.js?v=h129-20261113',7000);await loadScript('./tab-perf-h133.js?v=h133-20261113',7000);await loadScript('./sidebar-collapse-h130.js?v=h130-20261113',7000);state.core=true"));
+assert.ok(html.includes('TopkeyPlatform.startSport'), 'all sports must bootstrap through the shared VNext platform');
+assert.ok(html.includes('topkey-shared-auth.js?v='), 'all sports must load the shared Firebase auth service');
 (async()=>{
  // Only the visible authorized tab is rendered on the first Firebase login.
  app.renderAll();
@@ -63,7 +64,7 @@ assert.ok(html.includes("await loadScript('./fast-start-h124.js?v=h126-startup-2
  console.log('H124 fast-start: verified-only background housekeeping, no auth bypass, and logout cancellation passed.');
 })().catch(err=>{console.error(err);process.exitCode=1});
 const authSource=fs.readFileSync('topkey/topkey-shared-auth.js','utf8');
-const entrySource=fs.readFileSync('topkey/sports/badminton/index.html','utf8');
+const entrySource=fs.readFileSync('topkey/sports/vnext/index.html','utf8');
 const perfSource=fs.readFileSync('topkey/sports/badminton/perf-diagnostics-h125.js','utf8');
 assert.ok(authSource.includes("document.getElementById('topkey-auth-boot-pending')?.remove()"),'verified auth must remove old Firebase overlay');
 assert.ok(authSource.includes("document.documentElement?.classList?.add('tk-auth-verified')"));
@@ -73,6 +74,6 @@ assert.ok(perfSource.includes('navigationType:metrics.navType'),'diagnostic navi
 assert.ok(perfSource.includes('unexpectedBootOverlays'),'diagnostic overlay count');
 const authAsset=entrySource.match(/topkey-shared-auth\.js\?v=([\w-]+)/);
 assert.ok(authAsset,'Badminton compatibility entry must load shared auth');
-const badmintonSw=fs.readFileSync('topkey/sports/badminton/sw.js','utf8');
-assert.ok(badmintonSw.includes('topkey-shared-auth.js?v='+authAsset[1]),'Badminton service worker must cache the same shared-auth version');
-assert.ok(entrySource.includes('html.tk-auth-verified #topkey-auth-boot-pending'));
+const badmintonSw=fs.readFileSync('topkey/sports/vnext/sw.js','utf8');
+assert.ok(badmintonSw.includes('topkey-shared-auth.js?v='+authAsset[1]),'shared VNext service worker must cache the same shared-auth version');
+assert.ok(entrySource.includes('id="login-form"')&&entrySource.includes('id="auth-retry-profile"'),'shared VNext login exposes the common sign-in and permission-retry controls');

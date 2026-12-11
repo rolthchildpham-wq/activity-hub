@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const identity=fs.readFileSync('topkey/topkey-firebase-identity.js','utf8');
+const shared=fs.readFileSync('topkey/topkey-shared-auth.js','utf8');
+const vlog=fs.readFileSync('topkey/sports/diy-vlog/index.html','utf8');
+const vnext=fs.readFileSync('topkey/sports/vnext/index.html','utf8');
+const sw=fs.readFileSync('topkey/sports/vnext/sw.js','utf8');
+assert.equal((identity.match(/\.signInWithEmailAndPassword\(/g)||[]).length,1,'only the shared identity helper may call Firebase signInWithEmailAndPassword');
+assert.match(vlog,/topkey-firebase-identity\.js\?v=shared-identity-20261211/,'VLog loads shared identity helper');
+assert.match(vlog,/TopkeyFirebaseIdentity\.signIn\(auth,email,pass\)/,'VLog delegates email/password sign-in to shared helper');
+assert.doesNotMatch(vlog,/auth\.signInWithEmailAndPassword\(/,'VLog must not retain a private sign-in implementation');
+assert.match(vnext,/topkey-firebase-identity\.js\?v=shared-identity-20261211/,'all sports load shared identity helper');
+assert.ok(vnext.indexOf('topkey-firebase-identity.js')<vnext.indexOf('topkey-shared-auth.js'),'identity helper loads before sport auth');
+assert.match(shared,/identity\.signIn\(auth,email,password\)/,'VNext shared auth delegates to the same helper');
+assert.doesNotMatch(shared,/auth\.signInWithEmailAndPassword\(/,'sport auth must not keep a duplicate sign-in implementation');
+assert.match(sw,/topkey-firebase-identity\.js\?v=shared-identity-20261211/,'service worker precaches the common identity helper');
+console.log('PASS: VLog and all sports use one Firebase email/password sign-in implementation; role checks remain separate.');
