@@ -1,0 +1,93 @@
+name: TOPKEY Firebase Hosting production deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "topkey/index.html"
+      - "topkey/hub-liberty-theme.css"
+      - "topkey/firebase.json"
+      - ".github/workflows/topkey-firebase-production-deploy.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-firebase-hosting-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Hosting only to topkey-activity-management
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate Firebase target and ScreenBench Hub release
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd topkey
+          node <<'NODE'
+          const fs=require("node:fs");
+          const config=JSON.parse(fs.readFileSync("firebase.json","utf8"));
+          const rc=JSON.parse(fs.readFileSync(".firebaserc","utf8"));
+          const html=fs.readFileSync("index.html","utf8");
+          const css=fs.readFileSync("hub-liberty-theme.css","utf8");
+          if(rc.projects?.default!=="topkey-activity-management") throw new Error("Unexpected Firebase project.");
+          if(config.hosting?.public!==".") throw new Error("Unexpected Hosting public root.");
+          if(!html.includes("hub-liberty-theme.css?v=screenbench-sports-20261211")) throw new Error("ScreenBench stylesheet version missing.");
+          const cards=[...html.matchAll(/<a class="sport(?: badminton)?" href=/g)];
+          if(cards.length!==8) throw new Error("Expected 8 sport cards, found "+cards.length);
+          for(const s of ["--sb-bg:#07111f","--sb-lime:#c7f36b","@media","focus-visible","prefers-reduced-motion"]) {
+            if(!css.includes(s)) throw new Error("Missing responsive/accessibility design token: "+s);
+          }
+          console.log("Firebase target, Hosting root, 8 sport cards and ScreenBench stylesheet validated.");
+          NODE
+
+      - name: Install pinned Firebase CLI
+        run: npm install --global firebase-tools@15.38.1
+
+      - name: Authenticate to Firebase project
+        shell: bash
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT}" ]; then
+            echo "::error::Missing FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT GitHub Actions secret."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
+
+      - name: Deploy Firebase Hosting only (no Auth, Database or Storage changes)
+        working-directory: topkey
+        run: |
+          set -euo pipefail
+          firebase deploy --only hosting --project topkey-activity-management --non-interactive
+
+      - name: Verify live Firebase Hub and ScreenBench CSS
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://topkey-activity-management.web.app"
+          curl --fail --silent --show-error --location --max-time 30 "${base}/?deploy=${GITHUB_SHA}" -o /tmp/topkey-live-index.html
+          grep -Fq 'hub-liberty-theme.css?v=screenbench-sports-20261211' /tmp/topkey-live-index.html
+          grep -Fq 'id="topkey-sports"' /tmp/topkey-live-index.html
+          test "$(grep -o '<a class="sport' /tmp/topkey-live-index.html | wc -l)" -eq 8
+          curl --fail --silent --show-error --location --max-time 30 "${base}/hub-liberty-theme.css?v=screenbench-sports-20261211" -o /tmp/topkey-live-theme.css
+          grep -Fq -- '--sb-lime:#c7f36b' /tmp/topkey-live-theme.css
+          grep -Fq -- '--sb-bg:#07111f' /tmp/topkey-live-theme.css
+          echo "PASS: Firebase production serves the 8-card Hub and ScreenBench CSS at commit ${GITHUB_SHA}."
+
+      - name: Remove temporary Firebase credentials
+        if: always()
+        shell: bash
+        run: rm -f "${RUNNER_TEMP}/firebase-service-account.json"

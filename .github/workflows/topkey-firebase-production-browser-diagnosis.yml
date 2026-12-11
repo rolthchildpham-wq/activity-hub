@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/topkey-firebase-production-browser-diagnosis.yml"
       - "topkey/index.html"
+      - "topkey/hub-liberty-theme.css"
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/badminton.html"
       - "topkey/sports/vnext/production-loader.js"
