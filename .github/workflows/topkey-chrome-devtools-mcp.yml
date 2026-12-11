@@ -95,7 +95,7 @@ jobs:
               colorScheme:getComputedStyle(document.documentElement).colorScheme,
               overflow:document.documentElement.scrollWidth>innerWidth+2};
             if(cards.length!==8||!result.backupH200||!result.backupH203||!result.navyTheme||!result.noRetroDiner||
-              result.bodyBackground!=="rgb(7, 19, 37)"||result.colorScheme!=="dark"||result.overflow)
+              result.bodyBackground!=="rgb(7, 17, 31)"||result.colorScheme!=="dark"||result.overflow)
               throw new Error("Nov 23 backup Hub contract failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/hub-desktop.json
