@@ -13,6 +13,7 @@ on:
       - "topkey/tests/auth-profile-pending.test.cjs"
       - "topkey/tests/shared-sport-login-entry.test.cjs"
       - "topkey/tests/shared-firebase-identity.test.cjs"
+      - "topkey/tests/login-before-core-hydration.test.cjs"
       - ".github/workflows/shared-sport-login-entry.yml"
   push:
     branches:
@@ -50,5 +51,7 @@ jobs:
         run: node topkey/tests/shared-firebase-identity.test.cjs
       - name: Verify one shared sport entry
         run: node topkey/tests/shared-sport-login-entry.test.cjs
+      - name: Verify Firebase sign-in starts before sport UI hydration
+        run: node topkey/tests/login-before-core-hydration.test.cjs
       - name: Verify permission profile regression
         run: node topkey/tests/auth-profile-pending.test.cjs
