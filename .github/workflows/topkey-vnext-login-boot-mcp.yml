@@ -145,120 +145,67 @@ jobs:
           curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/chrome-devtools-vnext-login/mcp-health.json
           cat /tmp/topkey-vnext-mcp.log | tee artifacts/chrome-devtools-vnext-login/mcp-bootstrap.log
 
-      - name: Diagnose VNext script groups with valid Hub tickets
-        continue-on-error: true
-        shell: bash
-        run: |
-          set -u
-          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          base="http://127.0.0.1:4173"
-          out="artifacts/chrome-devtools-vnext-login/diagnostics"
-          mkdir -p "$out"
-          for profile in minimal sport schedule live; do
-            echo "=== VALID-TICKET VNext diagnostic profile: $profile ==="
-            page_output="$(mcp new_page --url "$base/?qaSport=football" 2>&1)" || {
-              echo "$page_output" > "$out/$profile-error.log"; continue;
-            }
-            page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
-            if [ -z "$page_id" ]; then printf '%s\n' "$page_output" > "$out/$profile-error.log"; continue; fi
-            entry="$(mcp evaluate_script '() => {
-              const sport="football",flow=window.TopkeyHubFlow;
-              if(!flow?.makeSession) throw new Error("Hub session flow unavailable");
-              const session=flow.makeSession(sport),build=String(flow.build||"");
-              if(!session?.nonce||!build) throw new Error("Valid Hub session unavailable");
-              const target=new URL("/sports/vnext/index.html",location.origin);
-              for(const [key,value] of Object.entries({sport,entry:"hub",hubTicket:session.nonce,v:build,__topkey_build:build,__qa_profile:"PROFILE"})) target.searchParams.set(key,value);
-              return target.href;
-            }' --pageId "$page_id" --output-format=json 2>"$out/$profile-entry-error.log")" || {
-              printf '%s\n' "$entry" > "$out/$profile-error.log"; continue;
-            }
-            target_url="$(printf '%s\n' "$entry" | grep -Eo 'https?://[^" ]+' | tail -n 1 | sed 's/[",]$//')"
-            target_url="$(printf '%s' "$target_url" | sed "s/__qa_profile=PROFILE/__qa_profile=$profile/")"
-            if [ -z "$target_url" ]; then echo "No target URL" > "$out/$profile-error.log"; continue; fi
-            mcp navigate_fast --pageId "$page_id" --url "$target_url" > "$out/$profile-navigation.log" 2>&1 || true
-            mcp list_console_messages --pageId "$page_id" --output-format=json > "$out/$profile-console.json" 2>"$out/$profile-console-error.log" || true
-            mcp list_network_requests --pageId "$page_id" --output-format=json > "$out/$profile-network.json" 2>"$out/$profile-network-error.log" || true
-            mcp evaluate_script '() => {
-              const login=document.getElementById("login-screen"),form=document.getElementById("login-form");
-              const fields=[...document.querySelectorAll("#login-form input")];
-              return JSON.stringify({href:location.href,readyState:document.readyState,
-                loginVisible:!!login&&login.getBoundingClientRect().width>0,
-                formVisible:!!form&&form.getBoundingClientRect().width>0,
-                fieldsReady:fields.length>=2&&fields.every(x=>!x.disabled),
-                platformState:window.TopkeyPlatform?.state||null,bootReady:!!window.__TOPKEY_SPORT_BOOT});
-            }' --pageId "$page_id" --output-format=json > "$out/$profile-dom.json" 2>"$out/$profile-dom-error.log" || true
-            echo "DIAGNOSTIC_CAPTURED profile=$profile pageId=$page_id"
-          done
-
       - name: Verify full VNext login boot for all seven sports through MCP
         shell: bash
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           base="http://127.0.0.1:4173"
-          mkdir -p artifacts/chrome-devtools-vnext-login/full-mode
+          out="artifacts/chrome-devtools-vnext-login/full-mode"
+          mkdir -p "$out"
           for sport in football volleyball running handmade shuttle cooking badminton; do
-            echo "=== FULL VNext login boot: $sport ==="
+            echo "=== Full VNext login boot: $sport ==="
             page_output="$(mcp new_page --url "$base/?qaSport=$sport")"
-            printf '%s\n' "$page_output"
             page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
             test -n "$page_id"
-            mcp evaluate_script '() => {
+            entry="$(mcp evaluate_script '() => {
               const sport=new URLSearchParams(location.search).get("qaSport");
               const flow=window.TopkeyHubFlow;
               if(!["football","volleyball","running","handmade","shuttle","cooking","badminton"].includes(sport)||!flow?.makeSession)
                 throw new Error("Hub session flow or requested sport unavailable: "+sport);
-              const session=flow.makeSession(sport), build=String(flow.build||"");
-              if(!session?.nonce||!build) throw new Error("Hub session/build not created");
+              const session=flow.makeSession(sport),build=String(flow.build||"");
+              if(!session?.nonce||!build) throw new Error("Valid Hub session/build not created");
               const target=new URL("/sports/vnext/index.html",location.origin);
               for(const [key,value] of Object.entries({sport,entry:"hub",hubTicket:session.nonce,v:build,__topkey_build:build})) target.searchParams.set(key,value);
               return target.href;
-            }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/full-mode/$sport-entry.json"
-            target_url="$(grep -Eo 'https?://[^" ]+' "artifacts/chrome-devtools-vnext-login/full-mode/$sport-entry.json" | tail -n 1 | sed 's/[",]$//')"
+            }' --pageId "$page_id" --output-format=json)"
+            target_url="$(printf '%s\n' "$entry" | grep -Eo 'https?://[^" ]+' | tail -n 1 | sed 's/[",]$//')"
             test -n "$target_url"
-            # Full, unmodified VNext route only: no __qa_minimal or script-stripping profile.
-            mcp navigate_fast --pageId "$page_id" --url "$target_url"
-            # Capture the rendered page before any DOM evaluation; a blocked renderer must still leave visual evidence.
-            mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/full-mode/$sport-initial.png"
-            mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/full-mode/$sport-console-initial.json"
-            mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/full-mode/$sport-network-initial.json"
+            mcp navigate_fast --pageId "$page_id" --url "$target_url" > "$out/$sport-navigation.log"
             ready=0
-            for attempt in $(seq 1 18); do
+            for attempt in $(seq 1 8); do
               if mcp evaluate_script '() => {
-                const login=document.getElementById("login-screen");
-                const form=document.getElementById("login-form");
+                const login=document.getElementById("login-screen"),form=document.getElementById("login-form");
                 const fields=[...document.querySelectorAll("#login-form input")];
                 return JSON.stringify({sport:new URLSearchParams(location.search).get("sport"),
                   href:location.href,readyState:document.readyState,
                   loginVisible:!!login&&login.getBoundingClientRect().width>0,
                   formVisible:!!form&&form.getBoundingClientRect().width>0,
                   fieldsReady:fields.length>=2&&fields.every(x=>!x.disabled),
-                  authState:window.TopkeyPlatform?.state||null,
+                  loginBound:!!window.TopkeyPlatform?.state?.loginBound,
                   bootReady:!!window.__TOPKEY_SPORT_BOOT});
-              }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/full-mode/$sport-dom.json" 2> "artifacts/chrome-devtools-vnext-login/full-mode/$sport-dom-error.log"; then
-                if grep -q '"loginVisible":true' "artifacts/chrome-devtools-vnext-login/full-mode/$sport-dom.json" &&
-                   grep -q '"formVisible":true' "artifacts/chrome-devtools-vnext-login/full-mode/$sport-dom.json" &&
-                   grep -q '"fieldsReady":true' "artifacts/chrome-devtools-vnext-login/full-mode/$sport-dom.json"; then
-                  ready=1; break
-                fi
+              }' --pageId "$page_id" --output-format=json > "$out/$sport-dom.json" 2> "$out/$sport-dom-error.log"; then
+                if grep -q '"loginVisible":true' "$out/$sport-dom.json" &&
+                   grep -q '"formVisible":true' "$out/$sport-dom.json" &&
+                   grep -q '"fieldsReady":true' "$out/$sport-dom.json" &&
+                   grep -q '"loginBound":true' "$out/$sport-dom.json"; then ready=1; break; fi
               fi
-              sleep 2
+              sleep 1
             done
+            mcp take_screenshot --pageId "$page_id" --filePath "$out/$sport.png"
+            mcp take_snapshot --pageId "$page_id" > "$out/$sport-snapshot.txt"
+            mcp list_console_messages --pageId "$page_id" --output-format=json > "$out/$sport-console.json"
+            mcp list_network_requests --pageId "$page_id" --output-format=json > "$out/$sport-network.json"
             if [ "$ready" -ne 1 ]; then
-              echo "FAIL: full-mode login DOM did not become interactive for $sport"
-              cat "artifacts/chrome-devtools-vnext-login/full-mode/$sport-dom.json" 2>/dev/null || true
-              cat "artifacts/chrome-devtools-vnext-login/full-mode/$sport-dom-error.log" 2>/dev/null || true
+              echo "FAIL: full VNext login form not interactive for $sport"
+              cat "$out/$sport-dom.json" "$out/$sport-dom-error.log" 2>/dev/null || true
               exit 1
             fi
-            mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/full-mode/$sport.png"
-            mcp take_snapshot --pageId "$page_id" > "artifacts/chrome-devtools-vnext-login/full-mode/$sport-snapshot.txt"
-            mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/full-mode/$sport-console.json"
-            mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/full-mode/$sport-network.json"
-            if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|UncaughtException|MCP_TOOL_ERROR' "artifacts/chrome-devtools-vnext-login/full-mode/$sport-console.json"; then
-              echo "FAIL: fatal browser console error for $sport"
-              exit 1
+            if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|UncaughtException|MCP_TOOL_ERROR' "$out/$sport-console.json"; then
+              echo "FAIL: fatal browser console error for $sport"; exit 1
             fi
-            echo "PASS: full-mode login form visible and interactive for $sport (pageId=$page_id)"
+            echo "PASS: full-mode login form visible, fields enabled and login bound for $sport"
+            mcp close_page --pageId "$page_id" >/dev/null
           done
 
       - name: Capture MCP browser evidence and assert fatal errors
