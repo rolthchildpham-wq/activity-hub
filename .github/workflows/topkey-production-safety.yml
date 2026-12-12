@@ -58,6 +58,7 @@ jobs:
           node --check topkey/sports/vnext/h97-vnext.bundle.js
           node topkey/tests/hub-bi-visual-regression.test.cjs
           node topkey/tests/vnext-post-auth-nonblocking.test.cjs
+          node topkey/tests/h201-navigation-layout-contract.test.cjs
       - name: Install pinned Gitleaks for full Git history review
         uses: actions/setup-go@v5
         with:
