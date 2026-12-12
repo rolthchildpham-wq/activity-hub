@@ -194,7 +194,7 @@ jobs:
               navWidth:nr.width,shellLeft:sr.left,shellMargin:getComputedStyle(shell).marginLeft,
               documentWidth:document.documentElement.scrollWidth};
             if(result.appDisplay!=="block"||result.navPosition!=="relative"||result.navWidth<innerWidth-2||
-              result.navTop<br.brandBottom-2||result.shellLeft>2||result.shellMargin!=="0px"||
+              result.navTop<result.brandBottom-2||result.shellLeft>2||result.shellMargin!=="0px"||
               result.documentWidth>innerWidth+2)
               throw new Error("VNext tablet geometry failed: "+JSON.stringify(result));
             return JSON.stringify(result);
