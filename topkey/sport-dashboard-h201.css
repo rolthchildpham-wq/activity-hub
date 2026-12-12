@@ -115,3 +115,15 @@
     margin-left:0!important;grid-column:auto!important;grid-row:auto!important;
   }
 }
+@media(min-width:1050px){
+  body.tk146-nav-collapsed #app-shell:not(.hidden){
+    grid-template-columns:88px minmax(0,1fr)!important;
+  }
+  body.tk146-nav-collapsed #app-shell:not(.hidden)>.shell{margin-left:0!important}
+}
+@media(min-width:701px) and (max-width:1049px){
+  body.tk146-nav-collapsed #app-shell:not(.hidden)>.topbar>.nav{
+    width:100%!important;min-width:0!important;transform:none!important;
+  }
+  body.tk146-nav-collapsed #app-shell:not(.hidden)>.shell{margin-left:0!important}
+}
