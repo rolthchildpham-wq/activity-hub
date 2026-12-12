@@ -174,7 +174,7 @@ jobs:
                 if (!card) throw new Error('Hub sport card missing: ' + sport);
                 card.click();
                 return JSON.stringify({sport, clickScheduled:true, href:card.href});
-              }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/\${sport}-hub-click.json"
+              }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/${sport}-hub-click.json"
               ready=0
               for attempt in $(seq 1 15); do
                 if mcp evaluate_script '() => {
@@ -199,31 +199,31 @@ jobs:
                     bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
                     bootError:window.__TOPKEY_QA_BOOT_ERROR||""
                   });
-                }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/\${sport}-dom.json" 2> "artifacts/chrome-devtools-vnext-login/\${sport}-dom-error.log"; then
-                  if grep -q '"sport":"'$sport'"' "artifacts/chrome-devtools-vnext-login/\${sport}-dom.json" &&
-                     grep -q '"entry":"hub"' "artifacts/chrome-devtools-vnext-login/\${sport}-dom.json" &&
-                     grep -q '"hubTicketPresent":true' "artifacts/chrome-devtools-vnext-login/\${sport}-dom.json" &&
-                     grep -q '"loginVisible":true' "artifacts/chrome-devtools-vnext-login/\${sport}-dom.json" &&
-                     grep -q '"formVisible":true' "artifacts/chrome-devtools-vnext-login/\${sport}-dom.json" &&
-                     grep -q '"fieldsReady":true' "artifacts/chrome-devtools-vnext-login/\${sport}-dom.json" &&
-                     grep -q '"loginBound":true' "artifacts/chrome-devtools-vnext-login/\${sport}-dom.json" &&
-                     grep -q '"bootResolved":true' "artifacts/chrome-devtools-vnext-login/\${sport}-dom.json"; then
+                }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" 2> "artifacts/chrome-devtools-vnext-login/${sport}-dom-error.log"; then
+                  if grep -q '"sport":"'$sport'"' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
+                     grep -q '"entry":"hub"' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
+                     grep -q '"hubTicketPresent":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
+                     grep -q '"loginVisible":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
+                     grep -q '"formVisible":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
+                     grep -q '"fieldsReady":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
+                     grep -q '"loginBound":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
+                     grep -q '"bootResolved":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json"; then
                     ready=1
                     break
                   fi
                 fi
                 sleep 1
               done
-              mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/\${sport}.png"
-              mcp take_snapshot --pageId "$page_id" > "artifacts/chrome-devtools-vnext-login/\${sport}-snapshot.txt"
-              mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/\${sport}-console.json"
-              mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/\${sport}-network.json"
+              mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${sport}.png"
+              mcp take_snapshot --pageId "$page_id" > "artifacts/chrome-devtools-vnext-login/${sport}-snapshot.txt"
+              mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${sport}-console.json"
+              mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${sport}-network.json"
               if [ "$ready" -ne 1 ]; then
                 echo "FAIL: real Hub click did not reach a ready VNext login shell for $base · $sport"
-                cat "artifacts/chrome-devtools-vnext-login/\${sport}-dom.json" "artifacts/chrome-devtools-vnext-login/\${sport}-dom-error.log" 2>/dev/null || true
+                cat "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" "artifacts/chrome-devtools-vnext-login/${sport}-dom-error.log" 2>/dev/null || true
                 exit 1
               fi
-              if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|UncaughtException|MCP_TOOL_ERROR' "artifacts/chrome-devtools-vnext-login/\${sport}-console.json"; then
+              if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|UncaughtException|MCP_TOOL_ERROR' "artifacts/chrome-devtools-vnext-login/${sport}-console.json"; then
                 echo "FAIL: fatal browser console error for $base · $sport"; exit 1
               fi
               echo "PASS: real Hub click, valid ticket, Firebase shell and interactive login verified for $base · $sport"
