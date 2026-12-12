@@ -1278,3 +1278,179 @@ html[data-tk-sport] #app-shell .topbar>.nav [data-tab] > :is(.tk141-nav-icon,.tk
 #spectator-live .tk161-twitch-fallback{display:block;margin:8px 0;color:#c5eafa;font-weight:700;text-decoration:underline}
 #spectator-live .tk161-twitch-fallback:focus-visible{outline:3px solid #85eeff;outline-offset:2px}
 
+
+/* Source: topkey/login-visual-h200.css */
+/* TOPKEY H200: light glass login inspired by supplied reference video.
+   Only presentation; original Firebase form IDs, roles, viewer links remain. */
+body:has(#login-screen:not(.hidden)){background:radial-gradient(circle at 15% 20%,#c8f4ed 0,transparent 32%),radial-gradient(circle at 90% 82%,#d9e9ff 0,transparent 38%),#f2f8fa!important}
+#login-screen.login:not(.hidden){min-height:100dvh;display:flex;justify-content:center;align-items:center;padding:clamp(18px,5vh,56px) 15px!important;overflow:auto}
+#login-screen.login:not(.hidden)>.card{position:relative;width:min(100%,490px)!important;max-width:490px!important;margin:auto!important;background:rgba(255,255,255,.88)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.95)!important;border-radius:30px!important;box-shadow:0 26px 70px #23546926,0 0 0 1px #b7dedb65!important;padding:clamp(23px,4vw,38px)!important;color:#13384c!important;isolation:isolate}
+#login-screen.login:not(.hidden)>.card:before{content:"";display:block;width:76px;height:76px;margin:0 auto 16px;background:radial-gradient(circle at 32% 28%,#39d4c4,#078a97 76%);border-radius:28px;box-shadow:0 10px 26px #078a9744;transform:rotate(-9deg)}
+#login-screen.login:not(.hidden)>.card:after{content:"TK";position:absolute;top:calc(clamp(23px,4vw,38px) + 17px);left:50%;transform:translateX(-50%);font-weight:900;font-size:24px;color:white;letter-spacing:.02em;pointer-events:none}
+#login-screen.login:not(.hidden) .home-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+#login-screen.login:not(.hidden) .home-row #tk-release-badge,#login-screen.login:not(.hidden) #tk-release-badge{display:none!important}
+#login-screen.login:not(.hidden) h1{color:#16384e!important;text-align:center;font-size:clamp(1.35rem,4vw,1.8rem)!important;line-height:1.24;margin:14px 0 8px}
+#login-screen.login:not(.hidden) .muted{color:#557184!important;text-align:center;line-height:1.5;font-size:.88rem}
+#login-screen.login:not(.hidden) .security-banner{background:#e8f7f3!important;color:#315e67!important;border:1px solid #c6ebe5!important;border-radius:12px!important;padding:12px!important;font-size:.78rem;line-height:1.5}
+#login-screen.login:not(.hidden) form.login-tabs{display:grid;gap:13px;margin-top:20px!important}
+#login-screen.login:not(.hidden) form.login-tabs .field{display:grid;gap:6px}
+#login-screen.login:not(.hidden) form.login-tabs label{color:#25495c!important;font-weight:700;font-size:.88rem}
+#login-screen.login:not(.hidden) form.login-tabs input{width:100%;min-height:52px;border-radius:13px!important;border:1px solid #b8d4dc!important;background:#fff!important;color:#15384b!important;padding:12px 14px!important;font:inherit;box-sizing:border-box}
+#login-screen.login:not(.hidden) form.login-tabs input:focus{outline:3px solid #55caba55!important;border-color:#099a8c!important}
+#login-screen.login:not(.hidden) form.login-tabs button[type=submit]{min-height:52px;border-radius:13px!important;background:linear-gradient(105deg,#086c7a,#0fac96)!important;color:#fff!important;font-weight:800;font-size:1rem;border:0;box-shadow:0 9px 20px #068e8b35}
+#login-screen.login:not(.hidden) form.login-tabs a.btn{min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid #b6dcd9!important;border-radius:12px!important;background:#effaf7!important;color:#086f75!important;font-weight:700}
+#login-screen.login:not(.hidden) a.hub-link,#login-screen.login:not(.hidden) a.hub-back{min-height:44px;display:inline-flex;align-items:center;color:#086f75!important;text-decoration:none}
+#login-screen.login:not(.hidden) details{color:#234459!important}
+#login-screen.login:not(.hidden) :is(button,a,summary):focus-visible{outline:3px solid #0c9588!important;outline-offset:3px}
+@media(max-width:520px){#login-screen.login:not(.hidden){align-items:flex-start;padding:20px 12px!important}#login-screen.login:not(.hidden)>.card{padding:23px 19px!important;border-radius:24px!important}#login-screen.login:not(.hidden)>.card:after{top:40px}}
+@media(prefers-reduced-transparency:reduce){#login-screen.login:not(.hidden)>.card{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff!important}}
+
+
+/* Source: topkey/sport-dashboard-h201.css */
+/* H201 - Sport Dashboard after user video: restrained emerald/navy dashboard.
+ * Shared badminton + VNext. Scope to authenticated app only.
+ * Never hide controls, test-lab diagnostics, auth banners or data tables.
+ */
+#app-shell:not(.hidden){--h201-bg:#eff7f6;--h201-ink:#103d43;--h201-line:#d4e6e3;--h201-accent:#009f89;color:var(--h201-ink);background:var(--h201-bg);min-height:100dvh}
+#app-shell:not(.hidden)>.topbar{background:#fff!important;color:#123c42!important;border-bottom:1px solid #d5e8e5!important;box-shadow:0 3px 16px #0f554211!important}
+#app-shell:not(.hidden)>.topbar .brand{background:transparent!important;color:#123c42!important}
+#app-shell:not(.hidden)>.topbar h1{color:#0c4146!important;font-size:clamp(16px,1.4vw,21px)!important}
+#app-shell:not(.hidden)>.topbar small{color:#51797a!important}
+#app-shell:not(.hidden) .shell{max-width:none!important;background:#eff7f6!important;min-width:0;padding:clamp(14px,2vw,26px)!important}
+#app-shell:not(.hidden) .nav{background:#083a34!important;border:0!important}
+#app-shell:not(.hidden) .nav [data-tab]{color:#dffaf2!important;border:0!important;min-height:44px!important;white-space:normal!important;text-align:left;font-size:13px}
+#app-shell:not(.hidden) .nav [data-tab].active{color:#074138!important;background:#dff8ed!important;border-radius:11px!important}
+#app-shell:not(.hidden) .nav [data-tab]:hover{background:#13554a!important;color:#fff!important}
+#app-shell:not(.hidden) .nav [data-tab].active:hover{background:#dff8ed!important;color:#074138!important}
+#app-shell:not(.hidden) .page>.grid{min-width:0}
+#app-shell:not(.hidden) .page .card{min-width:0;border-radius:17px!important;border:1px solid #d5e7e3!important;background:#fff!important;color:#123c43!important;box-shadow:0 8px 22px #1253440b!important}
+#app-shell:not(.hidden) .page .card :is(h2,h3){color:#103d43!important}
+#app-shell:not(.hidden) .page .muted,#app-shell:not(.hidden) .page .note{color:#52757c!important}
+#app-shell:not(.hidden) .page .card .kpi{color:#103d43}
+#app-shell:not(.hidden) .page .table-wrap{max-width:100%;overflow:auto;border:1px solid #dceae7!important;border-radius:12px}
+#app-shell:not(.hidden) .page .table-wrap table{color:#173e48!important}
+#app-shell:not(.hidden) .page .table-wrap th{background:#e8f4ef!important;color:#164b45!important}
+#app-shell:not(.hidden) .page .table-wrap td{color:#254d56!important;border-color:#e4efec!important}
+#app-shell:not(.hidden) .page .card .field label{color:#365d63!important}
+#app-shell:not(.hidden) .page .card :is(input,select,textarea){color:#113c46;background:#f9fdfc;border:1px solid #b8d8d2}
+#app-shell:not(.hidden) .page .card :is(button,a,input,select,textarea):focus-visible,#app-shell:not(.hidden) .nav button:focus-visible{outline:3px solid #0ea995!important;outline-offset:2px}
+#app-shell:not(.hidden) #page-overview{display:grid;gap:18px;align-content:start}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px;margin:0!important}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi{min-height:122px;padding:18px 20px!important;position:relative;overflow:hidden;border-top:4px solid #0ead93!important}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi:nth-child(2){border-top-color:#2badd7!important}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi:nth-child(3){border-top-color:#f0a13d!important}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi:nth-child(4){border-top-color:#8066d8!important}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi:after{content:"";position:absolute;right:-25px;top:-30px;width:88px;height:88px;border-radius:50%;background:#06b59c12}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi span{display:block;color:#4d7275!important;font-size:13px;font-weight:700}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi strong{font-size:clamp(29px,3vw,42px)!important;line-height:1.2;color:#0b4b42!important}
+#app-shell:not(.hidden) #page-overview>.grid.g2{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;gap:16px;margin-top:0!important}
+#app-shell:not(.hidden) #page-overview>.grid.g2>.card{min-width:0}
+#app-shell:not(.hidden) #h201-analytics{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:16px}
+#app-shell:not(.hidden) #h201-analytics .h201-panel{background:#fff;border:1px solid #d4e6e3;border-radius:17px;padding:21px 22px;box-shadow:0 8px 22px #1253440b;min-width:0}
+#app-shell:not(.hidden) #h201-analytics h2{font-size:16px;font-weight:800;color:#154844;margin:0 0 5px}
+#app-shell:not(.hidden) #h201-analytics .h201-sub{font-size:12px;color:#5a7d7e;margin:0 0 18px}
+#app-shell:not(.hidden) #h201-analytics .h201-bars{display:grid;gap:13px;margin-top:15px}
+#app-shell:not(.hidden) #h201-analytics .h201-bar-row{display:grid;grid-template-columns:minmax(112px,1fr) minmax(60px,3fr) 40px;align-items:center;gap:12px;font-size:12px;color:#42676a}
+#app-shell:not(.hidden) #h201-analytics .h201-track{height:13px;background:#e8f2ee;border-radius:12px;overflow:hidden}
+#app-shell:not(.hidden) #h201-analytics .h201-fill{height:100%;width:0;background:linear-gradient(90deg,#0e756b,#20bca0);border-radius:12px;transition:width .22s ease}
+#app-shell:not(.hidden) #h201-analytics .h201-bar-row:nth-child(2) .h201-fill{background:linear-gradient(90deg,#1280a3,#36bcda)}
+#app-shell:not(.hidden) #h201-analytics .h201-bar-row:nth-child(3) .h201-fill{background:linear-gradient(90deg,#d58a26,#f7c46b)}
+#app-shell:not(.hidden) #h201-analytics .h201-bar-row:nth-child(4) .h201-fill{background:linear-gradient(90deg,#6c54b7,#b69af1)}
+#app-shell:not(.hidden) #h201-analytics .h201-donut{width:160px;height:160px;margin:10px auto 15px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#12a58d 0%,#e8f2ef 0%)}
+#app-shell:not(.hidden) #h201-analytics .h201-donut-inner{background:white;border-radius:50%;width:120px;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#app-shell:not(.hidden) #h201-analytics .h201-donut-inner strong{font-size:28px;color:#087e70}
+#app-shell:not(.hidden) #h201-analytics .h201-donut-inner small{font-size:12px;color:#56797b}
+#app-shell:not(.hidden) #h201-analytics .h201-explain{text-align:center;font-size:12px;color:#597b7c}
+@media(min-width:1050px){
+ #app-shell:not(.hidden){display:grid!important;grid-template-columns:206px minmax(0,1fr);grid-template-rows:auto 1fr}
+ #app-shell:not(.hidden)>.topbar{display:contents!important}
+ #app-shell:not(.hidden)>.topbar .brand{grid-column:1/-1;grid-row:1;background:#fff!important;min-height:70px;border-bottom:1px solid #d6e8e4;padding:12px 24px!important}
+ #app-shell:not(.hidden)>.topbar .nav{grid-column:1;grid-row:2;display:flex!important;flex-direction:column!important;align-items:stretch;gap:5px;min-height:calc(100dvh - 70px);padding:24px 10px!important;overflow:auto}
+ #app-shell:not(.hidden)>.topbar .nav>[data-tab]{width:100%;flex:0 0 auto!important}
+ #app-shell:not(.hidden)>.shell{grid-column:2;grid-row:2;width:100%;padding:26px 28px!important;min-width:0}
+}
+@media(max-width:1049px){#app-shell:not(.hidden) .nav{display:flex!important;gap:6px;overflow-x:auto;padding:10px!important}#app-shell:not(.hidden) .nav>[data-tab]{flex:0 0 auto!important;white-space:nowrap!important}}
+@media(max-width:850px){#app-shell:not(.hidden) #h201-analytics{grid-template-columns:1fr}#app-shell:not(.hidden) #page-overview>.grid.g2{grid-template-columns:1fr!important}}
+@media(max-width:640px){#app-shell:not(.hidden) #page-overview>.grid.g4:first-child{grid-template-columns:repeat(2,minmax(0,1fr))!important}#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi{min-height:104px;padding:13px!important}#app-shell:not(.hidden) #h201-analytics .h201-panel{padding:15px}#app-shell:not(.hidden) #h201-analytics .h201-bar-row{grid-template-columns:93px 1fr 31px;gap:7px}#app-shell:not(.hidden) .shell{padding:12px!important}}
+@media(max-width:350px){#app-shell:not(.hidden) #page-overview>.grid.g4:first-child{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){#app-shell:not(.hidden) #h201-analytics .h201-fill{transition:none}}
+
+/* H204 — resolve the H146 fixed-rail / H201 grid collision.
+ * H146 owns the collapsible rail interaction; H201 owns the authenticated workspace layout.
+ * Reset only geometry at each breakpoint. No routes, roles, data or controls are changed.
+ */
+@media(min-width:1050px){
+  #app-shell:not(.hidden)>.topbar>.nav{
+    position:sticky!important;top:70px!important;left:auto!important;bottom:auto!important;
+    width:auto!important;min-width:0!important;height:calc(100dvh - 70px)!important;
+    max-height:none!important;transform:none!important;overflow-x:hidden!important;overflow-y:auto!important;
+    border-right:1px solid #d5e7e3!important;box-shadow:none!important;
+  }
+  #app-shell:not(.hidden)>.shell{
+    margin-left:0!important;grid-column:2;grid-row:2;min-width:0!important;
+  }
+}
+@media(min-width:701px) and (max-width:1049px){
+  #app-shell:not(.hidden){display:block!important}
+  #app-shell:not(.hidden)>.topbar{
+    display:block!important;position:sticky!important;top:0!important;z-index:90!important;
+  }
+  #app-shell:not(.hidden)>.topbar>.brand{
+    position:relative!important;top:auto!important;left:auto!important;height:auto!important;
+    min-height:64px!important;grid-column:auto!important;grid-row:auto!important;
+  }
+  #app-shell:not(.hidden)>.topbar>.nav{
+    position:relative!important;top:auto!important;left:auto!important;bottom:auto!important;
+    width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;
+    transform:none!important;display:flex!important;flex-direction:row!important;align-items:center!important;
+    overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap;
+    padding:9px 12px!important;border:0!important;border-top:1px solid #d5e8e5!important;
+    border-bottom:1px solid #d5e8e5!important;box-shadow:none!important;border-radius:0!important;
+  }
+  #app-shell:not(.hidden)>.topbar>.nav>[data-tab]{
+    width:auto!important;min-width:max-content!important;flex:0 0 auto!important;white-space:nowrap!important;
+  }
+  #app-shell:not(.hidden)>.shell{
+    display:block!important;width:100%!important;max-width:none!important;
+    margin-left:0!important;grid-column:auto!important;grid-row:auto!important;
+  }
+}
+@media(max-width:700px){
+  #app-shell:not(.hidden){display:block!important;grid-template-columns:none!important;grid-template-rows:none!important}
+  #app-shell:not(.hidden)>.topbar{display:block!important}
+  #app-shell:not(.hidden)>.topbar>.brand{grid-column:auto!important;grid-row:auto!important}
+  #app-shell:not(.hidden)>.shell{
+    display:block!important;width:100%!important;max-width:none!important;
+    margin-left:0!important;grid-column:auto!important;grid-row:auto!important;
+  }
+}
+@media(min-width:1050px){
+  body.tk146-nav-collapsed #app-shell:not(.hidden){
+    grid-template-columns:88px minmax(0,1fr)!important;
+  }
+  body.tk146-nav-collapsed #app-shell:not(.hidden)>.shell{margin-left:0!important}
+}
+@media(min-width:701px) and (max-width:1049px){
+  body.tk146-nav-collapsed #app-shell:not(.hidden)>.topbar>.nav{
+    width:100%!important;min-width:0!important;transform:none!important;
+  }
+  body.tk146-nav-collapsed #app-shell:not(.hidden)>.shell{margin-left:0!important}
+}
+
+
+/* Source: topkey/sports/vnext/dashboard-truth-h202.css */
+#app-shell:not(.hidden) #tk202-status{background:#fff;color:#153e44;border:1px solid #cee5df;border-radius:16px;padding:20px;display:grid;gap:14px;box-shadow:0 8px 24px #1253440b}
+#tk202-status .tk202-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#tk202-status .tk202-head strong{font-size:17px;color:#105449}
+#tk202-environment{border-radius:99px;background:#e5f7ee;color:#075b4d;padding:7px 11px;font-size:12px;font-weight:800;overflow-wrap:anywhere;max-width:100%}
+#tk202-source{font-size:13px;color:#38696f;margin:0}
+#tk202-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:12px}
+#tk202-stages .tk202-phase{background:#f3faf7;border:1px solid #dbebe4;border-radius:12px;padding:14px;display:grid;gap:8px;font-size:12px}
+#tk202-stages .tk202-phase strong{font-size:13px;color:#154d45}
+#tk202-stages .tk202-phase>span{color:#527579}
+#tk202-stages .tk202-track{height:10px;background:#e1eee9;border-radius:10px;overflow:hidden}
+#tk202-stages .tk202-track span{display:block;height:100%;background:#0c9a83;border-radius:10px}
+#tk202-groups{display:flex;gap:8px;flex-wrap:wrap}
+#tk202-groups span{border-radius:99px;padding:7px 10px;background:#edf5fd;color:#276080;font-size:12px;font-weight:700}
+#tk202-warning{font-size:12px;color:#98602b;line-height:1.5;margin:0}
+@media(max-width:600px){#app-shell:not(.hidden) #tk202-status{padding:14px}}
