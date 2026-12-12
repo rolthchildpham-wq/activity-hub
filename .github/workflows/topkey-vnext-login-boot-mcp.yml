@@ -161,7 +161,16 @@ jobs:
             test -n "$page_id"
             for sport in football volleyball running handmade shuttle cooking badminton; do
               echo "=== Real Hub click → VNext login: $base · $sport ==="
-              mcp evaluate_script "() => {
+              mcp evaluate_script "async () => {
+                const sport = '$sport';
+                const health = window.TopkeyReleaseHealth;
+                if (!window.TopkeyHubFlow || !health?.ready) return JSON.stringify({ready:false,hubFlow:!!window.TopkeyHubFlow,releaseHealth:!!health});
+                await health.ready;
+                return JSON.stringify({ready:true,build:health.BUILD,status:health.state.status,
+                  canLaunch:health.canLaunch(sport),root:health.state.root,badminton:health.state.badminton,
+                  vnext:health.state.vnext,errors:health.state.errors});
+              }" --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/\${sport}-hub-release.json"
+              mcp evaluate_script "async () => {
                 const sport = '$sport';
                 const url = new URL(location.href);
                 url.searchParams.set('qaSport', sport);
@@ -172,8 +181,11 @@ jobs:
                   catch { return false; }
                 });
                 if (!card) throw new Error('Hub sport card missing: ' + sport);
-                card.click();
-                return JSON.stringify({sport, clickScheduled:true, href:card.href});
+                const health = window.TopkeyReleaseHealth;
+                if (!window.TopkeyHubFlow || !health?.ready) throw new Error('Hub click handler or release gate is not ready');
+                await health.ready;
+                setTimeout(() => card.click(), 0);
+                return JSON.stringify({sport, clickScheduled:true, canLaunch:health.canLaunch(sport), releaseStatus:health.state.status, href:card.href});
               }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/${sport}-hub-click.json"
               ready=0
               for attempt in $(seq 1 15); do
