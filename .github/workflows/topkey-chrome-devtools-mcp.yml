@@ -84,6 +84,14 @@ jobs:
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           mcp navigate_page "$page_id" --url "http://127.0.0.1:4173/"
+          sleep 1
+          mcp evaluate_script '() => {
+            const dialog=[...document.querySelectorAll("[role=dialog]")].find(node=>node.getAttribute("aria-modal")==="true");
+            const vi=[...document.querySelectorAll("button")].find(button=>/Tiếng Việt/.test(button.textContent||""));
+            if(dialog&&vi){vi.click();return JSON.stringify({languagePrompt:true,selected:"vi"});}
+            return JSON.stringify({languagePrompt:!!dialog,selected:"already-set"});
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/hub-language-selection.json
+          sleep 1
           mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools/hub-desktop.txt
           mcp evaluate_script '() => {
             const cards=[...document.querySelectorAll("#topkey-sports .sport")];
