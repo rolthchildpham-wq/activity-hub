@@ -8,6 +8,10 @@ const html = fs.readFileSync(path.join(root, 'sports/vnext/index.html'), 'utf8')
 const navigation = fs.readFileSync(path.join(root, 'navigation-h146.css'), 'utf8');
 const dashboard = fs.readFileSync(path.join(root, 'sport-dashboard-h201.css'), 'utf8');
 
+const h204Start = dashboard.indexOf('/* H204 — resolve the H146 fixed-rail / H201 grid collision.');
+assert.ok(h204Start >= 0, 'H204 responsive layout owner is missing');
+const h204 = dashboard.slice(h204Start);
+
 function mediaBody(source, marker) {
   const start = source.indexOf(marker);
   assert.ok(start >= 0, 'missing responsive rule: ' + marker);
@@ -26,7 +30,7 @@ const dashboardLink = html.indexOf('sport-dashboard-h201.css');
 assert.ok(navigationLink >= 0 && dashboardLink > navigationLink,
   'H201 layout owner must load after H146 navigation styles');
 
-const desktop = mediaBody(dashboard, '@media(min-width:1050px)');
+const desktop = mediaBody(h204, '@media(min-width:1050px)');
 assert.match(desktop, /\.topbar>\.nav\s*\{[\s\S]*?position:\s*sticky!important/);
 assert.match(desktop, /left:\s*auto!important/);
 assert.match(desktop, /transform:\s*none!important/);
@@ -35,7 +39,7 @@ assert.match(desktop, /\.shell\s*\{[\s\S]*?margin-left:\s*0!important/);
 assert.match(dashboard, /body\.tk146-nav-collapsed #app-shell:not\(\.hidden\)\{[\s\S]*?grid-template-columns:88px minmax\(0,1fr\)!important/);
 assert.match(dashboard, /body\.tk146-nav-collapsed #app-shell:not\(\.hidden\)>\.shell\{margin-left:0!important\}/);
 
-const tablet = mediaBody(dashboard, '@media(min-width:701px) and (max-width:1049px)');
+const tablet = mediaBody(h204, '@media(min-width:701px) and (max-width:1049px)');
 assert.match(tablet, /\.topbar>\.nav\s*\{[\s\S]*?position:\s*relative!important/);
 assert.match(tablet, /width:\s*100%!important/);
 assert.match(tablet, /overflow-x:\s*auto!important/);
@@ -43,7 +47,7 @@ assert.match(tablet, /transform:\s*none!important/);
 assert.match(tablet, /\.shell\s*\{[\s\S]*?margin-left:\s*0!important/);
 assert.match(dashboard, /body\.tk146-nav-collapsed #app-shell:not\(\.hidden\)>\.topbar>\.nav\{[\s\S]*?width:100%!important/);
 
-const mobile = mediaBody(dashboard, '@media(max-width:700px)');
+const mobile = mediaBody(h204, '@media(max-width:700px)');
 assert.match(mobile, /#app-shell:not\(\.hidden\)\{display:block!important/);
 assert.match(mobile, /\.shell\s*\{[\s\S]*?margin-left:0!important/);
 
