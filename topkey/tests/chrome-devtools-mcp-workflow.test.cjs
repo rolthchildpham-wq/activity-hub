@@ -1,0 +1,26 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+
+const workflow=fs.readFileSync('.github/workflows/topkey-vnext-login-boot-mcp.yml','utf8');
+const marker='- name: Verify full VNext login boot for all seven sports through MCP';
+const start=workflow.indexOf(marker);
+assert.notEqual(start,-1,'full-mode MCP browser verification step exists');
+const end=workflow.indexOf('\n      - name:',start+marker.length);
+const step=workflow.slice(start,end<0?workflow.length:end);
+const targetStart=step.indexOf('target_output="$(mcp new_page');
+assert.equal(targetStart,-1,'do not open a new tab: Hub tickets are stored in tab-scoped sessionStorage');
+assert.ok(step.includes('page_id="$(printf'),'capture the MCP page ID from the Hub new_page response');
+assert.ok(step.includes('page_output')&&step.includes('TOPKEY_PAGE_ID'),'reuse the Hub-created page for the sport journeys');
+assert.ok(step.includes("#topkey-sports a.sport"),'browser test must locate the actual Hub sport card');
+assert.ok(step.includes('card.click()'),'browser test must use the actual Hub click handler, not synthesize a ticket');
+assert.ok(step.includes('await health.ready'),'wait for the live release gate and Hub click handler before simulating the card click');
+assert.ok(step.includes('hub-release.json'),'capture exact published release manifests when Hub launch is blocked');
+assert.ok(step.includes('return {ready:true')&&!step.includes('return JSON.stringify({ready:true'),'emit structured release-gate data for shell assertions');
+assert.ok(step.includes('return {\n                    url:location.href')&&!step.includes('return JSON.stringify({\n                    url:location.href'),'emit structured login DOM evidence for shell assertions');
+assert.ok(step.includes('history.replaceState'),'select each sport in the same live Hub tab before clicking');
+assert.ok(step.includes('login-screen a.hub-link'),'return to Hub through the real VNext link between sports');
+assert.ok(!step.includes('flow.makeSession'),'browser test must not bypass the real Hub entry click');
+assert.ok(step.includes('for base in https://topkey-activity-management.edgeone.dev https://topkey-activity-management.web.app; do'),'test both live EdgeOne baseline and Firebase Hosting target');
+assert.ok(workflow.includes('TOPKEY_MCP_START_URL: https://topkey-activity-management.edgeone.dev/'),'official MCP must start against the deployed EdgeOne site');
+console.log('PASS: official MCP exercises real Hub clicks and return navigation on both live deployments.');
