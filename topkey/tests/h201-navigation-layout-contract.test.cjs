@@ -9,7 +9,7 @@ const navigation = fs.readFileSync(path.join(root, 'navigation-h146.css'), 'utf8
 const dashboard = fs.readFileSync(path.join(root, 'sport-dashboard-h201.css'), 'utf8');
 
 function mediaBody(source, marker) {
-  const start = source.indexOf(marker);
+  const start = source.lastIndexOf(marker);
   assert.ok(start >= 0, 'missing responsive rule: ' + marker);
   const open = source.indexOf('{', start);
   let depth = 0;
