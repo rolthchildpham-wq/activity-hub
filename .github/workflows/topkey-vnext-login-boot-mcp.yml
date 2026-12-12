@@ -172,7 +172,7 @@ jobs:
               const target=new URL("/sports/vnext/index.html",location.origin);
               for(const [key,value] of Object.entries({sport,entry:"hub",hubTicket:session.nonce,v:build,__topkey_build:build})) target.searchParams.set(key,value);
               return target.href;
-            }' --pageId "$page_id" --output-format=json)"
+            }' --pageId "$hub_page_id" --output-format=json)"
             target_url="$(printf '%s\n' "$entry" | grep -Eo 'https?://[^" ]+' | tail -n 1 | sed 's/[",]$//')"
             test -n "$target_url"
             # Keep Hub ticket generation and VNext boot in separate renderer targets.
