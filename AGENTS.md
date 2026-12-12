@@ -44,3 +44,25 @@ A proposed protected change must include evidence of the defect, alternatives, d
 ## Completion definition
 
 A task is complete only when the acceptance criteria pass on the integrated commit, protected invariants are unchanged or explicitly approved, independent review is complete, real-browser evidence exists, and the release target is verified. A successful build alone is not completion.
+
+
+## Mandatory Agent Skills — always apply
+
+This repository vendors reviewed Agent Skills under `.github/skills/`. Read the applicable `SKILL.md` before planning or editing; do not merely mention the skill. Apply these rules on every task:
+
+- **Every UI design/redesign or visual polish:** `.github/skills/frontend-design/SKILL.md` first; create a brief design contract and critique the design before coding.
+- **Every frontend component/page/layout/state change:** `.github/skills/frontend-ui-engineering/SKILL.md`; also consult its accessibility checklist. Design component boundaries, state ownership, loading/empty/error/disabled/success states, responsive behavior and keyboard accessibility before implementation.
+- **Every React/Next.js task only when the project actually uses React/Next.js:** `.github/skills/vercel-react-best-practices/SKILL.md` and `REFERENCE.md`. Do not force React patterns into this repository's vanilla HTML/JS areas.
+- **Every UI review/release audit:** `.github/skills/web-design-guidelines/SKILL.md` and `references/command.md`; report concrete file/line findings and fix before release.
+- **Every web-app browser test:** `.github/skills/webapp-testing/SKILL.md` as supplemental test design guidance. TOPKEY's mandatory production browser gate remains the official pinned Chrome DevTools MCP in this repository's existing engineering standard; do not replace or weaken it with Playwright.
+- **Whenever a task needs a new capability or skill:** use `.github/skills/find-skills/SKILL.md` to search skills.sh, verify upstream source, maintenance, install counts and license, inspect the complete skill and dependencies, and propose changes through a PR. Never execute unreviewed skill scripts.
+
+### Always-on workflow
+
+1. Identify the applicable skill(s) from the task; multiple skills may apply together.
+2. Read their full instructions and required references before writing code.
+3. Follow the existing TOPKEY ECC, frontend-system-design, security, data/auth invariants, and Chrome DevTools MCP gates. These skills supplement—not override—repository-specific rules.
+4. Use the project's existing stack and test commands. Do not add frameworks, test runners, dependencies, or migrations just because a skill mentions them.
+5. Include the skills applied, checks run, screenshots/logs, and any blocked checks in the PR evidence. Never claim a check passed without evidence.
+
+Skill source URLs and revision metadata are recorded in `.github/skills/SKILLS-CATALOG.md`.
