@@ -95,16 +95,26 @@ jobs:
           mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools/hub-desktop.txt
           mcp evaluate_script '() => {
             const cards=[...document.querySelectorAll("#topkey-sports .sport")];
-            const css=[...document.querySelectorAll("link[rel=stylesheet]")].map(x=>x.href);
+            const grid=document.querySelector("#topkey-sports"),gridStyle=grid&&getComputedStyle(grid);
+            const cardStyle=cards[0]&&getComputedStyle(cards[0]);
             const result={title:document.title,cardCount:cards.length,
               sports:cards.map(x=>x.querySelector("h3")?.textContent?.trim()),
-              stylesheetCount:css.length,singleBundle:css.length===1&&css[0].includes("hub.bundle.css"),
-              noRetroDiner:!css.some(x=>x.includes("retro-diner")),
+              stylesheetCount:[...document.querySelectorAll("link[rel=stylesheet]")].length,
+              singleBundle:[...document.querySelectorAll("link[rel=stylesheet]")].length===1&&
+                document.querySelector('link[rel="stylesheet"]')?.href.includes("hub.bundle.css"),
+              noRetroDiner:![...document.querySelectorAll("link[rel=stylesheet]")].some(x=>x.href.includes("retro-diner")),
               bodyBackground:getComputedStyle(document.body).backgroundColor,
               colorScheme:getComputedStyle(document.documentElement).colorScheme,
+              gridDisplay:gridStyle?.display,gridColumns:gridStyle?.gridTemplateColumns.split(/\\s+/).length,
+              cardHeight:cards[0]?.getBoundingClientRect().height,
+              badgeDisplay:getComputedStyle(cards[0]?.querySelector(".badge")).display,
+              descriptionDisplay:getComputedStyle(cards[0]?.querySelector("p")).display,
+              openDisplay:getComputedStyle(cards[0]?.querySelector(".open")).display,
               overflow:document.documentElement.scrollWidth>innerWidth+2};
             if(cards.length!==8||!result.singleBundle||!result.noRetroDiner||
-              result.bodyBackground!=="rgb(7, 17, 31)"||result.colorScheme!=="dark"||result.overflow)
+              result.bodyBackground!=="rgb(7, 17, 31)"||result.colorScheme!=="dark"||
+              result.gridDisplay!=="grid"||result.gridColumns!==4||result.cardHeight<240||
+              result.badgeDisplay==="none"||result.descriptionDisplay==="none"||result.openDisplay==="none"||result.overflow)
               throw new Error("Nov 23 backup Hub contract failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/hub-desktop.json
@@ -116,11 +126,14 @@ jobs:
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           mcp resize_page "$page_id" 820 1180
           mcp evaluate_script '() => {
-            const cards=[...document.querySelectorAll("#topkey-sports .sport")];
+            const cards=[...document.querySelectorAll("#topkey-sports .sport")],grid=getComputedStyle(document.querySelector("#topkey-sports"));
             const result={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,
               cardCount:cards.length,cardsVisible:cards.every(x=>x.getBoundingClientRect().width>0),
+              gridDisplay:grid.display,gridColumns:grid.gridTemplateColumns.split(/\\s+/).length,
+              cardHeight:cards[0]?.getBoundingClientRect().height,
               background:getComputedStyle(document.body).backgroundColor};
-            if(result.cardCount!==8||!result.cardsVisible||result.background!=="rgb(7, 17, 31)"||result.documentWidth>innerWidth+2)
+            if(result.cardCount!==8||!result.cardsVisible||result.gridDisplay!=="grid"||result.gridColumns!==3||
+              result.cardHeight<220||result.background!=="rgb(7, 17, 31)"||result.documentWidth>innerWidth+2)
               throw new Error("Tablet Hub layout failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/hub-tablet.json
@@ -132,11 +145,15 @@ jobs:
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           mcp resize_page "$page_id" 390 844
           mcp evaluate_script '() => {
+            const cards=[...document.querySelectorAll("#topkey-sports .sport")],grid=getComputedStyle(document.querySelector("#topkey-sports"));
             const result={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,
-              bodyWidth:document.body.scrollWidth,cardCount:document.querySelectorAll("#topkey-sports .sport").length,
+              bodyWidth:document.body.scrollWidth,cardCount:cards.length,
               navyBackground:getComputedStyle(document.body).backgroundColor,
-              cardsVisible:[...document.querySelectorAll("#topkey-sports .sport")].every(x=>x.getBoundingClientRect().width>0)};
-            if(result.cardCount!==8||!result.cardsVisible||result.navyBackground!=="rgb(7, 17, 31)"||result.documentWidth>innerWidth+2)
+              gridDisplay:grid.display,gridColumns:grid.gridTemplateColumns.split(/\\s+/).length,
+              cardHeight:cards[0]?.getBoundingClientRect().height,
+              cardsVisible:cards.every(x=>x.getBoundingClientRect().width>0)};
+            if(result.cardCount!==8||!result.cardsVisible||result.gridDisplay!=="grid"||result.gridColumns!==1||
+              result.cardHeight<180||result.navyBackground!=="rgb(7, 17, 31)"||result.documentWidth>innerWidth+2)
               throw new Error("Mobile Hub layout failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/hub-mobile.json
