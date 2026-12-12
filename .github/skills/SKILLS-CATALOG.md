@@ -9,7 +9,7 @@ These skills are vendored for repository-local GitHub Copilot/agent use under `.
 | vercel-react-best-practices | https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/react-best-practices | React/Next performance guidance (70 rules, compiled reference) | React/Next code only |
 | web-design-guidelines | https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/web-design-guidelines | UI/accessibility/interaction review rules | Every UI review/release |
 | webapp-testing | https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/webapp-testing | Web application test planning and Playwright examples | Web testing, supplemental only |
-| frontend-ui-engineering | https://github.com/addyosmani/agent-skills/tree/main/skills/frontend-ui-engineering | Component architecture, state, responsive UI and WCAG | Every frontend implementation |
+| frontend-ui-engineering | https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/frontend-ui-engineering | Component architecture, state, responsive UI and WCAG | Every frontend implementation |
 
 ## License and scope notes
 
