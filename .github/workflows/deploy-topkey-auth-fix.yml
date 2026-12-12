@@ -9,6 +9,8 @@ on:
       - "topkey/sw.js"
       - "topkey/sports/vnext/index.html"
       - "topkey/sport-dashboard-h201.css"
+      - "topkey/hub.bundle.css"
+      - "topkey/sports/vnext/vnext.bundle.css"
       - "topkey/navigation-h146.css"
       - "topkey/sports/badminton/index.html"
       - "topkey/sports/badminton/sw.js"
