@@ -9,6 +9,7 @@ on:
       - "topkey/topkey-shared-auth.js"
       - "topkey/h108-auth-guard.js"
       - "topkey/tests/chrome-devtools-mcp-client.mjs"
+      - "topkey/tests/chrome-devtools-mcp-workflow.test.cjs"
       - "topkey/tests/vnext-static-test-server.mjs"
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
       - "AGENTS.md"
@@ -39,6 +40,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Verify MCP workflow page-routing regression
+        run: node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
 
       - name: Security and source contract audit
         shell: bash
