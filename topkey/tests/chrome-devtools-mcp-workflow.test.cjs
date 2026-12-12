@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+
+const workflow=fs.readFileSync('.github/workflows/topkey-vnext-login-boot-mcp.yml','utf8');
+const marker='- name: Verify full VNext login boot for all seven sports through MCP';
+const start=workflow.indexOf(marker);
+assert.notEqual(start,-1,'full-mode MCP browser verification step exists');
+const end=workflow.indexOf('\n      - name:',start+marker.length);
+const step=workflow.slice(start,end<0?workflow.length:end);
+const mintStart=step.indexOf('entry="$(mcp evaluate_script');
+assert.notEqual(mintStart,-1,'Hub page must mint a real Hub ticket through MCP');
+const mintEnd=step.indexOf('target_url=',mintStart);
+const mintCall=step.slice(mintStart,mintEnd<0?step.length:mintEnd);
+assert.match(mintCall,/--pageId "\$hub_page_id"/,'Hub ticket must be minted on the actual Hub page returned by new_page');
+assert.doesNotMatch(mintCall,/--pageId "\$page_id"/,'VNext page id is not available until after the Hub ticket is minted');
+const targetStart=step.indexOf('target_output="$(mcp new_page');
+assert.notEqual(targetStart,-1,'VNext must open in its own MCP page');
+const targetEnd=step.indexOf('ready=0',targetStart);
+const targetBlock=step.slice(targetStart,targetEnd<0?step.length:targetEnd);
+assert.match(targetBlock,/page_id="\$\(printf[\s\S]*?target_output[\s\S]*?TOPKEY_PAGE_ID/,'VNext page id must be read from its own new_page response');
+console.log('PASS: MCP workflow uses the Hub page to mint the ticket and the VNext page for sport boot checks.');
