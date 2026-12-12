@@ -8,6 +8,8 @@ on:
       - "topkey/index.html"
       - "topkey/sw.js"
       - "topkey/sports/vnext/index.html"
+      - "topkey/sport-dashboard-h201.css"
+      - "topkey/navigation-h146.css"
       - "topkey/sports/badminton/index.html"
       - "topkey/sports/badminton/sw.js"
       - "topkey/tests/auth-profile-pending.test.cjs"
