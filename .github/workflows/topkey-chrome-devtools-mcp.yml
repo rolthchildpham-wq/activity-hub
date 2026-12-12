@@ -74,64 +74,90 @@ jobs:
             sleep 1
           done
           curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/chrome-devtools/mcp-health.json
+          page_id="$(node -e 'const h=require("./artifacts/chrome-devtools/mcp-health.json"); if(!Number.isInteger(h.pageId)) process.exit(1); process.stdout.write(String(h.pageId))')"
+          echo "Official Chrome DevTools MCP page ID: $page_id"
+          echo "page_id=${page_id}" >> "${GITHUB_ENV}"
           cat /tmp/topkey-mcp-bridge.log | tee artifacts/chrome-devtools/mcp-bootstrap.log
 
       - name: Verify Hub desktop layout and backup identity
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          mcp navigate_page 1 --url "http://127.0.0.1:4173/"
-          mcp take_snapshot 1 --filePath artifacts/chrome-devtools/hub-desktop.txt
+          mcp navigate_page "$page_id" --url "http://127.0.0.1:4173/"
+          sleep 1
+          mcp evaluate_script '() => {
+            const vi=[...document.querySelectorAll("button")].find(button=>
+              /Tiếng Việt/.test(button.textContent||"")&&button.getBoundingClientRect().width>0);
+            if(vi){vi.click();return JSON.stringify({languagePrompt:true,selected:"vi"});}
+            return JSON.stringify({languagePrompt:false,selected:"already-set"});
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/hub-language-selection.json
+          sleep 1
+          mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools/hub-desktop.txt
           mcp evaluate_script '() => {
             const cards=[...document.querySelectorAll("#topkey-sports .sport")];
-            const css=[...document.querySelectorAll("link[rel=stylesheet]")].map(x=>x.href);
+            const grid=document.querySelector("#topkey-sports"),gridStyle=grid&&getComputedStyle(grid);
+            const cardStyle=cards[0]&&getComputedStyle(cards[0]);
             const result={title:document.title,cardCount:cards.length,
               sports:cards.map(x=>x.querySelector("h3")?.textContent?.trim()),
-              backupH200:css.some(x=>x.includes("hub-visual-h200.css")),
-              backupH203:css.some(x=>x.includes("visual-contrast-h203.css")),
-              navyTheme:css.some(x=>x.includes("hub-navy-restore.css")),
-              noRetroDiner:!css.some(x=>x.includes("retro-diner")),
+              stylesheetCount:[...document.querySelectorAll("link[rel=stylesheet]")].length,
+              singleBundle:[...document.querySelectorAll("link[rel=stylesheet]")].length===1&&
+                document.querySelector("link[rel=stylesheet]")?.href.includes("hub.bundle.css"),
+              noRetroDiner:![...document.querySelectorAll("link[rel=stylesheet]")].some(x=>x.href.includes("retro-diner")),
               bodyBackground:getComputedStyle(document.body).backgroundColor,
               colorScheme:getComputedStyle(document.documentElement).colorScheme,
+              gridDisplay:gridStyle?.display,gridColumns:gridStyle?.gridTemplateColumns.split(/\s+/).length,
+              cardHeight:cards[0]?.getBoundingClientRect().height,
+              badgeDisplay:getComputedStyle(cards[0]?.querySelector(".badge")).display,
+              descriptionDisplay:getComputedStyle(cards[0]?.querySelector("p")).display,
+              openDisplay:getComputedStyle(cards[0]?.querySelector(".open")).display,
               overflow:document.documentElement.scrollWidth>innerWidth+2};
-            if(cards.length!==8||!result.backupH200||!result.backupH203||!result.navyTheme||!result.noRetroDiner||
-              result.bodyBackground!=="rgb(7, 17, 31)"||result.colorScheme!=="dark"||result.overflow)
+            if(cards.length!==8||!result.singleBundle||!result.noRetroDiner||
+              result.bodyBackground!=="rgb(7, 17, 31)"||result.colorScheme!=="dark"||
+              result.gridDisplay!=="grid"||result.gridColumns!==4||result.cardHeight<240||
+              result.badgeDisplay==="none"||result.descriptionDisplay==="none"||result.openDisplay==="none"||result.overflow)
               throw new Error("Nov 23 backup Hub contract failed: "+JSON.stringify(result));
             return JSON.stringify(result);
-          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/hub-desktop.json
-          mcp take_screenshot 1 --filePath artifacts/chrome-devtools/hub-desktop.png
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/hub-desktop.json
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/hub-desktop.png
 
       - name: Verify Hub tablet layout
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          mcp resize_page 1 820 1180
+          mcp resize_page "$page_id" 820 1180
           mcp evaluate_script '() => {
-            const cards=[...document.querySelectorAll("#topkey-sports .sport")];
+            const cards=[...document.querySelectorAll("#topkey-sports .sport")],grid=getComputedStyle(document.querySelector("#topkey-sports"));
             const result={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,
               cardCount:cards.length,cardsVisible:cards.every(x=>x.getBoundingClientRect().width>0),
+              gridDisplay:grid.display,gridColumns:grid.gridTemplateColumns.split(/\s+/).length,
+              cardHeight:cards[0]?.getBoundingClientRect().height,
               background:getComputedStyle(document.body).backgroundColor};
-            if(result.cardCount!==8||!result.cardsVisible||result.background!=="rgb(7, 17, 31)"||result.documentWidth>innerWidth+2)
+            if(result.cardCount!==8||!result.cardsVisible||result.gridDisplay!=="grid"||result.gridColumns!==3||
+              result.cardHeight<220||result.background!=="rgb(7, 17, 31)"||result.documentWidth>innerWidth+2)
               throw new Error("Tablet Hub layout failed: "+JSON.stringify(result));
             return JSON.stringify(result);
-          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/hub-tablet.json
-          mcp take_screenshot 1 --filePath artifacts/chrome-devtools/hub-tablet.png
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/hub-tablet.json
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/hub-tablet.png
 
       - name: Verify Hub mobile layout
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          mcp resize_page 1 390 844
+          mcp resize_page "$page_id" 390 844
           mcp evaluate_script '() => {
+            const cards=[...document.querySelectorAll("#topkey-sports .sport")],grid=getComputedStyle(document.querySelector("#topkey-sports"));
             const result={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,
-              bodyWidth:document.body.scrollWidth,cardCount:document.querySelectorAll("#topkey-sports .sport").length,
+              bodyWidth:document.body.scrollWidth,cardCount:cards.length,
               navyBackground:getComputedStyle(document.body).backgroundColor,
-              cardsVisible:[...document.querySelectorAll("#topkey-sports .sport")].every(x=>x.getBoundingClientRect().width>0)};
-            if(result.cardCount!==8||!result.cardsVisible||result.navyBackground!=="rgb(7, 17, 31)"||result.documentWidth>innerWidth+2)
+              gridDisplay:grid.display,gridColumns:grid.gridTemplateColumns.split(/\s+/).length,
+              cardHeight:cards[0]?.getBoundingClientRect().height,
+              cardsVisible:cards.every(x=>x.getBoundingClientRect().width>0)};
+            if(result.cardCount!==8||!result.cardsVisible||result.gridDisplay!=="grid"||result.gridColumns!==1||
+              result.cardHeight<180||result.navyBackground!=="rgb(7, 17, 31)"||result.documentWidth>innerWidth+2)
               throw new Error("Mobile Hub layout failed: "+JSON.stringify(result));
             return JSON.stringify(result);
-          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/hub-mobile.json
-          mcp take_screenshot 1 --filePath artifacts/chrome-devtools/hub-mobile.png
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/hub-mobile.json
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/hub-mobile.png
 
       - name: Verify all seven VNext public viewer entrypoints
         run: |
@@ -140,7 +166,7 @@ jobs:
           base="http://127.0.0.1:4173"
           for sport in football volleyball running handmade shuttle cooking badminton; do
             echo "=== Chrome DevTools MCP: $sport ==="
-            mcp navigate_page 1 --url "$base/sports/vnext/index.html?sport=$sport&tid=main_2026#spectator"
+            mcp navigate_page "$page_id" --url "$base/sports/vnext/index.html?sport=$sport&tid=main_2026#spectator"
             sleep 2
             mcp evaluate_script '() => {
               const root=document.getElementById("public-spectator");
@@ -154,9 +180,114 @@ jobs:
               if(result.route!=="spectator"||!result.spectatorExists||!result.spectatorVisible||!result.loginHidden)
                 throw new Error("Public viewer entry failed: "+JSON.stringify(result));
               return JSON.stringify(result);
-            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools/viewer-$sport.json"
-            mcp take_snapshot 1 --filePath "artifacts/chrome-devtools/viewer-$sport.txt" >/dev/null
+            }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools/viewer-$sport.json"
+            mcp take_snapshot "$page_id" --filePath "artifacts/chrome-devtools/viewer-$sport.txt" >/dev/null
           done
+
+      - name: Verify VNext bundled CSS geometry at desktop, tablet and mobile
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          base="http://127.0.0.1:4173"
+          # Measure the production VNext bundle against a minimal DOM fixture.
+          # The real Firebase-backed Hub click/ticket flow is verified in the separate
+          # browser boot job; this fixture isolates CSS geometry from auth/network boot.
+          mcp navigate_page "$page_id" --url "$base/tests/fixtures/vnext-layout.html"
+          sleep 1
+          mcp evaluate_script '() => {
+            const app=document.getElementById("app-shell"),login=document.getElementById("login-screen");
+            const styles=[...document.querySelectorAll("link[rel=stylesheet]")].map(link=>link.href);
+            const result={url:location.href,appShell:!!app,login:!!login,
+              stylesheetCount:styles.length,singleBundle:styles.length===1&&styles[0].includes("vnext.bundle.css"),
+              bundleLoaded:styles.length===1&&[...document.styleSheets].some(sheet=>sheet.href===styles[0])};
+            if(!result.appShell||!result.login||!result.singleBundle||!result.bundleLoaded)
+              throw new Error("VNext layout fixture or single CSS bundle missing: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/vnext-workspace-ticket.json
+          mcp resize_page "$page_id" 1440 900
+          mcp evaluate_script '() => {
+            const app=document.getElementById("app-shell");
+            const login=document.getElementById("login-screen");
+            if(!app||!login)throw new Error("VNext app shell or login root missing");
+            const nav=app.querySelector(".topbar>.nav"),shell=app.querySelector(":scope>.shell");
+            const nr=nav.getBoundingClientRect(),sr=shell.getBoundingClientRect();
+            const result={viewport:innerWidth,appDisplay:getComputedStyle(app).display,
+              navPosition:getComputedStyle(nav).position,navLeft:nr.left,navWidth:nr.width,
+              shellLeft:sr.left,shellMargin:getComputedStyle(shell).marginLeft,
+              documentWidth:document.documentElement.scrollWidth};
+            if(result.appDisplay!=="grid"||result.navPosition!=="sticky"||Math.abs(result.navLeft)>2||
+              result.navWidth<190||result.shellLeft<190||result.shellMargin!=="0px"||
+              result.documentWidth>innerWidth+2)
+              throw new Error("VNext desktop geometry failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/vnext-desktop-layout.json
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/vnext-desktop-layout.png
+          mcp evaluate_script '() => {
+            document.body.classList.add("tk146-nav-collapsed");
+            const app=document.getElementById("app-shell"),nav=app.querySelector(".topbar>.nav"),shell=app.querySelector(":scope>.shell");
+            const nr=nav.getBoundingClientRect(),sr=shell.getBoundingClientRect();
+            const result={grid:getComputedStyle(app).gridTemplateColumns,navWidth:nr.width,
+              shellLeft:sr.left,shellMargin:getComputedStyle(shell).marginLeft};
+            if(!result.grid.startsWith("88px")||result.navWidth>100||result.shellLeft<85||result.shellMargin!=="0px")
+              throw new Error("VNext collapsed desktop rail failed: "+JSON.stringify(result));
+            document.body.classList.remove("tk146-nav-collapsed");
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/vnext-desktop-collapsed-layout.json
+          mcp resize_page "$page_id" 820 1180
+          mcp evaluate_script '() => {
+            const app=document.getElementById("app-shell"),nav=app.querySelector(".topbar>.nav"),shell=app.querySelector(":scope>.shell");
+            const nr=nav.getBoundingClientRect(),br=app.querySelector(".topbar>.brand").getBoundingClientRect(),sr=shell.getBoundingClientRect();
+            const result={viewport:innerWidth,appDisplay:getComputedStyle(app).display,
+              navPosition:getComputedStyle(nav).position,navTop:nr.top,brandBottom:br.bottom,
+              navWidth:nr.width,shellLeft:sr.left,shellMargin:getComputedStyle(shell).marginLeft,
+              documentWidth:document.documentElement.scrollWidth};
+            if(result.appDisplay!=="block"||result.navPosition!=="relative"||result.navWidth<innerWidth-2||
+              result.navTop<result.brandBottom-2||result.shellLeft>2||result.shellMargin!=="0px"||
+              result.documentWidth>innerWidth+2)
+              throw new Error("VNext tablet geometry failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/vnext-tablet-layout.json
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/vnext-tablet-layout.png
+          mcp evaluate_script '() => {
+            document.body.classList.add("tk146-nav-collapsed");
+            const app=document.getElementById("app-shell"),nav=app.querySelector(".topbar>.nav"),shell=app.querySelector(":scope>.shell");
+            const result={navWidth:nav.getBoundingClientRect().width,navPosition:getComputedStyle(nav).position,
+              navTransform:getComputedStyle(nav).transform,shellMargin:getComputedStyle(shell).marginLeft};
+            if(result.navWidth<innerWidth-2||result.navPosition!=="relative"||result.navTransform!=="none"||result.shellMargin!=="0px")
+              throw new Error("VNext collapsed tablet navigation failed: "+JSON.stringify(result));
+            document.body.classList.remove("tk146-nav-collapsed");
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/vnext-tablet-collapsed-layout.json
+          mcp resize_page "$page_id" 700 900
+          mcp evaluate_script '() => {
+            const app=document.getElementById("app-shell"),nav=app.querySelector(".topbar>.nav"),shell=app.querySelector(":scope>.shell");
+            const nr=nav.getBoundingClientRect(),sr=shell.getBoundingClientRect();
+            const result={viewport:innerWidth,appDisplay:getComputedStyle(app).display,
+              navPosition:getComputedStyle(nav).position,navLeft:nr.left,navWidth:nr.width,
+              shellLeft:sr.left,shellMargin:getComputedStyle(shell).marginLeft,
+              documentWidth:document.documentElement.scrollWidth};
+            if(result.appDisplay!=="block"||result.navPosition!=="fixed"||Math.abs(result.navLeft)>2||
+              result.navWidth<280||result.shellLeft>2||result.shellMargin!=="0px"||
+              result.documentWidth>innerWidth+2)
+              throw new Error("VNext 700px breakpoint geometry failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/vnext-700-layout.json
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/vnext-700-layout.png
+          mcp resize_page "$page_id" 390 844
+          mcp evaluate_script '() => {
+            const app=document.getElementById("app-shell"),nav=app.querySelector(".topbar>.nav"),shell=app.querySelector(":scope>.shell");
+            const nr=nav.getBoundingClientRect(),sr=shell.getBoundingClientRect();
+            const result={viewport:innerWidth,appDisplay:getComputedStyle(app).display,
+              navPosition:getComputedStyle(nav).position,navLeft:nr.left,navWidth:nr.width,
+              shellLeft:sr.left,shellMargin:getComputedStyle(shell).marginLeft,
+              documentWidth:document.documentElement.scrollWidth};
+            if(result.appDisplay!=="block"||result.navPosition!=="fixed"||Math.abs(result.navLeft)>2||
+              result.navWidth<280||result.shellLeft>2||result.shellMargin!=="0px"||
+              result.documentWidth>innerWidth+2)
+              throw new Error("VNext mobile drawer geometry failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/vnext-mobile-layout.json
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/vnext-mobile-layout.png
 
       - name: Verify Badminton Hub ticket contract and login assets
         run: |
@@ -165,7 +296,7 @@ jobs:
           # The static QA server has no authenticated Firebase backend. Verify the real Hub
           # session/ticket creation in Chrome, then verify the destination login shell and guard
           # assets over HTTP without waiting for the full Firebase-backed Badminton boot.
-          mcp navigate_page 1 --url "http://127.0.0.1:4173/"
+          mcp navigate_page "$page_id" --url "http://127.0.0.1:4173/"
           sleep 1
           mcp evaluate_script '() => {
             const card=document.querySelector("#topkey-sports a.badminton");
@@ -173,7 +304,7 @@ jobs:
             if(!card||!flow?.build)throw new Error("Badminton Hub card or release flow missing");
             setTimeout(()=>card.click(),0);
             return JSON.stringify({clickScheduled:true,href:card.href,build:flow.build});
-          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/badminton-click.json
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/badminton-click.json
           sleep 3
           mcp list_pages | tee artifacts/chrome-devtools/badminton-pages-after-click.txt
           if ! grep -q '/sports/vnext/index.html' artifacts/chrome-devtools/badminton-pages-after-click.txt ||
@@ -193,8 +324,8 @@ jobs:
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton | grep -q 'id="login-form"'
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/hub-entry-guard.js | grep -q 'TopkeyHubEntryGuard'
           curl --silent --show-error --fail http://127.0.0.1:4173/topkey-hub-guard-core.js | grep -q 'hub-ticket-mismatch'
-          mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/chrome-devtools/console-messages.txt
-          mcp list_network_requests --pageId 1 --output-format=json | tee artifacts/chrome-devtools/network-requests.txt
+          mcp list_console_messages --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/console-messages.txt
+          mcp list_network_requests --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/network-requests.txt
           if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|404 \(Not Found\)|net::ERR_(ABORTED|CONNECTION|NAME_NOT_RESOLVED|TIMED_OUT|CERT|SSL)' artifacts/chrome-devtools/console-messages.txt artifacts/chrome-devtools/network-requests.txt; then
             echo "Browser console/network reported an uncaught runtime or missing-asset failure" >&2
             exit 1
@@ -263,7 +394,7 @@ jobs:
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          mcp navigate_page 1 --url "https://topkey-activity-management.edgeone.dev/?qa=backup-23112026"
+          mcp navigate_page "$page_id" --url "https://topkey-activity-management.edgeone.dev/?qa=backup-23112026"
           sleep 2
           mcp evaluate_script 'async () => {
             const response=await fetch(location.href,{cache:"no-store"});
@@ -290,25 +421,25 @@ jobs:
               result.permissionsPolicy!=="camera=(self), microphone=(self), geolocation=()")
               throw new Error("EdgeOne active build acceptance failed: "+JSON.stringify(result));
             return JSON.stringify(result);
-          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools-production/production-build.json
-          mcp take_snapshot 1 --filePath artifacts/chrome-devtools-production/production-hub.txt
-          mcp take_screenshot 1 --filePath artifacts/chrome-devtools-production/production-desktop.png
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-production/production-build.json
+          mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools-production/production-hub.txt
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools-production/production-desktop.png
 
       - name: Verify production mobile and six public viewer routes
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           base="https://topkey-activity-management.edgeone.dev"
-          mcp resize_page 1 390 844
+          mcp resize_page "$page_id" 390 844
           mcp evaluate_script '() => {
             const result={width:innerWidth,documentWidth:document.documentElement.scrollWidth,
               cards:document.querySelectorAll("#topkey-sports .sport").length};
             if(result.cards!==8||result.documentWidth>innerWidth+2)throw new Error("Production mobile overflow: "+JSON.stringify(result));
             return JSON.stringify(result);
-          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools-production/production-mobile.json
-          mcp take_screenshot 1 --filePath artifacts/chrome-devtools-production/production-mobile.png
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-production/production-mobile.json
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools-production/production-mobile.png
           for sport in football volleyball running handmade shuttle cooking; do
-            mcp navigate_page 1 --url "$base/sports/vnext/index.html?sport=$sport&tid=main_2026#spectator"
+            mcp navigate_page "$page_id" --url "$base/sports/vnext/index.html?sport=$sport&tid=main_2026#spectator"
             sleep 2
             mcp evaluate_script '() => {
               const root=document.getElementById("public-spectator"),login=document.getElementById("login-screen");
@@ -317,16 +448,16 @@ jobs:
                 loginHidden:!!login&&getComputedStyle(login).display==="none"};
               if(result.route!=="spectator"||!result.spectator||!result.loginHidden)throw new Error("Production viewer failed: "+JSON.stringify(result));
               return JSON.stringify(result);
-            }' --pageId 1 --output-format=json | tee "artifacts/chrome-devtools-production/viewer-$sport.json"
+            }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-production/viewer-$sport.json"
           done
 
       - name: Verify production Badminton Hub ticket and browser diagnostics
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          mcp navigate_page 1 --url "https://topkey-activity-management.edgeone.dev/?qa=badminton-entry"
+          mcp navigate_page "$page_id" --url "https://topkey-activity-management.edgeone.dev/?qa=badminton-entry"
           sleep 1
-          mcp evaluate_script '() => {const card=document.querySelector("#topkey-sports a.badminton");if(!card)throw new Error("Badminton card missing");card.click();return "clicked";}' --pageId 1 --output-format=json
+          mcp evaluate_script '() => {const card=document.querySelector("#topkey-sports a.badminton");if(!card)throw new Error("Badminton card missing");card.click();return "clicked";}' --pageId "$page_id" --output-format=json
           sleep 3
           mcp evaluate_script '() => {
             const url=new URL(location.href),login=document.getElementById("login-screen");
@@ -337,9 +468,9 @@ jobs:
               !result.hubTicket||!result.loginForm||!result.loginVisible)
               throw new Error("Production Badminton entry failed: "+JSON.stringify(result));
             return JSON.stringify(result);
-          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools-production/badminton-entry.json
-          mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/chrome-devtools-production/console.txt
-          mcp list_network_requests --pageId 1 --output-format=json | tee artifacts/chrome-devtools-production/network.txt
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-production/badminton-entry.json
+          mcp list_console_messages --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-production/console.txt
+          mcp list_network_requests --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-production/network.txt
           if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|Failed to load resource|404 \(Not Found\)' artifacts/chrome-devtools-production/console.txt artifacts/chrome-devtools-production/network.txt; then
             echo "Production browser console/network failure" >&2
             exit 1
