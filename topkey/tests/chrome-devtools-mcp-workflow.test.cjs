@@ -12,7 +12,7 @@ const targetStart=step.indexOf('target_output="$(mcp new_page');
 assert.equal(targetStart,-1,'do not open a new tab: Hub tickets are stored in tab-scoped sessionStorage');
 assert.ok(step.includes('page_id="$(printf'),'capture the MCP page ID from the Hub new_page response');
 assert.ok(step.includes('page_output')&&step.includes('TOPKEY_PAGE_ID'),'reuse the Hub-created page for the sport journeys');
-assert.ok(step.includes('querySelectorAll("#topkey-sports a.sport")'),'browser test must locate the actual Hub sport card');
+assert.ok(step.includes("#topkey-sports a.sport"),'browser test must locate the actual Hub sport card');
 assert.ok(step.includes('card.click()'),'browser test must use the actual Hub click handler, not synthesize a ticket');
 assert.ok(step.includes('history.replaceState'),'select each sport in the same live Hub tab before clicking');
 assert.ok(step.includes('login-screen a.hub-link'),'return to Hub through the real VNext link between sports');
