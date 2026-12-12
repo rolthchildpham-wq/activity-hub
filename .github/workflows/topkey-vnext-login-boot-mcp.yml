@@ -4,6 +4,9 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "topkey/index.html"
+      - "topkey/hub.bundle.css"
+      - "topkey/hub-liberty-theme.css"
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/vnext.bundle.css"
       - "topkey/sport-dashboard-h201.css"
