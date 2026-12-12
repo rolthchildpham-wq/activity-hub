@@ -216,8 +216,6 @@ jobs:
               # Firebase-hosted boot cannot erase the state that caused the timeout.
               sleep 5
               mcp list_pages | tee "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-pages-after-click.txt"
-              mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-network-before-dom.json"
-              mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console-before-dom.json"
               mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-after-click.png"
               ready=0
               for attempt in $(seq 1 2); do
