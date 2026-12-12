@@ -64,7 +64,7 @@ const Upgrade={
   $('tk9-finish-tournament')?.addEventListener('click',()=>this.finishTournament());$('tk9-new-tournament')?.addEventListener('click',()=>this.createTournament());$('tk9-perm-close')?.addEventListener('click',()=>$('tk9-permission-modal').classList.add('hidden'));$('tk9-perm-default')?.addEventListener('click',()=>this.renderPermissionEditor('tk9-edit-permissions',defaultsForRole($('tk9-perm-role').value)));$('tk9-perm-role')?.addEventListener('change',()=>this.renderPermissionEditor('tk9-edit-permissions',defaultsForRole($('tk9-perm-role').value)));$('tk9-perm-save')?.addEventListener('click',()=>this.saveEditedUser());
  },
  patchMethods(){
-  const baseAfter=App.afterLogin?.bind(App);if(baseAfter)App.afterLogin=async(...args)=>{const r=await baseAfter(...args);await this.afterLogin();return r};
+  const baseAfter=App.afterLogin?.bind(App);if(baseAfter)App.afterLogin=async(...args)=>{const r=await baseAfter(...args);this.afterLogin();return r};
   const baseBranch=App.renderBranch?.bind(App);if(baseBranch)App.renderBranch=(b,...args)=>{const r=baseBranch(b,...args);this.renderAll();return r};
   const baseAll=App.renderAll?.bind(App);if(baseAll)App.renderAll=(...args)=>{const r=baseAll(...args);this.renderAll();return r};
   App.renderRegistrationQR=()=>this.renderRegistrationQR();App.renderRegistrations=()=>this.renderRegistrations();App.publicRegister=e=>this.publicRegister(e);App.approveRegistration=id=>this.approveRegistration(id);App.renderUsers=()=>this.renderUsers();App.addUser=e=>this.addUser(e);
@@ -73,13 +73,33 @@ const Upgrade={
   App.buildSchedulePlan=()=>this.buildSchedulePlan();
   const baseRole=App.applyRole?.bind(App);if(baseRole)App.applyRole=(...args)=>{const r=baseRole(...args);setTimeout(()=>this.applyPermissionsDom(),0);return r};
  },
- async afterLogin(){await this.ensureRegistrationToken();await this.loadArchives();this.renderAll();this.applyPermissionsDom();},
+ async afterLogin(){
+  this.renderAll();
+  this.applyPermissionsDom();
+  Promise.resolve().then(()=>this.ensureRegistrationToken()).then(()=>this.renderRegistrationQR()).catch(error=>console.warn('TOPKEY registration token initialization deferred',error));
+  Promise.resolve().then(()=>this.loadArchives()).catch(error=>console.warn('TOPKEY archive index loading deferred',error));
+ },
  renderAll(){this.renderTop3();this.renderRegistrationQR();this.renderRegistrations();this.renderSchedulerUpgrade();this.renderSettings();this.applyAppearance();this.applyPermissionsDom();this.renderSecurityCorner();},
  renderTop3(){const grid=$('tk9-top3-grid');if(!grid)return;const cfg=App.state.config||{},closed=cfg.tournamentStatus==='CLOSED';$('tk9-tournament-status').textContent=closed?'ĐÃ KẾT THÚC':'ĐANG DIỄN RA';$('tk9-tournament-status').className='tk9-status '+(closed?'closed':'open');const cats=[...new Set(Object.values(App.state.teams||{}).map(t=>t.category).filter(Boolean))];const use=cats.length?cats:(S.categories||[]);grid.innerHTML='';use.forEach(cat=>{const rows=App.ranking?App.ranking().filter(r=>App.state.teams?.[r.id]?.category===cat).slice(0,3):[];const card=document.createElement('div');card.className='tk9-podium';card.innerHTML=`<h3>${esc(cat)}</h3>${rows.length?rows.map((r,i)=>`<div class="tk9-rank"><span class="tk9-medal">${['🥇','🥈','🥉'][i]}</span><div><b>${esc(r.name)}</b><div class="tk9-small">${this.rankMeta(r)}</div></div></div>`).join(''):'<span class="muted">Chưa đủ kết quả.</span>'}`;grid.appendChild(card)});const overview=$('page-overview');overview?.classList.toggle('tk9-closed-overview',closed);const legacy=overview?.querySelector('.grid.g2');if(legacy)legacy.classList.toggle('hidden',closed);},
  rankMeta(r){if(S.mode==='time')return r.bestTime==null?'Chưa có thành tích':(App.formatTime?App.formatTime(r.bestTime):String(r.bestTime));if(S.mode==='judged')return `Điểm: ${r.score??'—'}`;return `Trận ${r.played||0} · Điểm ${r.points||0}`;},
  registrationConfig(){const c=App.state.config?.registration||{};return{title:c.title||`Đăng ký ${S.name||'Giải Topkey'}`,deadline:c.deadline||'',enabled:c.enabled!==false,token:c.token||''};},
  registrationUrl(){const c=this.registrationConfig(),u=new URL(location.href);u.hash='register';u.searchParams.set('reg',c.token||'');return u.toString();},
- async ensureRegistrationToken(){if(T.Auth?.role?.()!=='ADMIN')return;const c=this.registrationConfig();if(c.token)return;const token=this.randomToken();await T.Data.queueSet('config/registration',{...c,token,updatedAt:Date.now()},{type:'REG_CONFIG_INIT'});},
+ async ensureRegistrationToken(){
+  if(T.Auth?.role?.()!=='ADMIN'||!T.Data?.db||typeof T.Data.read!=='function')return;
+  const persisted=await T.Data.read('config');
+  const stored=persisted&&typeof persisted==='object'?persisted:{};
+  const memory=App.state.config||{};
+  const registration={...(memory.registration||{}),...(stored.registration||{})};
+  const token=String(stored.registration?.token||memory.registration?.token||'').trim();
+  if(token){
+   registration.token=token;
+   App.state.config={...memory,...stored,registration};
+   return;
+  }
+  const next={...registration,title:registration.title||`Đăng ký ${S.name||'Giải Topkey'}`,deadline:registration.deadline||'',enabled:registration.enabled!==false,token:this.randomToken(),updatedAt:Date.now()};
+  await T.Data.queueSet('config/registration',next,{type:'REG_CONFIG_INIT'});
+  App.state.config={...memory,...stored,registration:next};
+ },
  randomToken(){const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');},
  renderRegistrationQR(){const q=$('registration-qr'),link=$('registration-link');if(!q||!link)return;const url=this.registrationUrl();link.value=url;q.innerHTML='';try{new QRCode(q,{text:url,width:190,height:190})}catch{}const c=this.registrationConfig();if($('tk9-reg-title'))$('tk9-reg-title').value=c.title;if($('tk9-reg-deadline'))$('tk9-reg-deadline').value=c.deadline;if($('tk9-reg-enabled'))$('tk9-reg-enabled').checked=c.enabled;},
  async saveRegistrationConfig(){if(!canEdit('teams','registration'))return U.toast('Không có quyền sửa đăng ký','err');const old=this.registrationConfig(),next={...old,title:$('tk9-reg-title').value.trim()||old.title,deadline:$('tk9-reg-deadline').value,enabled:$('tk9-reg-enabled').checked,token:old.token||this.randomToken(),updatedAt:Date.now()};await T.Data.queueSet('config/registration',next,{type:'REG_CONFIG'});U.toast('Đã lưu cấu hình đăng ký','ok');},
