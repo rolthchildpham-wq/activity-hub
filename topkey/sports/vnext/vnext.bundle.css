@@ -66,3 +66,397 @@
 .tk27-role-list{display:grid;gap:8px;margin-top:10px}.tk27-role-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border:1px solid #284762;border-radius:10px;background:#081a2e}.tk27-small{font-size:11px;color:#a9bfd3;margin-top:3px}
 @media(max-width:760px){.tk27-role-create,.tk27-manage{display:grid;grid-template-columns:1fr}.tk27-role-create>.field,.tk27-manage>.field{min-width:0}.tk27-role-row{align-items:flex-start}}
 
+
+/* Source: topkey/sports/vnext/upgrade28.css */
+/* TOPKEY Upgrade 28 - multilingual language picker */
+.tk28-language-launcher{position:fixed;right:18px;bottom:18px;z-index:2147483000;width:48px;height:48px;border-radius:999px;border:1px solid #2c6b8d;background:#0b2942;color:#fff;box-shadow:0 12px 34px #0008;font-size:22px;cursor:pointer;display:grid;place-items:center}.tk28-language-launcher:hover{transform:translateY(-1px);border-color:#38d9c4}.tk28-language-modal{position:fixed;inset:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,10,20,.78);backdrop-filter:blur(8px)}.tk28-language-modal.tk28-hidden{display:none!important}.tk28-language-box{width:min(560px,94vw);border:1px solid #2b5878;border-radius:24px;padding:26px;background:linear-gradient(145deg,#102b46,#07192b);box-shadow:0 28px 90px #000b;color:#eef8ff}.tk28-language-brand{display:flex;align-items:center;gap:12px;margin-bottom:8px}.tk28-language-brand span{font-size:34px}.tk28-language-box h2{font-size:26px;margin:0}.tk28-language-sub{margin:8px 0 20px;color:#b6c9da;line-height:1.55}.tk28-language-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tk28-lang-option{border:1px solid #315b79;border-radius:17px;padding:16px 10px;background:#0a2035;color:#f4fbff;cursor:pointer;text-align:center;font-weight:900;min-height:94px;transition:.15s}.tk28-lang-option:hover,.tk28-lang-option.tk28-active{border-color:#1dd6a4;background:#0d3b42;box-shadow:0 0 0 2px #1dd6a433}.tk28-lang-option .flag{display:block;font-size:28px;margin-bottom:7px}.tk28-lang-option small{display:block;margin-top:5px;color:#9db5c8;font-weight:600}.tk28-language-note{margin:16px 0 0;color:#8ea8bc;font-size:12px;text-align:center}.tk28-language-current{font-size:11px;position:absolute;right:-2px;top:-2px;background:#12b981;color:#032018;border-radius:999px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;font-weight:900;border:2px solid #071426}@media(max-width:560px){.tk28-language-options{grid-template-columns:1fr}.tk28-lang-option{min-height:auto;display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:left;padding:13px 16px}.tk28-lang-option .flag{display:inline;margin:0}.tk28-lang-option small{margin:2px 0 0}.tk28-language-launcher{right:12px;bottom:12px}}
+
+
+/* Source: topkey/sports/vnext/upgrade29.css */
+/* TOPKEY Upgrade 28 - multilingual language picker */
+.tk28-language-launcher{position:fixed;right:18px;bottom:18px;z-index:2147483000;width:48px;height:48px;border-radius:999px;border:1px solid #2c6b8d;background:#0b2942;color:#fff;box-shadow:0 12px 34px #0008;font-size:22px;cursor:pointer;display:grid;place-items:center}.tk28-language-launcher:hover{transform:translateY(-1px);border-color:#38d9c4}.tk28-language-modal{position:fixed;inset:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,10,20,.78);backdrop-filter:blur(8px)}.tk28-language-modal.tk28-hidden{display:none!important}.tk28-language-box{width:min(560px,94vw);border:1px solid #2b5878;border-radius:24px;padding:26px;background:linear-gradient(145deg,#102b46,#07192b);box-shadow:0 28px 90px #000b;color:#eef8ff}.tk28-language-brand{display:flex;align-items:center;gap:12px;margin-bottom:8px}.tk28-language-brand span{font-size:34px}.tk28-language-box h2{font-size:26px;margin:0}.tk28-language-sub{margin:8px 0 20px;color:#b6c9da;line-height:1.55}.tk28-language-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tk28-lang-option{border:1px solid #315b79;border-radius:17px;padding:16px 10px;background:#0a2035;color:#f4fbff;cursor:pointer;text-align:center;font-weight:900;min-height:94px;transition:.15s}.tk28-lang-option:hover,.tk28-lang-option.tk28-active{border-color:#1dd6a4;background:#0d3b42;box-shadow:0 0 0 2px #1dd6a433}.tk28-lang-option .flag{display:block;font-size:28px;margin-bottom:7px}.tk28-lang-option small{display:block;margin-top:5px;color:#9db5c8;font-weight:600}.tk28-language-note{margin:16px 0 0;color:#8ea8bc;font-size:12px;text-align:center}.tk28-language-current{font-size:11px;position:absolute;right:-2px;top:-2px;background:#12b981;color:#032018;border-radius:999px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;font-weight:900;border:2px solid #071426}@media(max-width:560px){.tk28-language-options{grid-template-columns:1fr}.tk28-lang-option{min-height:auto;display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:left;padding:13px 16px}.tk28-lang-option .flag{display:inline;margin:0}.tk28-lang-option small{margin:2px 0 0}.tk28-language-launcher{right:12px;bottom:12px}}
+
+
+/* Source: topkey/sports/vnext/upgrade30.css */
+/* TOPKEY Upgrade 28 - multilingual language picker */
+.tk28-language-launcher{position:fixed;right:18px;bottom:18px;z-index:2147483000;width:48px;height:48px;border-radius:999px;border:1px solid #2c6b8d;background:#0b2942;color:#fff;box-shadow:0 12px 34px #0008;font-size:22px;cursor:pointer;display:grid;place-items:center}.tk28-language-launcher:hover{transform:translateY(-1px);border-color:#38d9c4}.tk28-language-modal{position:fixed;inset:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,10,20,.78);backdrop-filter:blur(8px)}.tk28-language-modal.tk28-hidden{display:none!important}.tk28-language-box{width:min(560px,94vw);border:1px solid #2b5878;border-radius:24px;padding:26px;background:linear-gradient(145deg,#102b46,#07192b);box-shadow:0 28px 90px #000b;color:#eef8ff}.tk28-language-brand{display:flex;align-items:center;gap:12px;margin-bottom:8px}.tk28-language-brand span{font-size:34px}.tk28-language-box h2{font-size:26px;margin:0}.tk28-language-sub{margin:8px 0 20px;color:#b6c9da;line-height:1.55}.tk28-language-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tk28-lang-option{border:1px solid #315b79;border-radius:17px;padding:16px 10px;background:#0a2035;color:#f4fbff;cursor:pointer;text-align:center;font-weight:900;min-height:94px;transition:.15s}.tk28-lang-option:hover,.tk28-lang-option.tk28-active{border-color:#1dd6a4;background:#0d3b42;box-shadow:0 0 0 2px #1dd6a433}.tk28-lang-option .flag{display:block;font-size:28px;margin-bottom:7px}.tk28-lang-option small{display:block;margin-top:5px;color:#9db5c8;font-weight:600}.tk28-language-note{margin:16px 0 0;color:#8ea8bc;font-size:12px;text-align:center}.tk28-language-current{font-size:11px;position:absolute;right:-2px;top:-2px;background:#12b981;color:#032018;border-radius:999px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;font-weight:900;border:2px solid #071426}@media(max-width:560px){.tk28-language-options{grid-template-columns:1fr}.tk28-lang-option{min-height:auto;display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:left;padding:13px 16px}.tk28-lang-option .flag{display:inline;margin:0}.tk28-lang-option small{margin:2px 0 0}.tk28-language-launcher{right:12px;bottom:12px}}
+
+
+/* Source: topkey/sports/vnext/upgrade53.css */
+/* Upgrade 53: responsive containment for generic VNext modules */
+html,body{width:100%;max-width:100%;overflow-x:clip}#app-shell,.topbar,.shell,.page,.card,.grid,.form-grid,.subcard{min-width:0;max-width:100%}#app-shell{width:100%}.topbar{width:100%;max-width:100vw}.shell{width:min(100%,1500px)}.grid>*,.form-grid>*,.split>*{min-width:0}img,video,canvas,iframe{max-width:100%}input,select,textarea,button{max-width:100%}.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}.nav{max-width:100vw;overscroll-behavior-inline:contain;scroll-snap-type:x proximity}.nav button{scroll-snap-align:start}.tk53-install{border-color:#10b981!important;color:#9ff7d8!important;background:#063b32!important}
+@media(max-width:900px){.shell{padding:10px!important;margin:0!important;width:100%!important}.page,.card{width:100%!important;max-width:100%!important}.card{padding:12px!important;border-radius:14px}.g2,.g3,.g4,.form-grid,.scheduler-grid,.team-picker,.tk9-grid,.tk9-grid3,.tk9-top3,.tk9-pairs{grid-template-columns:minmax(0,1fr)!important}.brand{padding:10px 12px 7px!important;align-items:flex-start!important;flex-direction:column!important;gap:8px!important}.brand>div{width:100%;min-width:0}.brand h1{font-size:clamp(15px,4.4vw,20px)!important;overflow-wrap:anywhere}.nav{padding:0 10px 8px!important}.nav button{padding:9px 11px!important;font-size:12px!important;min-height:40px}.score-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}.official-score{grid-template-columns:minmax(0,1fr)!important}.official-score .vs{display:none}.modal{padding:8px!important}.modal-box,.modal-box.wide{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 16px);overflow:auto}.public-register{padding:12px!important}}
+
+
+/* Source: topkey/sports/vnext/upgrade121.css */
+body.tk121-themed{background-color:#071426!important;background-image:linear-gradient(rgba(4,12,24,.80),rgba(4,12,24,.90)),var(--tk121-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important;background-repeat:no-repeat!important}.tk121-themed .card,.tk121-themed .panel,.tk121-themed .subcard{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}@media(max-width:720px){body.tk121-themed{background-attachment:scroll!important;background-position:center top!important}}
+
+/* Source: topkey/sports/vnext/upgrade122-hotfix61.css */
+.tk61-permission-hidden,.tk61-empty-shell{display:none!important;visibility:hidden!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;min-width:0!important;min-height:0!important;width:0!important;height:0!important;overflow:hidden!important}
+.tk61-readonly{opacity:.88}.tk61-readonly input,.tk61-readonly select,.tk61-readonly textarea,.tk61-readonly button:not([data-view-ok="true"]){pointer-events:none!important;opacity:.55!important}
+.tk61-auto-layout .grid.g2,.tk61-auto-layout .grid.g3,.tk61-auto-layout .grid.g4,.tk61-auto-layout .tk9-grid,.tk61-auto-layout .tk9-grid3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;align-items:start}
+.tk61-auto-layout .form-grid,.tk61-auto-layout .scheduler-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important}
+.tk61-auto-layout .action-bar,.tk61-auto-layout .tk9-actions,.tk61-auto-layout .split{flex-wrap:wrap!important}
+.tk61-auto-layout .nav{display:flex!important;flex-wrap:wrap!important;gap:6px!important}.tk61-auto-layout .nav>[data-tab]:not(.tk61-permission-hidden){flex:0 1 auto}
+@media(max-width:760px){.tk61-auto-layout .grid.g2,.tk61-auto-layout .grid.g3,.tk61-auto-layout .grid.g4,.tk61-auto-layout .tk9-grid,.tk61-auto-layout .tk9-grid3,.tk61-auto-layout .form-grid,.tk61-auto-layout .scheduler-grid{grid-template-columns:1fr!important}.tk61-auto-layout .card{min-width:0!important;max-width:100%!important}.tk61-auto-layout .table-wrap{max-width:100%;overflow:auto}}
+
+
+/* Source: topkey/sports/vnext/h104r1-schedule.css */
+/* H104 R1 - schedule readable rows, without changing scoring, data or auth.
+   Applies after the existing CSS. On desktop the table scrolls horizontally
+   rather than wrapping a match title or a winner badge. */
+@media (min-width:981px) {
+  #page-schedule .table-wrap:has(#matches-list) {
+    max-width:100%;
+    overflow-x:auto !important;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  #page-schedule .table-wrap:has(#matches-list) > table {
+    width:max-content !important;
+    min-width:100% !important;
+    table-layout:auto !important;
+  }
+  #page-schedule .table-wrap:has(#matches-list) > table > thead > tr > th,
+  #matches-list > tr:not(.tk12-day-row) > td {
+    padding:8px 5px !important;
+  }
+  #matches-list > tr:not(.tk12-day-row) > td:nth-child(1) {
+    white-space:nowrap !important;
+    max-width:240px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  #matches-list > tr:not(.tk12-day-row) > td:nth-child(2) {
+    white-space:nowrap !important;
+    overflow-wrap:normal !important;
+    word-break:normal !important;
+    min-width:390px;
+    font-size:12px;
+  }
+  #matches-list > tr:not(.tk12-day-row) > td:nth-child(2) .h104-winner {
+    white-space:nowrap !important;
+    display:inline-block;
+    margin-left:8px !important;
+    vertical-align:baseline;
+  }
+  /* td stays a table-cell; 4 direct buttons occupy two balanced lines. */
+  #matches-list > tr:not(.tk12-day-row) > td.table-actions {
+    display:table-cell !important;
+    min-width:188px !important;
+    width:194px !important;
+    padding:6px !important;
+    vertical-align:middle !important;
+    font-size:0 !important;
+    white-space:normal !important;
+    line-height:0 !important;
+  }
+  #matches-list > tr:not(.tk12-day-row) > td.table-actions > button {
+    display:inline-flex !important;
+    align-items:center;
+    justify-content:center;
+    box-sizing:border-box !important;
+    width:calc(50% - 4px) !important;
+    min-width:0 !important;
+    min-height:28px;
+    margin:2px !important;
+    padding:6px 3px !important;
+    font-size:11px !important;
+    line-height:1.2 !important;
+    white-space:nowrap !important;
+    vertical-align:top;
+  }
+}
+/* On phones the pre-existing card layout is kept. Make the team-name line
+   horizontally swipeable, never wrap its winner suffix into a second line. */
+@media (max-width:980px) {
+  body.tk37-admin-mobile #matches-list > tr:not(.tk12-day-row) > td:nth-child(2) {
+    display:block !important;
+    white-space:nowrap !important;
+    overflow-x:auto !important;
+    overflow-wrap:normal !important;
+    word-break:normal !important;
+    -webkit-overflow-scrolling:touch;
+  }
+  body.tk37-admin-mobile #matches-list > tr:not(.tk12-day-row) > td:nth-child(2)::before {
+    display:block !important;
+    margin-bottom:4px;
+  }
+  body.tk37-admin-mobile #matches-list > tr:not(.tk12-day-row) > td:nth-child(2) .h104-winner {
+    white-space:nowrap !important;
+    display:inline !important;
+  }
+  body.tk37-admin-mobile #matches-list > tr:not(.tk12-day-row) > td.table-actions {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    align-items:stretch !important;
+    gap:6px !important;
+    font-size:12px !important;
+  }
+  body.tk37-admin-mobile #matches-list > tr:not(.tk12-day-row) > td.table-actions::before {
+    grid-column:1 / -1;
+  }
+  body.tk37-admin-mobile #matches-list > tr:not(.tk12-day-row) > td.table-actions > button {
+    display:inline-flex !important;
+    justify-content:center !important;
+    align-items:center !important;
+    box-sizing:border-box !important;
+    width:100% !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:7px 4px !important;
+    white-space:nowrap !important;
+  }
+}
+
+
+/* Source: topkey/sports/vnext/sport-identities-h132.css */
+/* TOPKEY H131 — six visual identities on the SAME VNext business engine.
+ * Sport is set synchronously in <head> before first paint.
+ * Never touch RTDB, Auth, officials, scores or routing semantics.
+ */
+html[data-tk-sport]{--sport:#17745a;--sport-strong:#0b4436;--sport-soft:#e5f4ec;--sport-highlight:#6acda3;--sport-court:#075344;--sport-outline:#a7d9c4;--sport-emoji:"⚽";--sport-strap:"TRUNG TÂM ĐIỀU HÀNH BÓNG ĐÁ";--sport-sub:"Lịch đấu · Đội bóng · Tỷ số · Bảng xếp hạng"}
+html[data-tk-sport="football"]{--sport:#16805e;--sport-strong:#104638;--sport-soft:#e5f5ec;--sport-highlight:#73d2a3;--sport-court:#0b634a;--sport-outline:#a8dcc2;--sport-emoji:"⚽";--sport-strap:"SÂN CỎ • FOOTBALL OPERATIONS";--sport-sub:"Đội bóng · Sân đấu · Bàn thắng · Bảng xếp hạng"}
+html[data-tk-sport="volleyball"]{--sport:#b35f16;--sport-strong:#593b27;--sport-soft:#fff2df;--sport-highlight:#fac26b;--sport-court:#744923;--sport-outline:#f1c995;--sport-emoji:"🏐";--sport-strap:"SÂN ĐẤU • VOLLEYBALL ARENA";--sport-sub:"Đội bóng · Set đấu · Trọng tài · Kết quả"}
+html[data-tk-sport="running"]{--sport:#a23e60;--sport-strong:#54243e;--sport-soft:#fbe9ef;--sport-highlight:#f1a5bf;--sport-court:#6e3055;--sport-outline:#edb6c9;--sport-emoji:"🏃";--sport-strap:"ĐƯỜNG CHẠY • RACE CONTROL";--sport-sub:"Vận động viên · Làn chạy · Thời gian · Thành tích"}
+html[data-tk-sport="handmade"]{--sport:#7654ba;--sport-strong:#44306d;--sport-soft:#f0eafd;--sport-highlight:#b99def;--sport-court:#57418d;--sport-outline:#d6c2f4;--sport-emoji:"🧶";--sport-strap:"KHÔNG GIAN SÁNG TẠO • MAKERS STUDIO";--sport-sub:"Thí sinh · Tác phẩm · Giám khảo · Xếp hạng"}
+html[data-tk-sport="shuttle"]{--sport:#087d90;--sport-strong:#155064;--sport-soft:#e3f6f6;--sport-highlight:#80d9dc;--sport-court:#0f606f;--sport-outline:#a9e0e5;--sport-emoji:"🪶";--sport-strap:"SÂN ĐÁ CẦU • SHUTTLECOCK";--sport-sub:"Nội dung đơn/đôi · Sân · Set đấu · Live"}
+html[data-tk-sport="cooking"]{--sport:#b74e3b;--sport-strong:#5d302b;--sport-soft:#fff0e7;--sport-highlight:#f8ab8e;--sport-court:#773b31;--sport-outline:#eeb9a8;--sport-emoji:"👨‍🍳";--sport-strap:"NHÀ BẾP THI ĐẤU • CULINARY STUDIO";--sport-sub:"Đội thi · Khu bếp · Giám khảo · Điểm số"}
+html[data-tk-sport] body:not(.tk-public-boot){background:#f0f5f3!important;background-image:none!important;color:#203d36}
+html[data-tk-sport] #app-shell{display:grid;grid-template-columns:218px minmax(0,1fr);grid-template-rows:70px minmax(0,1fr);min-height:100vh;align-items:start}
+html[data-tk-sport] #app-shell>.topbar{display:contents!important;position:static!important;backdrop-filter:none!important}
+html[data-tk-sport] #app-shell .topbar>.brand{grid-row:1;grid-column:1/-1;min-width:0;height:70px;position:sticky;top:0;z-index:80;display:flex;align-items:center;padding:10px 26px;background:#fff!important;border-bottom:1px solid #d9e6e0;box-shadow:0 2px 12px #12382f0b}
+html[data-tk-sport] #app-shell .brand .home-row{display:flex;gap:14px;align-items:center;min-width:0}
+html[data-tk-sport] #app-shell #tournament-title{color:var(--sport-strong)!important;font-size:clamp(15px,1.35vw,19px);letter-spacing:-.3px;margin:0}
+html[data-tk-sport] #app-shell .brand small{color:#58776e!important;font-size:12px}
+html[data-tk-sport] #app-shell .brand .hub-link{border:1px solid var(--sport-outline);border-radius:9px;padding:9px 12px;background:var(--sport-soft);color:var(--sport-strong)!important;text-decoration:none;white-space:nowrap;font-size:12px;font-weight:750}
+html[data-tk-sport] #app-shell #user-label{border:1px solid var(--sport-outline);color:var(--sport-strong);background:var(--sport-soft)}
+html[data-tk-sport] #app-shell #logout-btn{border:0;background:var(--sport-strong);color:#fff}
+html[data-tk-sport] #app-shell .topbar>.nav{grid-column:1;grid-row:2;align-self:stretch;display:flex!important;flex-direction:column;gap:4px;position:sticky;top:70px;height:calc(100vh - 70px);overflow-y:auto;overflow-x:hidden;min-width:0;background:var(--sport-strong);border-right:1px solid var(--sport-outline);padding:22px 11px 24px;scrollbar-width:thin}
+html[data-tk-sport] #app-shell .nav:before{content:var(--sport-strap);padding:4px 12px 15px;color:#ecfffa;font-size:10px;letter-spacing:.7px;line-height:1.6;font-weight:750;opacity:.82}
+html[data-tk-sport] #app-shell .nav [data-tab]{display:flex;align-items:center;text-align:left;gap:10px;min-height:44px;width:100%;padding:11px 11px;border:1px solid transparent;border-radius:11px;font-size:12px;line-height:1.3;white-space:normal;color:#f1fffb;background:transparent;font-weight:700}
+html[data-tk-sport] #app-shell .nav [data-tab]:hover{background:#ffffff22;color:white}
+html[data-tk-sport] #app-shell .nav [data-tab].active{background:var(--sport-soft);color:var(--sport-strong)!important;border-color:var(--sport-outline)}
+html[data-tk-sport] #app-shell .nav [data-tab]:before{display:inline-grid;place-items:center;content:"▦";font-size:17px;min-width:20px}
+html[data-tk-sport] #app-shell .nav [data-tab="overview"]:before{content:var(--sport-emoji)}
+html[data-tk-sport] #app-shell .nav [data-tab="control"]:before{content:"▤"}
+html[data-tk-sport] #app-shell .nav [data-tab="teams"]:before{content:"♙"}
+html[data-tk-sport] #app-shell .nav [data-tab="schedule"]:before{content:"▦"}
+html[data-tk-sport] #app-shell .nav [data-tab="umpire"]:before{content:"◈"}
+html[data-tk-sport] #app-shell .nav [data-tab="live"]:before{content:"●"}
+html[data-tk-sport] #app-shell .nav [data-tab="finance"]:before{content:"₫"}
+html[data-tk-sport] #app-shell .nav [data-tab="announcements"]:before{content:"◉"}
+html[data-tk-sport] #app-shell .nav [data-tab="audit"]:before{content:"≡"}
+html[data-tk-sport] #app-shell .nav [data-tab="health"]:before{content:"◷"}
+html[data-tk-sport] #app-shell .nav [data-tab="settings"]:before{content:"⚙"}
+html[data-tk-sport] #app-shell>.shell{grid-column:2;grid-row:2;min-width:0;min-height:calc(100vh - 70px);width:100%;max-width:none;margin:0;padding:26px clamp(14px,2.4vw,40px) 48px;background:#f0f5f3}
+html[data-tk-sport] #app-shell .shell>.page{animation:none!important;transform:none!important}
+html[data-tk-sport] #page-overview .grid{gap:14px}
+html[data-tk-sport] #page-overview .card{background:#fff!important;border:1px solid #dce8e2;color:#204339!important;box-shadow:0 8px 20px #2246380a;border-radius:15px;backdrop-filter:none!important}
+html[data-tk-sport] #page-overview .kpi{border-left:4px solid var(--sport);min-height:132px;display:flex;flex-direction:column;justify-content:space-between;padding:23px}
+html[data-tk-sport] #page-overview .kpi:nth-child(2){border-left-color:#558bd2}
+html[data-tk-sport] #page-overview .kpi:nth-child(3){border-left-color:#eeaa61}
+html[data-tk-sport] #page-overview .kpi:nth-child(4){border-left-color:#9473c9}
+html[data-tk-sport] #page-overview .kpi span{font-size:13px;color:#4c6a61!important;font-weight:700}
+html[data-tk-sport] #page-overview .kpi strong{color:var(--sport-strong)!important;font-size:33px;font-variant-numeric:tabular-nums}
+html[data-tk-sport] #page-overview .card h2,
+html[data-tk-sport] #page-overview .card h3{color:#1a3b30!important}
+html[data-tk-sport] #page-overview #latest-announcement,
+html[data-tk-sport] #page-overview .muted{color:#526d63!important}
+html[data-tk-sport] #page-overview table th{background:var(--sport-soft);color:var(--sport-strong)!important}
+html[data-tk-sport] #page-overview table td{color:#244537!important;border-color:#e3ede8}
+html[data-tk-sport] #page-overview .table-wrap{border-color:#d9e8df}
+html[data-tk-sport] #app-shell .tk-h132-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px 25px;margin-bottom:19px;min-height:106px;background:linear-gradient(113deg,var(--sport-strong),var(--sport));border-radius:17px;color:white;overflow:hidden;position:relative;box-shadow:0 10px 22px #153a2b16}
+html[data-tk-sport] #app-shell .tk-h132-hero:after{content:var(--sport-emoji);position:absolute;right:22px;bottom:-40px;font-size:118px;opacity:.12;pointer-events:none}
+html[data-tk-sport] #app-shell .tk-h132-hero strong{display:block;font-size:20px;letter-spacing:-.35px;position:relative;z-index:1}
+html[data-tk-sport] #app-shell .tk-h132-hero small{display:block;margin-bottom:8px;color:#eafff7;font-size:10px;letter-spacing:1px;font-weight:800}
+html[data-tk-sport] #app-shell .tk-h132-hero p{margin:7px 0 0;color:#f4fff9;font-size:12px}
+html[data-tk-sport] #app-shell .tk-h132-hero>*{position:relative;z-index:1}
+html[data-tk-sport] #app-shell .tk-h132-hero .tk-h132-live{font-size:12px;color:var(--sport-strong);font-weight:800;background:#fff;padding:9px 13px;border-radius:999px;white-space:nowrap}
+html[data-tk-sport] #app-shell .page:not(#page-overview) .card,
+html[data-tk-sport] #app-shell .page:not(#page-overview) .subcard{color:#f0f8ff}
+html[data-tk-sport] #app-shell .page:not(#page-overview) .muted,
+html[data-tk-sport] #app-shell .page:not(#page-overview) .note{color:#c1d7e6!important}
+html[data-tk-sport] #app-shell .page:not(#page-overview)>.split h2,
+html[data-tk-sport] #app-shell .page:not(#page-overview)>.split p{color:#244439}
+html[data-tk-sport] #app-shell :is(button,input,select,a):focus-visible{outline:3px solid var(--sport-highlight);outline-offset:2px}
+html[data-tk-sport] #app-shell .nav [data-tab]:focus-visible{outline-color:#fff}
+@media(max-width:950px){
+ html[data-tk-sport] #app-shell{grid-template-columns:178px minmax(0,1fr)}
+ html[data-tk-sport] #app-shell .nav:before{padding:4px 8px 10px;font-size:9px}
+ html[data-tk-sport] #app-shell .nav [data-tab]{font-size:11px;padding:10px 8px}
+ html[data-tk-sport] #app-shell>.shell{padding:19px 14px}
+}
+@media(max-width:690px){
+ html[data-tk-sport] #app-shell{display:block;min-height:100vh}
+ html[data-tk-sport] #app-shell>.topbar{display:block!important;position:sticky!important;top:0;z-index:70}
+ html[data-tk-sport] #app-shell .topbar>.brand{position:static;height:auto;min-height:68px;padding:10px 12px;flex-wrap:wrap}
+ html[data-tk-sport] #app-shell .topbar>.nav{position:static;height:auto;max-height:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:7px 10px;gap:4px;scroll-snap-type:x proximity}
+ html[data-tk-sport] #app-shell .nav:before{display:none}
+ html[data-tk-sport] #app-shell .nav [data-tab]{width:auto;min-width:max-content;white-space:nowrap;padding:9px 12px;scroll-snap-align:start}
+ html[data-tk-sport] #app-shell>.shell{min-height:calc(100vh - 110px);padding:13px 10px}
+ html[data-tk-sport] #app-shell .tk-h132-hero{padding:17px;min-height:102px}
+ html[data-tk-sport] #app-shell .tk-h132-hero strong{font-size:17px}
+ html[data-tk-sport] #app-shell .tk-h132-hero .tk-h132-live{display:none}
+ html[data-tk-sport] #page-overview .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-tk-sport] #page-overview .kpi{min-height:109px;padding:15px}
+ html[data-tk-sport] #page-overview .kpi strong{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){html[data-tk-sport] #app-shell .nav button{transition:none!important}}
+
+
+/* Source: topkey/sports/vnext/text-contrast-h133.css */
+/* TOPKEY H133 - accessibility: legible type across all VNext sports.
+   Readability-only patch: no changes to data, auth, score or schedule behavior.
+   Loaded LAST, after sport-identities-h132.css.
+   Dark public cards use light text; light admin overview retains dark text.
+*/
+html[data-tk-sport] {
+  --tk-readable-main: #f4f9ff;
+  --tk-readable-secondary: #c9daeb;
+  --tk-readable-accent: #8addf6;
+  --tk-readable-light-main: #17382e;
+  --tk-readable-light-secondary: #36564b;
+}
+html[data-tk-sport] body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) {
+  --txt: var(--tk-readable-main);
+  --muted: var(--tk-readable-secondary);
+  /* H132 sport-strong is dark for white admin surfaces, but becomes illegible
+     when used in an inline style inside a dark public card. */
+  --sport-strong: #edf7ff;
+  --sport-highlight: #a0e7ff;
+  color: var(--tk-readable-main);
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) .card,
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) .subcard {
+  color: var(--tk-readable-main) !important;
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) :is(h1,h2,h3,h4,h5,h6,strong,b) {
+  color: var(--tk-readable-main) !important;
+  opacity: 1 !important;
+  font-weight: 750;
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) :is(p,small,label,.muted,.note,.caption-text,.meta,.subtitle) {
+  color: var(--tk-readable-secondary) !important;
+  opacity: 1 !important;
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) :is(input,select,textarea) {
+  color: #f6faff !important;
+  background: #091b2d;
+  border-color: #4c708e;
+  font-size: max(14px, 0.9rem);
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) :is(input,textarea)::placeholder {
+  color: #b5c8dd !important;
+  opacity: 1;
+}
+html[data-tk-sport] #public-spectator :is(.card,.subcard) :is(
+  .team-name,.match-name,.match-title,.fixture-title,.event-title,
+  .day-title,.date-title,.schedule-date,.date-group,.day-header,
+  .match-team,.match-opponent,.team-label
+) {
+  color: #f0f8ff !important;
+  opacity: 1 !important;
+  font-weight: 750;
+}
+html[data-tk-sport] #public-spectator :is(.card,.subcard) :is(
+  .match-time,.match-venue,.match-meta,.fixture-meta,.schedule-meta
+) {
+  color: #c8daee !important;
+  opacity: 1 !important;
+}
+html[data-tk-sport] #public-spectator :is(.card,.subcard) :is(.pill,.badge,[class*="status"],[class*="badge"]) {
+  opacity: 1 !important;
+}
+/* Preserve the intended high-contrast text on semantic buttons and statuses. */
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) :is(button,.btn) {
+  font-weight: 750;
+  opacity: 1;
+}
+html[data-tk-sport] #app-shell .page:not(#page-overview) :is(.card,.subcard,.table-wrap) {
+  --txt: #f4f9ff;
+  --muted: #c7daec;
+  color: #f0f8ff;
+}
+html[data-tk-sport] #app-shell .page:not(#page-overview) :is(.card,.subcard) :is(h2,h3,h4,strong,b) {
+  color: #f5faff;
+  opacity: 1;
+}
+html[data-tk-sport] #app-shell .page:not(#page-overview) :is(.muted,.note,.field label,small) {
+  color: #c5daea !important;
+  opacity: 1;
+}
+html[data-tk-sport] #app-shell .page:not(#page-overview) :is(input,select,textarea) {
+  color: #f7fbff;
+}
+html[data-tk-sport] #page-overview :is(h1,h2,h3,h4,strong,b) {
+  color: var(--tk-readable-light-main) !important;
+}
+html[data-tk-sport] #page-overview :is(.muted,.note,small) {
+  color: var(--tk-readable-light-secondary) !important;
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#app-shell) :is(a,button,input,select,textarea):focus-visible {
+  outline: 3px solid #8addf6;
+  outline-offset: 3px;
+}
+@media(max-width:690px) {
+  html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge) :is(h2,h3) {
+    line-height: 1.35;
+  }
+  html[data-tk-sport] #public-spectator :is(input,select,button,.btn) {
+    min-height: 42px;
+  }
+}
+
+
+/* Source: topkey/sports/vnext/schedule-fixes-h134.css */
+/* H134: keep status options readable and add admin date editor. */
+html[data-tk-sport] #page-schedule #matches-list select,
+html[data-tk-sport] #page-schedule #matches-list select:focus {
+  min-width:130px;
+  min-height:36px;
+  padding:6px 8px;
+  border:1px solid #84b7e0;
+  border-radius:7px;
+  background:#102f4c !important;
+  color:#ffffff !important;
+  font-size:12px;
+  font-weight:700;
+  color-scheme:dark;
+}
+html[data-tk-sport] #page-schedule #matches-list select option,
+html[data-tk-sport] #page-schedule #matches-list select optgroup {
+  background:#102f4c !important;
+  color:#ffffff !important;
+  font-weight:600;
+}
+html[data-tk-sport] #page-schedule #matches-list select:disabled {
+  opacity:.75;
+}
+html[data-tk-sport] #page-schedule #matches-list .tk134-date-edit {
+  display:inline-block !important;
+  margin:5px 0 0 0 !important;
+  padding:5px 9px !important;
+  min-height:30px;
+  border:1px solid #4aa5ee;
+  background:#174671 !important;
+  color:#f5fbff !important;
+  font-size:11px !important;
+  font-weight:800 !important;
+  line-height:1.25;
+  white-space:nowrap;
+}
+.tk134-modal{position:fixed;inset:0;z-index:11050;display:flex;justify-content:center;align-items:center;padding:16px;background:rgba(1,8,18,.82)}
+.tk134-dialog{width:min(440px,100%);padding:24px;border:1px solid #5d93c2;border-radius:16px;background:#0e263f;color:#f5fbff;box-shadow:0 24px 70px #0009}
+.tk134-dialog h2{margin:0 0 12px;font-size:21px;color:#fff}
+.tk134-help{color:#c9dcef;font-size:14px;line-height:1.6}
+.tk134-dialog label{display:block;margin:15px 0;font-weight:750;color:#fff;font-size:14px}
+.tk134-dialog input{display:block;width:100%;min-height:44px;margin-top:7px;padding:9px 12px;color:#ffffff;background:#102f4c;border:1px solid #8bbce2;border-radius:8px;color-scheme:dark}
+.tk134-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
+.tk134-actions button{min-height:42px}
+.tk134-error{color:#ffb9bc;padding:8px;background:#4a1724;border-radius:8px}
+
