@@ -178,10 +178,12 @@ jobs:
           mcp evaluate_script '() => {
             const app=document.getElementById("app-shell"),login=document.getElementById("login-screen");
             const url=new URL(location.href);
+            const styles=[...document.querySelectorAll("link[rel=stylesheet]")].map(link=>link.href);
             const result={url:location.href,sport:url.searchParams.get("sport"),
               entry:url.searchParams.get("entry"),hubTicket:url.searchParams.has("hubTicket"),
-              appShell:!!app,login:!!login};
-            if(result.sport!=="football"||result.entry!=="hub"||!result.hubTicket||!result.appShell||!result.login)
+              appShell:!!app,login:!!login,stylesheetCount:styles.length,
+              singleBundle:styles.length===1&&styles[0].includes("vnext.bundle.css")};
+            if(result.sport!=="football"||result.entry!=="hub"||!result.hubTicket||!result.appShell||!result.login||!result.singleBundle)
               throw new Error("Real Hub click did not reach the ticketed VNext shell: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/vnext-workspace-ticket.json
