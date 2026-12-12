@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - "topkey/topkey-shared-auth.js"
+      - "topkey/topkey-platform-core.js"
+      - "topkey/topkey-firebase-identity.js"
+      - "topkey/release.json"
+      - "topkey/build.json"
+      - "topkey/sports/vnext/build.json"
       - "topkey/index.html"
       - "topkey/sw.js"
       - "topkey/sports/vnext/index.html"
@@ -83,7 +88,8 @@ jobs:
                curl --fail --silent --show-error --location --max-time 20 "${base}/sports/vnext/index.html?sport=football&deploy=${GITHUB_SHA}" -o /tmp/live-vnext.html 2>/dev/null &&
                grep -q 'TopkeyPlatform.startSport' /tmp/live-vnext.html &&
                curl --fail --silent --show-error --location --max-time 20 "${base}/?deploy=${GITHUB_SHA}" -o /tmp/live-hub.html 2>/dev/null &&
-               grep -q 'sports/vnext/badminton.html' /tmp/live-hub.html; then
+               grep -q 'sports/vnext/index.html' /tmp/live-hub.html &&
+               grep -q 'sport=badminton' /tmp/live-hub.html; then
               ok=1
               break
             fi
