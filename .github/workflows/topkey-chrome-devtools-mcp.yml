@@ -105,7 +105,7 @@ jobs:
               noRetroDiner:![...document.querySelectorAll("link[rel=stylesheet]")].some(x=>x.href.includes("retro-diner")),
               bodyBackground:getComputedStyle(document.body).backgroundColor,
               colorScheme:getComputedStyle(document.documentElement).colorScheme,
-              gridDisplay:gridStyle?.display,gridColumns:gridStyle?.gridTemplateColumns.split(/\\s+/).length,
+              gridDisplay:gridStyle?.display,gridColumns:gridStyle?.gridTemplateColumns.split(/\s+/).length,
               cardHeight:cards[0]?.getBoundingClientRect().height,
               badgeDisplay:getComputedStyle(cards[0]?.querySelector(".badge")).display,
               descriptionDisplay:getComputedStyle(cards[0]?.querySelector("p")).display,
@@ -129,7 +129,7 @@ jobs:
             const cards=[...document.querySelectorAll("#topkey-sports .sport")],grid=getComputedStyle(document.querySelector("#topkey-sports"));
             const result={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,
               cardCount:cards.length,cardsVisible:cards.every(x=>x.getBoundingClientRect().width>0),
-              gridDisplay:grid.display,gridColumns:grid.gridTemplateColumns.split(/\\s+/).length,
+              gridDisplay:grid.display,gridColumns:grid.gridTemplateColumns.split(/\s+/).length,
               cardHeight:cards[0]?.getBoundingClientRect().height,
               background:getComputedStyle(document.body).backgroundColor};
             if(result.cardCount!==8||!result.cardsVisible||result.gridDisplay!=="grid"||result.gridColumns!==3||
@@ -149,7 +149,7 @@ jobs:
             const result={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,
               bodyWidth:document.body.scrollWidth,cardCount:cards.length,
               navyBackground:getComputedStyle(document.body).backgroundColor,
-              gridDisplay:grid.display,gridColumns:grid.gridTemplateColumns.split(/\\s+/).length,
+              gridDisplay:grid.display,gridColumns:grid.gridTemplateColumns.split(/\s+/).length,
               cardHeight:cards[0]?.getBoundingClientRect().height,
               cardsVisible:cards.every(x=>x.getBoundingClientRect().width>0)};
             if(result.cardCount!==8||!result.cardsVisible||result.gridDisplay!=="grid"||result.gridColumns!==1||
