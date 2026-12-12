@@ -22,6 +22,9 @@ on:
       - "docs/engineering/TOPKEY-ENGINEERING-EXECUTION-STANDARD.md"
       - ".github/TOPKEY-UI-DESIGN-QUALITY.md"
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Deploy TOPKEY shared Firebase login fix"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -33,13 +36,14 @@ concurrency:
 jobs:
   vnext-login-boot:
     name: VNext login boot — Chrome DevTools MCP
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - name: Checkout exact tested commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
 
       - name: Setup Node
