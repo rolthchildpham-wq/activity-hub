@@ -16,8 +16,18 @@ function validateBundle(name, htmlPath, bundlePath, expectedModules) {
     throw new Error(name + ': expected exactly one stylesheet link to ' + bundlePath + ', got ' + JSON.stringify(links));
   }
   const css = read(bundlePath);
-  const modules = [...css.matchAll(/\/\* Source: /g)].length;
+  const sourceMarkers = [...css.matchAll(/\/\* Source: ([^*]+) \*\//g)];
+  const modules = sourceMarkers.length;
   if (modules !== expectedModules) throw new Error(name + ': expected ' + expectedModules + ' source modules, got ' + modules);
+  for (let index = 0; index < sourceMarkers.length; index++) {
+    const marker = sourceMarkers[index];
+    const sourcePath = marker[1].trim().replace(/^topkey\//, '');
+    const source = read(sourcePath).trim();
+    const start = marker.index + marker[0].length;
+    const end = index + 1 < sourceMarkers.length ? sourceMarkers[index + 1].index : css.length;
+    const embedded = css.slice(start, end).trim();
+    if (embedded !== source) throw new Error(name + ': bundled source differs from ' + marker[1].trim());
+  }
   if (/@import\s+/i.test(css)) throw new Error(name + ': bundle contains @import and would create more CSS requests');
   const relativeUrls = [...css.matchAll(/url\(([^)]+)\)/gi)].map(x => x[1])
     .filter(value => !/^['"]?(data:|https?:|#)/i.test(value));
