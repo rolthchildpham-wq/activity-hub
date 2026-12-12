@@ -159,33 +159,24 @@ jobs:
             mcp take_snapshot "$page_id" --filePath "artifacts/chrome-devtools/viewer-$sport.txt" >/dev/null
           done
 
-      - name: Verify VNext authenticated workspace CSS geometry at desktop, tablet and mobile
+      - name: Verify VNext bundled CSS geometry at desktop, tablet and mobile
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           base="http://127.0.0.1:4173"
-          # Reach the private workspace only through the real Hub click/ticket flow.
-          mcp navigate_page "$page_id" --url "$base/"
+          # Measure the production VNext bundle against a minimal DOM fixture.
+          # The real Firebase-backed Hub click/ticket flow is verified in the separate
+          # browser boot job; this fixture isolates CSS geometry from auth/network boot.
+          mcp navigate_page "$page_id" --url "$base/tests/fixtures/vnext-layout.html"
           sleep 1
           mcp evaluate_script '() => {
-            const card=[...document.querySelectorAll("#topkey-sports a.sport")].find(a=>{
-              try{return new URL(a.href).searchParams.get("sport")==="football"}catch{return false}
-            });
-            if(!card||!window.TopkeyHubFlow?.build)throw new Error("Football Hub card or ticket flow missing");
-            setTimeout(()=>card.click(),0);
-            return JSON.stringify({sport:"football",href:card.href,build:window.TopkeyHubFlow.build});
-          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/vnext-workspace-hub-click.json
-          sleep 3
-          mcp evaluate_script '() => {
             const app=document.getElementById("app-shell"),login=document.getElementById("login-screen");
-            const url=new URL(location.href);
             const styles=[...document.querySelectorAll("link[rel=stylesheet]")].map(link=>link.href);
-            const result={url:location.href,sport:url.searchParams.get("sport"),
-              entry:url.searchParams.get("entry"),hubTicket:url.searchParams.has("hubTicket"),
-              appShell:!!app,login:!!login,stylesheetCount:styles.length,
-              singleBundle:styles.length===1&&styles[0].includes("vnext.bundle.css")};
-            if(result.sport!=="football"||result.entry!=="hub"||!result.hubTicket||!result.appShell||!result.login||!result.singleBundle)
-              throw new Error("Real Hub click did not reach the ticketed VNext shell: "+JSON.stringify(result));
+            const result={url:location.href,appShell:!!app,login:!!login,
+              stylesheetCount:styles.length,singleBundle:styles.length===1&&styles[0].includes("vnext.bundle.css"),
+              bundleLoaded:styles.length===1&&[...document.styleSheets].some(sheet=>sheet.href===styles[0])};
+            if(!result.appShell||!result.login||!result.singleBundle||!result.bundleLoaded)
+              throw new Error("VNext layout fixture or single CSS bundle missing: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/vnext-workspace-ticket.json
           mcp resize_page "$page_id" 1440 900
@@ -193,8 +184,6 @@ jobs:
             const app=document.getElementById("app-shell");
             const login=document.getElementById("login-screen");
             if(!app||!login)throw new Error("VNext app shell or login root missing");
-            login.style.display="none";
-            app.classList.remove("hidden");
             const nav=app.querySelector(".topbar>.nav"),shell=app.querySelector(":scope>.shell");
             const nr=nav.getBoundingClientRect(),sr=shell.getBoundingClientRect();
             const result={viewport:innerWidth,appDisplay:getComputedStyle(app).display,
