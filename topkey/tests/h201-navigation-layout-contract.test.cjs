@@ -9,7 +9,7 @@ const navigation = fs.readFileSync(path.join(root, 'navigation-h146.css'), 'utf8
 const dashboard = fs.readFileSync(path.join(root, 'sport-dashboard-h201.css'), 'utf8');
 
 function mediaBody(source, marker) {
-  const start = source.lastIndexOf(marker);
+  const start = source.indexOf(marker);
   assert.ok(start >= 0, 'missing responsive rule: ' + marker);
   const open = source.indexOf('{', start);
   let depth = 0;
@@ -32,6 +32,8 @@ assert.match(desktop, /left:\s*auto!important/);
 assert.match(desktop, /transform:\s*none!important/);
 assert.match(desktop, /height:\s*calc\(100dvh\s*-\s*70px\)!important/);
 assert.match(desktop, /\.shell\s*\{[\s\S]*?margin-left:\s*0!important/);
+assert.match(dashboard, /body\.tk146-nav-collapsed #app-shell:not\(\.hidden\)\{[\s\S]*?grid-template-columns:88px minmax\(0,1fr\)!important/);
+assert.match(dashboard, /body\.tk146-nav-collapsed #app-shell:not\(\.hidden\)>\.shell\{margin-left:0!important\}/);
 
 const tablet = mediaBody(dashboard, '@media(min-width:701px) and (max-width:1049px)');
 assert.match(tablet, /\.topbar>\.nav\s*\{[\s\S]*?position:\s*relative!important/);
@@ -39,6 +41,7 @@ assert.match(tablet, /width:\s*100%!important/);
 assert.match(tablet, /overflow-x:\s*auto!important/);
 assert.match(tablet, /transform:\s*none!important/);
 assert.match(tablet, /\.shell\s*\{[\s\S]*?margin-left:\s*0!important/);
+assert.match(dashboard, /body\.tk146-nav-collapsed #app-shell:not\(\.hidden\)>\.topbar>\.nav\{[\s\S]*?width:100%!important/);
 
 const mobile = mediaBody(dashboard, '@media(max-width:700px)');
 assert.match(mobile, /#app-shell:not\(\.hidden\)\{display:block!important/);
