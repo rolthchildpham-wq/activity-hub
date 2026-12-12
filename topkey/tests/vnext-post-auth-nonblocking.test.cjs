@@ -10,6 +10,7 @@ const bundle = fs.readFileSync(root + '/topkey/sports/vnext/h97-vnext.bundle.js'
 const index = fs.readFileSync(root + '/topkey/sports/vnext/index.html', 'utf8');
 const sw = fs.readFileSync(root + '/topkey/sports/vnext/sw.js', 'utf8');
 
+assert.ok(source.includes('Promise.resolve(this.afterLogin()).catch'),'post-auth rendering failures must be caught without blocking login');
 const afterMatch = source.match(/async afterLogin\(\)\{([\s\S]*?)\},\n renderAll\(/);
 assert.ok(afterMatch, 'VNext post-auth hook exists');
 const afterLogin = vm.runInNewContext('(async function(){' + afterMatch[1] + '})', {
