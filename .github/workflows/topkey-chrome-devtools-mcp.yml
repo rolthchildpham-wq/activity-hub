@@ -89,14 +89,12 @@ jobs:
             const css=[...document.querySelectorAll("link[rel=stylesheet]")].map(x=>x.href);
             const result={title:document.title,cardCount:cards.length,
               sports:cards.map(x=>x.querySelector("h3")?.textContent?.trim()),
-              backupH200:css.some(x=>x.includes("hub-visual-h200.css")),
-              backupH203:css.some(x=>x.includes("visual-contrast-h203.css")),
-              navyTheme:css.some(x=>x.includes("hub-navy-restore.css")),
+              stylesheetCount:css.length,singleBundle:css.length===1&&css[0].includes("hub.bundle.css"),
               noRetroDiner:!css.some(x=>x.includes("retro-diner")),
               bodyBackground:getComputedStyle(document.body).backgroundColor,
               colorScheme:getComputedStyle(document.documentElement).colorScheme,
               overflow:document.documentElement.scrollWidth>innerWidth+2};
-            if(cards.length!==8||!result.backupH200||!result.backupH203||!result.navyTheme||!result.noRetroDiner||
+            if(cards.length!==8||!result.singleBundle||!result.noRetroDiner||
               result.bodyBackground!=="rgb(7, 17, 31)"||result.colorScheme!=="dark"||result.overflow)
               throw new Error("Nov 23 backup Hub contract failed: "+JSON.stringify(result));
             return JSON.stringify(result);
