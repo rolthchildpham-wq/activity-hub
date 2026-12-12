@@ -175,14 +175,11 @@ jobs:
             }' --pageId "$hub_page_id" --output-format=json)"
             target_url="$(printf '%s\n' "$entry" | grep -Eo 'https?://[^" ]+' | tail -n 1 | sed 's/[",]$//')"
             test -n "$target_url"
-            # Keep Hub ticket generation and VNext boot in separate renderer targets.
-            # Navigating the ticket-minting page invalidates its execution context and
-            # previously left the MCP renderer unresponsive during the next DOM read.
-            target_output="$(mcp new_page --url "$target_url")"
-            page_id="$(printf '%s\n' "$target_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
-            test -n "$page_id"
+            # Hub tickets are stored in tab-scoped sessionStorage. Navigate the
+            # same MCP page so the VNext entry guard sees the ticket minted above.
+            mcp navigate_fast --pageId "$hub_page_id" --url "$target_url"
+            page_id="$hub_page_id"
             printf '%s\n' "$target_url" > "$out/$sport-navigation.log"
-            mcp close_page --pageId "$hub_page_id" >/dev/null
             ready=0
             for attempt in $(seq 1 8); do
               if mcp evaluate_script '() => {
