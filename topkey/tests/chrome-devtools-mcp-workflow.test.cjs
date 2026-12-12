@@ -23,4 +23,7 @@ assert.ok(step.includes('login-screen a.hub-link'),'return to Hub through the re
 assert.ok(!step.includes('flow.makeSession'),'browser test must not bypass the real Hub entry click');
 assert.ok(step.includes('for base in https://topkey-activity-management.edgeone.dev https://topkey-activity-management.web.app; do'),'test both live EdgeOne baseline and Firebase Hosting target');
 assert.ok(workflow.includes('TOPKEY_MCP_START_URL: https://topkey-activity-management.edgeone.dev/'),'official MCP must start against the deployed EdgeOne site');
+assert.ok(workflow.includes('workflows: ["Deploy TOPKEY shared Firebase login fix"]'),'run browser acceptance after the Firebase Hosting deploy workflow');
+assert.ok(workflow.includes("github.event.workflow_run.conclusion == 'success'"),'skip post-deploy browser acceptance when Hosting deploy fails');
+assert.ok(workflow.includes('github.event.workflow_run.head_sha'),'test the exact commit that was deployed');
 console.log('PASS: official MCP exercises real Hub clicks and return navigation on both live deployments.');
