@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/vnext.bundle.css"
       - "topkey/sport-dashboard-h201.css"
       - "topkey/navigation-h146.css"
       - "topkey/topkey-platform-core.js"
