@@ -200,6 +200,21 @@ jobs:
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/vnext-tablet-layout.json
           mcp take_screenshot 1 --filePath artifacts/chrome-devtools/vnext-tablet-layout.png
+          mcp resize_page 1 700 900
+          mcp evaluate_script '() => {
+            const app=document.getElementById("app-shell"),nav=app.querySelector(".topbar>.nav"),shell=app.querySelector(":scope>.shell");
+            const nr=nav.getBoundingClientRect(),sr=shell.getBoundingClientRect();
+            const result={viewport:innerWidth,appDisplay:getComputedStyle(app).display,
+              navPosition:getComputedStyle(nav).position,navLeft:nr.left,navWidth:nr.width,
+              shellLeft:sr.left,shellMargin:getComputedStyle(shell).marginLeft,
+              documentWidth:document.documentElement.scrollWidth};
+            if(result.appDisplay!=="block"||result.navPosition!=="fixed"||Math.abs(result.navLeft)>2||
+              result.navWidth<280||result.shellLeft>2||result.shellMargin!=="0px"||
+              result.documentWidth>innerWidth+2)
+              throw new Error("VNext 700px breakpoint geometry failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/vnext-700-layout.json
+          mcp take_screenshot 1 --filePath artifacts/chrome-devtools/vnext-700-layout.png
           mcp resize_page 1 390 844
           mcp evaluate_script '() => {
             const app=document.getElementById("app-shell"),nav=app.querySelector(".topbar>.nav"),shell=app.querySelector(":scope>.shell");
