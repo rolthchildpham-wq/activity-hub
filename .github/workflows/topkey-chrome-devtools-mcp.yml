@@ -163,8 +163,28 @@ jobs:
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           base="http://127.0.0.1:4173"
-          mcp navigate_page 1 --url "$base/sports/vnext/index.html?sport=football"
-          sleep 2
+          # Reach the private workspace only through the real Hub click/ticket flow.
+          mcp navigate_page 1 --url "$base/"
+          sleep 1
+          mcp evaluate_script '() => {
+            const card=[...document.querySelectorAll("#topkey-sports a.sport")].find(a=>{
+              try{return new URL(a.href).searchParams.get("sport")==="football"}catch{return false}
+            });
+            if(!card||!window.TopkeyHubFlow?.build)throw new Error("Football Hub card or ticket flow missing");
+            setTimeout(()=>card.click(),0);
+            return JSON.stringify({sport:"football",href:card.href,build:window.TopkeyHubFlow.build});
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/vnext-workspace-hub-click.json
+          sleep 3
+          mcp evaluate_script '() => {
+            const app=document.getElementById("app-shell"),login=document.getElementById("login-screen");
+            const url=new URL(location.href);
+            const result={url:location.href,sport:url.searchParams.get("sport"),
+              entry:url.searchParams.get("entry"),hubTicket:url.searchParams.has("hubTicket"),
+              appShell:!!app,login:!!login};
+            if(result.sport!=="football"||result.entry!=="hub"||!result.hubTicket||!result.appShell||!result.login)
+              throw new Error("Real Hub click did not reach the ticketed VNext shell: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/vnext-workspace-ticket.json
           mcp resize_page 1 1440 900
           mcp evaluate_script '() => {
             const app=document.getElementById("app-shell");
