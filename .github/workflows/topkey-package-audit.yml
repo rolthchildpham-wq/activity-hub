@@ -40,7 +40,7 @@ jobs:
           from pathlib import Path
           checks = {
             'topkey/sports/badminton/index.html': ['navigation-h146.css?v=h146-20261204', 'navigation-h146.js?v=h146-20261204'],
-            'topkey/sports/vnext/index.html': ['navigation-h146.css?v=h146-20261204', 'navigation-h146.js?v=h146-20261204'],
+            'topkey/sports/vnext/index.html': ['vnext.bundle.css?v=vnext-bundle-20261212', 'navigation-h146.js?v=h146-20261204'],
             'topkey/system-admin.html': ['navigation-h146.css?v=h146-20261204', 'navigation-h146.js?v=h146-20261204'],
           }
           for name, needles in checks.items():
