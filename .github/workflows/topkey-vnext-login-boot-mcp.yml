@@ -166,9 +166,9 @@ jobs:
                 const health = window.TopkeyReleaseHealth;
                 if (!window.TopkeyHubFlow || !health?.ready) return JSON.stringify({ready:false,hubFlow:!!window.TopkeyHubFlow,releaseHealth:!!health});
                 await health.ready;
-                return JSON.stringify({ready:true,build:health.BUILD,status:health.state.status,
+                return {ready:true,build:health.BUILD,status:health.state.status,
                   canLaunch:health.canLaunch(sport),root:health.state.root,badminton:health.state.badminton,
-                  vnext:health.state.vnext,errors:health.state.errors});
+                  vnext:health.state.vnext,errors:health.state.errors};
               }" --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/\${sport}-hub-release.json"
               mcp evaluate_script "async () => {
                 const sport = '$sport';
@@ -202,7 +202,7 @@ jobs:
                   }
                   const visible=element=>!!element&&element.getBoundingClientRect().width>0&&
                     getComputedStyle(element).display!=="none"&&!element.classList.contains("hidden");
-                  return JSON.stringify({
+                  return {
                     url:location.href,sport:url.searchParams.get("sport"),entry:url.searchParams.get("entry"),
                     hubTicketPresent:url.searchParams.has("hubTicket"),readyState:document.readyState,
                     loginVisible:visible(login),formVisible:visible(form),
@@ -210,7 +210,7 @@ jobs:
                     loginBound:!!window.TopkeyPlatform?.state?.loginBound,
                     bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
                     bootError:window.__TOPKEY_QA_BOOT_ERROR||""
-                  });
+                  };
                 }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" 2> "artifacts/chrome-devtools-vnext-login/${sport}-dom-error.log"; then
                   if grep -q '"sport":"'$sport'"' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
                      grep -q '"entry":"hub"' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
