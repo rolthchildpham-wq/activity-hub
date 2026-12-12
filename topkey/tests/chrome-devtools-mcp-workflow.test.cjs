@@ -14,6 +14,8 @@ assert.ok(step.includes('page_id="$(printf'),'capture the MCP page ID from the H
 assert.ok(step.includes('page_output')&&step.includes('TOPKEY_PAGE_ID'),'reuse the Hub-created page for the sport journeys');
 assert.ok(step.includes("#topkey-sports a.sport"),'browser test must locate the actual Hub sport card');
 assert.ok(step.includes('card.click()'),'browser test must use the actual Hub click handler, not synthesize a ticket');
+assert.ok(step.includes('await health.ready'),'wait for the live release gate and Hub click handler before simulating the card click');
+assert.ok(step.includes('hub-release.json'),'capture exact published release manifests when Hub launch is blocked');
 assert.ok(step.includes('history.replaceState'),'select each sport in the same live Hub tab before clicking');
 assert.ok(step.includes('login-screen a.hub-link'),'return to Hub through the real VNext link between sports');
 assert.ok(!step.includes('flow.makeSession'),'browser test must not bypass the real Hub entry click');
