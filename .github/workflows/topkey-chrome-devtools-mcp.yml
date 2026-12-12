@@ -101,7 +101,7 @@ jobs:
               sports:cards.map(x=>x.querySelector("h3")?.textContent?.trim()),
               stylesheetCount:[...document.querySelectorAll("link[rel=stylesheet]")].length,
               singleBundle:[...document.querySelectorAll("link[rel=stylesheet]")].length===1&&
-                document.querySelector('link[rel="stylesheet"]')?.href.includes("hub.bundle.css"),
+                document.querySelector("link[rel=stylesheet]")?.href.includes("hub.bundle.css"),
               noRetroDiner:![...document.querySelectorAll("link[rel=stylesheet]")].some(x=>x.href.includes("retro-diner")),
               bodyBackground:getComputedStyle(document.body).backgroundColor,
               colorScheme:getComputedStyle(document.documentElement).colorScheme,
