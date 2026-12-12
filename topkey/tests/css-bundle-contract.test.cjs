@@ -6,7 +6,7 @@ function read(relative) {
   return fs.readFileSync(path.join(root, relative), 'utf8');
 }
 function stylesheetLinks(html) {
-  return [...html.matchAll(/<link\\b[^>]*rel=["']stylesheet["'][^>]*>/gi)]
+  return [...html.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi)]
     .map(match => (match[0].match(/href=["']([^"']+)["']/i) || [])[1])
     .filter(Boolean);
 }
@@ -16,13 +16,14 @@ function validateBundle(name, htmlPath, bundlePath, expectedModules) {
     throw new Error(name + ': expected exactly one stylesheet link to ' + bundlePath + ', got ' + JSON.stringify(links));
   }
   const css = read(bundlePath);
-  const modules = [...css.matchAll(/\\/\\* Source: /g)].length;
+  const modules = [...css.matchAll(/\/\* Source: /g)].length;
   if (modules !== expectedModules) throw new Error(name + ': expected ' + expectedModules + ' source modules, got ' + modules);
-  if (/@import\\s+/i.test(css)) throw new Error(name + ': bundle contains @import and would create more CSS requests');
-  const relativeUrls = [...css.matchAll(/url\\(([^)]+)\\)/gi)].map(x => x[1])
+  if (/@import\s+/i.test(css)) throw new Error(name + ': bundle contains @import and would create more CSS requests');
+  const relativeUrls = [...css.matchAll(/url\(([^)]+)\)/gi)].map(x => x[1])
     .filter(value => !/^['"]?(data:|https?:|#)/i.test(value));
   if (relativeUrls.length) throw new Error(name + ': relative url() paths need rebasing: ' + relativeUrls.join(', '));
-  const stripped = css.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(["'])(?:\\\\.|(?!\\1)[^\\\\])*?\\1/g, '');
+  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
   let depth = 0;
   for (const char of stripped) {
     if (char === '{') depth++;
