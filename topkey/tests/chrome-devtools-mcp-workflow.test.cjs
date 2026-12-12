@@ -16,7 +16,7 @@ assert.ok(step.includes("#topkey-sports a.sport"),'browser test must locate the 
 assert.ok(step.includes('card.click()'),'browser test must use the actual Hub click handler, not synthesize a ticket');
 assert.ok(step.includes('history.replaceState'),'select each sport in the same live Hub tab before clicking');
 assert.ok(step.includes('login-screen a.hub-link'),'return to Hub through the real VNext link between sports');
-assert.doesNotMatch(step,/flow\\.makeSession/,'browser test must not bypass the real Hub entry click');
+assert.ok(!step.includes('flow.makeSession'),'browser test must not bypass the real Hub entry click');
 assert.ok(step.includes('for base in https://topkey-activity-management.edgeone.dev https://topkey-activity-management.web.app; do'),'test both live EdgeOne baseline and Firebase Hosting target');
 assert.ok(workflow.includes('TOPKEY_MCP_START_URL: https://topkey-activity-management.edgeone.dev/'),'official MCP must start against the deployed EdgeOne site');
 console.log('PASS: official MCP exercises real Hub clicks and return navigation on both live deployments.');
