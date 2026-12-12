@@ -89,14 +89,32 @@ jobs:
                grep -q 'TopkeyPlatform.startSport' /tmp/live-vnext.html &&
                curl --fail --silent --show-error --location --max-time 20 "${base}/?deploy=${GITHUB_SHA}" -o /tmp/live-hub.html 2>/dev/null &&
                grep -q 'sports/vnext/index.html' /tmp/live-hub.html &&
-               grep -q 'sport=badminton' /tmp/live-hub.html; then
+               grep -q 'sport=badminton' /tmp/live-hub.html &&
+               curl --fail --silent --show-error --location --max-time 20 "${base}/hub.bundle.css?v=hub-bundle-20261212" -o /tmp/live-hub.bundle.css 2>/dev/null &&
+               grep -q 'ScreenBench H276' /tmp/live-hub.bundle.css &&
+               curl --fail --silent --show-error --location --max-time 20 "${base}/sports/vnext/vnext.bundle.css?v=vnext-bundle-20261212" -o /tmp/live-vnext.bundle.css 2>/dev/null &&
+               grep -q 'Source: topkey/sport-dashboard-h201.css' /tmp/live-vnext.bundle.css; then
               ok=1
               break
             fi
             sleep 10
           done
           test "${ok}" = "1"
-          echo "PASS: deployed auth fallback asset and VNext route served from ${base}"
+          node <<'NODE'
+          const fs = require('node:fs');
+          for (const [file, expected] of [
+            ['/tmp/live-hub.html', 'hub.bundle.css'],
+            ['/tmp/live-vnext.html', 'vnext.bundle.css']
+          ]) {
+            const html = fs.readFileSync(file, 'utf8');
+            const links = [...html.matchAll(/<link\b[^>]*\brel=["']stylesheet["'][^>]*>/gi)].map(match => match[0]);
+            if (links.length !== 1 || !links[0].includes(expected)) {
+              throw new Error(file + ' must load exactly one ' + expected + ' stylesheet; found ' + links.length);
+            }
+          }
+          console.log('PASS: live Hub and VNext each load exactly one versioned CSS bundle');
+          NODE
+          echo "PASS: deployed auth fallback, VNext route, and both CSS bundles served from ${base}"
 
       - name: Remove temporary service-account file
         if: always()
