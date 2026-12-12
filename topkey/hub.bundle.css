@@ -1184,3 +1184,60 @@ body.tk-bi-hub select,body.tk-bi-hub input,body.tk-bi-hub textarea{
 @media(prefers-reduced-motion:reduce){
   body.tk-bi-hub *,body.tk-bi-hub *:before,body.tk-bi-hub *:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* ScreenBench H276: restore complete sport cards over the legacy compact single-row layer.
+   The original sport anchors remain unchanged; this is a presentation-only grid override. */
+body.tk-bi-hub #topkey-sports.cards,
+body.tk-bi-hub #topkey-sports.cards.compact-sports{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(0,1fr)!important;
+  gap:16px!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  height:auto!important;max-height:none!important;overflow:visible!important;
+}
+body.tk-bi-hub #topkey-sports.cards .sport,
+body.tk-bi-hub #topkey-sports.cards.compact-sports .sport{
+  min-height:270px!important;height:auto!important;max-height:none!important;
+  width:auto!important;flex:initial!important;padding:21px!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:flex-start!important;
+  overflow:hidden!important;
+}
+body.tk-bi-hub #topkey-sports.cards .sport .badge,
+body.tk-bi-hub #topkey-sports.cards.compact-sports .sport .badge{display:inline-flex!important}
+body.tk-bi-hub #topkey-sports.cards .sport p,
+body.tk-bi-hub #topkey-sports.cards.compact-sports .sport p{display:block!important}
+body.tk-bi-hub #topkey-sports.cards .sport .open,
+body.tk-bi-hub #topkey-sports.cards.compact-sports .sport .open{display:inline-flex!important}
+body.tk-bi-hub #topkey-sports.cards .sport h3,
+body.tk-bi-hub #topkey-sports.cards.compact-sports .sport h3{
+  font-size:20px!important;white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;word-break:normal!important;
+}
+@media(max-width:980px){
+  body.tk-bi-hub #topkey-sports.cards,
+  body.tk-bi-hub #topkey-sports.cards.compact-sports{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;
+  }
+}
+@media(max-width:700px){
+  body.tk-bi-hub #topkey-sports.cards,
+  body.tk-bi-hub #topkey-sports.cards.compact-sports{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;
+  }
+  body.tk-bi-hub #topkey-sports.cards .sport,
+  body.tk-bi-hub #topkey-sports.cards.compact-sports .sport{min-height:240px!important;padding:14px!important}
+  body.tk-bi-hub #topkey-sports.cards .sport h3,
+  body.tk-bi-hub #topkey-sports.cards.compact-sports .sport h3{font-size:16px!important}
+}
+@media(max-width:520px){
+  body.tk-bi-hub #topkey-sports.cards,
+  body.tk-bi-hub #topkey-sports.cards.compact-sports{
+    grid-template-columns:1fr!important;gap:12px!important;
+  }
+  body.tk-bi-hub #topkey-sports.cards .sport,
+  body.tk-bi-hub #topkey-sports.cards.compact-sports .sport{min-height:0!important;padding:16px!important}
+  body.tk-bi-hub #topkey-sports.cards .sport h3,
+  body.tk-bi-hub #topkey-sports.cards.compact-sports .sport h3{font-size:18px!important}
+}
