@@ -65,3 +65,44 @@
 @media(max-width:640px){#app-shell:not(.hidden) #page-overview>.grid.g4:first-child{grid-template-columns:repeat(2,minmax(0,1fr))!important}#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi{min-height:104px;padding:13px!important}#app-shell:not(.hidden) #h201-analytics .h201-panel{padding:15px}#app-shell:not(.hidden) #h201-analytics .h201-bar-row{grid-template-columns:93px 1fr 31px;gap:7px}#app-shell:not(.hidden) .shell{padding:12px!important}}
 @media(max-width:350px){#app-shell:not(.hidden) #page-overview>.grid.g4:first-child{grid-template-columns:1fr!important}}
 @media(prefers-reduced-motion:reduce){#app-shell:not(.hidden) #h201-analytics .h201-fill{transition:none}}
+
+/* H204 — resolve the H146 fixed-rail / H201 grid collision.
+ * H146 owns the collapsible rail interaction; H201 owns the authenticated workspace layout.
+ * Reset only geometry at each breakpoint. No routes, roles, data or controls are changed.
+ */
+@media(min-width:1050px){
+  #app-shell:not(.hidden)>.topbar>.nav{
+    position:sticky!important;top:70px!important;left:auto!important;bottom:auto!important;
+    width:auto!important;min-width:0!important;height:calc(100dvh - 70px)!important;
+    max-height:none!important;transform:none!important;overflow-x:hidden!important;overflow-y:auto!important;
+    border-right:1px solid #d5e7e3!important;box-shadow:none!important;
+  }
+  #app-shell:not(.hidden)>.shell{
+    margin-left:0!important;grid-column:2;grid-row:2;min-width:0!important;
+  }
+}
+@media(min-width:701px) and (max-width:1049px){
+  #app-shell:not(.hidden){display:block!important}
+  #app-shell:not(.hidden)>.topbar{
+    display:block!important;position:sticky!important;top:0!important;z-index:90!important;
+  }
+  #app-shell:not(.hidden)>.topbar>.brand{
+    position:relative!important;top:auto!important;left:auto!important;height:auto!important;
+    min-height:64px!important;grid-column:auto!important;grid-row:auto!important;
+  }
+  #app-shell:not(.hidden)>.topbar>.nav{
+    position:relative!important;top:auto!important;left:auto!important;bottom:auto!important;
+    width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;
+    transform:none!important;display:flex!important;flex-direction:row!important;align-items:center!important;
+    overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap;
+    padding:9px 12px!important;border:0!important;border-top:1px solid #d5e8e5!important;
+    border-bottom:1px solid #d5e8e5!important;box-shadow:none!important;border-radius:0!important;
+  }
+  #app-shell:not(.hidden)>.topbar>.nav>[data-tab]{
+    width:auto!important;min-width:max-content!important;flex:0 0 auto!important;white-space:nowrap!important;
+  }
+  #app-shell:not(.hidden)>.shell{
+    display:block!important;width:100%!important;max-width:none!important;
+    margin-left:0!important;grid-column:auto!important;grid-row:auto!important;
+  }
+}
