@@ -8,6 +8,7 @@ on:
       - "topkey/hub.bundle.css"
       - "topkey/hub-liberty-theme.css"
       - ".github/workflows/topkey-chrome-devtools-mcp.yml"
+      - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
       - ".github/workflows/deploy-topkey-auth-fix.yml"
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/vnext.bundle.css"
