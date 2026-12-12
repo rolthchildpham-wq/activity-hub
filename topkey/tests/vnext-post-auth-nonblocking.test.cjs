@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const root = process.cwd();
+(async () => {\nconst root = process.cwd();
 const source = fs.readFileSync(root + '/topkey/sports/vnext/src/upgrade9.js', 'utf8');
 const bundle = fs.readFileSync(root + '/topkey/sports/vnext/h97-vnext.bundle.js', 'utf8');
 const index = fs.readFileSync(root + '/topkey/sports/vnext/index.html', 'utf8');
@@ -94,4 +94,4 @@ const asset = 'h97-vnext.bundle.js?v=' + cacheTag;
 assert.ok(index.includes(asset), 'VNext loader must request the cache-busted bundle');
 assert.ok(sw.includes(asset), 'VNext service-worker shell must precache the same cache-busted bundle');
 
-console.log('PASS: VNext post-auth tasks are nonblocking, registration data is preserved, and the compiled bundle is cache-busted.');
+console.log('PASS: VNext post-auth tasks are nonblocking, registration data is preserved, and the compiled bundle is cache-busted.');\n})().catch(error => { console.error(error); process.exitCode = 1; });
