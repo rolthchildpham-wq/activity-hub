@@ -21,13 +21,13 @@ assert.ok(step.includes('return {\n                    url:location.href')&&!ste
 assert.ok(step.includes('history.replaceState'),'select each sport in the same live Hub tab before clicking');
 assert.ok(step.includes('login-screen a.hub-link'),'return to Hub through the real VNext link between sports');
 assert.ok(!step.includes('flow.makeSession'),'browser test must not bypass the real Hub entry click');
-assert.ok(step.includes('bases=("https://topkey-activity-management.edgeone.dev" "http://localhost:4173")'),'on PRs, test EdgeOne plus the exact local PR preview');
+assert.ok(step.includes('bases=("https://topkey-activity-management.edgeone.dev" "http://127.0.0.1:4173")'),'on PRs, test EdgeOne plus the exact local PR preview');
 assert.ok(step.includes('bases=("https://topkey-activity-management.edgeone.dev" "https://topkey-activity-management.web.app")'),'after deploy, test EdgeOne plus the live Firebase Hosting target');
 assert.ok(workflow.includes('TOPKEY_MCP_START_URL: https://topkey-activity-management.edgeone.dev/'),'official MCP must start against the deployed EdgeOne site');
 assert.ok(workflow.includes('workflows: ["Deploy TOPKEY shared Firebase login fix"]'),'run browser acceptance after the Firebase Hosting deploy workflow');
 assert.ok(workflow.includes("github.event.workflow_run.conclusion == 'success'"),'skip post-deploy browser acceptance when Hosting deploy fails');
 assert.ok(workflow.includes('github.event.workflow_run.head_sha'),'test the exact commit that was deployed');
-assert.ok(workflow.includes('python3 -m http.server 4173 --directory topkey'),'serve the exact PR source for pre-deploy live-backend testing');
-assert.ok(workflow.includes('http://localhost:4173'),'test the PR preview rather than stale Firebase Hosting before deploy');
-assert.ok(workflow.includes('http://localhost:4173) base_key=pr-preview'),'label the PR preview separately from live deployments');
+assert.ok(workflow.includes('PORT=4173 node topkey/tests/vnext-static-test-server.mjs'),'serve the exact PR source for pre-deploy live-backend testing');
+assert.ok(workflow.includes('http://127.0.0.1:4173'),'test the PR preview rather than stale Firebase Hosting before deploy');
+assert.ok(workflow.includes('http://127.0.0.1:4173) base_key=pr-preview'),'label the PR preview separately from live deployments');
 console.log('PASS: official MCP exercises real Hub clicks on PR preview and post-deploy live targets.');
