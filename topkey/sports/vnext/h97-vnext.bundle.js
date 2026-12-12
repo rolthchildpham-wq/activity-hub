@@ -803,7 +803,7 @@ const Upgrade={
   $('tk9-finish-tournament')?.addEventListener('click',()=>this.finishTournament());$('tk9-new-tournament')?.addEventListener('click',()=>this.createTournament());$('tk9-perm-close')?.addEventListener('click',()=>$('tk9-permission-modal').classList.add('hidden'));$('tk9-perm-default')?.addEventListener('click',()=>this.renderPermissionEditor('tk9-edit-permissions',defaultsForRole($('tk9-perm-role').value)));$('tk9-perm-role')?.addEventListener('change',()=>this.renderPermissionEditor('tk9-edit-permissions',defaultsForRole($('tk9-perm-role').value)));$('tk9-perm-save')?.addEventListener('click',()=>this.saveEditedUser());
  },
  patchMethods(){
-  const baseAfter=App.afterLogin?.bind(App);if(baseAfter)App.afterLogin=async(...args)=>{const r=await baseAfter(...args);this.afterLogin();return r};
+  const baseAfter=App.afterLogin?.bind(App);if(baseAfter)App.afterLogin=async(...args)=>{const r=await baseAfter(...args);Promise.resolve(this.afterLogin()).catch(error=>console.warn('TOPKEY post-auth setup deferred',error));return r};
   const baseBranch=App.renderBranch?.bind(App);if(baseBranch)App.renderBranch=(b,...args)=>{const r=baseBranch(b,...args);this.renderAll();return r};
   const baseAll=App.renderAll?.bind(App);if(baseAll)App.renderAll=(...args)=>{const r=baseAll(...args);this.renderAll();return r};
   App.renderRegistrationQR=()=>this.renderRegistrationQR();App.renderRegistrations=()=>this.renderRegistrations();App.publicRegister=e=>this.publicRegister(e);App.approveRegistration=id=>this.approveRegistration(id);App.renderUsers=()=>this.renderUsers();App.addUser=e=>this.addUser(e);
