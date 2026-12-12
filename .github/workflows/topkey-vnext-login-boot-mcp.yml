@@ -156,8 +156,8 @@ jobs:
           for sport in football volleyball running handmade shuttle cooking badminton; do
             echo "=== Full VNext login boot: $sport ==="
             page_output="$(mcp new_page --url "$base/?qaSport=$sport")"
-            page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
-            test -n "$page_id"
+            hub_page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
+            test -n "$hub_page_id"
             entry="$(mcp evaluate_script '() => {
               const sport=new URLSearchParams(location.search).get("qaSport");
               const flow=window.TopkeyHubFlow;
@@ -171,7 +171,14 @@ jobs:
             }' --pageId "$page_id" --output-format=json)"
             target_url="$(printf '%s\n' "$entry" | grep -Eo 'https?://[^" ]+' | tail -n 1 | sed 's/[",]$//')"
             test -n "$target_url"
-            mcp navigate_fast --pageId "$page_id" --url "$target_url" > "$out/$sport-navigation.log"
+            # Keep Hub ticket generation and VNext boot in separate renderer targets.
+            # Navigating the ticket-minting page invalidates its execution context and
+            # previously left the MCP renderer unresponsive during the next DOM read.
+            target_output="$(mcp new_page --url "$target_url")"
+            page_id="$(printf '%s\n' "$target_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
+            test -n "$page_id"
+            printf '%s\n' "$target_url" > "$out/$sport-navigation.log"
+            mcp close_page --pageId "$hub_page_id" >/dev/null
             ready=0
             for attempt in $(seq 1 8); do
               if mcp evaluate_script '() => {
