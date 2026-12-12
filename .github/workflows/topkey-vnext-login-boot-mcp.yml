@@ -54,20 +54,6 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Serve exact PR source for live-backend preview
-        if: github.event_name == 'pull_request'
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 -m http.server 4173 --directory topkey > /tmp/topkey-pr-preview-http.log 2>&1 &
-          echo $! > /tmp/topkey-pr-preview-http.pid
-          for attempt in $(seq 1 30); do
-            if curl --silent --fail http://localhost:4173/ >/dev/null; then break; fi
-            sleep 1
-          done
-          curl --silent --show-error --fail http://localhost:4173/ >/dev/null
-          curl --silent --show-error --fail http://localhost:4173/sports/vnext/index.html >/dev/null
-
       - name: Verify MCP workflow page-routing regression
         run: node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
 
@@ -130,6 +116,7 @@ jobs:
           echo 'PASS: ECC, Superpowers, Frontend System Design, CSS/UI, security, MCP and bounded parallel-work rules are present'
 
       - name: Start static TOPKEY origin
+        if: github.event_name == 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
@@ -182,14 +169,14 @@ jobs:
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
-            bases=("https://topkey-activity-management.edgeone.dev" "http://localhost:4173")
+            bases=("https://topkey-activity-management.edgeone.dev" "http://127.0.0.1:4173")
           else
             bases=("https://topkey-activity-management.edgeone.dev" "https://topkey-activity-management.web.app")
           fi
           for base in "${bases[@]}"; do
             case "$base" in
               *edgeone.dev) base_key=edgeone ;;
-              http://localhost:4173) base_key=pr-preview ;;
+              http://127.0.0.1:4173) base_key=pr-preview ;;
               *) base_key=firebase ;;
             esac
             echo "=== Browser target: $base ($base_key) ==="
