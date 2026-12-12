@@ -106,3 +106,12 @@
     margin-left:0!important;grid-column:auto!important;grid-row:auto!important;
   }
 }
+@media(max-width:700px){
+  #app-shell:not(.hidden){display:block!important;grid-template-columns:none!important;grid-template-rows:none!important}
+  #app-shell:not(.hidden)>.topbar{display:block!important}
+  #app-shell:not(.hidden)>.topbar>.brand{grid-column:auto!important;grid-row:auto!important}
+  #app-shell:not(.hidden)>.shell{
+    display:block!important;width:100%!important;max-width:none!important;
+    margin-left:0!important;grid-column:auto!important;grid-row:auto!important;
+  }
+}
