@@ -40,6 +40,10 @@ assert.match(tablet, /overflow-x:\s*auto!important/);
 assert.match(tablet, /transform:\s*none!important/);
 assert.match(tablet, /\.shell\s*\{[\s\S]*?margin-left:\s*0!important/);
 
+const mobile = mediaBody(dashboard, '@media(max-width:700px)');
+assert.match(mobile, /#app-shell:not\(\.hidden\)\{display:block!important/);
+assert.match(mobile, /\.shell\s*\{[\s\S]*?margin-left:0!important/);
+
 // H146 remains the owner of the small-screen drawer and its toggle behavior.
 assert.match(navigation, /@media\(max-width:700px\)/);
 assert.match(dashboard, /H204 — resolve the H146 fixed-rail \/ H201 grid collision/);
