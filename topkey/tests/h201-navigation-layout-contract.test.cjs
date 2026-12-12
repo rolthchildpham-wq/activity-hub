@@ -5,6 +5,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'sports/vnext/index.html'), 'utf8');
+const bundle = fs.readFileSync(path.join(root, 'sports/vnext/vnext.bundle.css'), 'utf8');
 const navigation = fs.readFileSync(path.join(root, 'navigation-h146.css'), 'utf8');
 const dashboard = fs.readFileSync(path.join(root, 'sport-dashboard-h201.css'), 'utf8');
 
@@ -25,10 +26,13 @@ function mediaBody(source, marker) {
   throw new Error('unclosed media block: ' + marker);
 }
 
-const navigationLink = html.indexOf('navigation-h146.css');
-const dashboardLink = html.indexOf('sport-dashboard-h201.css');
-assert.ok(navigationLink >= 0 && dashboardLink > navigationLink,
-  'H201 layout owner must load after H146 navigation styles');
+const stylesheetLinks = [...html.matchAll(/<link\\b[^>]*rel=["']stylesheet["'][^>]*>/gi)];
+assert.equal(stylesheetLinks.length, 1, 'VNext must load one consolidated stylesheet');
+assert.match(stylesheetLinks[0][0], /vnext\\.bundle\\.css/);
+const navigationModule = bundle.indexOf('/* Source: topkey/navigation-h146.css */');
+const dashboardModule = bundle.indexOf('/* Source: topkey/sport-dashboard-h201.css */');
+assert.ok(navigationModule >= 0 && dashboardModule > navigationModule,
+  'H201 layout owner must remain after H146 navigation styles inside the consolidated bundle');
 
 const desktop = mediaBody(h204, '@media(min-width:1050px)');
 assert.match(desktop, /\.topbar>\.nav\s*\{[\s\S]*?position:\s*sticky!important/);
