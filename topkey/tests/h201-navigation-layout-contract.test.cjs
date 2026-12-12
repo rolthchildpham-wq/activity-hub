@@ -26,9 +26,9 @@ function mediaBody(source, marker) {
   throw new Error('unclosed media block: ' + marker);
 }
 
-const stylesheetLinks = [...html.matchAll(/<link\\b[^>]*rel=["']stylesheet["'][^>]*>/gi)];
+const stylesheetLinks = [...html.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi)];
 assert.equal(stylesheetLinks.length, 1, 'VNext must load one consolidated stylesheet');
-assert.match(stylesheetLinks[0][0], /vnext\\.bundle\\.css/);
+assert.match(stylesheetLinks[0][0], /vnext\.bundle\.css/);
 const navigationModule = bundle.indexOf('/* Source: topkey/navigation-h146.css */');
 const dashboardModule = bundle.indexOf('/* Source: topkey/sport-dashboard-h201.css */');
 assert.ok(navigationModule >= 0 && dashboardModule > navigationModule,
