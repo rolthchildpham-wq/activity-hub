@@ -185,6 +185,17 @@ jobs:
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/vnext-desktop-layout.json
           mcp take_screenshot 1 --filePath artifacts/chrome-devtools/vnext-desktop-layout.png
+          mcp evaluate_script '() => {
+            document.body.classList.add("tk146-nav-collapsed");
+            const app=document.getElementById("app-shell"),nav=app.querySelector(".topbar>.nav"),shell=app.querySelector(":scope>.shell");
+            const nr=nav.getBoundingClientRect(),sr=shell.getBoundingClientRect();
+            const result={grid:getComputedStyle(app).gridTemplateColumns,navWidth:nr.width,
+              shellLeft:sr.left,shellMargin:getComputedStyle(shell).marginLeft};
+            if(!result.grid.startsWith("88px")||result.navWidth>100||result.shellLeft<85||result.shellMargin!=="0px")
+              throw new Error("VNext collapsed desktop rail failed: "+JSON.stringify(result));
+            document.body.classList.remove("tk146-nav-collapsed");
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/vnext-desktop-collapsed-layout.json
           mcp resize_page 1 820 1180
           mcp evaluate_script '() => {
             const app=document.getElementById("app-shell"),nav=app.querySelector(".topbar>.nav"),shell=app.querySelector(":scope>.shell");
@@ -200,6 +211,16 @@ jobs:
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/vnext-tablet-layout.json
           mcp take_screenshot 1 --filePath artifacts/chrome-devtools/vnext-tablet-layout.png
+          mcp evaluate_script '() => {
+            document.body.classList.add("tk146-nav-collapsed");
+            const app=document.getElementById("app-shell"),nav=app.querySelector(".topbar>.nav"),shell=app.querySelector(":scope>.shell");
+            const result={navWidth:nav.getBoundingClientRect().width,navPosition:getComputedStyle(nav).position,
+              navTransform:getComputedStyle(nav).transform,shellMargin:getComputedStyle(shell).marginLeft};
+            if(result.navWidth<innerWidth-2||result.navPosition!=="relative"||result.navTransform!=="none"||result.shellMargin!=="0px")
+              throw new Error("VNext collapsed tablet navigation failed: "+JSON.stringify(result));
+            document.body.classList.remove("tk146-nav-collapsed");
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/chrome-devtools/vnext-tablet-collapsed-layout.json
           mcp resize_page 1 700 900
           mcp evaluate_script '() => {
             const app=document.getElementById("app-shell"),nav=app.querySelector(".topbar>.nav"),shell=app.querySelector(":scope>.shell");
