@@ -76,6 +76,7 @@ jobs:
           curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/chrome-devtools/mcp-health.json
           page_id="$(node -e 'const h=require("./artifacts/chrome-devtools/mcp-health.json"); if(!Number.isInteger(h.pageId)) process.exit(1); process.stdout.write(String(h.pageId))')"
           echo "Official Chrome DevTools MCP page ID: $page_id"
+          echo "page_id=${page_id}" >> "${GITHUB_ENV}"
           cat /tmp/topkey-mcp-bridge.log | tee artifacts/chrome-devtools/mcp-bootstrap.log
 
       - name: Verify Hub desktop layout and backup identity
