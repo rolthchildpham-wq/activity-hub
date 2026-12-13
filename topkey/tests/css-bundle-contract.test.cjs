@@ -43,5 +43,5 @@ function validateBundle(name, htmlPath, bundlePath, expectedModules) {
   console.log('PASS ' + name + ': 1 stylesheet request, ' + modules + ' source modules, ' + Buffer.byteLength(css) + ' bytes');
 }
 
-validateBundle('Hub', 'index.html', 'hub.bundle.css', 17);
+validateBundle('Hub', 'index.html', 'hub.bundle.css', 18);
 validateBundle('VNext', 'sports/vnext/index.html', 'sports/vnext/vnext.bundle.css', 31);
