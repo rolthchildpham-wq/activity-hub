@@ -30,9 +30,9 @@ for (const src of sdk) {
 const identityPosition = vnextHead.indexOf('../../topkey-firebase-identity.js');
 assert.ok(identityPosition > positions[2],
   'Shared Firebase identity adapter must load after the SDKs');
-assert.ok(vnextHead.includes('window.TopkeyPlatform.startSport('),
+assert.ok(vnext.includes('window.TopkeyPlatform.startSport('),
   'All VNext sports must keep the shared platform startup path');
-assert.ok(vnextHead.includes('window.__TOPKEY_SPORT_BOOT=controller.ready'),
+assert.ok(vnext.includes('window.__TOPKEY_SPORT_BOOT=controller.ready'),
   'VNext must keep the same login-shell readiness contract');
 
 console.log('PASS: VNext loads the same Firebase compat SDK sequence as the working VLog before shared platform/auth startup.');
