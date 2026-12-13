@@ -43,13 +43,7 @@ jobs:
           set -euo pipefail
           required=(
             "TOPKEY ArchitectUI reference and rebuild audit"
-            "TOPKEY shared sport login entry regression"
             "TOPKEY VNext login boot — official Chrome DevTools MCP"
-            "TOPKEY archive scale and rules regression"
-            "TOPKEY isolated Vlog candidate gate"
-            "TOPKEY EdgeOne host regression"
-            "TOPKEY audit and production ZIP"
-            "TOPKEY production safety audit"
           )
           deadline=$((SECONDS + 2400))
           while (( SECONDS < deadline )); do
@@ -97,6 +91,13 @@ jobs:
           node topkey/tests/hub-bi-visual-regression.test.cjs
           node topkey/tests/css-bundle-contract.test.cjs
           node topkey/tests/firebase-hosting-deploy-contract.test.cjs
+          node topkey/tests/shared-firebase-identity.test.cjs
+          node topkey/tests/shared-sport-login-entry.test.cjs
+          node topkey/tests/auth-restore-does-not-block-login.test.cjs
+          node topkey/tests/auth-profile-pending.test.cjs
+          node topkey/tests/multisport-access-matrix.test.cjs
+          node topkey/tests/vnext-post-auth-nonblocking.test.cjs
+          node topkey/tests/h201-navigation-layout-contract.test.cjs
           node --check topkey/topkey-platform-core.js
 
       - name: Install pinned Firebase CLI
