@@ -9,6 +9,9 @@ on:
       - "topkey/hub.bundle.css"
       - "topkey/architectui-commerce-theme.css"
       - "topkey/topkey-platform-core.js"
+      - "topkey/sports/vnext/vnext-vlog-auth.js"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/tests/vnext-vlog-auth-flow.test.cjs"
       - "topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs"
       - "topkey/tests/vnext-static-test-server.mjs"
       - "topkey/tests/vnext-static-profile-sdk.test.cjs"
@@ -91,6 +94,7 @@ jobs:
         run: |
           set -euo pipefail
           node topkey/tests/hub-bi-visual-regression.test.cjs
+          node topkey/tests/vnext-vlog-auth-flow.test.cjs
           node topkey/tests/css-bundle-contract.test.cjs
           node topkey/tests/firebase-hosting-deploy-contract.test.cjs
           node topkey/tests/shared-firebase-identity.test.cjs
@@ -149,7 +153,10 @@ jobs:
           grep -Fq 'Source: topkey/architectui-commerce-theme.css' "$RUNNER_TEMP/topkey-preview-theme.css"
           grep -Fq -- '--tk-arch-blue:#3f6ad8' "$RUNNER_TEMP/topkey-preview-theme.css"
           curl --fail --silent --show-error --location --max-time 30 "$base/sports/vnext/index.html?sport=football" -o "$RUNNER_TEMP/topkey-preview-vnext.html"
-          grep -Fq 'window.TopkeyPlatform.startSport(' "$RUNNER_TEMP/topkey-preview-vnext.html"
+          grep -Fq 'vnext-vlog-auth.js?v=vlog-auth-20261213' "$RUNNER_TEMP/topkey-preview-vnext.html"
+          if grep -Fq 'window.TopkeyPlatform.startSport(' "$RUNNER_TEMP/topkey-preview-vnext.html"; then echo '::error::Legacy VNext boot handler is still present'; exit 1; fi
+          curl --fail --silent --show-error --location --max-time 30 "$base/sports/vnext/vnext-vlog-auth.js" -o "$RUNNER_TEMP/topkey-preview-vnext-auth.js"
+          grep -Fq 'T.Auth.login(email,password)' "$RUNNER_TEMP/topkey-preview-vnext-auth.js"
           echo "PASS: isolated Firebase preview serves the exact candidate commit $GITHUB_SHA."
 
       - name: Publish preview URL
