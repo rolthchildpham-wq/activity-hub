@@ -81,3 +81,23 @@ body.tk-architect-ui #app-shell:not(.hidden) .page .table-wrap td{color:#495057!
     grid-template-columns:1fr!important;
   }
 }
+
+/* Desktop workspace width must account for the fixed ArchitectUI sidebar.
+   Legacy Hub width:100% plus a left margin otherwise clips the fourth card. */
+body.tk-bi-hub.tk-architect-ui .wrap{
+  width:calc(100% - 248px)!important;
+  max-width:none!important;
+  margin:0 0 0 248px!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:850px) and (min-width:641px){
+  body.tk-bi-hub.tk-architect-ui .wrap{
+    width:calc(100% - 210px)!important;
+    margin-left:210px!important;
+  }
+}
+@media(max-width:640px){
+  body.tk-bi-hub.tk-architect-ui .wrap{
+    width:100%!important;max-width:100%!important;margin:0!important;
+  }
+}
