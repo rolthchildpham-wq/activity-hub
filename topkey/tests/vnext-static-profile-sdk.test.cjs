@@ -13,7 +13,7 @@ const required = [
   'topkey-firebase-identity.js',
   'topkey-platform-core.js',
   'topkey-shared-auth.js',
-  'h108-auth-guard.js'
+  'vnext-vlog-auth.js'
 ];
 
 async function freePort() {
@@ -68,7 +68,7 @@ async function waitForServer(url, child) {
       for (const asset of profileAssets[profile] || []) {
         assert.ok(html.includes(asset), profile + ' profile stripped isolated script: ' + asset);
       }
-      assert.ok(html.includes('window.TopkeyPlatform.startSport('), profile + ' profile stripped VNext boot entry');
+      assert.ok(html.includes('vnext-vlog-auth.js?v=vlog-auth-20261213'), profile + ' profile stripped VLog-style VNext adapter');
       console.log('PASS profile ' + profile + ': Firebase SDK, identity adapter and shared VNext auth boot retained');
     }
     const production = await fetch(origin + '/sports/vnext/index.html');
