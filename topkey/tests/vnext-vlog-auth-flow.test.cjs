@@ -7,18 +7,18 @@ const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const adapter=fs.readFileSync(path.join(root,'vnext-vlog-auth.js'),'utf8');
 test('VNext uses the shared VLog AuthService and not the legacy platform submit guard',()=>{
- assert.match(html,/vnext-vlog-auth\\.js\\?v=vlog-auth-20261213/);
- assert.doesNotMatch(html,/h108-auth-guard\\.js/);
- assert.doesNotMatch(html,/TopkeyPlatform\\.startSport\\(/);
- assert.match(adapter,/await T\\.Auth\\.init\\(\\)/);
- assert.match(adapter,/await T\\.Auth\\.login\\(email,password\\)/);
+ assert.match(html,/vnext-vlog-auth\.js\?v=vlog-auth-20261213/);
+ assert.doesNotMatch(html,/h108-auth-guard\.js/);
+ assert.doesNotMatch(html,/TopkeyPlatform\.startSport\(/);
+ assert.match(adapter,/T\.Auth\?\.init/);
+ assert.match(adapter,/await T\.Auth\.login\(email,password\)/);
  assert.match(adapter,/onAuthStateChanged/);
 });
 test('VNext retains shared Firebase identity, sport configuration and permission service',()=>{
- assert.match(html,/topkey-shared-auth\\.js/);
- assert.match(html,/topkey-firebase-identity\\.js/);
- assert.match(adapter,/T\\.SPORT/);
- assert.match(adapter,/T\\.FIREBASE_CONFIG/);
- assert.match(adapter,/T\\.Data/);
+ assert.match(html,/topkey-shared-auth\.js/);
+ assert.match(html,/topkey-firebase-identity\.js/);
+ assert.match(adapter,/T\.SPORT/);
+ assert.match(adapter,/T\.FIREBASE_CONFIG/);
+ assert.match(adapter,/T\.Data/);
  assert.match(adapter,/topkey-vlog-auth-ready/);
 });
