@@ -1,0 +1,87 @@
+/* VNext login adapter: mirrors the proven VLog Firebase sign-in and auth-state flow.
+ * Keeps the existing sport profile, permission policy, data roots and domain app.
+ * The legacy TopkeyPlatform.startSport / h108 login-submit chain is intentionally bypassed.
+ */
+(()=>{'use strict';
+ const W=window,doc=document;
+ const hint=()=>doc.getElementById('topkey-auth-hint');
+ const message=value=>{const el=hint();if(el)el.textContent=String(value||'')};
+ const showLogin=()=>{doc.getElementById('login-screen')?.classList.remove('hidden');doc.getElementById('app-shell')?.classList.add('hidden')};
+ const showError=error=>{
+  const code=String(error?.code||'');
+  const messages={
+   'auth/invalid-credential':'Email hoặc mật khẩu không đúng.',
+   'auth/wrong-password':'Email hoặc mật khẩu không đúng.',
+   'auth/user-not-found':'Không tìm thấy tài khoản.',
+   'auth/network-request-failed':'Không kết nối được Firebase. Kiểm tra mạng rồi thử lại.',
+   'auth/too-many-requests':'Đăng nhập quá nhiều lần. Vui lòng thử lại sau.',
+   'auth/unauthorized-domain':'Tên miền hiện tại chưa được cho phép trong Firebase Authentication.',
+   'auth/permission-denied':'Firebase từ chối đọc hồ sơ quyền. Kiểm tra quyền đọc users/{uid} trong Rules.'
+  };
+  message(messages[code]||String(error?.message||error||'Không thể đăng nhập.'));
+ };
+ const loadScript=src=>new Promise((resolve,reject)=>{
+  const existing=[...doc.scripts].find(s=>s.dataset?.vnextVlogCore==='1');
+  if(existing?.dataset.loaded==='1')return resolve();
+  const script=existing||doc.createElement('script');let settled=false;
+  const finish=(ok,error)=>{if(settled)return;settled=true;script.onload=script.onerror=null;if(ok){script.dataset.loaded='1';resolve()}else{script.remove();reject(error||new Error('Không tải được VNext domain core'))}};
+  script.dataset.vnextVlogCore='1';script.src=src;script.onload=()=>finish(true);script.onerror=()=>finish(false);
+  if(!existing)doc.body.appendChild(script);
+ });
+ function tournamentId(sport){
+  const key=sport==='badminton'?'topkey_vnext_tid':'topkey_'+sport+'_tid';
+  const backup=sport==='badminton'?'topkey_vnext_prod_tid':key+'_prod';
+  const query=new URLSearchParams(location.search);
+  try{return query.get('tid')||localStorage.getItem(key)||localStorage.getItem(backup)||'main_2026'}catch{return query.get('tid')||'main_2026'}
+ }
+ async function initialize(){
+  const T=W.Topkey;
+  if(!T?.SPORT||!T.FIREBASE_CONFIG)throw new Error('Thiếu cấu hình môn thể thao hoặc Firebase.');
+  if(!W.firebase?.initializeApp||!W.firebase?.auth||!W.firebase?.database)throw new Error('Firebase SDK chưa sẵn sàng.');
+  if(!W.firebase.apps.length)W.firebase.initializeApp(T.FIREBASE_CONFIG);
+  const app=W.firebase.app(),auth=W.firebase.auth(),db=W.firebase.database();
+  // The shared domain bundle expects this small Firebase-ready data shell.
+  // It is not an alternate login implementation; VLog-style Firebase observer owns identity.
+  T.Data=T.Data||{
+   __platformShell:true,app,db,auth,ready:true,tid:tournamentId(T.SPORT.key),
+   ensureFirebase(){return this}
+  };
+  Object.assign(T.Data,{app,db,auth,ready:true,tid:T.Data.tid||tournamentId(T.SPORT.key),ensureFirebase(){return this}});
+  const form=doc.getElementById('login-form'),button=form?.querySelector('button[type="submit"]');
+  if(form&&!form.dataset.vlogAuthBound){
+   form.dataset.vlogAuthBound='1';
+   form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(button?.disabled)return;
+    const email=String(form.elements.namedItem('email')?.value||'').trim();
+    const password=String(form.elements.namedItem('password')?.value||'');
+    if(!email||!password){message('Nhập đầy đủ email và mật khẩu.');return}
+    if(button){button.disabled=true;button.textContent='Đang đăng nhập…'}
+    message('Đang xác thực Firebase…');
+    try{
+     const identity=W.TopkeyFirebaseIdentity;
+     if(!identity?.signIn)throw new Error('Không tải được bộ xác thực dùng chung của VLog.');
+     await identity.signIn(auth,email,password);
+     message('Đã xác thực Firebase. Đang kiểm tra quyền môn thể thao…');
+     // onAuthStateChanged in the shared auth service reads AUTH_ROOT/users/{uid},
+     // validates status + sportScope, then applies the per-tab role policy.
+    }catch(error){showError(error)}
+    finally{if(button){button.disabled=false;button.textContent='Đăng nhập an toàn'}}
+   });
+  }
+  if(W.__TOPKEY_PUBLIC_ROUTE==='spectator'){
+   W.__TOPKEY_VNEXT_BOOT=loadScript('./src/public-viewer-h137.js?v=h174-20261121');
+   return;
+  }
+  await loadScript('./h97-vnext.bundle.js?v=vlog-auth-20261213');
+  W.__TOPKEY_SPORT_BOOT=Promise.resolve(T);
+  W.__TOPKEY_ENSURE_CORE=async()=>T;
+  W.__TOPKEY_VNEXT_BOOT=Promise.resolve(T);
+  W.dispatchEvent(new CustomEvent('topkey:vlog-auth-ready',{detail:{sport:T.SPORT.key}}));
+ }
+ initialize().catch(error=>{
+  console.error('TOPKEY VLog-style VNext startup',error);
+  message('Không khởi động được hệ thống: '+String(error?.message||error));
+  showLogin();
+ });
+})();
