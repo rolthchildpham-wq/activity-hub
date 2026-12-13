@@ -19,6 +19,7 @@ on:
       - "topkey/h108-auth-guard.js"
       - "topkey/tests/chrome-devtools-mcp-client.mjs"
       - "topkey/tests/chrome-devtools-mcp-workflow.test.cjs"
+      - "topkey/tests/vnext-firebase-sdk-order.test.cjs"
       - "topkey/tests/vnext-static-test-server.mjs"
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
       - "AGENTS.md"
@@ -56,6 +57,8 @@ jobs:
 
       - name: Verify MCP workflow page-routing regression
         run: node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
+        # Keep VNext SDK initialization aligned with the known-working VLog entry point.
+        run: node topkey/tests/vnext-firebase-sdk-order.test.cjs
 
       - name: Security and source contract audit
         shell: bash
