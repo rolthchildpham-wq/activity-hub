@@ -88,6 +88,7 @@ jobs:
           node --check topkey/topkey-shared-auth.js
           node --check topkey/topkey-platform-core.js
           node --check topkey/sports/vnext/vnext-vlog-auth.js
+          node --check topkey/sports/vnext/sw.js
           node --check topkey/tests/auth-profile-pending.test.cjs
           node topkey/tests/auth-profile-pending.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
