@@ -24,5 +24,7 @@ assert.match(css,/@media\(max-width:650px\)/);
 assert.match(css,/prefers-reduced-motion/);
 assert.match(css,/ScreenBench H276/,'Complete sport-card override must win over the compact single-row layer');
 assert.match(css,/min-height:270px!important/);
+assert.match(css,/body\\.tk-bi-hub\\.tk-architect-ui #topkey-sports\\.cards\\.compact-sports/,'ArchitectUI mobile override must outrank legacy compact-sports styles');
+assert.match(css,/grid-template-columns:repeat\\(2,minmax\\(0,1fr\\)\\)!important/,'390px mobile layout must retain two sport-card columns');
 assert.match(css,/white-space:normal!important/);
 console.log('TOPKEY Hub BI: 7 sport links, role-gated dashboard, auth dependencies and responsive theme verified.');
