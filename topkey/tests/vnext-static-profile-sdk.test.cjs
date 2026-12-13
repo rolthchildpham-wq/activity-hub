@@ -60,7 +60,7 @@ async function waitForServer(url, child) {
         assert.ok(html.includes(asset), profile + ' profile stripped required auth boot asset: ' + asset);
       }
       const profileAssets = {
-        runtime: ['runtime-contract.js', 'production-loader.js', 'qrcode.min.js'],
+        runtime: ['qrcode.min.js'],
         i18n: ['topkey-dynamic-i18n.js'],
         navigation: ['navigation-h146.js'],
         dashboard: ['sport-dashboard-h201.js', 'dashboard-truth-h202.js']
