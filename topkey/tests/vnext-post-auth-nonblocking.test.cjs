@@ -91,9 +91,10 @@ const bundledModule = bundle.slice(start + marker.length, next < 0 ? bundle.leng
   .replace(/\n;\s*$/, '').trim();
 assert.equal(bundledModule, source.trim(), 'compiled bundle must exactly match upgrade9 source');
 
-const cacheTag = 'postauth-nonblocking-20261212-1';
+const cacheTag = 'vlog-auth-20261213';
 const asset = 'h97-vnext.bundle.js?v=' + cacheTag;
-assert.ok(index.includes(asset), 'VNext loader must request the cache-busted bundle');
+const adapter = fs.readFileSync(root + '/topkey/sports/vnext/vnext-vlog-auth.js', 'utf8');
+assert.ok(adapter.includes(asset), 'VLog auth adapter must request the cache-busted domain bundle');
 assert.ok(sw.includes(asset), 'VNext service-worker shell must precache the same cache-busted bundle');
 
 console.log('PASS: VNext post-auth tasks are nonblocking, registration data is preserved, and the compiled bundle is cache-busted.');
