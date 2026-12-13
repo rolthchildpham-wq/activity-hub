@@ -12,8 +12,9 @@ const required = [
   'firebase-database-compat.js',
   'topkey-firebase-identity.js',
   'topkey-platform-core.js',
+  'topkey-hub-guard-core.js',
+  'hub-entry-guard.js',
   'topkey-shared-auth.js',
-  'h108-auth-guard.js',
   'runtime-contract.js',
   'production-loader.js',
   'vnext-vlog-auth.js'
