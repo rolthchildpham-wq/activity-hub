@@ -133,6 +133,9 @@ jobs:
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          # Restore desktop viewport after the reference mobile pass before measuring TOPKEY desktop.
+          mcp resize_page "$page_id" 1440 1000
+          sleep 1
           mcp navigate_page "$page_id" --url "http://127.0.0.1:4173/"
           sleep 2
           mcp take_snapshot "$page_id" --filePath artifacts/architectui-reference/topkey-desktop.txt
@@ -165,13 +168,16 @@ jobs:
           mcp evaluate_script '() => {
             const cards=[...document.querySelectorAll("#topkey-sports .sport")];
             const sidebar=document.querySelector(".tk-architect-sidebar");
+            const sidebarStyle=sidebar?getComputedStyle(sidebar):null;
             const result={viewport:[innerWidth,innerHeight],cardCount:cards.length,
               visibleCards:cards.filter(x=>x.getBoundingClientRect().width>0).length,
               sidebarVisible:!!sidebar&&sidebar.getBoundingClientRect().width>0,
-              sidebarMode:sidebar?getComputedStyle(sidebar).position:"missing",
-              gridColumns:getComputedStyle(document.querySelector("#topkey-sports")).gridTemplateColumns.split(/\s+/).length,
+              sidebarMode:sidebarStyle?.position||"missing",sidebarDisplay:sidebarStyle?.display||"missing",
+              gridColumns:getComputedStyle(document.querySelector("#topkey-sports")).gridTemplateColumns.split(/\\s+/).length,
               documentWidth:document.documentElement.scrollWidth};
-            if(result.cardCount!==8||result.visibleCards!==8||!result.sidebarVisible||result.documentWidth>innerWidth+2)
+            if(result.cardCount!==8||result.visibleCards!==8||!result.sidebarVisible||
+               result.sidebarMode!=="relative"||result.sidebarDisplay!=="flex"||
+               result.gridColumns!==2||result.documentWidth>innerWidth+2)
               throw new Error("TOPKEY mobile mismatch: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId "$page_id" --output-format=json | tee artifacts/architectui-reference/topkey-mobile.json
