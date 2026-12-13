@@ -96,6 +96,7 @@ jobs:
           node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
+          node topkey/tests/vnext-vlog-auth-flow.test.cjs
 
       - name: Security and source contract audit
         shell: bash
@@ -110,9 +111,9 @@ jobs:
             '<script defer src="../../vendor/qrcode.min.js?v=h136-20261114"></script>',
             '<script src="./runtime-contract.js?v=shared-vnext-20261209"></script>',
             '<script src="./production-loader.js?v=shared-vnext-20261209"></script>',
-            'window.TopkeyPlatform.startSport(',
-            'window.__TOPKEY_SPORT_BOOT=controller.ready',
-            'window.__TOPKEY_ENSURE_CORE=controller.ensureCore'
+            'TopkeyFirebaseIdentity.signIn(auth,email,password)',
+            'vnext-vlog-auth.js?v=vlog-auth-20261213',
+            'window.__TOPKEY_SPORT_BOOT=Promise.resolve(T)'
           ];
           const missing = required.filter(value => !html.includes(value));
           if (missing.length) throw new Error('VNext boot/security contract missing: ' + missing.join(', '));
