@@ -55,7 +55,14 @@ const server=http.createServer((req,res)=>{
     i18n:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-firebase-identity|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|firebase-(?:app|auth|database)-compat\.js|\/src\/config\.js(?:\?|$)|\/topkey-dynamic-i18n\.js/,
     navigation:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-firebase-identity|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|firebase-(?:app|auth|database)-compat\.js|\/src\/config\.js(?:\?|$)|\/navigation-h146\.js/,
     dashboard:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-firebase-identity|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|firebase-(?:app|auth|database)-compat\.js|\/src\/config\.js(?:\?|$)|\/sport-dashboard-h201\.js|\/src\/dashboard-truth-h202\.js/,
-   all:/\.js(?:\?|$)/
+   all:/\.js(?:\?|$)/,
+   'all-minus-runtime':/^(?!.*(?:runtime-contract|production-loader|qrcode\.min\.js)).*\.js(?:\?|$)/,
+   'all-minus-sport':/^(?!.*(?:sport-identities-h132|testlab-preboot122-hotfix|runtime-lifecycle|webrtc-client-h154)).*\.js(?:\?|$)/,
+   'all-minus-schedule':/^(?!.*(?:schedule-date-h134|schedule-delete-h138|roster-csv-recovery|volleyball-roster-registration-audit|schedule-format-h139)).*\.js(?:\?|$)/,
+   'all-minus-live':/^(?!.*(?:live-state-h143|commentary-pronunciation-h152|smart-commentary-h153|live-publisher-h154|live-studio-h144|live-two-scroll-h155|fullscreen-referee-h156|youtube-live-h157|commentary-audio-h160|score-audio-auto-h162|twitch-mobile-live-h161|webrtc-client-h154)).*\.js(?:\?|$)/,
+   'all-minus-i18n':/^(?!.*topkey-dynamic-i18n\.js).*\.js(?:\?|$)/,
+   'all-minus-navigation':/^(?!.*navigation-h146\.js).*\.js(?:\?|$)/,
+   'all-minus-dashboard':/^(?!.*(?:sport-dashboard-h201|dashboard-truth-h202)).*\.js(?:\?|$)/
   };
   const keepSrc=profiles[qaProfile];
   if(!keepSrc){res.writeHead(400,{'content-type':'text/plain'});res.end('unknown QA profile');return}
