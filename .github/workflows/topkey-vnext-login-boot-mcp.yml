@@ -138,7 +138,7 @@ jobs:
           const missing = required.filter(value => !html.includes(value));
           if (missing.length) throw new Error('VNext boot/security contract missing: ' + missing.join(', '));
           const adapter = readFileSync('topkey/sports/vnext/vnext-vlog-auth.js', 'utf8');
-          if (!adapter.includes('await T.Auth.login(email,password)') || !adapter.includes('T.Auth?.init') || !adapter.includes('await W.TopkeyBootAdmin()') || !adapter.includes('topkey:core-ready') || !adapter.includes('entryGuardReady') || !adapter.includes('W.__TOPKEY_VLOG_LOGIN_BOUND=true') || !adapter.includes('await W.TopkeyPlatform.loadFirebase(T.FIREBASE_CONFIG)')) {
+          if (!adapter.includes('await T.Auth.login(email,password)') || !adapter.includes('T.Auth?.init') || !adapter.includes('await W.TopkeyBootAdmin()') || !adapter.includes('topkey:core-ready') || !adapter.includes('entryGuardReady') || !adapter.includes('W.__TOPKEY_VLOG_LOGIN_BOUND=true') || !adapter.includes('await W.TopkeyPlatform.loadFirebase(T.FIREBASE_CONFIG,{auth:!spectator})')) {
             throw new Error('VNext adapter does not delegate login to shared VLog AuthService');
           }
           const guard = readFileSync('topkey/h108-auth-guard.js', 'utf8');
