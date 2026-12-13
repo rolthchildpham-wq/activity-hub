@@ -13,6 +13,9 @@ on:
       - "topkey/index.html"
       - "topkey/sw.js"
       - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/vnext-vlog-auth.js"
+      - "topkey/architectui-commerce-theme.css"
+      - "topkey/tests/vnext-vlog-auth-flow.test.cjs"
       - "topkey/sport-dashboard-h201.css"
       - "topkey/hub.bundle.css"
       - "topkey/sports/vnext/vnext.bundle.css"
@@ -24,6 +27,8 @@ on:
 
 permissions:
   contents: read
+  actions: read
+  checks: read
 
 concurrency:
   group: topkey-firebase-hosting-production
@@ -42,12 +47,59 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Wait for exact-commit browser and auth gates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CANDIDATE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          required=(
+            "TOPKEY VNext login boot — official Chrome DevTools MCP"
+            "TOPKEY ArchitectUI reference and rebuild audit"
+          )
+          deadline=$((SECONDS + 2400))
+          while (( SECONDS < deadline )); do
+            runs="$(gh run list --repo "$GH_REPO" --commit "$CANDIDATE_SHA" --json name,status,conclusion --limit 100)"
+            waiting=0
+            for name in "${required[@]}"; do
+              row="$(jq -c --arg n "$name" '[.[] | select(.name==$n)] | sort_by(if .status=="completed" then 1 else 0 end) | last // empty' <<<"$runs")"
+              if [[ -z "$row" ]]; then echo "WAIT: $name has not started for $CANDIDATE_SHA"; waiting=1; continue; fi
+              status="$(jq -r '.status' <<<"$row")"
+              conclusion="$(jq -r '.conclusion // ""' <<<"$row")"
+              if [[ "$status" == "completed" && "$conclusion" != "success" ]]; then
+                echo "::error::Required exact-commit gate failed: $name ($conclusion)"
+                gh run list --repo "$GH_REPO" --commit "$CANDIDATE_SHA" --json name,status,conclusion,url --limit 100
+                exit 1
+              fi
+              if [[ "$status" != "completed" ]]; then echo "WAIT: $name ($status)"; waiting=1; else echo "PASS: $name"; fi
+            done
+            if (( waiting == 0 )); then exit 0; fi
+            sleep 20
+          done
+          echo "::error::Timed out waiting for exact-commit browser gates."
+          gh run list --repo "$GH_REPO" --commit "$CANDIDATE_SHA" --json name,status,conclusion,url --limit 100
+          exit 1
+
       - name: Run auth regression and syntax checks
         run: |
           set -euo pipefail
           node --check topkey/topkey-shared-auth.js
+          node --check topkey/topkey-platform-core.js
+          node --check topkey/sports/vnext/vnext-vlog-auth.js
           node --check topkey/tests/auth-profile-pending.test.cjs
           node topkey/tests/auth-profile-pending.test.cjs
+          node topkey/tests/vnext-vlog-auth-flow.test.cjs
+          node topkey/tests/vnext-firebase-sdk-order.test.cjs
+          node topkey/tests/vnext-static-profile-sdk.test.cjs
+          node topkey/tests/auth-restore-does-not-block-login.test.cjs
+          node topkey/tests/vnext-post-auth-nonblocking.test.cjs
+          node topkey/tests/h136_qr_shortlink_regression.cjs
+          node topkey/tests/h137_public_viewer.test.cjs
+          node topkey/tests/hub-bi-visual-regression.test.cjs
+          node topkey/tests/css-bundle-contract.test.cjs
+          node topkey/tests/multisport-access-matrix.test.cjs
 
       - name: Validate Firebase Hosting destination
         working-directory: topkey
@@ -86,12 +138,19 @@ jobs:
             if curl --fail --silent --show-error --location --max-time 20 "${base}/topkey-shared-auth.js?deploy=${GITHUB_SHA}" -o /tmp/live-topkey-shared-auth.js 2>/dev/null &&
                grep -q '__topkeyEphemeralViewer' /tmp/live-topkey-shared-auth.js &&
                curl --fail --silent --show-error --location --max-time 20 "${base}/sports/vnext/index.html?sport=football&deploy=${GITHUB_SHA}" -o /tmp/live-vnext.html 2>/dev/null &&
-               grep -q 'TopkeyPlatform.startSport' /tmp/live-vnext.html &&
+               grep -q 'vnext-vlog-auth.js?v=vlog-auth-20261213' /tmp/live-vnext.html &&
+               ! grep -q 'h108-auth-guard.js' /tmp/live-vnext.html &&
+               ! grep -q 'TopkeyPlatform.startSport' /tmp/live-vnext.html &&
+               curl --fail --silent --show-error --location --max-time 20 "${base}/sports/vnext/vnext-vlog-auth.js?deploy=${GITHUB_SHA}" -o /tmp/live-vnext-auth.js 2>/dev/null &&
+               grep -q 'T.Auth.login(email,password)' /tmp/live-vnext-auth.js &&
                curl --fail --silent --show-error --location --max-time 20 "${base}/?deploy=${GITHUB_SHA}" -o /tmp/live-hub.html 2>/dev/null &&
                grep -q 'sports/vnext/index.html' /tmp/live-hub.html &&
                grep -q 'sport=badminton' /tmp/live-hub.html &&
+               grep -q 'tk-architect-ui' /tmp/live-hub.html &&
+               grep -q 'tk-architect-sidebar' /tmp/live-hub.html &&
                curl --fail --silent --show-error --location --max-time 20 "${base}/hub.bundle.css?v=hub-bundle-20261212" -o /tmp/live-hub.bundle.css 2>/dev/null &&
                grep -q 'ScreenBench H276' /tmp/live-hub.bundle.css &&
+               grep -q 'Source: topkey/architectui-commerce-theme.css' /tmp/live-hub.bundle.css &&
                curl --fail --silent --show-error --location --max-time 20 "${base}/sports/vnext/vnext.bundle.css?v=vnext-bundle-20261212" -o /tmp/live-vnext.bundle.css 2>/dev/null &&
                grep -q 'Source: topkey/sport-dashboard-h201.css' /tmp/live-vnext.bundle.css; then
               ok=1
