@@ -200,7 +200,7 @@ jobs:
           set -uo pipefail
           mkdir -p artifacts/chrome-devtools-vnext-login/profile-diagnostic
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          for profile in minimal sport schedule live all; do
+          for profile in minimal runtime i18n navigation dashboard; do
             echo "=== Isolated VNext boot profile: $profile ==="
             page_output="$(mcp new_page --url "http://127.0.0.1:4173/" 2>&1)" || {
               printf '%s\n' "$page_output" > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-new-page-error.log"
@@ -236,9 +236,14 @@ jobs:
                 boot.then(()=>window.__TOPKEY_QA_BOOT_RESOLVED=true,error=>window.__TOPKEY_QA_BOOT_ERROR=String(error?.message||error));
               }
               const visible=el=>!!el&&el.getBoundingClientRect().width>0&&getComputedStyle(el).display!=="none"&&!el.classList.contains("hidden");
+              const firebase=window.firebase;
+              const sdkScripts=[...document.scripts].filter(script=>/firebase-(app|auth|database)-compat\\.js/.test(script.src))
+                .map(script=>({src:script.src,loaded:script.dataset.topkeyLoaded||"",failed:script.dataset.topkeyFailed||""}));
               return {profile:url.searchParams.get("__qa_profile"),sport:url.searchParams.get("sport"),readyState:document.readyState,
                 loginVisible:visible(login),formVisible:visible(form),bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
-                bootError:window.__TOPKEY_QA_BOOT_ERROR||""};
+                bootError:window.__TOPKEY_QA_BOOT_ERROR||"",
+                firebase:{global:typeof firebase,app:typeof firebase?.initializeApp,auth:typeof firebase?.auth,database:typeof firebase?.database,apps:firebase?.apps?.length??-1},
+                sdkScripts};
             }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-dom.json" 2> "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-dom-error.log"; then
               echo "PROFILE $profile: renderer evaluation returned"
             else
@@ -249,6 +254,7 @@ jobs:
             else
               echo "PROFILE $profile: VNext core request not observed"
             fi
+            mcp navigate_page --url "about:blank" --pageId "$page_id" --timeout 10000 >/dev/null 2>&1 || true
           done
 
       - name: Verify full VNext login boot for all seven sports through MCP
