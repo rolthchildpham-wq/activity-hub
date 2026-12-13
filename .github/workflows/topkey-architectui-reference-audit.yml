@@ -2,7 +2,7 @@ name: TOPKEY ArchitectUI reference and rebuild audit
 
 on:
   push:
-    branches: [main, agents/topkey-integrated-release-20261213]
+    branches: [main]
     paths:
       - "topkey/index.html"
       - "topkey/hub.bundle.css"
