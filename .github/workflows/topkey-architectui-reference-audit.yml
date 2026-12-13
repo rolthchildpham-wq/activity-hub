@@ -184,7 +184,6 @@ jobs:
             const cards=[...document.querySelectorAll("#topkey-sports .sport")];
             const sidebar=document.querySelector(".tk-architect-sidebar");
             const sidebarStyle=sidebar?getComputedStyle(sidebar):null;
-            const sidebarStyle=sidebar?getComputedStyle(sidebar):null;
             const grid=document.querySelector("#topkey-sports"),gridStyle=grid?getComputedStyle(grid):null;
             const result={viewport:[innerWidth,innerHeight],cardCount:cards.length,
               visibleCards:cards.filter(x=>x.getBoundingClientRect().width>0).length,
@@ -195,7 +194,6 @@ jobs:
               mobileMedia640:matchMedia("(max-width:640px)").matches,mobileMedia380:matchMedia("(max-width:380px)").matches,
               cardWidths:cards.slice(0,8).map(x=>Math.round(x.getBoundingClientRect().width)),
               documentWidth:document.documentElement.scrollWidth};
-            return JSON.stringify(result);
             return JSON.stringify(result);
           }' --pageId "$page_id" --output-format=json | tee artifacts/architectui-reference/topkey-mobile.json
           mcp take_screenshot "$page_id" --filePath artifacts/architectui-reference/topkey-mobile.png
