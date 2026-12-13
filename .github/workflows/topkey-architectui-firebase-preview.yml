@@ -56,7 +56,7 @@ jobs:
             runs="$(gh run list --repo "$GH_REPO" --commit "$CANDIDATE_SHA" --json name,status,conclusion --limit 100)"
             waiting=0
             for name in "${required[@]}"; do
-              row="$(jq -c --arg n "$name" '[.[] | select(.name==$n)] | sort_by(if .status=="completed" then 1 else 0) | last // empty' <<<"$runs")"
+              row="$(jq -c --arg n "$name" '[.[] | select(.name==$n)] | sort_by(if .status=="completed" then 1 else 0 end) | last // empty' <<<"$runs")"
               if [[ -z "$row" ]]; then
                 echo "WAIT: $name has not started for $CANDIDATE_SHA"
                 waiting=1
