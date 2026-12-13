@@ -11,6 +11,7 @@ on:
       - "topkey/topkey-firebase-identity.js"
       - "topkey/topkey-shared-auth.js"
       - "topkey/topkey-platform-core.js"
+      - "topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs"
       - "topkey/tests/auth-restore-does-not-block-login.test.cjs"
       - "topkey/tests/auth-profile-pending.test.cjs"
       - "topkey/tests/shared-sport-login-entry.test.cjs"
@@ -47,8 +48,11 @@ jobs:
           node-version: "22"
       - name: Check shared authentication syntax
         run: |
+          node --check topkey/topkey-platform-core.js
           node --check topkey/topkey-firebase-identity.js
           node --check topkey/topkey-shared-auth.js
+      - name: Verify ready Firebase SDK supersedes stale loader promises
+        run: node topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs
       - name: Verify one Firebase identity sign-in implementation
         run: node topkey/tests/shared-firebase-identity.test.cjs
       - name: Verify one shared sport entry
