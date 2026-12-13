@@ -13,6 +13,9 @@ const required = [
   'topkey-firebase-identity.js',
   'topkey-platform-core.js',
   'topkey-shared-auth.js',
+  'h108-auth-guard.js',
+  'runtime-contract.js',
+  'production-loader.js',
   'vnext-vlog-auth.js'
 ];
 
@@ -60,7 +63,7 @@ async function waitForServer(url, child) {
         assert.ok(html.includes(asset), profile + ' profile stripped required auth boot asset: ' + asset);
       }
       const profileAssets = {
-        runtime: ['qrcode.min.js'],
+        runtime: ['runtime-contract.js', 'production-loader.js', 'qrcode.min.js'],
         i18n: ['topkey-dynamic-i18n.js'],
         navigation: ['navigation-h146.js'],
         dashboard: ['sport-dashboard-h201.js', 'dashboard-truth-h202.js']
