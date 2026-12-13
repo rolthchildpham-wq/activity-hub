@@ -13,6 +13,9 @@ test('VNext uses the shared VLog AuthService and not the legacy platform submit 
  assert.doesNotMatch(html,/TopkeyPlatform\.startSport\(/);
  assert.doesNotMatch(html,/production-loader\.js|runtime-contract\.js/);
  assert.match(adapter,/T\.Auth\?\.init/);
+ assert.match(adapter,/guardEarlySubmit\(\)/);
+ assert.match(adapter,/event\.preventDefault\(\)/);
+ assert.match(adapter,/vlogAuthPendingGuard/);
  assert.match(adapter,/await T\.Auth\.login\(email,password\)/);
  assert.ok(adapter.includes('W.TopkeyPlatform.state.loginBound=true'),'MCP-visible login readiness must only be set after the shared form handler is bound');
  assert.match(sharedAuth,/auth\.onAuthStateChanged\(/);
