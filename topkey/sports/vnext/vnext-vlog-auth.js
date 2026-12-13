@@ -76,12 +76,13 @@
   if(entryGuard===false||W.__TOPKEY_HUB_ENTRY_VALID===false)throw new Error('Vé vào môn từ Hub không hợp lệ. Quay lại Hub và mở lại môn.');
   W.__TOPKEY_VLOG_BOOT_STAGE='sport:firebase';
   if(typeof W.TopkeyPlatform?.loadFirebase!=='function')throw new Error('TOPKEY Firebase loader chưa sẵn sàng.');
-  await W.TopkeyPlatform.loadFirebase(T.FIREBASE_CONFIG);
-  if(!W.firebase?.auth||!W.firebase?.database)throw new Error('Firebase SDK chưa sẵn sàng.');
-  const app=W.firebase.app(),auth=W.firebase.auth(),db=W.firebase.database();
+  const spectator=W.__TOPKEY_PUBLIC_ROUTE==='spectator';
+  await W.TopkeyPlatform.loadFirebase(T.FIREBASE_CONFIG,{auth:!spectator});
+  if(!W.firebase?.database||(!spectator&&!W.firebase?.auth))throw new Error('Firebase SDK chưa sẵn sàng.');
+  const app=W.firebase.app(),auth=spectator?null:W.firebase.auth(),db=W.firebase.database();
   T.Data=T.Data||{__platformShell:true,app,db,auth,ready:true,tid:tournamentId(T.SPORT.key),ensureFirebase(){return this}};
   Object.assign(T.Data,{app,db,auth,ready:true,tid:T.Data.tid||tournamentId(T.SPORT.key),ensureFirebase(){return this}});
-  if(W.__TOPKEY_PUBLIC_ROUTE==='spectator'){
+  if(spectator){
    W.__TOPKEY_VNEXT_BOOT=loadScript('./src/public-viewer-h137.js?v=h174-20261121');
    return;
   }
