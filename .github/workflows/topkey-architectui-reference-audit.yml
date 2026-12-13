@@ -1,6 +1,16 @@
 name: TOPKEY ArchitectUI reference and rebuild audit
 
 on:
+  push:
+    branches: [agents/topkey-integrated-release-20261213]
+    paths:
+      - "topkey/index.html"
+      - "topkey/hub.bundle.css"
+      - "topkey/architectui-commerce-theme.css"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/vnext-vlog-auth.js"
+      - "topkey/tests/hub-bi-visual-regression.test.cjs"
+      - ".github/workflows/topkey-architectui-reference-audit.yml"
   workflow_dispatch:
   pull_request:
     branches: [main, agents/topkey-full-site-quality-20261212]
