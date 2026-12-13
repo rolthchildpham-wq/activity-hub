@@ -36,9 +36,14 @@ assert.ok(vlogInitPosition > vlogPositions[2],
 const identityPosition = vnextHead.indexOf('../../topkey-firebase-identity.js');
 assert.ok(identityPosition > positions[2],
   'Shared Firebase identity adapter must load after the SDKs');
-assert.ok(vnext.includes('window.TopkeyPlatform.startSport('),
-  'All VNext sports must keep the shared platform startup path');
-assert.ok(vnext.includes('window.__TOPKEY_SPORT_BOOT=controller.ready'),
-  'VNext must keep the same login-shell readiness contract');
+const adapterPosition = vnext.indexOf('./vnext-vlog-auth.js?v=vlog-auth-20261213');
+assert.ok(adapterPosition > identityPosition,
+  'VNext must start the shared VLog auth adapter only after Firebase identity is available');
+assert.ok(vnext.includes('await T.Auth.login(email,password)'),
+  'VNext login must delegate to the same verified AuthService.login path as VLog');
+assert.ok(!vnext.includes('h108-auth-guard.js') && !vnext.includes('TopkeyPlatform.startSport('),
+  'Legacy VNext login/bootstrap handlers must not run alongside the VLog adapter');
+assert.ok(!vnext.includes('production-loader.js') && !vnext.includes('runtime-contract.js'),
+  'Legacy VNext boot loaders must not race the single VLog-style adapter');
 
 console.log('PASS: VNext loads the same Firebase compat SDK sequence as the working VLog before shared platform/auth startup.');
