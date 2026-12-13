@@ -64,3 +64,20 @@ body.tk-architect-ui #app-shell:not(.hidden) .page .table-wrap td{color:#495057!
 @media(max-width:850px){.tk-architect-sidebar{width:210px}body.tk-architect-ui .wrap{margin-left:210px!important;padding:20px 18px 44px!important}body.tk-architect-ui #topkey-sports.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tk-architect-sidebar a{font-size:12px}}
 @media(max-width:640px){body.tk-architect-ui .top{height:auto;min-height:64px;padding:10px 14px!important}body.tk-architect-ui .brand{align-items:flex-start}body.tk-architect-ui .status{display:none}.tk-architect-sidebar{position:relative;top:auto;bottom:auto;width:auto;display:flex;gap:4px;overflow:auto;padding:7px 10px;border-right:0;border-bottom:1px solid var(--tk-arch-line)}.tk-architect-sidebar .tk-side-caption{display:none}.tk-architect-sidebar a{flex:0 0 auto;min-height:36px;padding:7px 10px;margin:0;white-space:nowrap}.tk-architect-sidebar a .tk-side-icon{width:auto}body.tk-architect-ui .wrap{margin:0!important;padding:16px 12px 36px!important}body.tk-architect-ui .tk-bi-hero{align-items:flex-start;flex-direction:column;padding:17px!important}body.tk-architect-ui .tk-bi-hero h2{font-size:19px}body.tk-architect-ui #topkey-sports.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}body.tk-architect-ui #topkey-sports .sport{min-height:230px!important;padding:12px!important}body.tk-architect-ui #topkey-sports .sport p{font-size:10px!important}}
 @media(max-width:380px){body.tk-architect-ui #topkey-sports.cards{grid-template-columns:1fr!important}}
+
+/* ArchitectUI mobile grid override.
+   Higher specificity is intentional: the legacy compact-sports layer sets one column below 520px. */
+@media(max-width:640px){
+  body.tk-bi-hub.tk-architect-ui #topkey-sports.cards,
+  body.tk-bi-hub.tk-architect-ui #topkey-sports.cards.compact-sports{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;
+  }
+}
+@media(max-width:380px){
+  body.tk-bi-hub.tk-architect-ui #topkey-sports.cards,
+  body.tk-bi-hub.tk-architect-ui #topkey-sports.cards.compact-sports{
+    grid-template-columns:1fr!important;
+  }
+}
