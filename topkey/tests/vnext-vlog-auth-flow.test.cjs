@@ -14,6 +14,7 @@ test('VNext uses the shared VLog AuthService and not the legacy platform submit 
  assert.doesNotMatch(html,/production-loader\.js|runtime-contract\.js/);
  assert.match(adapter,/T\.Auth\?\.init/);
  assert.match(adapter,/await T\.Auth\.login\(email,password\)/);
+ assert.match(adapter,/TopkeyPlatform\?\.state\.loginBound=true/,'MCP-visible login readiness must only be set after the shared form handler is bound');
  assert.match(sharedAuth,/auth\.onAuthStateChanged\(/);
 });
 test('VNext retains shared Firebase identity, sport configuration and permission service',()=>{
