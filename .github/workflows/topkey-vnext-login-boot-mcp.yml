@@ -192,6 +192,65 @@ jobs:
           curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/chrome-devtools-vnext-login/mcp-health.json
           cat /tmp/topkey-vnext-mcp.log | tee artifacts/chrome-devtools-vnext-login/mcp-bootstrap.log
 
+      - name: Diagnose local VNext boot with isolated script profiles through MCP
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts/chrome-devtools-vnext-login/profile-diagnostic
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          for profile in minimal sport schedule live all; do
+            echo "=== Isolated VNext boot profile: $profile ==="
+            page_output="$(mcp new_page --url "http://127.0.0.1:4173/" 2>&1)" || {
+              printf '%s\n' "$page_output" > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-new-page-error.log"
+              continue
+            }
+            page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
+            if [ -z "$page_id" ]; then
+              printf '%s\n' "$page_output" > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-new-page-error.log"
+              continue
+            fi
+            if ! mcp evaluate_script "async () => {
+              const card=[...document.querySelectorAll('#topkey-sports a.sport')].find(a=>{
+                try{return new URL(a.href).searchParams.get('sport')==='football'}catch{return false}
+              });
+              if(!card)throw new Error('football Hub card missing');
+              const url=new URL(card.href);
+              url.searchParams.set('__qa_profile','$profile');
+              card.setAttribute('href',url.toString());
+              card.click();
+              return JSON.stringify({profile:'$profile',href:url.toString()});
+            }" --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-hub-click.json" 2> "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-hub-click-error.log"; then
+              continue
+            fi
+            sleep 5
+            mcp list_pages > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-pages.txt" 2>&1 || true
+            mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-console.json" 2> "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-console-error.log" || true
+            mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-network.json" 2> "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-network-error.log" || true
+            if mcp evaluate_script '() => {
+              const url=new URL(location.href),login=document.getElementById("login-screen"),form=document.getElementById("login-form");
+              const boot=window.__TOPKEY_SPORT_BOOT;
+              if(boot&&!window.__TOPKEY_QA_BOOT_TRACKED){
+                window.__TOPKEY_QA_BOOT_TRACKED=true;
+                boot.then(()=>window.__TOPKEY_QA_BOOT_RESOLVED=true,error=>window.__TOPKEY_QA_BOOT_ERROR=String(error?.message||error));
+              }
+              const visible=el=>!!el&&el.getBoundingClientRect().width>0&&getComputedStyle(el).display!=="none"&&!el.classList.contains("hidden");
+              return {profile:url.searchParams.get("__qa_profile"),sport:url.searchParams.get("sport"),readyState:document.readyState,
+                loginVisible:visible(login),formVisible:visible(form),bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
+                bootError:window.__TOPKEY_QA_BOOT_ERROR||""};
+            }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-dom.json" 2> "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-dom-error.log"; then
+              echo "PROFILE $profile: renderer evaluation returned"
+            else
+              echo "PROFILE $profile: renderer evaluation timed out"
+            fi
+            if grep -q 'h97-vnext.bundle.js' "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-network.json"; then
+              echo "PROFILE $profile: VNext core request observed"
+            else
+              echo "PROFILE $profile: VNext core request not observed"
+            fi
+          done
+
       - name: Verify full VNext login boot for all seven sports through MCP
         shell: bash
         run: |
