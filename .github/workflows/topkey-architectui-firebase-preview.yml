@@ -10,6 +10,8 @@ on:
       - "topkey/architectui-commerce-theme.css"
       - "topkey/topkey-platform-core.js"
       - "topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs"
+      - "topkey/tests/vnext-static-test-server.mjs"
+      - "topkey/tests/vnext-static-profile-sdk.test.cjs"
       - "topkey/tests/hub-bi-visual-regression.test.cjs"
   workflow_dispatch:
 
