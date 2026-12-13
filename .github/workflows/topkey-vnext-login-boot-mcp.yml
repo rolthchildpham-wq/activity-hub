@@ -9,7 +9,8 @@ on:
       - "topkey/sports/vnext/sw.js"
       - "topkey/sports/vnext/runtime-contract.js"
       - "topkey/sports/vnext/production-loader.js"
-      - "topkey/h108-auth-guard.js"
+      - "topkey/topkey-hub-guard-core.js"
+      - "topkey/sports/vnext/hub-entry-guard.js"
       - "topkey/topkey-platform-core.js"
       - "topkey/tests/vnext-vlog-auth-flow.test.cjs"
       - "topkey/tests/vnext-firebase-sdk-order.test.cjs"
@@ -39,7 +40,8 @@ on:
       - "topkey/topkey-platform-core.js"
       - "topkey/topkey-firebase-identity.js"
       - "topkey/topkey-shared-auth.js"
-      - "topkey/h108-auth-guard.js"
+      - "topkey/topkey-hub-guard-core.js"
+      - "topkey/sports/vnext/hub-entry-guard.js"
       - "topkey/tests/chrome-devtools-mcp-client.mjs"
       - "topkey/tests/chrome-devtools-mcp-workflow.test.cjs"
       - "topkey/tests/vnext-firebase-sdk-order.test.cjs"
@@ -130,7 +132,8 @@ jobs:
           const html = readFileSync('topkey/sports/vnext/index.html', 'utf8');
           const required = [
             '<script defer src="../../vendor/qrcode.min.js?v=h136-20261114"></script>',
-            '<script src="../../h108-auth-guard.js?v=u122h123-20261111"></script>',
+            '<script src="../../topkey-hub-guard-core.js?v=u122h123-20261111"></script>',
+            '<script src="./hub-entry-guard.js?v=u122h123-20261111"></script>',
             '<script src="./runtime-contract.js?v=shared-vnext-20261209"></script>',
             '<script src="./production-loader.js?v=shared-vnext-20261209"></script>',
             'vnext-vlog-auth.js?v=vlog-auth-20261213'
@@ -138,12 +141,12 @@ jobs:
           const missing = required.filter(value => !html.includes(value));
           if (missing.length) throw new Error('VNext boot/security contract missing: ' + missing.join(', '));
           const adapter = readFileSync('topkey/sports/vnext/vnext-vlog-auth.js', 'utf8');
-          if (!adapter.includes('await T.Auth.login(email,password)') || !adapter.includes('T.Auth?.init') || !adapter.includes('await W.TopkeyBootAdmin()') || !adapter.includes('topkey:core-ready') || !adapter.includes('entryGuardReady') || !adapter.includes('W.__TOPKEY_VLOG_LOGIN_BOUND=true') || !adapter.includes('await W.TopkeyPlatform.loadFirebase(T.FIREBASE_CONFIG,{auth:!spectator})')) {
+          if (!adapter.includes('await T.Auth.login(email,password)') || !adapter.includes('T.Auth?.init') || !adapter.includes('await W.TopkeyBootAdmin()') || !adapter.includes('topkey:core-ready') || !adapter.includes('entryGuardReady') || !adapter.includes('entryGuard?.ok') || !adapter.includes('W.__TOPKEY_HUB_ENTRY_VALID!==true') || !adapter.includes('W.__TOPKEY_VLOG_LOGIN_BOUND=true') || !adapter.includes('await W.TopkeyPlatform.loadFirebase(T.FIREBASE_CONFIG,{auth:!spectator})')) {
             throw new Error('VNext adapter does not delegate login to shared VLog AuthService');
           }
-          const guard = readFileSync('topkey/h108-auth-guard.js', 'utf8');
-          if (!guard.includes('window.entryGuardReady') || !guard.includes('window.__TOPKEY_HUB_ENTRY_VALID')) {
-            throw new Error('Auth entry guard no longer requires a valid Hub ticket');
+          const guard = readFileSync('topkey/topkey-hub-guard-core.js', 'utf8');
+          if (!guard.includes('window.entryGuardReady') || !guard.includes('window.__TOPKEY_HUB_ENTRY_VALID') || !guard.includes('hubTicket')) {
+            throw new Error('Hub ticket guard no longer requires a valid Hub session');
           }
           for (const file of [
             'topkey/firebase.database.rules.json',
@@ -378,7 +381,9 @@ jobs:
                     getComputedStyle(element).display!=="none"&&!element.classList.contains("hidden");
                   return {
                     url:location.href,sport:url.searchParams.get("sport"),entry:url.searchParams.get("entry"),
-                    hubTicketPresent:url.searchParams.has("hubTicket"),readyState:document.readyState,
+                    hubTicketPresent:url.searchParams.has("hubTicket"),hubTicketValid:window.__TOPKEY_HUB_ENTRY_VALID===true,
+                    entryGuardReadyOk:window.entryGuardReady?.ok===true,coreReady:window.__TOPKEY_CORE_READY===true,
+                    productionLoaderReady:!!window.TopkeyProductionLoader,readyState:document.readyState,
                     loginVisible:visible(login),formVisible:visible(form),
                     fieldsReady:fields.length>=2&&fields.every(field=>!field.disabled),
                     loginBound:window.__TOPKEY_VLOG_LOGIN_BOUND===true && document.getElementById('login-form')?.dataset?.vlogAuthBound==='1',
@@ -389,6 +394,10 @@ jobs:
                   if grep -q '"sport":"'$sport'"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"entry":"hub"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"hubTicketPresent":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"hubTicketValid":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"entryGuardReadyOk":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"coreReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"productionLoaderReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"loginVisible":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"formVisible":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"fieldsReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
