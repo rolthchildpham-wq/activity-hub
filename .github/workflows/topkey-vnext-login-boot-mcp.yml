@@ -8,7 +8,8 @@ on:
       - "topkey/sports/vnext/index.html"
       - "topkey/topkey-platform-core.js"
       - "topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs"
-      - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
+      - "topkey/tests/vnext-static-test-server.mjs"
+      - "topkey/tests/vnext-static-profile-sdk.test.cjs"
   pull_request:
     branches: [main, agents/topkey-full-site-quality-20261212]
     paths:
@@ -208,7 +209,7 @@ jobs:
           set -uo pipefail
           mkdir -p artifacts/chrome-devtools-vnext-login/profile-diagnostic
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          for profile in minimal runtime sport schedule live i18n navigation dashboard; do
+          for profile in minimal runtime sport schedule live i18n navigation dashboard all-minus-runtime all-minus-sport all-minus-schedule all-minus-live all-minus-i18n all-minus-navigation all-minus-dashboard; do
             echo "=== Isolated VNext boot profile: $profile ==="
             page_output="$(mcp new_page --url "http://127.0.0.1:4173/" 2>&1)" || {
               printf '%s\n' "$page_output" > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-new-page-error.log"
