@@ -24,5 +24,5 @@ test('VNext retains shared Firebase identity, sport configuration and permission
  assert.match(adapter,/T\.FIREBASE_CONFIG/);
  assert.match(adapter,/__platformShell:true/);
  assert.match(adapter,/T\.Data/);
- assert.match(adapter,/topkey-vlog-auth-ready/);
+ assert.match(adapter,/topkey:vlog-auth-ready/);
 });
