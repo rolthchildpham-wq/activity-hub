@@ -152,6 +152,12 @@ jobs:
           mcp resize_page "$page_id" 1440 1000
           mcp navigate_page "$page_id" --url "http://127.0.0.1:4173/"
           sleep 2
+          mcp evaluate_script '() => {
+            const option=[...document.querySelectorAll("button,[role=button]")].find(el=>/Tiếng Việt/.test(el.innerText||""));
+            if(option)option.click();
+            return JSON.stringify({languageChooserDismissed:!!option});
+          }' --pageId "$page_id" --output-format=json | tee artifacts/architectui-reference/topkey-language-chooser.json
+          sleep 1
           mcp take_snapshot "$page_id" --filePath artifacts/architectui-reference/topkey-desktop.txt
           mcp evaluate_script '() => {
             const visible=el=>!!el&&el.getBoundingClientRect().width>0&&getComputedStyle(el).display!=="none";
