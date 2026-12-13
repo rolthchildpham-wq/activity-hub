@@ -1,5 +1,5 @@
 'use strict';
-// Regression guard for shared Firebase boot recovery across VNext sports; deploy remains blocked until all exact-commit gates pass; visual QA and auth QA run concurrently; preview channel deployment is exact-commit gated; desktop and mobile UI checks use independent viewport sizes; candidate branch runs both MCP gates on push; sport, schedule, and live bundles are isolated independently; preview gate now waits only on both required MCP audits and executes local policy tests; visual audit dismisses first-visit language selector and records exact mobile grid styles.
+// Regression guard for shared Firebase boot recovery across VNext sports; deploy remains blocked until all exact-commit gates pass; visual QA and auth QA run concurrently; preview channel deployment is exact-commit gated; desktop and mobile UI checks use independent viewport sizes; candidate branch runs both MCP gates on push; sport, schedule, and live bundles are isolated independently; preview gate now waits only on both required MCP audits and executes local policy tests; visual audit dismisses first-visit language selector and records exact mobile grid styles; mobile compact-sports specificity is covered by a CSS regression assertion.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
