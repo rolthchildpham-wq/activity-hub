@@ -5,7 +5,7 @@ const path = require('node:path');
 const {spawn} = require('node:child_process');
 
 const serverPath = path.join(__dirname, 'vnext-static-test-server.mjs');
-const profiles = ['minimal', 'sport', 'schedule', 'live', 'runtime', 'i18n', 'navigation', 'dashboard', 'all'];
+const profiles = ['minimal', 'sport', 'schedule', 'live', 'runtime', 'i18n', 'navigation', 'dashboard', 'all', 'all-minus-runtime', 'all-minus-sport', 'all-minus-schedule', 'all-minus-live', 'all-minus-i18n', 'all-minus-navigation', 'all-minus-dashboard'];
 const required = [
   'firebase-app-compat.js',
   'firebase-auth-compat.js',
@@ -58,6 +58,18 @@ async function waitForServer(url, child) {
       const html = await response.text();
       for (const asset of required) {
         assert.ok(html.includes(asset), profile + ' profile stripped required auth boot asset: ' + asset);
+      }
+      const excludedAssets = {
+        'all-minus-runtime': ['runtime-contract.js', 'production-loader.js', 'qrcode.min.js'],
+        'all-minus-sport': ['sport-identities-h132.js', 'testlab-preboot122-hotfix.js', 'runtime-lifecycle.js', 'webrtc-client-h154.js'],
+        'all-minus-schedule': ['schedule-date-h134.js', 'schedule-delete-h138.js', 'roster-csv-recovery.js', 'volleyball-roster-registration-audit.js', 'schedule-format-h139.js'],
+        'all-minus-live': ['live-state-h143.js', 'commentary-pronunciation-h152.js', 'smart-commentary-h153.js', 'live-publisher-h154.js', 'live-studio-h144.js', 'live-two-scroll-h155.js', 'fullscreen-referee-h156.js', 'youtube-live-h157.js', 'commentary-audio-h160.js', 'score-audio-auto-h162.js', 'twitch-mobile-live-h161.js', 'webrtc-client-h154.js'],
+        'all-minus-i18n': ['topkey-dynamic-i18n.js'],
+        'all-minus-navigation': ['navigation-h146.js'],
+        'all-minus-dashboard': ['sport-dashboard-h201.js', 'dashboard-truth-h202.js']
+      };
+      for (const asset of excludedAssets[profile] || []) {
+        assert.ok(!html.includes(asset), profile + ' profile unexpectedly retained excluded script: ' + asset);
       }
       const profileAssets = {
         runtime: ['runtime-contract.js', 'production-loader.js', 'qrcode.min.js'],
