@@ -160,17 +160,22 @@ jobs:
             const visible=el=>!!el&&el.getBoundingClientRect().width>0&&getComputedStyle(el).display!=="none";
             const cards=[...document.querySelectorAll("#topkey-sports .sport")].filter(visible);
             const grid=document.querySelector("#topkey-sports"),sidebar=document.querySelector(".tk-architect-sidebar");
+            const wrap=document.querySelector(".wrap"),wrapRect=wrap?.getBoundingClientRect(),gridRect=grid?.getBoundingClientRect();
+            const lastCardRect=cards[cards.length-1]?.getBoundingClientRect();
             const result={title:document.title,viewport:[innerWidth,innerHeight],cardCount:cards.length,
               sidebarVisible:visible(sidebar),sidebarWidth:sidebar?Math.round(sidebar.getBoundingClientRect().width):0,
               sidebarLinks:[...document.querySelectorAll(".tk-architect-sidebar a")].filter(visible).map(a=>a.innerText.trim()),
               bodyBackground:getComputedStyle(document.body).backgroundColor,
               headerBackground:getComputedStyle(document.querySelector(".top")).backgroundColor,
-              gridColumns:grid?getComputedStyle(grid).gridTemplateColumns.split(/\s+/).length:0,
+              gridColumns:grid?getComputedStyle(grid).gridTemplateColumns.split(/\\s+/).length:0,
+              wrapWidth:wrapRect?Math.round(wrapRect.width):0,gridRight:gridRect?Math.round(gridRect.right):0,
+              lastCardRight:lastCardRect?Math.round(lastCardRect.right):0,
               cardBackground:cards[0]?getComputedStyle(cards[0]).backgroundColor:null,
               cardBorderRadius:cards[0]?getComputedStyle(cards[0]).borderRadius:null,
               stylesheetCount:document.querySelectorAll("link[rel=stylesheet]").length,
               horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2};
-            if(result.cardCount!==8||!result.sidebarVisible||result.gridColumns!==4||result.horizontalOverflow)
+            if(result.cardCount!==8||!result.sidebarVisible||result.gridColumns!==4||
+               result.lastCardRight>innerWidth+2||result.wrapWidth>innerWidth-result.sidebarWidth+2||result.horizontalOverflow)
               throw new Error("TOPKEY ArchitectUI desktop mismatch: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId "$page_id" --output-format=json | tee artifacts/architectui-reference/topkey-desktop.json
@@ -192,19 +197,18 @@ jobs:
               sidebarVisible:!!sidebar&&sidebar.getBoundingClientRect().width>0,
               sidebarMode:sidebarStyle?.position||"missing",sidebarDisplay:sidebarStyle?.display||"missing",
               gridDisplay:gridStyle?.display||"missing",gridTemplateColumns:gridStyle?.gridTemplateColumns||"missing",
+              gridColumns:gridStyle?gridStyle.gridTemplateColumns.split(/\\s+/).length:0,
               gridInlineStyle:grid?.getAttribute("style")||"",gridClass:grid?.className||"",
               mobileMedia640:matchMedia("(max-width:640px)").matches,mobileMedia380:matchMedia("(max-width:380px)").matches,
               cardWidths:cards.slice(0,8).map(x=>Math.round(x.getBoundingClientRect().width)),
               documentWidth:document.documentElement.scrollWidth};
+            if(result.cardCount!==8||result.visibleCards!==8||!result.sidebarVisible||
+               result.sidebarMode!=="relative"||result.sidebarDisplay!=="flex"||
+               result.gridDisplay!=="grid"||result.gridColumns!==2||result.documentWidth>innerWidth+2)
+              throw new Error("TOPKEY mobile mismatch: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId "$page_id" --output-format=json | tee artifacts/architectui-reference/topkey-mobile.json
           mcp take_screenshot "$page_id" --filePath artifacts/architectui-reference/topkey-mobile.png
-          grep -Fq '"cardCount":8' artifacts/architectui-reference/topkey-mobile.json
-          grep -Fq '"visibleCards":8' artifacts/architectui-reference/topkey-mobile.json
-          grep -Fq '"sidebarMode":"relative"' artifacts/architectui-reference/topkey-mobile.json
-          grep -Fq '"sidebarDisplay":"flex"' artifacts/architectui-reference/topkey-mobile.json
-          grep -Fq '"mobileMedia640":true' artifacts/architectui-reference/topkey-mobile.json
-          grep -Fq '"documentWidth":390' artifacts/architectui-reference/topkey-mobile.json
 
       - name: Upload reference and TOPKEY evidence
         if: always()
