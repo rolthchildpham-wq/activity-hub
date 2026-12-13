@@ -387,7 +387,7 @@ jobs:
                   return {
                     url:location.href,sport:url.searchParams.get("sport"),entry:url.searchParams.get("entry"),
                     hubTicketPresent:url.searchParams.has("hubTicket"),hubTicketValid:window.__TOPKEY_HUB_ENTRY_VALID===true,
-                    entryGuardReadyOk:window.__TOPKEY_VLOG_ENTRY_GUARD?.ok===true,coreReady:window.__TOPKEY_CORE_READY===true,
+                    entryGuardReadyOk:entryGuard?.ok===true,coreReady:window.__TOPKEY_CORE_READY===true,
                     productionLoaderReady:window.__TOPKEY_RUNTIME_LOADER===true,readyState:document.readyState,
                     loginVisible:visible(login),formVisible:visible(form),
                     fieldsReady:fields.length>=2&&fields.every(field=>!field.disabled),
