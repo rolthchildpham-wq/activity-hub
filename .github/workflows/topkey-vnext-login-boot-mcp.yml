@@ -55,10 +55,12 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Verify MCP workflow page-routing regression
-        run: node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
-        # Keep VNext SDK initialization aligned with the known-working VLog entry point.
-        run: node topkey/tests/vnext-firebase-sdk-order.test.cjs
+      - name: Verify MCP workflow page-routing and Firebase SDK contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
+          node topkey/tests/vnext-firebase-sdk-order.test.cjs
 
       - name: Security and source contract audit
         shell: bash
