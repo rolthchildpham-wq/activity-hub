@@ -23,7 +23,8 @@ vm.runInNewContext(source,context);
 assert.ok(context.window.TopkeyBadmintonFastStart124.installed);
 assert.ok(html.includes('vnext-vlog-auth.js?v=vlog-auth-20261213'), 'all sports must bootstrap through the shared VLog auth adapter');
 assert.ok(!html.includes('TopkeyPlatform.startSport'), 'legacy VNext platform startup must not run alongside the shared adapter');
-assert.ok(html.includes('h108-auth-guard.js'), 'Hub ticket guard must remain for every sport entry');
+assert.ok(!html.includes('h108-auth-guard.js'), 'legacy VNext login handler must not load for any sport');
+assert.ok(html.includes('topkey-hub-guard-core.js') && html.includes('hub-entry-guard.js'), 'Hub ticket guard must remain for every sport entry');
 assert.ok(html.includes('topkey-shared-auth.js?v='), 'all sports must load the shared Firebase auth service');
 (async()=>{
  // Only the visible authorized tab is rendered on the first Firebase login.
