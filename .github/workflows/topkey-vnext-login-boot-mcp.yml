@@ -211,7 +211,7 @@ jobs:
           set -uo pipefail
           mkdir -p artifacts/chrome-devtools-vnext-login/profile-diagnostic
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          for profile in minimal runtime sport schedule live i18n navigation dashboard all-minus-runtime all-minus-sport all-minus-schedule all-minus-live all-minus-i18n all-minus-navigation all-minus-dashboard; do
+          for profile in minimal runtime; do
             echo "=== Isolated VNext boot profile: $profile ==="
             page_output="$(mcp new_page --url "http://127.0.0.1:4173/" 2>&1)" || {
               printf '%s\n' "$page_output" > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-new-page-error.log"
@@ -254,7 +254,9 @@ jobs:
                 loginVisible:visible(login),formVisible:visible(form),bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
                 bootError:window.__TOPKEY_QA_BOOT_ERROR||"",
                 firebase:{global:typeof firebase,app:typeof firebase?.initializeApp,auth:typeof firebase?.auth,database:typeof firebase?.database,apps:firebase?.apps?.length??-1},
-                sdkScripts};
+              topkey:{present:!!window.Topkey,sport:window.Topkey?.SPORT?.key||'',hasData:!!window.Topkey?.Data,hasAuth:!!window.Topkey?.Auth,hasSharedAuth:!!window.TopkeySharedAuth?.create},
+              platform:{present:!!window.TopkeyPlatform,bootStage:window.TopkeyPlatform?.state?.bootStage||'',firebasePromise:!!window.TopkeyPlatform?.state?.firebasePromise,apps:firebase?.apps?.length??-1},
+              sdkScripts};
             }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-dom.json" 2> "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-dom-error.log"; then
               echo "PROFILE $profile: renderer evaluation returned"
             else
