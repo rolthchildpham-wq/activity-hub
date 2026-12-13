@@ -138,7 +138,7 @@ jobs:
           const missing = required.filter(value => !html.includes(value));
           if (missing.length) throw new Error('VNext boot/security contract missing: ' + missing.join(', '));
           const adapter = readFileSync('topkey/sports/vnext/vnext-vlog-auth.js', 'utf8');
-          if (!adapter.includes('await T.Auth.login(email,password)') || !adapter.includes('T.Auth?.init') || !adapter.includes('await W.TopkeyBootAdmin()') || !adapter.includes('topkey:core-ready') || !adapter.includes('entryGuardReady')) {
+          if (!adapter.includes('await T.Auth.login(email,password)') || !adapter.includes('T.Auth?.init') || !adapter.includes('await W.TopkeyBootAdmin()') || !adapter.includes('topkey:core-ready') || !adapter.includes('entryGuardReady') || !adapter.includes('W.__TOPKEY_VLOG_LOGIN_BOUND=true')) {
             throw new Error('VNext adapter does not delegate login to shared VLog AuthService');
           }
           const guard = readFileSync('topkey/h108-auth-guard.js', 'utf8');
@@ -284,8 +284,8 @@ jobs:
                 loginVisible:visible(login),formVisible:visible(form),bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
                 bootError:window.__TOPKEY_QA_BOOT_ERROR||"",
                 firebase:{global:typeof firebase,app:typeof firebase?.initializeApp,auth:typeof firebase?.auth,database:typeof firebase?.database,apps:firebase?.apps?.length??-1},
-                platform:{present:!!platform,sharedAuth:!!window.TopkeySharedAuth,loginBound:!!platformState?.loginBound,
-                  firebasePromisePresent:!!firebasePromise,firebasePromiseState,sportControllerPresent:!!platformState?.sportController,
+                platform:{present:!!platform,sharedAuth:!!window.TopkeySharedAuth,loginBound:window.__TOPKEY_VLOG_LOGIN_BOUND===true,
+                  firebasePromisePresent:!!firebasePromise,firebasePromiseState,sportControllerPresent:!!window.__TOPKEY_VLOG_BOOT_CONTROLLER,
                   corePromisePresent:!!platformState?.sportController?.corePromise},
                 sdkScripts};
             }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-dom.json" 2> "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-dom-error.log"; then
@@ -381,7 +381,7 @@ jobs:
                     hubTicketPresent:url.searchParams.has("hubTicket"),readyState:document.readyState,
                     loginVisible:visible(login),formVisible:visible(form),
                     fieldsReady:fields.length>=2&&fields.every(field=>!field.disabled),
-                    loginBound:!!window.TopkeyPlatform?.state?.loginBound,
+                    loginBound:window.__TOPKEY_VLOG_LOGIN_BOUND===true && document.getElementById('login-form')?.dataset?.vlogAuthBound==='1',
                     bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
                     bootError:window.__TOPKEY_QA_BOOT_ERROR||""
                   };
