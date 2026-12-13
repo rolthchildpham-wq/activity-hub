@@ -132,7 +132,7 @@ jobs:
               gridDisplay:grid.display,gridColumns:grid.gridTemplateColumns.split(/\s+/).length,
               cardHeight:cards[0]?.getBoundingClientRect().height,
               background:getComputedStyle(document.body).backgroundColor};
-            if(result.cardCount!==8||!result.cardsVisible||result.gridDisplay!=="grid"||result.gridColumns!==2||
+            if(result.cardCount!==8||!result.cardsVisible||result.gridDisplay!=="grid"||result.gridColumns!==3||
               result.cardHeight<220||result.background!=="rgb(241, 244, 246)"||result.documentWidth>innerWidth+2)
               throw new Error("Tablet Hub layout failed: "+JSON.stringify(result));
             return JSON.stringify(result);
