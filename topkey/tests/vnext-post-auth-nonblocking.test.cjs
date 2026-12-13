@@ -98,7 +98,9 @@ assert.ok(adapter.includes(asset), 'VLog auth adapter must request the cache-bus
 assert.ok(sw.includes(asset), 'VNext service-worker shell must precache the same cache-busted bundle');
 assert.ok(sw.includes("'./vnext-vlog-auth.js?v=vlog-auth-20261213'"), 'VNext service-worker shell must precache the shared VLog auth adapter');
 assert.ok(sw.includes("const CACHE='topkey-vlog-auth-20261213-vnext-shell'"), 'VNext service-worker cache key must invalidate the legacy login shell');
-assert.ok(sw.includes("'../../h108-auth-guard.js?v=u122h123-20261111'"), 'service worker must cache the Hub ticket guard');
+assert.ok(!sw.includes('h108-auth-guard.js'), 'service worker must not cache the legacy VNext login handler');
+assert.ok(sw.includes("'../../topkey-hub-guard-core.js?v=u122h123-20261111'"), 'service worker must cache the Hub ticket guard core');
+assert.ok(sw.includes("'./hub-entry-guard.js?v=u122h123-20261111'"), 'service worker must cache the Hub entry guard');
 assert.ok(sw.includes("'./runtime-contract.js?v=shared-vnext-20261209'"), 'service worker must cache the release contract');
 assert.ok(sw.includes("'./production-loader.js?v=shared-vnext-20261209'"), 'service worker must cache optional feature loading');
 
