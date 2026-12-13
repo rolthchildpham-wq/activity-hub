@@ -140,6 +140,9 @@ jobs:
           ];
           const missing = required.filter(value => !html.includes(value));
           if (missing.length) throw new Error('VNext boot/security contract missing: ' + missing.join(', '));
+          if (html.includes('h108-auth-guard.js') || html.includes('TopkeyPlatform.startSport(')) {
+            throw new Error('Legacy VNext login/bootstrap must not load beside the shared VLog adapter');
+          }
           const adapter = readFileSync('topkey/sports/vnext/vnext-vlog-auth.js', 'utf8');
           if (!adapter.includes('await T.Auth.login(email,password)') || !adapter.includes('T.Auth?.init') || !adapter.includes('await W.TopkeyBootAdmin()') || !adapter.includes('topkey:core-ready') || !adapter.includes('entryGuardReady') || !adapter.includes('entryGuard?.ok') || !adapter.includes('W.__TOPKEY_HUB_ENTRY_VALID!==true') || !adapter.includes('W.__TOPKEY_VLOG_LOGIN_BOUND=true') || !adapter.includes('await W.TopkeyPlatform.loadFirebase(T.FIREBASE_CONFIG,{auth:!spectator})')) {
             throw new Error('VNext adapter does not delegate login to shared VLog AuthService');
