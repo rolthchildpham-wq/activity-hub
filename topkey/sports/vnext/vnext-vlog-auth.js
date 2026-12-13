@@ -67,7 +67,9 @@
   // Load the domain bundle first: it creates AuthService and installs the
   // onAuthStateChanged observer before the user can submit the login form.
   await loadScript('./h97-vnext.bundle.js?v=vlog-auth-20261213');
-  if(typeof T.Auth?.init==='function')await T.Auth.init();
+  if(typeof T.Auth?.init==='function')Promise.resolve(T.Auth.init()).catch(error=>console.warn('TOPKEY auth restore observer',error));
+  // AuthService.init installs onAuthStateChanged synchronously; do not wait for
+  // session restore before enabling the email/password form.
   bindLogin(T);
   W.__TOPKEY_SPORT_BOOT=Promise.resolve(T);
   W.__TOPKEY_ENSURE_CORE=async()=>T;
