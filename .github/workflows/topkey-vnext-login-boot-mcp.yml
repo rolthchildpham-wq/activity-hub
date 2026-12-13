@@ -15,6 +15,7 @@ on:
       - "topkey/sport-dashboard-h201.css"
       - "topkey/navigation-h146.css"
       - "topkey/topkey-platform-core.js"
+      - "topkey/topkey-firebase-identity.js"
       - "topkey/topkey-shared-auth.js"
       - "topkey/h108-auth-guard.js"
       - "topkey/tests/chrome-devtools-mcp-client.mjs"
@@ -22,6 +23,7 @@ on:
       - "topkey/tests/vnext-firebase-sdk-order.test.cjs"
       - "topkey/tests/multisport-access-matrix.test.cjs"
       - "topkey/tests/vnext-static-test-server.mjs"
+      - "topkey/tests/vnext-static-profile-sdk.test.cjs"
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
       - "AGENTS.md"
       - "docs/engineering/TOPKEY-ENGINEERING-EXECUTION-STANDARD.md"
@@ -82,6 +84,7 @@ jobs:
           set -euo pipefail
           node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
+          node topkey/tests/vnext-static-profile-sdk.test.cjs
 
       - name: Security and source contract audit
         shell: bash
