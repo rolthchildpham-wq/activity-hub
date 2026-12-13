@@ -5,7 +5,7 @@ const path = require('node:path');
 const {spawn} = require('node:child_process');
 
 const serverPath = path.join(__dirname, 'vnext-static-test-server.mjs');
-const profiles = ['minimal', 'sport', 'schedule', 'live', 'all'];
+const profiles = ['minimal', 'sport', 'schedule', 'live', 'runtime', 'i18n', 'navigation', 'dashboard', 'all'];
 const required = [
   'firebase-app-compat.js',
   'firebase-auth-compat.js',
@@ -58,6 +58,15 @@ async function waitForServer(url, child) {
       const html = await response.text();
       for (const asset of required) {
         assert.ok(html.includes(asset), profile + ' profile stripped required auth boot asset: ' + asset);
+      }
+      const profileAssets = {
+        runtime: ['runtime-contract.js', 'production-loader.js', 'qrcode.min.js'],
+        i18n: ['topkey-dynamic-i18n.js'],
+        navigation: ['navigation-h146.js'],
+        dashboard: ['sport-dashboard-h201.js', 'dashboard-truth-h202.js']
+      };
+      for (const asset of profileAssets[profile] || []) {
+        assert.ok(html.includes(asset), profile + ' profile stripped isolated script: ' + asset);
       }
       assert.ok(html.includes('window.TopkeyPlatform.startSport('), profile + ' profile stripped VNext boot entry');
       console.log('PASS profile ' + profile + ': Firebase SDK, identity adapter and shared VNext auth boot retained');
