@@ -61,10 +61,10 @@ jobs:
           )
           deadline=$((SECONDS + 2400))
           while (( SECONDS < deadline )); do
-            runs="$(gh run list --repo "$GH_REPO" --commit "$CANDIDATE_SHA" --json name,status,conclusion --limit 100)"
+            runs="$(gh run list --repo "$GH_REPO" --commit "$CANDIDATE_SHA" --json name,status,conclusion,createdAt --limit 100)"
             waiting=0
             for name in "${required[@]}"; do
-              row="$(jq -c --arg n "$name" '[.[] | select(.name==$n)] | sort_by(if .status=="completed" then 1 else 0 end) | last // empty' <<<"$runs")"
+              row="$(jq -c --arg n "$name" '[.[] | select(.name==$n)] | sort_by(.createdAt) | last // empty' <<<"$runs")"
               if [[ -z "$row" ]]; then echo "WAIT: $name has not started for $CANDIDATE_SHA"; waiting=1; continue; fi
               status="$(jq -r '.status' <<<"$row")"
               conclusion="$(jq -r '.conclusion // ""' <<<"$row")"
@@ -173,7 +173,15 @@ jobs:
           }
           console.log('PASS: live Hub and VNext each load exactly one versioned CSS bundle');
           NODE
-          echo "PASS: deployed auth fallback, VNext route, and both CSS bundles served from ${base}"
+          for sport in football volleyball running handmade shuttle cooking badminton; do
+            route="${base}/sports/vnext/index.html?sport=${sport}&deploy=${GITHUB_SHA}"
+            curl --fail --silent --show-error --location --max-time 20 "$route" -o "/tmp/live-vnext-${sport}.html"
+            grep -q 'vnext-vlog-auth.js?v=vlog-auth-20261213' "/tmp/live-vnext-${sport}.html"
+            ! grep -q 'h108-auth-guard.js' "/tmp/live-vnext-${sport}.html"
+            ! grep -q 'TopkeyPlatform.startSport' "/tmp/live-vnext-${sport}.html"
+            echo "PASS: live VNext entry for ${sport}"
+          done
+          echo "PASS: deployed VLog auth adapter, seven sport routes, ArchitectUI Hub, and both CSS bundles served from ${base}"
 
       - name: Remove temporary service-account file
         if: always()
