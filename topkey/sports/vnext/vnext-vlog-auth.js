@@ -73,6 +73,7 @@
   if(!T?.SPORT||!T.FIREBASE_CONFIG)throw new Error('Thiếu cấu hình môn thể thao hoặc Firebase.');
   W.__TOPKEY_VLOG_BOOT_STAGE='sport:entry-guard';
   const entryGuard=await Promise.resolve(W.entryGuardReady).catch(()=>false);
+  W.__TOPKEY_VLOG_ENTRY_GUARD=entryGuard;
   if(!entryGuard?.ok||W.__TOPKEY_HUB_ENTRY_VALID!==true)throw new Error('Vé vào môn từ Hub không hợp lệ. Quay lại Hub và mở lại môn.');
   W.__TOPKEY_VLOG_BOOT_STAGE='sport:firebase';
   if(typeof W.TopkeyPlatform?.loadFirebase!=='function')throw new Error('TOPKEY Firebase loader chưa sẵn sàng.');
