@@ -33,6 +33,18 @@
   const query=new URLSearchParams(location.search);
   try{return query.get('tid')||localStorage.getItem(key)||localStorage.getItem(backup)||'main_2026'}catch{return query.get('tid')||'main_2026'}
  }
+ function guardEarlySubmit(){
+  const form=doc.getElementById('login-form');
+  if(!form||form.dataset.vlogAuthPendingGuard)return;
+  form.dataset.vlogAuthPendingGuard='1';
+  form.addEventListener('submit',event=>{
+   if(!form.dataset.vlogAuthBound){
+    event.preventDefault();
+    const status=hint();
+    if(status)status.textContent='Đang khởi tạo đăng nhập an toàn. Vui lòng chờ một chút rồi thử lại.';
+   }
+  },true);
+ }
  function bindLogin(T){
   const form=doc.getElementById('login-form'),button=form?.querySelector('button[type="submit"]');
   if(!form)return false;
@@ -55,6 +67,7 @@
   return true;
  }
  async function initialize(){
+  guardEarlySubmit();
   const T=W.Topkey;
   if(!T?.SPORT||!T.FIREBASE_CONFIG)throw new Error('Thiếu cấu hình môn thể thao hoặc Firebase.');
   if(!W.firebase?.initializeApp||!W.firebase?.auth||!W.firebase?.database)throw new Error('Firebase SDK chưa sẵn sàng.');
