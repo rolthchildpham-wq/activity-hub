@@ -32,6 +32,7 @@ test('VNext uses shared VLog AuthService while preserving Hub entry and runtime 
  assert.match(adapter,/topkey:core-ready/);
  assert.match(runtimeLoader,/topkey:admin-ready/);
  assert.match(runtimeLoader,/topkey:core-ready/);
+ assert.ok(adapter.indexOf('await W.TopkeyBootAdmin()') < adapter.indexOf('W.__TOPKEY_CORE_READY=true') && adapter.indexOf('W.__TOPKEY_CORE_READY=true') < adapter.indexOf('topkey:core-ready'),'core-ready must be published only after the domain boot resolves');
  assert.match(hubEntryGuard,/TopkeyHubEntryGuard\?\.run/);
  assert.match(hubGuardCore,/window\.entryGuardReady/);
  assert.match(hubGuardCore,/window\.__TOPKEY_HUB_ENTRY_VALID/);
