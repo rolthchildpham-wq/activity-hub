@@ -19,7 +19,7 @@ test('VNext uses shared VLog AuthService while preserving Hub entry and runtime 
  assert.ok(html.indexOf('runtime-contract.js') < html.indexOf('production-loader.js'));
  assert.ok(html.indexOf('production-loader.js') < html.indexOf('vnext-vlog-auth.js'));
  assert.match(adapter,/T\.Auth\?\.init/);
- assert.match(adapter,/await W\.TopkeyPlatform\.loadFirebase\(T\.FIREBASE_CONFIG\)/);
+ assert.match(adapter,/await W\.TopkeyPlatform\.loadFirebase\(T\.FIREBASE_CONFIG,\{auth:!spectator\}\)/);
  assert.doesNotMatch(adapter,/TopkeyPlatform\.state\.[A-Za-z]+\s*=/);
  assert.match(adapter,/await Promise\.resolve\(W\.entryGuardReady\)/,'VLog adapter must preserve Hub ticket verification');
  assert.match(adapter,/await W\.TopkeyBootAdmin\(\)/,'VLog adapter must await the existing domain app boot');
