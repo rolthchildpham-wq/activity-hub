@@ -268,7 +268,7 @@ jobs:
             mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-console.json" 2> "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-console-error.log" || true
             mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-network.json" 2> "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-network-error.log" || true
             if mcp evaluate_script 'async () => {
-              const url=new URL(location.href),login=document.getElementById("login-screen"),form=document.getElementById("login-form");
+              const url=new URL(location.href),login=document.getElementById("login-screen"),form=document.getElementById("login-form"),platformState=window.TopkeyPlatform?.state;
               const boot=window.__TOPKEY_SPORT_BOOT;
               if(boot&&!window.__TOPKEY_QA_BOOT_TRACKED){
                 window.__TOPKEY_QA_BOOT_TRACKED=true;
@@ -287,8 +287,8 @@ jobs:
                 loginVisible:visible(login),formVisible:visible(form),bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
                 bootError:window.__TOPKEY_QA_BOOT_ERROR||"",
                 firebase:{global:typeof firebase,app:typeof firebase?.initializeApp,auth:typeof firebase?.auth,database:typeof firebase?.database,apps:firebase?.apps?.length??-1},
-                platform:{present:!!platform,sharedAuth:!!window.TopkeySharedAuth,loginBound:window.__TOPKEY_VLOG_LOGIN_BOUND===true,
-                  firebasePromisePresent:!!firebasePromise,firebasePromiseState,sportControllerPresent:!!window.__TOPKEY_VLOG_BOOT_CONTROLLER,
+                platform:{present:!!platform,sharedAuth:!!window.TopkeySharedAuth,loginBound:window.__TOPKEY_VLOG_LOGIN_BOUND===true||platformState?.loginBound===true,
+                  firebasePromisePresent:!!firebasePromise,firebasePromiseState,sportControllerPresent:!!window.__TOPKEY_VLOG_BOOT_CONTROLLER||!!platformState?.sportController,
                   corePromisePresent:!!platformState?.sportController?.corePromise},
                 sdkScripts};
             }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-dom.json" 2> "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-dom-error.log"; then
@@ -386,7 +386,7 @@ jobs:
                     productionLoaderReady:!!window.TopkeyProductionLoader,readyState:document.readyState,
                     loginVisible:visible(login),formVisible:visible(form),
                     fieldsReady:fields.length>=2&&fields.every(field=>!field.disabled),
-                    loginBound:window.__TOPKEY_VLOG_LOGIN_BOUND===true && document.getElementById('login-form')?.dataset?.vlogAuthBound==='1',
+                    loginBound:(window.__TOPKEY_VLOG_LOGIN_BOUND===true && form?.dataset?.vlogAuthBound==='1') || platformState?.loginBound===true,
                     bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
                     bootError:window.__TOPKEY_QA_BOOT_ERROR||""
                   };
