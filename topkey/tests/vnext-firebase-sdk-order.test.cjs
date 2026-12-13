@@ -42,7 +42,8 @@ assert.ok(adapterPosition > identityPosition,
   'VNext must start the shared VLog auth adapter only after Firebase identity is available');
 assert.ok(adapter.includes('await T.Auth.login(email,password)'),
   'VNext login must delegate to the same verified AuthService.login path as VLog');
-assert.ok(vnext.includes('h108-auth-guard.js'), 'Hub entry ticket guard must remain on the VNext route');
+assert.ok(!vnext.includes('h108-auth-guard.js'), 'legacy VNext login handler must not load');
+assert.ok(vnext.includes('topkey-hub-guard-core.js') && vnext.includes('hub-entry-guard.js'), 'Hub entry ticket guard must remain on the VNext route');
 assert.ok(vnext.includes('runtime-contract.js') && vnext.includes('production-loader.js'), 'shared runtime contract and optional feature loader must remain');
 assert.ok(!vnext.includes('TopkeyPlatform.startSport('), 'legacy VNext platform startup must not race the VLog adapter');
 const configPosition = vnext.indexOf('./src/config.js?v=shared-vnext-20261209');
