@@ -1,6 +1,21 @@
 name: TOPKEY VNext login boot — official Chrome DevTools MCP
 
 on:
+  push:
+    branches: [agents/topkey-integrated-release-20261213]
+    paths:
+      - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/vnext-vlog-auth.js"
+      - "topkey/sports/vnext/sw.js"
+      - "topkey/topkey-platform-core.js"
+      - "topkey/tests/vnext-vlog-auth-flow.test.cjs"
+      - "topkey/tests/vnext-firebase-sdk-order.test.cjs"
+      - "topkey/tests/vnext-static-profile-sdk.test.cjs"
+      - "topkey/tests/auth-restore-does-not-block-login.test.cjs"
+      - "topkey/tests/vnext-post-auth-nonblocking.test.cjs"
+      - "topkey/tests/h136_qr_shortlink_regression.cjs"
+      - "topkey/tests/h137_public_viewer.test.cjs"
+      - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
   pull_request:
     branches: [main, agents/topkey-full-site-quality-20261212]
     paths:
@@ -155,7 +170,7 @@ jobs:
           echo 'PASS: ECC, Superpowers, Frontend System Design, CSS/UI, security, MCP and bounded parallel-work rules are present'
 
       - name: Start static TOPKEY origin
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         shell: bash
         run: |
           set -euo pipefail
@@ -280,7 +295,7 @@ jobs:
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" || "$GITHUB_EVENT_NAME" == "push" ]]; then
             bases=("https://topkey-activity-management.edgeone.dev" "http://127.0.0.1:4173")
           else
             bases=("https://topkey-activity-management.edgeone.dev" "https://topkey-activity-management.web.app")
