@@ -10,6 +10,7 @@ on:
       - "topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs"
       - "topkey/tests/vnext-static-test-server.mjs"
       - "topkey/tests/vnext-static-profile-sdk.test.cjs"
+      - "topkey/tests/hub-bi-visual-regression.test.cjs"
   workflow_dispatch:
   pull_request:
     branches: [main, agents/topkey-full-site-quality-20261212]
