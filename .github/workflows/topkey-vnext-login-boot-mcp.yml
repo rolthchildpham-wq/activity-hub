@@ -5,6 +5,7 @@ on:
     branches: [agents/topkey-architectui-commerce-refresh-20261213]
     paths:
       - "topkey/index.html"
+      - "topkey/architectui-commerce-theme.css"
       - "topkey/sports/vnext/index.html"
       - "topkey/topkey-platform-core.js"
       - "topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs"
