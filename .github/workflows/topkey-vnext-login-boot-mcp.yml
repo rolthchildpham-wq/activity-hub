@@ -115,6 +115,8 @@ jobs:
           node --check topkey/sports/vnext/sw.js
           node --check topkey/sports/vnext/runtime-contract.js
           node --check topkey/sports/vnext/production-loader.js
+          node --check topkey/topkey-hub-guard-core.js
+          node --check topkey/sports/vnext/hub-entry-guard.js
           node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
