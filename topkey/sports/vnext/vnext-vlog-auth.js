@@ -1,5 +1,6 @@
 /* VNext login adapter: use the same Firebase identity + verified profile service as VLog.
- * The old startSport / h108 submit path is bypassed; existing sport policy and data roots remain.
+ * Replaces the legacy startSport auth bootstrap while retaining the h108 Hub-ticket guard,
+ * shared runtime loaders, sport policy and data roots.
  */
 (()=>{'use strict';
  const W=window,doc=document;
