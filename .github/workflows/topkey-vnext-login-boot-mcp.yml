@@ -237,7 +237,7 @@ jobs:
               }
               const visible=el=>!!el&&el.getBoundingClientRect().width>0&&getComputedStyle(el).display!=="none"&&!el.classList.contains("hidden");
               const firebase=window.firebase;
-              const sdkScripts=[...document.scripts].filter(script=>/firebase-(app|auth|database)-compat\\.js/.test(script.src))
+              const sdkScripts=[...document.scripts].filter(script=>/firebase-(app|auth|database)-compat\.js/.test(script.src))
                 .map(script=>({src:script.src,loaded:script.dataset.topkeyLoaded||"",failed:script.dataset.topkeyFailed||""}));
               return {profile:url.searchParams.get("__qa_profile"),sport:url.searchParams.get("sport"),readyState:document.readyState,
                 loginVisible:visible(login),formVisible:visible(form),bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
