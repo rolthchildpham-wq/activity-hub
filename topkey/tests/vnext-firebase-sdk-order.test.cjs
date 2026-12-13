@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..', '..');
 const vnext = fs.readFileSync(path.join(root, 'topkey/sports/vnext/index.html'), 'utf8');
 const vlog = fs.readFileSync(path.join(root, 'topkey/sports/diy-vlog/index.html'), 'utf8');
 const vnextHead = vnext.slice(0, vnext.indexOf('</head>'));
-const vlogHead = vlog.slice(0, vlog.indexOf('</head>'));
+
 
 const sdk = [
   'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js',
@@ -25,8 +25,14 @@ assert.ok(platformPosition > positions[2],
   'Firebase SDKs must be ready before TOPKEY platform bootstrap runs');
 for (const src of sdk) {
   assert.equal(vnext.split(src).length - 1, 1, 'VNext must include exactly one SDK script tag: ' + src);
-  assert.ok(vlogHead.indexOf(src) >= 0, 'VLog reference must retain its working SDK load pattern: ' + src);
 }
+const vlogPositions = sdk.map(src => vlog.indexOf(src));
+assert.ok(vlogPositions.every(position => position >= 0) &&
+  vlogPositions[0] < vlogPositions[1] && vlogPositions[1] < vlogPositions[2],
+  'VLog reference must retain the working Firebase SDK dependency order');
+const vlogInitPosition = vlog.indexOf('firebase.initializeApp(cfg)');
+assert.ok(vlogInitPosition > vlogPositions[2],
+  'VLog initializes Firebase only after its App, Auth and Database SDKs load');
 const identityPosition = vnextHead.indexOf('../../topkey-firebase-identity.js');
 assert.ok(identityPosition > positions[2],
   'Shared Firebase identity adapter must load after the SDKs');
