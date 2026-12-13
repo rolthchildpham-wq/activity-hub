@@ -42,9 +42,13 @@ assert.ok(adapterPosition > identityPosition,
   'VNext must start the shared VLog auth adapter only after Firebase identity is available');
 assert.ok(adapter.includes('await T.Auth.login(email,password)'),
   'VNext login must delegate to the same verified AuthService.login path as VLog');
-assert.ok(!vnext.includes('h108-auth-guard.js') && !vnext.includes('TopkeyPlatform.startSport('),
-  'Legacy VNext login/bootstrap handlers must not run alongside the VLog adapter');
-assert.ok(!vnext.includes('production-loader.js') && !vnext.includes('runtime-contract.js'),
-  'Legacy VNext boot loaders must not race the single VLog-style adapter');
+assert.ok(vnext.includes('h108-auth-guard.js'), 'Hub entry ticket guard must remain on the VNext route');
+assert.ok(vnext.includes('runtime-contract.js') && vnext.includes('production-loader.js'), 'shared runtime contract and optional feature loader must remain');
+assert.ok(!vnext.includes('TopkeyPlatform.startSport('), 'legacy VNext platform startup must not race the VLog adapter');
+const configPosition = vnext.indexOf('./src/config.js?v=shared-vnext-20261209');
+const runtimeContractPosition = vnext.indexOf('./runtime-contract.js?v=shared-vnext-20261209');
+const productionLoaderPosition = vnext.indexOf('./production-loader.js?v=shared-vnext-20261209');
+assert.ok(configPosition < runtimeContractPosition && runtimeContractPosition < productionLoaderPosition && productionLoaderPosition < adapterPosition,
+  'VNext runtime contract and feature loader must initialize before the VLog auth adapter');
 
 console.log('PASS: VNext loads the same Firebase compat SDK sequence as the working VLog before shared platform/auth startup.');
