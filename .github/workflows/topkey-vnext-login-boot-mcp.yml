@@ -20,6 +20,7 @@ on:
       - "topkey/tests/chrome-devtools-mcp-client.mjs"
       - "topkey/tests/chrome-devtools-mcp-workflow.test.cjs"
       - "topkey/tests/vnext-firebase-sdk-order.test.cjs"
+      - "topkey/tests/multisport-access-matrix.test.cjs"
       - "topkey/tests/vnext-static-test-server.mjs"
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
       - "AGENTS.md"
@@ -38,6 +39,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  multisport-access-matrix:
+    name: Multisport access matrix — lane ${{ matrix.lane }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        lane: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - name: Checkout exact tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha || github.sha }}
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run assigned read-only policy cases
+        run: node topkey/tests/multisport-access-matrix.test.cjs --lane=${{ matrix.lane }} --lanes=8
+
   vnext-login-boot:
     name: VNext login boot — Chrome DevTools MCP
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
