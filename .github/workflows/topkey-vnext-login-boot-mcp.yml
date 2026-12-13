@@ -216,7 +216,9 @@ jobs:
               # Firebase-hosted boot cannot erase the state that caused the timeout.
               sleep 5
               mcp list_pages | tee "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-pages-after-click.txt"
-              mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-after-click.png"
+              # Do not capture a screenshot while Chromium is still committing the
+              # cross-origin navigation. On slow PR-preview boots this can block the
+              # renderer and consume the MCP request timeout before DOM polling starts.
               ready=0
               for attempt in $(seq 1 2); do
                 if mcp evaluate_script '() => {
@@ -257,6 +259,7 @@ jobs:
                 sleep 3
               done
               mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}.png"
+              mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-after-click.png"
               mcp take_snapshot --pageId "$page_id" > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-snapshot.txt"
               mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console.json"
               mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-network.json"
