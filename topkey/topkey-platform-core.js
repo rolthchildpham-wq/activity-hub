@@ -86,9 +86,13 @@ function loadFirebase(config,options={}){
  const withAuth=options.auth!==false;
  if(W.firebase?.initializeApp&&W.firebase?.database&&(!withAuth||W.firebase?.auth)){
   if(!W.firebase.apps.length)W.firebase.initializeApp(config);
+  // Static compat SDK tags may finish loading after an earlier async loader
+  // attempt has left a cached promise pending. Ready Firebase globals are the
+  // source of truth: replace that stale promise so sport boot cannot hang.
   const ready=Promise.resolve(W.firebase);
-  if(withAuth)return state.firebasePromise||(state.firebasePromise=ready);
-  return state.publicFirebasePromise||(state.publicFirebasePromise=ready);
+  if(withAuth){state.firebasePromise=ready;return ready}
+  state.publicFirebasePromise=ready;
+  return ready;
  }
  if(withAuth&&state.firebasePromise)return state.firebasePromise;
  if(!withAuth&&state.publicFirebasePromise)return state.publicFirebasePromise;
