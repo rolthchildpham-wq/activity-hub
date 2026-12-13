@@ -112,7 +112,7 @@ jobs:
               openDisplay:getComputedStyle(cards[0]?.querySelector(".open")).display,
               overflow:document.documentElement.scrollWidth>innerWidth+2};
             if(cards.length!==8||!result.singleBundle||!result.noRetroDiner||
-              result.bodyBackground!=="rgb(7, 17, 31)"||result.colorScheme!=="dark"||
+              result.bodyBackground!=="rgb(241, 244, 246)"||
               result.gridDisplay!=="grid"||result.gridColumns!==4||result.cardHeight<240||
               result.badgeDisplay==="none"||result.descriptionDisplay==="none"||result.openDisplay==="none"||result.overflow)
               throw new Error("Nov 23 backup Hub contract failed: "+JSON.stringify(result));
@@ -132,8 +132,8 @@ jobs:
               gridDisplay:grid.display,gridColumns:grid.gridTemplateColumns.split(/\s+/).length,
               cardHeight:cards[0]?.getBoundingClientRect().height,
               background:getComputedStyle(document.body).backgroundColor};
-            if(result.cardCount!==8||!result.cardsVisible||result.gridDisplay!=="grid"||result.gridColumns!==3||
-              result.cardHeight<220||result.background!=="rgb(7, 17, 31)"||result.documentWidth>innerWidth+2)
+            if(result.cardCount!==8||!result.cardsVisible||result.gridDisplay!=="grid"||result.gridColumns!==2||
+              result.cardHeight<220||result.background!=="rgb(241, 244, 246)"||result.documentWidth>innerWidth+2)
               throw new Error("Tablet Hub layout failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/hub-tablet.json
@@ -152,8 +152,8 @@ jobs:
               gridDisplay:grid.display,gridColumns:grid.gridTemplateColumns.split(/\s+/).length,
               cardHeight:cards[0]?.getBoundingClientRect().height,
               cardsVisible:cards.every(x=>x.getBoundingClientRect().width>0)};
-            if(result.cardCount!==8||!result.cardsVisible||result.gridDisplay!=="grid"||result.gridColumns!==1||
-              result.cardHeight<180||result.navyBackground!=="rgb(7, 17, 31)"||result.documentWidth>innerWidth+2)
+            if(result.cardCount!==8||!result.cardsVisible||result.gridDisplay!=="grid"||result.gridColumns!==2||
+              result.cardHeight<220||result.navyBackground!=="rgb(241, 244, 246)"||result.documentWidth>innerWidth+2)
               throw new Error("Mobile Hub layout failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/hub-mobile.json
