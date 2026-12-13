@@ -7,6 +7,9 @@ on:
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
       - "topkey/sports/vnext/sw.js"
+      - "topkey/sports/vnext/runtime-contract.js"
+      - "topkey/sports/vnext/production-loader.js"
+      - "topkey/h108-auth-guard.js"
       - "topkey/topkey-platform-core.js"
       - "topkey/tests/vnext-vlog-auth-flow.test.cjs"
       - "topkey/tests/vnext-firebase-sdk-order.test.cjs"
@@ -27,6 +30,8 @@ on:
       - ".github/workflows/deploy-topkey-auth-fix.yml"
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
+      - "topkey/sports/vnext/runtime-contract.js"
+      - "topkey/sports/vnext/production-loader.js"
       - "topkey/tests/vnext-vlog-auth-flow.test.cjs"
       - "topkey/sports/vnext/vnext.bundle.css"
       - "topkey/sport-dashboard-h201.css"
@@ -123,12 +128,15 @@ jobs:
           const html = readFileSync('topkey/sports/vnext/index.html', 'utf8');
           const required = [
             '<script defer src="../../vendor/qrcode.min.js?v=h136-20261114"></script>',
+            '<script src="../../h108-auth-guard.js?v=u122h123-20261111"></script>',
+            '<script src="./runtime-contract.js?v=shared-vnext-20261209"></script>',
+            '<script src="./production-loader.js?v=shared-vnext-20261209"></script>',
             'vnext-vlog-auth.js?v=vlog-auth-20261213'
           ];
           const missing = required.filter(value => !html.includes(value));
           if (missing.length) throw new Error('VNext boot/security contract missing: ' + missing.join(', '));
           const adapter = readFileSync('topkey/sports/vnext/vnext-vlog-auth.js', 'utf8');
-          if (!adapter.includes('await T.Auth.login(email,password)') || !adapter.includes('T.Auth?.init')) {
+          if (!adapter.includes('await T.Auth.login(email,password)') || !adapter.includes('T.Auth?.init') || !adapter.includes('await W.TopkeyBootAdmin()') || !adapter.includes('topkey:core-ready') || !adapter.includes('entryGuardReady')) {
             throw new Error('VNext adapter does not delegate login to shared VLog AuthService');
           }
           const guard = readFileSync('topkey/h108-auth-guard.js', 'utf8');
