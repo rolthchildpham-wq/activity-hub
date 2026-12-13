@@ -11,6 +11,8 @@ on:
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
       - ".github/workflows/deploy-topkey-auth-fix.yml"
       - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/vnext-vlog-auth.js"
+      - "topkey/tests/vnext-vlog-auth-flow.test.cjs"
       - "topkey/sports/vnext/vnext.bundle.css"
       - "topkey/sport-dashboard-h201.css"
       - "topkey/navigation-h146.css"
@@ -91,6 +93,7 @@ jobs:
           node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
+          node topkey/tests/vnext-vlog-auth-flow.test.cjs
           node topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs
 
       - name: Security and source contract audit
@@ -104,14 +107,14 @@ jobs:
           const html = readFileSync('topkey/sports/vnext/index.html', 'utf8');
           const required = [
             '<script defer src="../../vendor/qrcode.min.js?v=h136-20261114"></script>',
-            '<script src="./runtime-contract.js?v=shared-vnext-20261209"></script>',
-            '<script src="./production-loader.js?v=shared-vnext-20261209"></script>',
-            'window.TopkeyPlatform.startSport(',
-            'window.__TOPKEY_SPORT_BOOT=controller.ready',
-            'window.__TOPKEY_ENSURE_CORE=controller.ensureCore'
+            'vnext-vlog-auth.js?v=vlog-auth-20261213'
           ];
           const missing = required.filter(value => !html.includes(value));
           if (missing.length) throw new Error('VNext boot/security contract missing: ' + missing.join(', '));
+          const adapter = readFileSync('topkey/sports/vnext/vnext-vlog-auth.js', 'utf8');
+          if (!adapter.includes('await T.Auth.login(email,password)') || !adapter.includes('T.Auth?.init')) {
+            throw new Error('VNext adapter does not delegate login to shared VLog AuthService');
+          }
           const guard = readFileSync('topkey/h108-auth-guard.js', 'utf8');
           if (!guard.includes('window.entryGuardReady') || !guard.includes('window.__TOPKEY_HUB_ENTRY_VALID')) {
             throw new Error('Auth entry guard no longer requires a valid Hub ticket');
