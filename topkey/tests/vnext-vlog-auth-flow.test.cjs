@@ -16,6 +16,7 @@ test('VNext uses the shared VLog AuthService and not the legacy platform submit 
  assert.match(adapter,/guardEarlySubmit\(\)/);
  assert.match(adapter,/event\.preventDefault\(\)/);
  assert.match(adapter,/vlogAuthPendingGuard/);
+ assert.ok(adapter.indexOf('guardEarlySubmit();') < adapter.indexOf("await loadScript('./h97-vnext.bundle.js"),'submit guard must attach before the domain bundle finishes loading');
  assert.match(adapter,/await T\.Auth\.login\(email,password\)/);
  assert.ok(adapter.includes('W.TopkeyPlatform.state.loginBound=true'),'MCP-visible login readiness must only be set after the shared form handler is bound');
  assert.match(sharedAuth,/auth\.onAuthStateChanged\(/);
