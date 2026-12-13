@@ -1,6 +1,5 @@
-/* VNext login adapter: mirrors the proven VLog Firebase sign-in and auth-state flow.
- * Keeps the existing sport profile, permission policy, data roots and domain app.
- * The legacy TopkeyPlatform.startSport / h108 login-submit chain is intentionally bypassed.
+/* VNext login adapter: use the same Firebase identity + verified profile service as VLog.
+ * The old startSport / h108 submit path is bypassed; existing sport policy and data roots remain.
  */
 (()=>{'use strict';
  const W=window,doc=document;
@@ -34,46 +33,42 @@
   const query=new URLSearchParams(location.search);
   try{return query.get('tid')||localStorage.getItem(key)||localStorage.getItem(backup)||'main_2026'}catch{return query.get('tid')||'main_2026'}
  }
+ function bindLogin(T){
+  const form=doc.getElementById('login-form'),button=form?.querySelector('button[type="submit"]');
+  if(!form||form.dataset.vlogAuthBound)return;
+  form.dataset.vlogAuthBound='1';
+  form.addEventListener('submit',async event=>{
+   event.preventDefault();
+   if(button?.disabled)return;
+   const email=String(form.elements.namedItem('email')?.value||'').trim();
+   const password=String(form.elements.namedItem('password')?.value||'');
+   if(!email||!password){message('Nhập đầy đủ email và mật khẩu.');return}
+   if(button){button.disabled=true;button.textContent='Đang đăng nhập…'}
+   message('Đang xác thực Firebase và kiểm tra quyền…');
+   try{
+    if(typeof T.Auth?.login!=='function')throw new Error('Dịch vụ xác thực VLog chưa khởi tạo xong. Vui lòng tải lại trang.');
+    await T.Auth.login(email,password);
+   }catch(error){showError(error)}
+   finally{if(button){button.disabled=false;button.textContent='Đăng nhập an toàn'}}
+  });
+ }
  async function initialize(){
   const T=W.Topkey;
   if(!T?.SPORT||!T.FIREBASE_CONFIG)throw new Error('Thiếu cấu hình môn thể thao hoặc Firebase.');
   if(!W.firebase?.initializeApp||!W.firebase?.auth||!W.firebase?.database)throw new Error('Firebase SDK chưa sẵn sàng.');
   if(!W.firebase.apps.length)W.firebase.initializeApp(T.FIREBASE_CONFIG);
   const app=W.firebase.app(),auth=W.firebase.auth(),db=W.firebase.database();
-  // The shared domain bundle expects this small Firebase-ready data shell.
-  // It is not an alternate login implementation; VLog-style Firebase observer owns identity.
-  T.Data=T.Data||{
-   __platformShell:true,app,db,auth,ready:true,tid:tournamentId(T.SPORT.key),
-   ensureFirebase(){return this}
-  };
+  T.Data=T.Data||{__platformShell:true,app,db,auth,ready:true,tid:tournamentId(T.SPORT.key),ensureFirebase(){return this}};
   Object.assign(T.Data,{app,db,auth,ready:true,tid:T.Data.tid||tournamentId(T.SPORT.key),ensureFirebase(){return this}});
-  const form=doc.getElementById('login-form'),button=form?.querySelector('button[type="submit"]');
-  if(form&&!form.dataset.vlogAuthBound){
-   form.dataset.vlogAuthBound='1';
-   form.addEventListener('submit',async event=>{
-    event.preventDefault();
-    if(button?.disabled)return;
-    const email=String(form.elements.namedItem('email')?.value||'').trim();
-    const password=String(form.elements.namedItem('password')?.value||'');
-    if(!email||!password){message('Nhập đầy đủ email và mật khẩu.');return}
-    if(button){button.disabled=true;button.textContent='Đang đăng nhập…'}
-    message('Đang xác thực Firebase…');
-    try{
-     const identity=W.TopkeyFirebaseIdentity;
-     if(!identity?.signIn)throw new Error('Không tải được bộ xác thực dùng chung của VLog.');
-     await identity.signIn(auth,email,password);
-     message('Đã xác thực Firebase. Đang kiểm tra quyền môn thể thao…');
-     // onAuthStateChanged in the shared auth service reads AUTH_ROOT/users/{uid},
-     // validates status + sportScope, then applies the per-tab role policy.
-    }catch(error){showError(error)}
-    finally{if(button){button.disabled=false;button.textContent='Đăng nhập an toàn'}}
-   });
-  }
   if(W.__TOPKEY_PUBLIC_ROUTE==='spectator'){
    W.__TOPKEY_VNEXT_BOOT=loadScript('./src/public-viewer-h137.js?v=h174-20261121');
    return;
   }
+  // Load the domain bundle first: it creates AuthService and installs the
+  // onAuthStateChanged observer before the user can submit the login form.
   await loadScript('./h97-vnext.bundle.js?v=vlog-auth-20261213');
+  if(typeof T.Auth?.init==='function')await T.Auth.init();
+  bindLogin(T);
   W.__TOPKEY_SPORT_BOOT=Promise.resolve(T);
   W.__TOPKEY_ENSURE_CORE=async()=>T;
   W.__TOPKEY_VNEXT_BOOT=Promise.resolve(T);
