@@ -28,3 +28,6 @@ assert.ok(css.includes('body.tk-bi-hub.tk-architect-ui #topkey-sports.cards.comp
 assert.ok(css.includes('grid-template-columns:repeat(2,minmax(0,1fr))!important'),'390px mobile layout must retain two sport-card columns');
 assert.match(css,/white-space:normal!important/);
 console.log('TOPKEY Hub BI: 7 sport links, role-gated dashboard, auth dependencies and responsive theme verified.');
+
+assert.ok(css.includes('body.tk-bi-hub.tk-architect-ui .wrap{'),'ArchitectUI workspace width must override legacy Hub full-width rule');
+assert.ok(css.includes('width:calc(100% - 248px)!important'),'Desktop workspace must reserve the fixed sidebar width');
