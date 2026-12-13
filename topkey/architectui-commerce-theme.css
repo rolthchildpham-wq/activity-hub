@@ -1,0 +1,66 @@
+/* TOPKEY ArchitectUI-inspired commerce dashboard skin.
+ * Original implementation for TOPKEY; visual adaptation only.
+ * Keeps existing sport routes, auth, role gates, records and feature modules intact.
+ */
+:root{
+  --tk-arch-blue:#3f6ad8;--tk-arch-blue-dark:#2955c7;--tk-arch-bg:#f1f4f6;
+  --tk-arch-panel:#fff;--tk-arch-ink:#343a40;--tk-arch-muted:#6c757d;
+  --tk-arch-line:#e9ecef;--tk-arch-sidebar:#fff;--tk-arch-shadow:0 2px 8px rgba(0,0,0,.045);
+}
+body.tk-architect-ui{background:var(--tk-arch-bg)!important;color:var(--tk-arch-ink)!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
+body.tk-architect-ui .top{height:72px;min-height:72px;padding:0 24px!important;position:sticky;top:0;z-index:100;background:#fff!important;border:0!important;border-bottom:1px solid var(--tk-arch-line)!important;box-shadow:var(--tk-arch-shadow)!important;backdrop-filter:none!important}
+body.tk-architect-ui .brand{height:100%;max-width:none!important;margin:0!important;display:flex;align-items:center;justify-content:space-between;gap:18px}
+body.tk-architect-ui .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
+body.tk-architect-ui .brand-logo-wrap{width:42px;height:42px;overflow:hidden;border-radius:8px;background:#f5f6f8}
+body.tk-architect-ui .brand-logo{width:100%;height:100%;object-fit:contain}
+body.tk-architect-ui .brand-title h1{margin:0!important;color:#343a40!important;font-size:16px!important;line-height:1.25!important;font-weight:700!important;letter-spacing:0!important}
+body.tk-architect-ui .brand-title .eyebrow{margin-top:3px;color:#6c757d!important;font-size:10px!important;letter-spacing:1.15px!important}
+body.tk-architect-ui .status{gap:6px}
+body.tk-architect-ui .status .pill{padding:5px 8px;border:1px solid #e9ecef!important;border-radius:4px!important;background:#f8f9fa!important;color:#6c757d!important;font-size:10px!important;font-weight:600}
+.tk-architect-sidebar{position:fixed;z-index:90;left:0;top:72px;bottom:0;width:248px;overflow:auto;padding:20px 14px;background:var(--tk-arch-sidebar);border-right:1px solid var(--tk-arch-line);box-shadow:1px 0 4px rgba(0,0,0,.02)}
+.tk-architect-sidebar .tk-side-caption{padding:10px 12px 8px;color:#adb5bd;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.tk-architect-sidebar a{display:flex;align-items:center;gap:12px;min-height:42px;padding:9px 12px;margin:3px 0;border-radius:5px;color:#6c757d;text-decoration:none;font-size:13px;font-weight:600;transition:background .15s,color .15s}
+.tk-architect-sidebar a .tk-side-icon{width:19px;text-align:center;font-size:16px;color:#a6adb4}
+.tk-architect-sidebar a:hover,.tk-architect-sidebar a.active{background:#e0f3ff;color:var(--tk-arch-blue)}
+.tk-architect-sidebar a:hover .tk-side-icon,.tk-architect-sidebar a.active .tk-side-icon{color:var(--tk-arch-blue)}
+body.tk-architect-ui .wrap{max-width:none!important;margin:0 0 0 248px!important;padding:26px 28px 56px!important}
+body.tk-architect-ui .tk-bi-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:22px 26px!important;margin-bottom:24px;border:1px solid var(--tk-arch-line)!important;border-radius:5px!important;background:#fff!important;color:#343a40!important;box-shadow:var(--tk-arch-shadow)!important}
+body.tk-architect-ui .tk-bi-hero-kicker{color:var(--tk-arch-blue)!important;font-size:10px;font-weight:800;letter-spacing:1.2px}
+body.tk-architect-ui .tk-bi-hero h2{margin:5px 0 6px;color:#343a40!important;font-size:22px;font-weight:700}
+body.tk-architect-ui .tk-bi-hero p{max-width:760px;margin:0;color:#6c757d!important;font-size:13px;line-height:1.6}
+body.tk-architect-ui .tk-bi-hero-cta{display:flex;gap:8px;flex-wrap:wrap}
+body.tk-architect-ui .tk-bi-link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 13px;border:1px solid #dee2e6;border-radius:4px;background:#fff;color:#495057!important;text-decoration:none;font-size:12px;font-weight:700}
+body.tk-architect-ui .tk-bi-link.primary{border-color:var(--tk-arch-blue)!important;background:var(--tk-arch-blue)!important;color:#fff!important}
+body.tk-architect-ui .tk-bi-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+body.tk-architect-ui .tk-bi-section-heading h2{margin:0;color:#343a40!important;font-size:17px;font-weight:700}
+body.tk-architect-ui .tk-bi-section-heading small{color:#adb5bd!important;font-size:11px}
+body.tk-architect-ui #topkey-sports.cards{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;margin:0!important}
+body.tk-architect-ui #topkey-sports .sport{min-height:242px!important;padding:18px!important;border:1px solid var(--tk-arch-line)!important;border-radius:5px!important;background:#fff!important;color:#343a40!important;box-shadow:var(--tk-arch-shadow)!important;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s}
+body.tk-architect-ui #topkey-sports .sport:hover{transform:translateY(-2px);border-color:#b8d0ff!important;box-shadow:0 7px 18px rgba(0,0,0,.07)!important}
+body.tk-architect-ui #topkey-sports .sport .badge{align-self:flex-start;max-width:100%;padding:4px 7px;border:0!important;border-radius:3px!important;background:#e0f3ff!important;color:#2f6fbd!important;font-size:9px!important;font-weight:800;white-space:normal}
+body.tk-architect-ui #topkey-sports .sport .emoji{margin:10px 0 2px;font-size:30px!important;line-height:1.2}
+body.tk-architect-ui #topkey-sports .sport h3{margin:3px 0;color:#343a40!important;font-size:15px!important;font-weight:700}
+body.tk-architect-ui #topkey-sports .sport p{margin:0;color:#6c757d!important;font-size:11px!important;line-height:1.55}
+body.tk-architect-ui #topkey-sports .sport .open{display:flex;align-items:center;justify-content:space-between;min-height:34px;margin-top:auto;padding:0 10px;border-radius:4px!important;background:#f1f4f6!important;color:var(--tk-arch-blue)!important;font-size:11px;font-weight:700}
+body.tk-architect-ui .panel{border:1px solid var(--tk-arch-line)!important;border-radius:5px!important;background:#fff!important;color:#343a40!important;box-shadow:var(--tk-arch-shadow)!important}
+body.tk-architect-ui .panel h2{color:#343a40!important;font-size:16px}
+body.tk-architect-ui .panel .muted{color:#6c757d!important}
+body.tk-architect-ui .footer{padding:22px 0;color:#adb5bd!important;font-size:11px}
+body.tk-architect-ui :is(a,button,input,select,textarea):focus-visible{outline:3px solid #80bdff!important;outline-offset:2px}
+body.tk-architect-ui #app-shell:not(.hidden){--h201-bg:#f1f4f6;--h201-ink:#343a40;--h201-line:#e9ecef;--h201-accent:#3f6ad8;background:#f1f4f6!important;color:#343a40!important}
+body.tk-architect-ui #app-shell:not(.hidden)>.topbar{background:#fff!important;border-bottom:1px solid #e9ecef!important;box-shadow:var(--tk-arch-shadow)!important}
+body.tk-architect-ui #app-shell:not(.hidden)>.topbar .brand{color:#343a40!important}
+body.tk-architect-ui #app-shell:not(.hidden)>.topbar h1{color:#343a40!important}
+body.tk-architect-ui #app-shell:not(.hidden) .nav{background:#fff!important;border-right:1px solid #e9ecef!important}
+body.tk-architect-ui #app-shell:not(.hidden) .nav [data-tab]{color:#6c757d!important;border-radius:4px!important}
+body.tk-architect-ui #app-shell:not(.hidden) .nav [data-tab].active{background:#e0f3ff!important;color:#3f6ad8!important}
+body.tk-architect-ui #app-shell:not(.hidden) .shell{background:#f1f4f6!important}
+body.tk-architect-ui #app-shell:not(.hidden) .page .card{border:1px solid #e9ecef!important;border-radius:5px!important;background:#fff!important;box-shadow:var(--tk-arch-shadow)!important}
+body.tk-architect-ui #app-shell:not(.hidden) .page .card :is(h2,h3){color:#343a40!important}
+body.tk-architect-ui #app-shell:not(.hidden) .page .muted{color:#6c757d!important}
+body.tk-architect-ui #app-shell:not(.hidden) .page .table-wrap th{background:#f8f9fa!important;color:#495057!important}
+body.tk-architect-ui #app-shell:not(.hidden) .page .table-wrap td{color:#495057!important;border-color:#e9ecef!important}
+@media(max-width:1100px){body.tk-architect-ui #topkey-sports.cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:850px){.tk-architect-sidebar{width:210px}body.tk-architect-ui .wrap{margin-left:210px!important;padding:20px 18px 44px!important}body.tk-architect-ui #topkey-sports.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tk-architect-sidebar a{font-size:12px}}
+@media(max-width:640px){body.tk-architect-ui .top{height:auto;min-height:64px;padding:10px 14px!important}body.tk-architect-ui .brand{align-items:flex-start}body.tk-architect-ui .status{display:none}.tk-architect-sidebar{position:relative;top:auto;bottom:auto;width:auto;display:flex;gap:4px;overflow:auto;padding:7px 10px;border-right:0;border-bottom:1px solid var(--tk-arch-line)}.tk-architect-sidebar .tk-side-caption{display:none}.tk-architect-sidebar a{flex:0 0 auto;min-height:36px;padding:7px 10px;margin:0;white-space:nowrap}.tk-architect-sidebar a .tk-side-icon{width:auto}body.tk-architect-ui .wrap{margin:0!important;padding:16px 12px 36px!important}body.tk-architect-ui .tk-bi-hero{align-items:flex-start;flex-direction:column;padding:17px!important}body.tk-architect-ui .tk-bi-hero h2{font-size:19px}body.tk-architect-ui #topkey-sports.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}body.tk-architect-ui #topkey-sports .sport{min-height:230px!important;padding:12px!important}body.tk-architect-ui #topkey-sports .sport p{font-size:10px!important}}
+@media(max-width:380px){body.tk-architect-ui #topkey-sports.cards{grid-template-columns:1fr!important}}
