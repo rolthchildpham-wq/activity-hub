@@ -8,7 +8,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const adapter=fs.readFileSync(path.join(root,'vnext-vlog-auth.js'),'utf8');
 const sharedAuth=fs.readFileSync(path.join(root,'..','..','topkey-shared-auth.js'),'utf8');
 const runtimeLoader=fs.readFileSync(path.join(root,'production-loader.js'),'utf8');
-test('VNext uses the shared VLog AuthService and not the legacy platform submit guard',()=>{
+test('VNext uses shared VLog AuthService while preserving Hub entry and runtime guards',()=>{
  assert.match(html,/vnext-vlog-auth\.js\?v=vlog-auth-20261213/);
  assert.match(html,/h108-auth-guard\.js/,'Hub ticket guard must remain loaded; it is not a login handler');
  assert.match(html,/runtime-contract\.js/);
