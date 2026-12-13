@@ -10,18 +10,21 @@ const sharedAuth=fs.readFileSync(path.join(root,'..','..','topkey-shared-auth.js
 const runtimeLoader=fs.readFileSync(path.join(root,'production-loader.js'),'utf8');
 test('VNext uses shared VLog AuthService while preserving Hub entry and runtime guards',()=>{
  assert.match(html,/vnext-vlog-auth\.js\?v=vlog-auth-20261213/);
- assert.match(html,/h108-auth-guard\.js/,'Hub ticket guard must remain loaded; it is not a login handler');
+ assert.doesNotMatch(html,/h108-auth-guard\.js/,'legacy VNext login handler must not load');
+ assert.match(html,/topkey-hub-guard-core\.js/);
+ assert.match(html,/hub-entry-guard\.js/);
  assert.match(html,/runtime-contract\.js/);
  assert.match(html,/production-loader\.js/);
  assert.doesNotMatch(html,/TopkeyPlatform\.startSport\(/,'legacy VNext platform boot must not run alongside the VLog adapter');
- assert.ok(html.indexOf('hub-entry-guard.js') < html.indexOf('h108-auth-guard.js'));
- assert.ok(html.indexOf('h108-auth-guard.js') < html.indexOf('topkey-firebase-identity.js'));
+ assert.ok(html.indexOf('topkey-hub-guard-core.js') < html.indexOf('hub-entry-guard.js'));
+ assert.ok(html.indexOf('hub-entry-guard.js') < html.indexOf('topkey-firebase-identity.js'));
  assert.ok(html.indexOf('runtime-contract.js') < html.indexOf('production-loader.js'));
  assert.ok(html.indexOf('production-loader.js') < html.indexOf('vnext-vlog-auth.js'));
  assert.match(adapter,/T\.Auth\?\.init/);
  assert.match(adapter,/await W\.TopkeyPlatform\.loadFirebase\(T\.FIREBASE_CONFIG,\{auth:!spectator\}\)/);
  assert.doesNotMatch(adapter,/TopkeyPlatform\.state\.[A-Za-z]+\s*=/);
  assert.match(adapter,/await Promise\.resolve\(W\.entryGuardReady\)/,'VLog adapter must preserve Hub ticket verification');
+ assert.match(adapter,/!entryGuard\?\.ok\|\|W\.__TOPKEY_HUB_ENTRY_VALID!==true/,'VLog adapter must validate the Hub guard decision object');
  assert.match(adapter,/await W\.TopkeyBootAdmin\(\)/,'VLog adapter must await the existing domain app boot');
  assert.match(adapter,/W\.__TOPKEY_CORE_READY=true/);
  assert.match(adapter,/topkey:core-ready/);
