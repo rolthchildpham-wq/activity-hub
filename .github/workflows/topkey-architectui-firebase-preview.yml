@@ -1,0 +1,163 @@
+name: TOPKEY ArchitectUI Firebase test preview
+
+on:
+  push:
+    branches:
+      - "agents/topkey-architectui-commerce-refresh-20261213"
+    paths:
+      - "topkey/index.html"
+      - "topkey/hub.bundle.css"
+      - "topkey/architectui-commerce-theme.css"
+      - "topkey/topkey-platform-core.js"
+      - "topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs"
+      - "topkey/tests/hub-bi-visual-regression.test.cjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+
+concurrency:
+  group: topkey-architectui-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gated-preview:
+    name: Gate CI and deploy isolated Firebase preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Wait for exact-commit TOPKEY gates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CANDIDATE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          required=(
+            "TOPKEY ArchitectUI reference and rebuild audit"
+            "TOPKEY shared sport login entry regression"
+            "TOPKEY VNext login boot — official Chrome DevTools MCP"
+            "TOPKEY archive scale and rules regression"
+            "TOPKEY isolated Vlog candidate gate"
+            "TOPKEY EdgeOne host regression"
+            "TOPKEY audit and production ZIP"
+            "TOPKEY production safety audit"
+          )
+          deadline=$((SECONDS + 2400))
+          while (( SECONDS < deadline )); do
+            runs="$(gh run list --repo "$GH_REPO" --commit "$CANDIDATE_SHA" --json name,status,conclusion --limit 100)"
+            waiting=0
+            for name in "${required[@]}"; do
+              row="$(jq -c --arg n "$name" '[.[] | select(.name==$n)] | sort_by(if .status=="completed" then 1 else 0) | last // empty' <<<"$runs")"
+              if [[ -z "$row" ]]; then
+                echo "WAIT: $name has not started for $CANDIDATE_SHA"
+                waiting=1
+                continue
+              fi
+              status="$(jq -r '.status' <<<"$row")"
+              conclusion="$(jq -r '.conclusion // ""' <<<"$row")"
+              if [[ "$status" == "completed" && "$conclusion" != "success" ]]; then
+                echo "::error::Required gate failed: $name ($conclusion)"
+                gh run list --repo "$GH_REPO" --commit "$CANDIDATE_SHA" --json name,status,conclusion,url --limit 100
+                exit 1
+              fi
+              if [[ "$status" != "completed" ]]; then
+                echo "WAIT: $name ($status)"
+                waiting=1
+              else
+                echo "PASS: $name"
+              fi
+            done
+            if (( waiting == 0 )); then
+              echo "All eight exact-commit TOPKEY gates passed."
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Timed out waiting for required exact-commit TOPKEY gates."
+          gh run list --repo "$GH_REPO" --commit "$CANDIDATE_SHA" --json name,status,conclusion,url --limit 100
+          exit 1
+
+      - name: Set up Node.js and validate candidate assets
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Hub, Firebase and CSS deployment contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          node topkey/tests/hub-bi-visual-regression.test.cjs
+          node topkey/tests/css-bundle-contract.test.cjs
+          node topkey/tests/firebase-hosting-deploy-contract.test.cjs
+          node --check topkey/topkey-platform-core.js
+
+      - name: Install pinned Firebase CLI
+        run: npm install --global firebase-tools@15.38.1
+
+      - name: Authenticate to existing TOPKEY Firebase project
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${FIREBASE_SERVICE_ACCOUNT:-}" ]]; then
+            echo "::error::Missing FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT secret."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+
+      - name: Validate Firebase Hosting target and deploy isolated preview channel
+        working-directory: topkey
+        env:
+          CHANNEL_ID: architectui-pr328
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e 'const fs=require("node:fs");const c=JSON.parse(fs.readFileSync("firebase.json","utf8"));const r=JSON.parse(fs.readFileSync(".firebaserc","utf8"));if(r.projects?.default!=="topkey-activity-management"||c.hosting?.public!==".")throw new Error("Firebase Hosting target mismatch; refusing deployment");'
+          firebase hosting:channel:deploy "$CHANNEL_ID" --project topkey-activity-management --expires 7d --non-interactive 2>&1 | tee "$RUNNER_TEMP/firebase-preview-deploy.log"
+          preview_url="$(grep -Eo 'https://[A-Za-z0-9.-]+web\.app' "$RUNNER_TEMP/firebase-preview-deploy.log" | tail -n 1)"
+          if [[ -z "$preview_url" ]]; then
+            echo "::error::Firebase CLI did not return a preview URL."
+            exit 1
+          fi
+          echo "$preview_url" | tee "$GITHUB_WORKSPACE/firebase-preview-url.txt"
+          echo "TOPKEY_PREVIEW_URL=$preview_url" >> "$GITHUB_ENV"
+
+      - name: Verify the exact preview serves ArchitectUI Hub and shared VNext
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$TOPKEY_PREVIEW_URL"
+          curl --fail --silent --show-error --location --max-time 30 "$base/?candidate=$GITHUB_SHA" -o "$RUNNER_TEMP/topkey-preview-index.html"
+          grep -Fq 'architectui-commerce-theme.css' "$RUNNER_TEMP/topkey-preview-index.html"
+          grep -Fq 'id="topkey-sports"' "$RUNNER_TEMP/topkey-preview-index.html"
+          test "$(grep -o '<a class="sport' "$RUNNER_TEMP/topkey-preview-index.html" | wc -l)" -eq 8
+          curl --fail --silent --show-error --location --max-time 30 "$base/architectui-commerce-theme.css" -o "$RUNNER_TEMP/topkey-preview-theme.css"
+          grep -Fq -- '--tk-arch-blue:#3f6ad8' "$RUNNER_TEMP/topkey-preview-theme.css"
+          curl --fail --silent --show-error --location --max-time 30 "$base/sports/vnext/index.html?sport=football" -o "$RUNNER_TEMP/topkey-preview-vnext.html"
+          grep -Fq 'window.TopkeyPlatform.startSport(' "$RUNNER_TEMP/topkey-preview-vnext.html"
+          echo "PASS: isolated Firebase preview serves the exact candidate commit $GITHUB_SHA."
+
+      - name: Publish preview URL
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run view "$GITHUB_RUN_ID" --repo "$GH_REPO" --json url,name,status
+          echo "Firebase test preview: $TOPKEY_PREVIEW_URL"
+
+      - name: Remove temporary Firebase credentials
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/firebase-service-account.json"
