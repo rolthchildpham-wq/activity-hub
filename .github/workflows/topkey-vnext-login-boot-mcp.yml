@@ -1,8 +1,16 @@
 name: TOPKEY VNext login boot — official Chrome DevTools MCP
 
 on:
+  push:
+    branches: [agents/topkey-architectui-commerce-refresh-20261213]
+    paths:
+      - "topkey/index.html"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/topkey-platform-core.js"
+      - "topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs"
+      - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
   pull_request:
-    branches: [main]
+    branches: [main, agents/topkey-full-site-quality-20261212]
     paths:
       - "topkey/index.html"
       - "topkey/hub.bundle.css"
@@ -145,7 +153,7 @@ jobs:
           echo 'PASS: ECC, Superpowers, Frontend System Design, CSS/UI, security, MCP and bounded parallel-work rules are present'
 
       - name: Start static TOPKEY origin
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         shell: bash
         run: |
           set -euo pipefail
@@ -262,7 +270,7 @@ jobs:
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" || "$GITHUB_EVENT_NAME" == "push" ]]; then
             bases=("https://topkey-activity-management.edgeone.dev" "http://127.0.0.1:4173")
           else
             bases=("https://topkey-activity-management.edgeone.dev" "https://topkey-activity-management.web.app")
