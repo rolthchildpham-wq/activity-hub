@@ -8,6 +8,8 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const adapter=fs.readFileSync(path.join(root,'vnext-vlog-auth.js'),'utf8');
 const sharedAuth=fs.readFileSync(path.join(root,'..','..','topkey-shared-auth.js'),'utf8');
 const runtimeLoader=fs.readFileSync(path.join(root,'production-loader.js'),'utf8');
+const hubEntryGuard=fs.readFileSync(path.join(root,'hub-entry-guard.js'),'utf8');
+const hubGuardCore=fs.readFileSync(path.join(root,'..','..','topkey-hub-guard-core.js'),'utf8');
 test('VNext uses shared VLog AuthService while preserving Hub entry and runtime guards',()=>{
  assert.match(html,/vnext-vlog-auth\.js\?v=vlog-auth-20261213/);
  assert.doesNotMatch(html,/h108-auth-guard\.js/,'legacy VNext login handler must not load');
@@ -30,6 +32,9 @@ test('VNext uses shared VLog AuthService while preserving Hub entry and runtime 
  assert.match(adapter,/topkey:core-ready/);
  assert.match(runtimeLoader,/topkey:admin-ready/);
  assert.match(runtimeLoader,/topkey:core-ready/);
+ assert.match(hubEntryGuard,/TopkeyHubEntryGuard\?\.run/);
+ assert.match(hubGuardCore,/window\.entryGuardReady/);
+ assert.match(hubGuardCore,/window\.__TOPKEY_HUB_ENTRY_VALID/);
  assert.match(adapter,/guardEarlySubmit\(\)/);
  assert.match(adapter,/event\.preventDefault\(\)/);
  assert.match(adapter,/vlogAuthPendingGuard/);
