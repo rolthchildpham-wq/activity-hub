@@ -11,6 +11,8 @@ assert.match(html,/class="tk-bi-hero"/);
 assert.match(html,/id="executive-dashboard"/);
 assert.match(html,/id="topkey-sports"/);
 assert.ok(css.includes('/* Source: topkey/sports-hub-bi.css */'),'BI styles must be included in the single Hub bundle');
+assert.ok(css.includes('/* Source: topkey/architectui-commerce-theme.css */'),'ArchitectUI theme must be embedded in the single Hub bundle');
+assert.ok(html.includes('class="tk-architect-sidebar"'),'ArchitectUI sidebar must be present in Hub markup');
 for(const sport of sports){
   assert.ok(html.includes('sport='+sport)||html.includes('sports/'+sport+'/index.html'),'Missing sport navigation: '+sport);
 }
@@ -25,4 +27,7 @@ assert.match(css,/prefers-reduced-motion/);
 assert.match(css,/ScreenBench H276/,'Complete sport-card override must win over the compact single-row layer');
 assert.match(css,/min-height:270px!important/);
 assert.match(css,/white-space:normal!important/);
+assert.ok(css.includes('body.tk-bi-hub.tk-architect-ui #topkey-sports.cards.compact-sports'),'ArchitectUI mobile override must win over legacy compact-sports rules');
+assert.ok(css.includes('grid-template-columns:repeat(2,minmax(0,1fr))!important'),'Mobile card layout must retain two columns');
+assert.ok(css.includes('width:calc(100% - 248px)!important'),'Desktop workspace must reserve sidebar width');
 console.log('TOPKEY Hub BI: 7 sport links, role-gated dashboard, auth dependencies and responsive theme verified.');
