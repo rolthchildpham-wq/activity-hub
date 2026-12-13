@@ -14,6 +14,7 @@ test('VNext uses shared VLog AuthService while preserving Hub entry and runtime 
  assert.match(html,/runtime-contract\.js/);
  assert.match(html,/production-loader\.js/);
  assert.doesNotMatch(html,/TopkeyPlatform\.startSport\(/,'legacy VNext platform boot must not run alongside the VLog adapter');
+ assert.ok(html.indexOf('hub-entry-guard.js') < html.indexOf('h108-auth-guard.js'));
  assert.ok(html.indexOf('h108-auth-guard.js') < html.indexOf('topkey-firebase-identity.js'));
  assert.ok(html.indexOf('runtime-contract.js') < html.indexOf('production-loader.js'));
  assert.ok(html.indexOf('production-loader.js') < html.indexOf('vnext-vlog-auth.js'));
