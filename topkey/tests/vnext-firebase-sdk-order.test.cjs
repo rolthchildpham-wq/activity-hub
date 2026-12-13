@@ -6,6 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..', '..');
 const vnext = fs.readFileSync(path.join(root, 'topkey/sports/vnext/index.html'), 'utf8');
 const vlog = fs.readFileSync(path.join(root, 'topkey/sports/diy-vlog/index.html'), 'utf8');
+const adapter = fs.readFileSync(path.join(root, 'topkey/sports/vnext/vnext-vlog-auth.js'), 'utf8');
 const vnextHead = vnext.slice(0, vnext.indexOf('</head>'));
 
 
@@ -39,7 +40,7 @@ assert.ok(identityPosition > positions[2],
 const adapterPosition = vnext.indexOf('./vnext-vlog-auth.js?v=vlog-auth-20261213');
 assert.ok(adapterPosition > identityPosition,
   'VNext must start the shared VLog auth adapter only after Firebase identity is available');
-assert.ok(vnext.includes('await T.Auth.login(email,password)'),
+assert.ok(adapter.includes('await T.Auth.login(email,password)'),
   'VNext login must delegate to the same verified AuthService.login path as VLog');
 assert.ok(!vnext.includes('h108-auth-guard.js') && !vnext.includes('TopkeyPlatform.startSport('),
   'Legacy VNext login/bootstrap handlers must not run alongside the VLog adapter');
