@@ -45,7 +45,7 @@ const server=http.createServer((req,res)=>{
  try{pathname=decodeURIComponent(url.pathname)}catch{res.writeHead(400);res.end('bad path');return}
  const qaProfile=url.searchParams.get('__qa_profile')|| (url.searchParams.get('__qa_minimal')==='1'?'minimal':'');
  if(qaProfile&&url.pathname==='/sports/vnext/index.html'){
-  // Diagnostic-only script isolation. Production responses are never transformed.
+  // Diagnostic-only script isolation, including all-minus-one-group bisect profiles. Production responses are never transformed.
   const profiles={
    minimal:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-firebase-identity|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|firebase-(?:app|auth|database)-compat\.js|\/src\/config\.js(?:\?|$)/,
    sport:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-firebase-identity|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|firebase-(?:app|auth|database)-compat\.js|\/src\/(?:config|testlab-preboot122-hotfix|webrtc-client-h154|sport-identities-h132)\.js(?:\?|$)|\/runtime-lifecycle\.js/,
