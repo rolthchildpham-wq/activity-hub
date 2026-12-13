@@ -35,7 +35,8 @@
  }
  function bindLogin(T){
   const form=doc.getElementById('login-form'),button=form?.querySelector('button[type="submit"]');
-  if(!form||form.dataset.vlogAuthBound)return;
+  if(!form)return false;
+  if(form.dataset.vlogAuthBound)return true;
   form.dataset.vlogAuthBound='1';
   form.addEventListener('submit',async event=>{
    event.preventDefault();
@@ -51,6 +52,7 @@
    }catch(error){showError(error)}
    finally{if(button){button.disabled=false;button.textContent='Đăng nhập an toàn'}}
   });
+  return true;
  }
  async function initialize(){
   const T=W.Topkey;
@@ -70,7 +72,8 @@
   if(typeof T.Auth?.init==='function')Promise.resolve(T.Auth.init()).catch(error=>console.warn('TOPKEY auth restore observer',error));
   // AuthService.init installs onAuthStateChanged synchronously; do not wait for
   // session restore before enabling the email/password form.
-  bindLogin(T);
+  if(!bindLogin(T))throw new Error('Không tìm thấy biểu mẫu đăng nhập VNext để gắn bộ xử lý VLog.');
+  if(W.TopkeyPlatform?.state){W.TopkeyPlatform.state.loginBound=true;W.TopkeyPlatform.state.bootStage='vlog-auth-ready'}
   W.__TOPKEY_SPORT_BOOT=Promise.resolve(T);
   W.__TOPKEY_ENSURE_CORE=async()=>T;
   W.__TOPKEY_VNEXT_BOOT=Promise.resolve(T);
