@@ -16,7 +16,8 @@ on:
       - "topkey/sports/vnext/vnext-vlog-auth.js"
       - "topkey/sports/vnext/runtime-contract.js"
       - "topkey/sports/vnext/production-loader.js"
-      - "topkey/h108-auth-guard.js"
+      - "topkey/topkey-hub-guard-core.js"
+      - "topkey/sports/vnext/hub-entry-guard.js"
       - "topkey/architectui-commerce-theme.css"
       - "topkey/tests/vnext-vlog-auth-flow.test.cjs"
       - "topkey/sport-dashboard-h201.css"
@@ -145,7 +146,9 @@ jobs:
                grep -q '__topkeyEphemeralViewer' /tmp/live-topkey-shared-auth.js &&
                curl --fail --silent --show-error --location --max-time 20 "${base}/sports/vnext/index.html?sport=football&deploy=${GITHUB_SHA}" -o /tmp/live-vnext.html 2>/dev/null &&
                grep -q 'vnext-vlog-auth.js?v=vlog-auth-20261213' /tmp/live-vnext.html &&
-               grep -q 'h108-auth-guard.js' /tmp/live-vnext.html &&
+               ! grep -q 'h108-auth-guard.js' /tmp/live-vnext.html &&
+               grep -q 'topkey-hub-guard-core.js' /tmp/live-vnext.html &&
+               grep -q 'hub-entry-guard.js' /tmp/live-vnext.html &&
                grep -q 'runtime-contract.js' /tmp/live-vnext.html &&
                grep -q 'production-loader.js' /tmp/live-vnext.html &&
                ! grep -q 'TopkeyPlatform.startSport' /tmp/live-vnext.html &&
@@ -185,7 +188,9 @@ jobs:
             route="${base}/sports/vnext/index.html?sport=${sport}&deploy=${GITHUB_SHA}"
             curl --fail --silent --show-error --location --max-time 20 "$route" -o "/tmp/live-vnext-${sport}.html"
             grep -q 'vnext-vlog-auth.js?v=vlog-auth-20261213' "/tmp/live-vnext-${sport}.html"
-            grep -q 'h108-auth-guard.js' "/tmp/live-vnext-${sport}.html" &&
+            ! grep -q 'h108-auth-guard.js' "/tmp/live-vnext-${sport}.html" &&
+            grep -q 'topkey-hub-guard-core.js' "/tmp/live-vnext-${sport}.html" &&
+            grep -q 'hub-entry-guard.js' "/tmp/live-vnext-${sport}.html" &&
             grep -q 'runtime-contract.js' "/tmp/live-vnext-${sport}.html" &&
             grep -q 'production-loader.js' "/tmp/live-vnext-${sport}.html"
             ! grep -q 'TopkeyPlatform.startSport' "/tmp/live-vnext-${sport}.html"
