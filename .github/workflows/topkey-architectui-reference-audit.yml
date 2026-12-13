@@ -145,7 +145,7 @@ jobs:
               sidebarLinks:[...document.querySelectorAll(".tk-architect-sidebar a")].filter(visible).map(a=>a.innerText.trim()),
               bodyBackground:getComputedStyle(document.body).backgroundColor,
               headerBackground:getComputedStyle(document.querySelector(".top")).backgroundColor,
-              gridColumns:grid?getComputedStyle(grid).gridTemplateColumns.split(/\\s+/).length:0,
+              gridColumns:grid?getComputedStyle(grid).gridTemplateColumns.split(/\s+/).length:0,
               cardBackground:cards[0]?getComputedStyle(cards[0]).backgroundColor:null,
               cardBorderRadius:cards[0]?getComputedStyle(cards[0]).borderRadius:null,
               stylesheetCount:document.querySelectorAll("link[rel=stylesheet]").length,
@@ -169,7 +169,7 @@ jobs:
               visibleCards:cards.filter(x=>x.getBoundingClientRect().width>0).length,
               sidebarVisible:!!sidebar&&sidebar.getBoundingClientRect().width>0,
               sidebarMode:sidebar?getComputedStyle(sidebar).position:"missing",
-              gridColumns:getComputedStyle(document.querySelector("#topkey-sports")).gridTemplateColumns.split(/\\s+/).length,
+              gridColumns:getComputedStyle(document.querySelector("#topkey-sports")).gridTemplateColumns.split(/\s+/).length,
               documentWidth:document.documentElement.scrollWidth};
             if(result.cardCount!==8||result.visibleCards!==8||!result.sidebarVisible||result.documentWidth>innerWidth+2)
               throw new Error("TOPKEY mobile mismatch: "+JSON.stringify(result));
