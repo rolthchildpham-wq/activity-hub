@@ -2,7 +2,7 @@ name: TOPKEY VNext login boot — official Chrome DevTools MCP
 
 on:
   push:
-    branches: [main, agents/topkey-integrated-release-20261213]
+    branches: [main]
     paths:
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
