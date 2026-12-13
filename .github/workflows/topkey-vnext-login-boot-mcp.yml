@@ -60,8 +60,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: topkey-vnext-login-mcp-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
-  cancel-in-progress: true
+  group: topkey-vnext-login-mcp-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   multisport-access-matrix:
