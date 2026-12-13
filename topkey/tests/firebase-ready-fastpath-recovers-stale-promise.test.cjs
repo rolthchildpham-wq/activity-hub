@@ -1,5 +1,5 @@
 'use strict';
-// Regression guard for shared Firebase boot recovery across VNext sports.
+// Regression guard for shared Firebase boot recovery across VNext sports; deploy remains blocked until all exact-commit gates pass.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
