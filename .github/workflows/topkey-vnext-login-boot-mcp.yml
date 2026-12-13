@@ -2,7 +2,7 @@ name: TOPKEY VNext login boot — official Chrome DevTools MCP
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, agents/topkey-full-site-quality-20261212]
     paths:
       - "topkey/index.html"
       - "topkey/hub.bundle.css"
@@ -24,6 +24,7 @@ on:
       - "topkey/tests/multisport-access-matrix.test.cjs"
       - "topkey/tests/vnext-static-test-server.mjs"
       - "topkey/tests/vnext-static-profile-sdk.test.cjs"
+      - "topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs"
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
       - "AGENTS.md"
       - "docs/engineering/TOPKEY-ENGINEERING-EXECUTION-STANDARD.md"
@@ -85,6 +86,7 @@ jobs:
           node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
+          node topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs
 
       - name: Security and source contract audit
         shell: bash
@@ -228,7 +230,7 @@ jobs:
             mcp list_pages > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-pages.txt" 2>&1 || true
             mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-console.json" 2> "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-console-error.log" || true
             mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-network.json" 2> "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-network-error.log" || true
-            if mcp evaluate_script '() => {
+            if mcp evaluate_script 'async () => {
               const url=new URL(location.href),login=document.getElementById("login-screen"),form=document.getElementById("login-form");
               const boot=window.__TOPKEY_SPORT_BOOT;
               if(boot&&!window.__TOPKEY_QA_BOOT_TRACKED){
@@ -236,13 +238,21 @@ jobs:
                 boot.then(()=>window.__TOPKEY_QA_BOOT_RESOLVED=true,error=>window.__TOPKEY_QA_BOOT_ERROR=String(error?.message||error));
               }
               const visible=el=>!!el&&el.getBoundingClientRect().width>0&&getComputedStyle(el).display!=="none"&&!el.classList.contains("hidden");
-              const firebase=window.firebase;
+              const firebase=window.firebase,platform=window.TopkeyPlatform,platformState=platform?.state;
+              const firebasePromise=platformState?.firebasePromise;
+              const firebasePromiseState=firebasePromise?await Promise.race([
+                firebasePromise.then(()=>"resolved",()=>"rejected"),
+                new Promise(resolve=>setTimeout(()=>resolve("pending"),250))
+              ]):"absent";
               const sdkScripts=[...document.scripts].filter(script=>/firebase-(app|auth|database)-compat\.js/.test(script.src))
                 .map(script=>({src:script.src,loaded:script.dataset.topkeyLoaded||"",failed:script.dataset.topkeyFailed||""}));
               return {profile:url.searchParams.get("__qa_profile"),sport:url.searchParams.get("sport"),readyState:document.readyState,
                 loginVisible:visible(login),formVisible:visible(form),bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
                 bootError:window.__TOPKEY_QA_BOOT_ERROR||"",
                 firebase:{global:typeof firebase,app:typeof firebase?.initializeApp,auth:typeof firebase?.auth,database:typeof firebase?.database,apps:firebase?.apps?.length??-1},
+                platform:{present:!!platform,sharedAuth:!!window.TopkeySharedAuth,loginBound:!!platformState?.loginBound,
+                  firebasePromisePresent:!!firebasePromise,firebasePromiseState,sportControllerPresent:!!platformState?.sportController,
+                  corePromisePresent:!!platformState?.sportController?.corePromise},
                 sdkScripts};
             }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-dom.json" 2> "artifacts/chrome-devtools-vnext-login/profile-diagnostic/$profile-dom-error.log"; then
               echo "PROFILE $profile: renderer evaluation returned"
