@@ -142,10 +142,11 @@ jobs:
           set -euo pipefail
           base="$TOPKEY_PREVIEW_URL"
           curl --fail --silent --show-error --location --max-time 30 "$base/?candidate=$GITHUB_SHA" -o "$RUNNER_TEMP/topkey-preview-index.html"
-          grep -Fq 'architectui-commerce-theme.css' "$RUNNER_TEMP/topkey-preview-index.html"
+          grep -Fq 'hub.bundle.css?v=hub-bundle-20261212' "$RUNNER_TEMP/topkey-preview-index.html"
           grep -Fq 'id="topkey-sports"' "$RUNNER_TEMP/topkey-preview-index.html"
           test "$(grep -o '<a class="sport' "$RUNNER_TEMP/topkey-preview-index.html" | wc -l)" -eq 8
-          curl --fail --silent --show-error --location --max-time 30 "$base/architectui-commerce-theme.css" -o "$RUNNER_TEMP/topkey-preview-theme.css"
+          curl --fail --silent --show-error --location --max-time 30 "$base/hub.bundle.css" -o "$RUNNER_TEMP/topkey-preview-theme.css"
+          grep -Fq 'Source: topkey/architectui-commerce-theme.css' "$RUNNER_TEMP/topkey-preview-theme.css"
           grep -Fq -- '--tk-arch-blue:#3f6ad8' "$RUNNER_TEMP/topkey-preview-theme.css"
           curl --fail --silent --show-error --location --max-time 30 "$base/sports/vnext/index.html?sport=football" -o "$RUNNER_TEMP/topkey-preview-vnext.html"
           grep -Fq 'window.TopkeyPlatform.startSport(' "$RUNNER_TEMP/topkey-preview-vnext.html"
