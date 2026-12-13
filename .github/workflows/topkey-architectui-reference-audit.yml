@@ -9,6 +9,8 @@ on:
       - "topkey/hub.bundle.css"
       - "topkey/architectui-commerce-theme.css"
       - ".github/workflows/topkey-architectui-reference-audit.yml"
+      - "topkey/sport-dashboard-h201.css"
+      - "topkey/hub-liberty-theme.css"
 
 permissions:
   contents: read
@@ -133,6 +135,7 @@ jobs:
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp resize_page "$page_id" 1440 1000
           mcp navigate_page "$page_id" --url "http://127.0.0.1:4173/"
           sleep 2
           mcp take_snapshot "$page_id" --filePath artifacts/architectui-reference/topkey-desktop.txt
