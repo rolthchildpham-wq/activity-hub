@@ -16,7 +16,21 @@ function roleKey(v){return String(v||'').trim().normalize('NFD').replace(/[\u030
 function sportKey(v){const raw=String(v||'').trim().toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'');const a={badminton:'badminton','cau long':'badminton','🏸 cau long':'badminton',football:'football','bong da':'football','⚽ bong da':'football',volleyball:'volleyball','bong chuyen':'volleyball','🏐 bong chuyen':'volleyball',running:'running','chay bo':'running','🏃 chay bo':'running',handmade:'handmade','diy':'handmade','diy / handmade':'handmade','🧶 diy / handmade':'handmade','🧶 handmade':'handmade',shuttle:'shuttle','da cau':'shuttle','🪶 da cau':'shuttle',cooking:'cooking','nau an':'cooking','👨‍🍳 nau an':'cooking'};return a[raw]||raw}
 function defaults(role='VIEWER'){role=roleKey(role)||'VIEWER';let m={},d={};for(const k of Object.keys(MODULES)){let v=role==='ADMIN'?'edit':level(BASE[role]?.[k]||'none');m[k]=v;for(const x of MODULES[k])d[k+':'+x]=v}return{modules:m,details:d}}
 function norm(raw,role='VIEWER'){let o=defaults(roles[role]?.baseRole||role);raw=raw||roles[role]?.permissions||{};for(const[k,v]of Object.entries(raw.modules||{}))if(k in MODULES){o.modules[k]=level(v);for(const detail of MODULES[k])o.details[k+':'+detail]=level(v)}for(const[k,v]of Object.entries(raw.details||{}))o.details[k]=level(v);return o}
-function access(profile){if(!profile||profile.active===false||profile.disabled===true||profile.suspended===true)return'none';const r=roleKey(profile?.role);if(r==='ADMIN')return'edit';const p=profile?.permissions||{};const vals=[p.modules?.systemAdmin,p.details?.['systemAdmin:access']].map(x=>level(String(x||'').toLowerCase()));return vals.includes('edit')?'edit':vals.includes('view')?'view':'none'}
+function policyEnvironment(){const explicit=String(window.__TOPKEY_POLICY_ENVIRONMENT||'').trim().toLowerCase();if(['production','test','development','emulator'].includes(explicit))return explicit;return CFG.projectId==='topkey-badminton'?'production':''}
+function access(profile){
+ if(!profile||profile.active===false||profile.disabled===true||profile.suspended===true)return'none';
+ const r=roleKey(profile.role),grants=profile.accessPolicy?.grants;
+ if(Array.isArray(grants)&&grants.length&&window.TOPKEYPermissionPolicy){
+  const base={uid:profile.uid||'',profile,environment:policyEnvironment(),sportKey:''};
+  const view=window.TOPKEYPermissionPolicy.evaluate({...base,resource:'permissions',action:'view'});
+  if(!view.allowed)return'none';
+  const edit=window.TOPKEYPermissionPolicy.evaluate({...base,resource:'permissions',action:'manageAccess'});
+  return edit.allowed?'edit':'view';
+ }
+ if(r==='ADMIN')return'edit';
+ const p=profile?.permissions||{},vals=[p.modules?.systemAdmin,p.details?.['systemAdmin:access']].map(x=>level(String(x||'').toLowerCase()));
+ return vals.includes('edit')?'edit':vals.includes('view')?'view':'none';
+}
 function toast(msg,err=false){let x=$('loginMsg');if(!x){alert(msg);return}x.textContent=msg;x.className='notice '+(err?'err':'okmsg');x.classList.remove('hidden')}
 function setMode(){document.querySelectorAll('.edit-only').forEach(e=>e.disabled=mode!=='edit');}
 function initSelects(){renderSportChecks('newSport',[]);renderSportChecks('editSport',[]);$('fwSport').innerHTML=Object.entries(SPORTS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');renderEditRoleOptions();}
