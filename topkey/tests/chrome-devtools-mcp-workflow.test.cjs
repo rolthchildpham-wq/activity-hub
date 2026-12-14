@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 
 const workflow=fs.readFileSync('.github/workflows/topkey-vnext-login-boot-mcp.yml','utf8');
+const staticServer=fs.readFileSync('topkey/tests/vnext-static-test-server.mjs','utf8');
 const marker='- name: Verify full VNext login boot for all seven sports through MCP';
 const start=workflow.indexOf(marker);
 assert.notEqual(start,-1,'full-mode MCP browser verification step exists');
@@ -35,4 +36,6 @@ assert.ok(workflow.includes('http://127.0.0.1:4173'),'test the PR preview rather
 assert.ok(workflow.includes('http://127.0.0.1:4173) base_key=pr-preview'),'label the PR preview separately from live deployments');
 assert.ok(!workflow.includes('Diagnose local VNext boot with isolated script profiles through MCP'),'do not open five diagnostic sport pages that all dynamically load the same full VNext bundle');
 assert.ok(workflow.includes('curl --silent --show-error --fail --max-time 20 http://127.0.0.1:4173/sports/vnext/h97-vnext.bundle.js'),'verify the full core bundle is served before Chromium boot');
+assert.ok(staticServer.includes('__qa_trace_h97=1')&&staticServer.includes('[H97-TRACE] START'),'instrument H97 module boundaries only in the local MCP test origin to pinpoint a renderer hang');
+assert.ok(staticServer.includes('x-topkey-qa-transform')&&staticServer.includes('createReadStream(file).pipe(res)'),'keep diagnostic transformations confined to the test server and production source byte-for-byte unchanged');
 console.log('PASS: official MCP tests the exact PR source before deploy and Firebase Hosting after deploy.');
