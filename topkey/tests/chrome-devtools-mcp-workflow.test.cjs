@@ -4,6 +4,7 @@ const fs=require('node:fs');
 
 const workflow=fs.readFileSync('.github/workflows/topkey-vnext-login-boot-mcp.yml','utf8');
 const staticServer=fs.readFileSync('topkey/tests/vnext-static-test-server.mjs','utf8');
+const auth=fs.readFileSync('topkey/sports/vnext/vnext-vlog-auth.js','utf8');
 const marker='- name: Verify full VNext login boot for all seven sports through MCP';
 const start=workflow.indexOf(marker);
 assert.notEqual(start,-1,'full-mode MCP browser verification step exists');
@@ -35,7 +36,11 @@ assert.ok(workflow.includes('PORT=4173 node topkey/tests/vnext-static-test-serve
 assert.ok(workflow.includes('http://127.0.0.1:4173'),'test the PR preview rather than stale Firebase Hosting before deploy');
 assert.ok(workflow.includes('http://127.0.0.1:4173) base_key=pr-preview'),'label the PR preview separately from live deployments');
 assert.ok(!workflow.includes('Diagnose local VNext boot with isolated script profiles through MCP'),'do not open five diagnostic sport pages that all dynamically load the same full VNext bundle');
-assert.ok(workflow.includes('curl --silent --show-error --fail --max-time 20 http://127.0.0.1:4173/sports/vnext/h97-vnext.bundle.js'),'verify the full core bundle is served before Chromium boot');
-assert.ok(staticServer.includes('__qa_trace_h97=1')&&staticServer.includes('[H97-TRACE] START'),'instrument H97 module boundaries only in the local MCP test origin to pinpoint a renderer hang');
-assert.ok(staticServer.includes('x-topkey-qa-transform')&&staticServer.includes('createReadStream(file).pipe(res)'),'keep diagnostic transformations confined to the test server and production source byte-for-byte unchanged');
+assert.ok(workflow.includes('vnext-domain-loader.js?v=vnext-modules-20261214'),'VNext auth must use the modular domain loader instead of H97');
+assert.ok(workflow.includes('vnext-domain-loader.js'),'CI must serve and validate the replacement loader before Chromium boot');
+const domainLoader=fs.readFileSync('topkey/sports/vnext/vnext-domain-loader.js','utf8');
+for(const module of ['src/config.js','src/utils.js','src/idb.js','src/firebase.js','src/auth.js','src/app.js','src/upgrade122-hotfix88-judging.js','src/upgrade122-hotfix88-officials.js']) assert.ok(domainLoader.includes(module),'modular loader must preserve ordered source module '+module);
+assert.ok(!auth.includes('h97-vnext.bundle.js'),'login adapter must not request the legacy H97 bundle');
+assert.ok(domainLoader.includes('script.async=false')&&domainLoader.includes('for(const src of links)await load(src)'),'domain modules must execute sequentially in source order');
+assert.ok(staticServer.includes('createReadStream(file).pipe(res)'),'ordinary static assets must be served without response-body rewriting');
 console.log('PASS: official MCP tests the exact PR source before deploy and Firebase Hosting after deploy.');
