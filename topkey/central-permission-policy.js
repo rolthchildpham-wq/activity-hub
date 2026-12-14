@@ -78,7 +78,7 @@
   }
 
   function legacyLevel(profile, sportKey, resource, action) {
-    const module = RESOURCE_MODULE[resource];
+    const module = resource === 'results' && action === 'score' ? 'umpire' : RESOURCE_MODULE[resource];
     if (!module) return 'none';
     const scopes = Array.isArray(profile.sportScopes) ? profile.sportScopes : [];
     const legacyScope = profile.sportScope || profile.assignedSport || '';
