@@ -43,9 +43,12 @@
   }
 
   function activeProfile(profile, uid) {
+    const status = String(profile?.status || '').toUpperCase();
     return Boolean(profile && uid && profile.uid === uid &&
       profile.active !== false && profile.disabled !== true &&
-      profile.suspended !== true);
+      profile.suspended !== true && profile.locked !== true &&
+      profile.enabled !== false && profile.isActive !== false &&
+      !['DISABLED', 'BLOCKED', 'SUSPENDED', 'INACTIVE'].includes(status));
   }
 
   function normalizeGrant(grant) {
