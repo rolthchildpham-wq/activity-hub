@@ -6,6 +6,7 @@ on:
     paths:
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
+      - "topkey/sports/vnext/vnext-domain-loader.js"
       - "topkey/sports/vnext/sw.js"
       - "topkey/sports/vnext/runtime-contract.js"
       - "topkey/sports/vnext/production-loader.js"
@@ -115,6 +116,7 @@ jobs:
           node --check topkey/sports/vnext/sw.js
           node --check topkey/sports/vnext/runtime-contract.js
           node --check topkey/sports/vnext/production-loader.js
+          node --check topkey/sports/vnext/vnext-domain-loader.js
           node --check topkey/topkey-hub-guard-core.js
           node --check topkey/sports/vnext/hub-entry-guard.js
           node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
@@ -201,9 +203,10 @@ jobs:
           done
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html >/dev/null
           curl --silent --show-error --fail -X POST http://127.0.0.1:4173/api/topkey-translate -H 'content-type: application/json' --data '{"target":"en","segments":["TOPKEY test"]}' | grep -q '"translations":\["TOPKEY test"\]'
-          # Verify the large core bundle is completely served before launching Chromium.
-          curl --silent --show-error --fail --max-time 20 http://127.0.0.1:4173/sports/vnext/h97-vnext.bundle.js?v=vlog-auth-20261213 -o /tmp/topkey-h97-vnext.bundle.js
-          test "$(wc -c < /tmp/topkey-h97-vnext.bundle.js)" -gt 700000
+          # Verify the replacement modular loader is served before launching Chromium.
+          curl --silent --show-error --fail --max-time 20 http://127.0.0.1:4173/sports/vnext/vnext-domain-loader.js?v=vnext-modules-20261214 -o /tmp/topkey-vnext-domain-loader.js
+          grep -q "src/auth.js" /tmp/topkey-vnext-domain-loader.js
+          grep -q "src/app.js" /tmp/topkey-vnext-domain-loader.js
 
       - name: Build official Chrome DevTools MCP at pinned commit
         shell: bash
