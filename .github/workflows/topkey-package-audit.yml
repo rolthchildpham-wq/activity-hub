@@ -41,6 +41,8 @@ jobs:
           node --check topkey/topkey-platform-core.js
           node --check topkey/topkey-shared-auth.js
           node --check topkey/sports/vnext/src/app.js
+          node --check topkey/topkey-test-emulator-boot.js
+          node --check scripts/setup-topkey-test-admin.mjs
           node --test topkey/tests/central-permission-policy.test.cjs topkey/tests/central-permission-admin-ui.test.cjs topkey/tests/central-permission-runtime.test.cjs
       - name: Validate H147 wiring and role gates
         run: |
