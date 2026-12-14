@@ -140,6 +140,9 @@
     if (role === 'ADMIN' && context.environment === 'production') {
       return result(true, 'legacy-system-admin', 'legacy-role');
     }
+    if (grants.length > 0) {
+      return result(false, 'no-matching-grant', 'default-deny');
+    }
 
     if (context.environment !== 'production') {
       return result(false, 'no-test-or-development-grant', 'default-deny');
