@@ -30,6 +30,12 @@ test('policy grants persist for account profiles and role templates', () => {
   assert.match(admin, /users\/\$\{u\.uid\}\/accessPolicy/);
 });
 
+test('central admin access uses scoped policy when explicit grants exist', () => {
+  assert.match(admin, /function policyEnvironment\(\)/);
+  assert.match(admin, /TOPKEYPermissionPolicy\.evaluate/);
+  assert.match(admin, /resource:'permissions',action:'manageAccess'/);
+});
+
 test('policy evaluator requires explicit environment and a verified UID', () => {
   assert.match(policy, /profile\.uid === uid/);
   assert.match(policy, /unknown-environment/);
