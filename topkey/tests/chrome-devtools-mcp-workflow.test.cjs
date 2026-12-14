@@ -25,6 +25,8 @@ assert.ok(step.includes('bases=("http://127.0.0.1:4173")'),'PR/push gates must t
 assert.ok(step.includes('bases=("https://topkey-activity-management.web.app")'),'post-deploy workflow_run gate must test the live Firebase Hosting target');
 assert.ok(workflow.includes("github.event_name == 'workflow_run' && 'https://topkey-activity-management.web.app/'"),'official MCP must start on Firebase only after the successful deploy event');
 assert.ok(!step.includes('topkey-activity-management.edgeone.dev'),'legacy EdgeOne must not block candidate-only runtime acceptance');
+assert.ok(!workflow.includes('edgeone.dev'),'EdgeOne must not appear in any current Chrome DevTools acceptance target');
+assert.ok(!workflow.includes('chrome-devtools-production'),'legacy EdgeOne production acceptance job must be removed');
 assert.ok(workflow.includes('workflows: ["Deploy TOPKEY shared Firebase login fix"]'),'run browser acceptance after the Firebase Hosting deploy workflow');
 assert.ok(workflow.includes("github.event.workflow_run.conclusion == 'success'"),'skip post-deploy browser acceptance when Hosting deploy fails');
 assert.ok(workflow.includes('github.event.workflow_run.head_sha'),'test the exact commit that was deployed');
