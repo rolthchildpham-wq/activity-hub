@@ -39,19 +39,26 @@ function normalizeScope(profileOrValue){
  const value=profileOrValue&&typeof profileOrValue==='object'?(profileOrValue.sportScope||profileOrValue.assignedSport||''):profileOrValue;
  return normalizeSport(value);
 }
+function normalizeScopes(profile){
+ if(Array.isArray(profile?.sportScopes)){
+  return [...new Set(profile.sportScopes.map(normalizeSport).filter(scope=>sports.includes(scope)))];
+ }
+ const legacy=normalizeScope(profile);
+ return legacy&&sports.includes(legacy)?[legacy]:[];
+}
 function normalizeRole(value){const role=String(value||'VIEWER').trim().toUpperCase();return Object.hasOwn(roles,role)?role:'VIEWER'}
 function isBlocked(profile){return !profile||profile.active===false||profile.disabled===true||profile.locked===true||profile.enabled===false||profile.isActive===false||['DISABLED','BLOCKED','SUSPENDED','INACTIVE'].includes(String(profile.status||'').toUpperCase())}
 function canAccess(profile,targetSport){
  if(isBlocked(profile))return false;
- const role=normalizeRole(profile.role),target=normalizeSport(targetSport),scope=normalizeScope(profile);
+ const role=normalizeRole(profile.role),target=normalizeSport(targetSport),scopes=normalizeScopes(profile);
  if(!sports.includes(target))return false;
  if(role==='ADMIN')return true;
- if(role==='BTC')return !!scope&&scope===target;
- return !scope||scope===target;
+ if(role==='BTC')return scopes.includes(target);
+ return !scopes.length||scopes.includes(target);
 }
 const policy=Object.freeze({
  version:'H119',mechanism:'UNIFIED_MULTISPORT',sports,roles,
- normalizeSport,normalizeScope,normalizeRole,isBlocked,canAccess,
+ normalizeSport,normalizeScope,normalizeScopes,normalizeRole,isBlocked,canAccess,
  tabs:role=>roles[normalizeRole(role)],
  canTab:(role,tab)=>roles[normalizeRole(role)].includes(String(tab||''))
 });
