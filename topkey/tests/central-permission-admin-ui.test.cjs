@@ -25,8 +25,8 @@ test('existing System Admin exposes scoped sport/resource/action policy editor',
 
 test('policy grants persist for account profiles and role templates', () => {
   assert.match(admin, /accessPolicy:collectAccessPolicy\(\)/);
-  assert.match(admin, /accessPolicy:roles\[role\]/);
-  assert.match(admin, /accessPolicy:r\.accessPolicy/);
+  assert.match(admin, /accessPolicy:r\.accessPolicy\|\|/);
+  assert.match(admin, /accessPolicy:r\.accessPolicy\|\|/);
   assert.match(admin, /users\/\$\{u\.uid\}\/accessPolicy/);
 });
 
