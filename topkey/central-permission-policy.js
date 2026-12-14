@@ -125,10 +125,6 @@
     }
 
     const role = String(profile.role || '').toUpperCase();
-    if (role === 'ADMIN' && context.environment === 'production') {
-      return result(true, 'legacy-system-admin', 'legacy-role');
-    }
-
     const profileGrants = profile.accessPolicy && Array.isArray(profile.accessPolicy.grants)
       ? profile.accessPolicy.grants : [];
     const rolePolicy = request.rolePolicies && request.rolePolicies[role];
@@ -140,6 +136,9 @@
     }
     if (matched.some(grant => normalizeGrant(grant).effect === 'allow')) {
       return result(true, 'explicit-allow', 'policy-grant');
+    }
+    if (role === 'ADMIN' && context.environment === 'production') {
+      return result(true, 'legacy-system-admin', 'legacy-role');
     }
 
     if (context.environment !== 'production') {
