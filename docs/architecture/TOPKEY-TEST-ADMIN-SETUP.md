@@ -14,9 +14,10 @@ This procedure creates the requested test administrator only inside Firebase Aut
 
 ## Start the emulators
 
-From the repository root, install/use Firebase CLI and start the local Auth, Database and Hosting emulators:
+From the repository root, start the local Auth, Database and Hosting emulators from the TOPKEY Firebase project directory:
 
 ```bash
+cd topkey
 firebase emulators:start --only auth,database,hosting --project demo-topkey-test
 ```
 
@@ -36,7 +37,7 @@ The emulator bootstrap connects Auth at 127.0.0.1:9099 and Realtime Database at 
 
 ## Create or update the test account
 
-In a second terminal:
+In a second terminal, from the repository root:
 
 ```bash
 npm install --no-save firebase-admin@13
