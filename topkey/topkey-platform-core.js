@@ -91,8 +91,17 @@ function ensureModule(name,verify,loader){
 
 function loadFirebase(config,options={}){
  const withAuth=options.auth!==false;
+ const emulatorMode=W.__TOPKEY_TEST_EMULATOR_REQUESTED===true&&['localhost','127.0.0.1'].includes(String(W.location?.hostname||''));
+ const effectiveConfig=emulatorMode?{...config,apiKey:'demo-api-key',authDomain:'demo-topkey-test.firebaseapp.com',databaseURL:'http://127.0.0.1:9000/?ns=demo-topkey-test',projectId:'demo-topkey-test',appId:'1:000000000000:web:topkey-test-emulator'}:config;
+ const connectEmulators=()=>{
+  if(!emulatorMode)return;
+  if(W.firebase?.app?.()?.options?.projectId!=='demo-topkey-test')throw new Error('Refusing emulator mode: Firebase app project is not demo-topkey-test.');
+  if(typeof W.__TOPKEY_CONNECT_TEST_EMULATORS!=='function')throw new Error('TOPKEY emulator bootstrap is missing.');
+  W.__TOPKEY_CONNECT_TEST_EMULATORS();
+ };
  if(W.firebase?.initializeApp&&W.firebase?.database&&(!withAuth||W.firebase?.auth)){
-  if(!W.firebase.apps.length)W.firebase.initializeApp(config);
+  if(!W.firebase.apps.length)W.firebase.initializeApp(effectiveConfig);
+  connectEmulators();
   const ready=Promise.resolve(W.firebase);
   if(withAuth)return state.firebasePromise||(state.firebasePromise=ready);
   return state.publicFirebasePromise||(state.publicFirebasePromise=ready);
@@ -103,12 +112,13 @@ function loadFirebase(config,options={}){
  const run=(async()=>{
   await ensureModule('app',()=>typeof W.firebase?.initializeApp==='function',loader);
   if(!W.firebase.apps.length){
-   if(!config?.apiKey||!config?.databaseURL)throw new Error('Cấu hình Firebase chưa đầy đủ');
-   W.firebase.initializeApp(config);
+   if(!effectiveConfig?.apiKey||!effectiveConfig?.databaseURL)throw new Error('Cấu hình Firebase chưa đầy đủ');
+   W.firebase.initializeApp(effectiveConfig);
   }
   const modules=[ensureModule('database',()=>typeof W.firebase?.database==='function',loader)];
   if(withAuth)modules.push(ensureModule('auth',()=>typeof W.firebase?.auth==='function',loader));
   await Promise.all(modules);
+  connectEmulators();
   return W.firebase;
  })().catch(error=>{if(withAuth)state.firebasePromise=null;else state.publicFirebasePromise=null;throw error});
  if(withAuth)state.firebasePromise=run;else state.publicFirebasePromise=run;
