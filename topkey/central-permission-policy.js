@@ -83,15 +83,20 @@
     const scopes = Array.isArray(profile.sportScopes) ? profile.sportScopes : [];
     const legacyScope = profile.sportScope || profile.assignedSport || '';
     const hasExplicitScopes = scopes.length > 0 || Boolean(legacyScope);
+    const role = String(profile.role || '').toUpperCase();
     if (sportKey && hasExplicitScopes &&
         !scopes.includes(sportKey) && legacyScope !== sportKey) return 'none';
-    if (sportKey && !hasExplicitScopes && String(profile.role || '').toUpperCase() !== 'ADMIN') {
-      return 'none';
-    }
+    if (sportKey && role === 'BTC' && !hasExplicitScopes) return 'none';
+    const defaults = {
+      BTC: { overview: 'view', control: 'edit', teams: 'edit', schedule: 'edit', umpire: 'view', live: 'edit', finance: 'view', announcements: 'edit', audit: 'view', health: 'view', settings: 'view', publicLinks: 'edit', executiveDashboard: 'view', systemAdmin: 'none' },
+      UMPIRE: { overview: 'view', control: 'edit', teams: 'none', schedule: 'view', umpire: 'edit', live: 'edit', finance: 'none', announcements: 'view', audit: 'none', health: 'view', settings: 'none', publicLinks: 'none', executiveDashboard: 'none', systemAdmin: 'none' },
+      VIEWER: { overview: 'view', control: 'none', teams: 'none', schedule: 'view', umpire: 'none', live: 'view', finance: 'none', announcements: 'view', audit: 'none', health: 'none', settings: 'none', publicLinks: 'none', executiveDashboard: 'none', systemAdmin: 'none' },
+      LIVE_ONLY: { live: 'view' }
+    };
     const permissions = profile.permissions || {};
-    const moduleLevel = permissions.modules && permissions.modules[module];
+    const moduleLevel = permissions.modules?.[module] ?? defaults[role]?.[module] ?? 'none';
     const detailKey = module + ':' + action;
-    const detailLevel = permissions.details && permissions.details[detailKey];
+    const detailLevel = permissions.details?.[detailKey];
     const rank = value => value === 'edit' ? 2 : value === 'view' ? 1 : 0;
     const needed = WRITE_ACTIONS.has(action) ? 2 : 1;
     return Math.max(rank(moduleLevel), rank(detailLevel)) >= needed
