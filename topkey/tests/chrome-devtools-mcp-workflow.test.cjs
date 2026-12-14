@@ -41,6 +41,6 @@ assert.ok(workflow.includes('vnext-domain-loader.js'),'CI must serve and validat
 const domainLoader=fs.readFileSync('topkey/sports/vnext/vnext-domain-loader.js','utf8');
 for(const module of ['src/config.js','src/utils.js','src/idb.js','src/firebase.js','src/auth.js','src/app.js','src/upgrade122-hotfix88-judging.js','src/upgrade122-hotfix88-officials.js']) assert.ok(domainLoader.includes(module),'modular loader must preserve ordered source module '+module);
 assert.ok(!auth.includes('h97-vnext.bundle.js'),'login adapter must not request the legacy H97 bundle');
-assert.ok(domainLoader.includes('script.async=false')&&domainLoader.includes('for(const src of links)await load(src)'),'domain modules must execute sequentially in source order');
-assert.ok(staticServer.includes('createReadStream(file).pipe(res)'),'ordinary static assets must be served without response-body rewriting');
+assert.ok(domainLoader.includes('script.async=false')&&domainLoader.includes('for(const path of modules)await load(urlFor(path))'),'domain modules must execute sequentially in source order');
+assert.ok(staticServer.includes('stream.pipe(res)')&&staticServer.includes('TOPKEY-DOMAIN-HTTP'),'ordinary static assets must be served without response-body rewriting');
 console.log('PASS: official MCP tests the exact PR source before deploy and Firebase Hosting after deploy.');
