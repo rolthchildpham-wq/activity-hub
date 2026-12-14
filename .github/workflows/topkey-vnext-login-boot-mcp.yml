@@ -221,7 +221,7 @@ jobs:
 
       - name: Start MCP client and verify MCP handshake
         env:
-          TOPKEY_MCP_START_URL: http://127.0.0.1:4173/
+          TOPKEY_MCP_START_URL: ${{ github.event_name == 'workflow_run' && 'https://topkey-activity-management.web.app/' || 'http://127.0.0.1:4173/' }}
           TOPKEY_MCP_BRIDGE_PORT: "4174"
         shell: bash
         run: |
@@ -314,11 +314,13 @@ jobs:
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          # This gate verifies the exact checked-out candidate source. Do not
-          # require legacy EdgeOne or the not-yet-deployed Firebase site to expose
-          # candidate-only runtime flags. The deploy workflow performs its own
-          # post-deploy Firebase asset verification.
-          bases=("http://127.0.0.1:4173")
+          # PR/push gates verify the exact checked-out source before deployment.
+          # The workflow_run gate runs only after successful Firebase Hosting deploy.
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
+            bases=("https://topkey-activity-management.web.app")
+          else
+            bases=("http://127.0.0.1:4173")
+          fi
           for base in "${bases[@]}"; do
             case "$base" in
               *edgeone.dev) base_key=edgeone ;;
