@@ -23,17 +23,9 @@
   D.head.appendChild(script);
  });
  const run=async()=>{
-  // Warm all small module files concurrently, then execute them in the exact
-  // concatenation order used by H97. Execution remains sequential and deterministic.
-  const links=modules.map(path=>{
-   const href=urlFor(path);
-   if(!D.querySelector('link[data-topkey-domain-preload="'+href+'"]')){
-    const link=D.createElement('link');link.rel='preload';link.as='script';link.href=href;
-    link.dataset.topkeyDomainPreload=href;D.head.appendChild(link);
-   }
-   return href;
-  });
-  for(const src of links)await load(src);
+  // Execute one source file at a time in the exact H97 concatenation order.
+  // Avoid a 37-request preload burst that can starve the first interactive boot.
+  for(const path of modules)await load(urlFor(path));
   if(typeof W.TopkeyBootAdmin!=='function')throw new Error('VNext domain modules loaded but TopkeyBootAdmin is missing');
   W.__TOPKEY_VNEXT_DOMAIN_READY=true;
   return true;
