@@ -30,6 +30,13 @@ test('policy grants persist for account profiles and role templates', () => {
   assert.match(admin, /users\/\$\{u\.uid\}\/accessPolicy/);
 });
 
+test('secondary account creation remains inside the local Auth Emulator in test mode', () => {
+  const emulator = fs.readFileSync(path.join(root, 'topkey-test-emulator-boot.js'), 'utf8');
+  assert.match(emulator, /__TOPKEY_CONNECT_TEST_EMULATORS_FOR_APP/);
+  assert.match(admin, /testEmulator=window\.__TOPKEY_TEST_EMULATOR_REQUESTED===true/);
+  assert.match(admin, /__TOPKEY_CONNECT_TEST_EMULATORS_FOR_APP\(app\)/);
+});
+
 test('central admin access uses scoped policy when explicit grants exist', () => {
   assert.match(admin, /function policyEnvironment\(\)/);
   assert.match(admin, /TOPKEYPermissionPolicy\.evaluate/);
