@@ -6,6 +6,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 
+test('architecture documents have clean EOF for release diff checks', () => {
+  for (const name of ['TOPKEY-HUB-REBUILD-CENTRAL-PERMISSIONS.md', 'TOPKEY-HUB-FEATURE-INVENTORY-2026-12-14.md', 'TOPKEY-TEST-ADMIN-SETUP.md']) {
+    const doc = fs.readFileSync(path.resolve(root, '..', 'docs', 'architecture', name), 'utf8');
+    assert.equal(doc, doc.trimEnd() + '\n', name + ' must end with exactly one newline');
+  }
+});
+
 test('test emulator bootstrap is inert off localhost and requires an explicit local flag', () => {
   const source = fs.readFileSync(path.join(root, 'topkey-test-emulator-boot.js'), 'utf8');
   const remote = { window: {}, location: { hostname: 'topkey-activity-management.web.app', search: '?topkey-emulator=1' }, URLSearchParams };
