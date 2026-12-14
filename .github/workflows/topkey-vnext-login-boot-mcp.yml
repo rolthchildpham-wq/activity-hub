@@ -253,7 +253,6 @@ jobs:
           fi
           for base in "${bases[@]}"; do
             case "$base" in
-              *edgeone.dev) base_key=edgeone ;;
               http://127.0.0.1:4173) base_key=pr-preview ;;
               *) base_key=firebase ;;
             esac
