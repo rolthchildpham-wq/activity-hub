@@ -50,6 +50,11 @@ test('requires an explicit exact environment, sport, resource and action grant i
   assert.equal(policy.evaluate(request({ profile: p, environment: 'production' })).allowed, false);
 });
 
+test('configured policy denies every ungranted resource by default', () => {
+  const p = profile({ accessPolicy: { grants: [grant({ resource: 'schedule' })] } });
+  assert.equal(policy.evaluate(request({ profile: p, resource: 'finance' })).allowed, false);
+});
+
 test('explicit deny overrides a matching allow', () => {
   const p = profile({ accessPolicy: { grants: [
     grant(),
