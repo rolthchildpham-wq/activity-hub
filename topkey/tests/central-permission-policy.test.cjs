@@ -77,6 +77,16 @@ test('role preset grants are scoped and cannot cross sports', () => {
   assert.equal(allowed.allowed, true);
 });
 
+test('view does not imply export for a finance-scoped legacy role', () => {
+  const btc = profile({
+    role: 'BTC',
+    sportScopes: ['football'],
+    permissions: { modules: { finance: 'view' }, details: {} }
+  });
+  assert.equal(policy.evaluate(request({ profile: btc, environment: 'production', resource: 'finance', action: 'view' })).allowed, true);
+  assert.equal(policy.evaluate(request({ profile: btc, environment: 'production', resource: 'finance', action: 'export' })).allowed, false);
+});
+
 test('legacy permission compatibility is sport-scoped and production-only', () => {
   const legacy = profile({
     role: 'BTC',
