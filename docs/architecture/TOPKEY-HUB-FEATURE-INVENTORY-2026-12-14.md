@@ -188,4 +188,3 @@ The current branch now includes these first implementation increments:
 - The emulator account has not been created from this ChatGPT session because no local emulator is running here. The script is ready for execution on the user's machine; it does not touch production.
 - Official Chrome DevTools MCP must complete the real login and all seven sport journeys. Static/unit success is not a substitute for that browser evidence.
 - The Hub visual shell and every sport workflow have not yet been fully rebuilt or proven at feature parity. PR #331 remains draft and must not be merged or deployed as a finished product.
-
