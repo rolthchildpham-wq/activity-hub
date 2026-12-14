@@ -30,11 +30,12 @@ function requireLocalEmulators() {
   if (!projectId.startsWith('demo-') || projectId === 'topkey-badminton') {
     throw new Error('BLOCKED: test setup requires a demo-* Firebase Emulator project ID.');
   }
+  const reset = process.argv.includes('--reset');
   const password = process.env.TOPKEY_TEST_ADMIN_PASSWORD || '';
-  if (password.length < 12) {
+  if (!reset && password.length < 12) {
     throw new Error('Set TOPKEY_TEST_ADMIN_PASSWORD to a test-only password of at least 12 characters.');
   }
-  return { authHost, databaseHost, projectId, password };
+  return { authHost, databaseHost, projectId, password, reset };
 }
 
 async function main() {
@@ -45,6 +46,22 @@ async function main() {
   }, 'topkey-test-admin-setup');
   const auth = getAuth(app);
   const db = getDatabase(app);
+
+  if (env.reset) {
+    try {
+      const existing = await auth.getUserByEmail(TARGET_EMAIL);
+      await auth.deleteUser(existing.uid);
+    } catch (error) {
+      if (error?.code !== 'auth/user-not-found') throw error;
+    }
+    await db.ref(AUTH_ROOT + '/users/' + UID).remove();
+    process.stdout.write(JSON.stringify({
+      status: 'reset-in-emulator', environment: 'emulator',
+      projectId: env.projectId, email: TARGET_EMAIL, productionChanged: false
+    }, null, 2) + '\\n');
+    await app.delete();
+    return;
+  }
 
   let user;
   try {
