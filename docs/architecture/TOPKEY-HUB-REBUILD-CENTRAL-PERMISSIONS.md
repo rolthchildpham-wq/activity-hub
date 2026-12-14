@@ -1,8 +1,8 @@
 # TOPKEY Hub Rebuild & Central Permission Control
 
-Status: specification / implementation gate  
-Target repository: `rolthchildpham-wq/activity-hub`  
-Target branch: `agents/topkey-hub-rebuild-central-permissions-20261214`  
+Status: specification / implementation gate
+Target repository: `rolthchildpham-wq/activity-hub`
+Target branch: `agents/topkey-hub-rebuild-central-permissions-20261214`
 Production target: Firebase Hosting `topkey-activity-management.web.app`
 
 ## Product objective
