@@ -6,7 +6,7 @@
  * No Firebase/Auth/profile/session API is mocked.
  */
 import http from 'node:http';
-import {createReadStream, statSync} from 'node:fs';
+import {createReadStream, readFileSync, statSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -78,8 +78,23 @@ const server=http.createServer((req,res)=>{
  if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403);res.end('forbidden');return}
  let stat;
  try{stat=statSync(file);if(!stat.isFile())throw new Error('not file')}catch{res.writeHead(404);res.end('not found');return}
+ if(req.method==='HEAD'){
+  res.writeHead(200,{'content-type':mime[path.extname(file).toLowerCase()]||'application/octet-stream','content-length':stat.size,'cache-control':'no-store'});res.end();return;
+ }
+ // QA-only trace: identify the exact H97 concatenated module that blocks the
+ // Chromium renderer. Production files are served byte-for-byte unchanged.
+ if(pathname.endsWith('/sports/vnext/vnext-vlog-auth.js')){
+  let source=readFileSync(file,'utf8');
+  source=source.replace('h97-vnext.bundle.js?v=vlog-auth-20261213','h97-vnext.bundle.js?v=vlog-auth-20261213&__qa_trace_h97=1');
+  const body=Buffer.from(source);
+  res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','content-length':body.length,'cache-control':'no-store','x-topkey-qa-transform':'vnext-h97-trace-loader'});res.end(body);return;
+ }
+ if(pathname.endsWith('/sports/vnext/h97-vnext.bundle.js')&&url.searchParams.get('__qa_trace_h97')==='1'){
+  const source=readFileSync(file,'utf8').replace(/\\/\\* H97 module ([^*]+) \\*\\//g,(_match,name)=>'/* H97 module '+name+' */\\nconsole.info("[H97-TRACE] START '+name.replace(/[^a-zA-Z0-9_./-]/g,'_')+'");');
+  const body=Buffer.from(source);
+  res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','content-length':body.length,'cache-control':'no-store','x-topkey-qa-transform':'h97-module-start-trace'});res.end(body);return;
+ }
  res.writeHead(200,{'content-type':mime[path.extname(file).toLowerCase()]||'application/octet-stream','content-length':stat.size,'cache-control':'no-store'});
- if(req.method==='HEAD'){res.end();return}
  createReadStream(file).pipe(res);
 });
 server.listen(port,'127.0.0.1',()=>process.stdout.write(`TOPKEY test origin listening on 127.0.0.1:${port}\n`));
