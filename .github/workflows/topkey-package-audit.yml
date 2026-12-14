@@ -34,8 +34,11 @@ jobs:
           node-version: '22'
       - name: Static ECC gate
         run: python scripts/static_gate.py topkey
-      - name: Central permission policy unit tests
-        run: node --test topkey/tests/central-permission-policy.test.cjs
+      - name: Central permission policy and admin UI tests
+        run: |
+          node --check topkey/central-permission-policy.js
+          node --check topkey/system-admin.js
+          node --test topkey/tests/central-permission-policy.test.cjs topkey/tests/central-permission-admin-ui.test.cjs
       - name: Validate H147 wiring and role gates
         run: |
           python - <<'PY'
