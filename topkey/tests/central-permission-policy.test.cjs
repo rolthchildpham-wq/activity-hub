@@ -83,6 +83,14 @@ test('legacy permission compatibility is sport-scoped and production-only', () =
   assert.equal(policy.evaluate(request({ profile: legacy, environment: 'test', action: 'edit' })).allowed, false);
 });
 
+test('explicit deny can restrict a legacy ADMIN permission decision', () => {
+  const admin = profile({
+    role: 'ADMIN',
+    accessPolicy: { grants: [grant({ effect: 'deny', environment: 'production' })] }
+  });
+  assert.equal(policy.evaluate(request({ profile: admin, environment: 'production' })).allowed, false);
+});
+
 test('legacy ADMIN compatibility does not grant a test-environment bypass', () => {
   const admin = profile({ role: 'ADMIN' });
   assert.equal(policy.evaluate(request({ profile: admin, environment: 'production', sportKey: '' })).allowed, true);
