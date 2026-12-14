@@ -21,6 +21,10 @@ const mime={
 };
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
+ const traceDomainLoader=url.pathname==='/sports/vnext/vnext-domain-loader.js';
+ if(traceDomainLoader)process.stdout.write(`[TOPKEY-DOMAIN-HTTP] start ${req.method} ${url.pathname}\\n`);
+ res.on('finish',()=>{if(traceDomainLoader)process.stdout.write(`[TOPKEY-DOMAIN-HTTP] finish ${res.statusCode} bytes=${res.getHeader('content-length')||'stream'}\\n`)});
+ res.on('close',()=>{if(traceDomainLoader&&!res.writableFinished)process.stdout.write('[TOPKEY-DOMAIN-HTTP] closed-before-finish\\n')});
  if(req.method==='POST'&&url.pathname==='/api/topkey-translate'){
   let body='';
   req.on('data',chunk=>{body+=chunk;if(body.length>128*1024)req.destroy()});
@@ -82,6 +86,8 @@ const server=http.createServer((req,res)=>{
   res.writeHead(200,{'content-type':mime[path.extname(file).toLowerCase()]||'application/octet-stream','content-length':stat.size,'cache-control':'no-store'});res.end();return;
  }
  res.writeHead(200,{'content-type':mime[path.extname(file).toLowerCase()]||'application/octet-stream','content-length':stat.size,'cache-control':'no-store'});
- createReadStream(file).pipe(res);
+ const stream=createReadStream(file);
+ stream.on('error',error=>{process.stderr.write(`[TOPKEY-STATIC-ERROR] ${pathname}: ${error.message}\\n`);if(!res.headersSent){res.writeHead(500);res.end('static file read failed')}else res.destroy(error)});
+ stream.pipe(res);
 });
 server.listen(port,'127.0.0.1',()=>process.stdout.write(`TOPKEY test origin listening on 127.0.0.1:${port}\n`));
