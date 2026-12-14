@@ -33,4 +33,6 @@ assert.ok(workflow.includes('github.event.workflow_run.head_sha'),'test the exac
 assert.ok(workflow.includes('PORT=4173 node topkey/tests/vnext-static-test-server.mjs'),'serve the exact PR source for pre-deploy live-backend testing');
 assert.ok(workflow.includes('http://127.0.0.1:4173'),'test the PR preview rather than stale Firebase Hosting before deploy');
 assert.ok(workflow.includes('http://127.0.0.1:4173) base_key=pr-preview'),'label the PR preview separately from live deployments');
+assert.ok(!workflow.includes('Diagnose local VNext boot with isolated script profiles through MCP'),'do not open five diagnostic sport pages that all dynamically load the same full VNext bundle');
+assert.ok(workflow.includes('curl --silent --show-error --fail --max-time 20 http://127.0.0.1:4173/sports/vnext/h97-vnext.bundle.js'),'verify the full core bundle is served before Chromium boot');
 console.log('PASS: official MCP tests the exact PR source before deploy and Firebase Hosting after deploy.');
