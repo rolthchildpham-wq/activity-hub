@@ -22,6 +22,22 @@ test('shared platform honors every assigned sport scope without changing legacy 
   assert.equal(policy.canAccess({ ...multi, active: false }, 'football'), false);
 });
 
+test('core sport mutations are guarded by centralized action checks', () => {
+  const app = fs.readFileSync(path.join(root, 'sports/vnext/src/app.js'), 'utf8');
+  const guards = [
+    /addTeam\(e\)\{e\.preventDefault\(\);if\(!this\.requireAction\('participants','create'\)\)return;/,
+    /deleteTeam\(id\)\{if\(!this\.requireAction\('participants','delete'\)\)return;/,
+    /approveRegistration\(id\)\{if\(!this\.requireAction\('registration','approve'\)\)return;/,
+    /addMatch\(e\)\{e\.preventDefault\(\);if\(!this\.requireAction\('schedule','create'\)\)return;/,
+    /addCourt\(e\)\{e\.preventDefault\(\);if\(!this\.requireAction\('venues','create'\)\)return;/,
+    /score\(side,delta\)\{if\(!this\.requireAction\('results','score'\)\)return;/,
+    /addFinance\(e\)\{e\.preventDefault\(\);if\(!this\.requireAction\('finance','create'\)\)return;/,
+    /addAnnouncement\(e\)\{e\.preventDefault\(\);if\(!this\.requireAction\('announcements','create'\)\)return;/
+  ];
+  for (const pattern of guards) assert.match(app, pattern);
+  assert.match(app, /requireAction\(resource,action\)/);
+});
+
 test('shared VNext auth loads the policy engine before runtime and uses scoped grants for tabs', () => {
   const html = fs.readFileSync(path.join(root, 'sports/vnext/index.html'), 'utf8');
   const auth = fs.readFileSync(path.join(root, 'topkey-shared-auth.js'), 'utf8');
