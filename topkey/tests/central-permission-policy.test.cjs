@@ -35,6 +35,12 @@ test('fails closed when UID does not match the profile or profile is inactive', 
   assert.equal(policy.evaluate(request({ profile: profile({ disabled: true }) })).allowed, false);
 });
 
+test('fails closed for locked, blocked and suspended profile states', () => {
+  for (const patch of [{ locked: true }, { enabled: false }, { isActive: false }, { status: 'SUSPENDED' }, { status: 'BLOCKED' }]) {
+    assert.equal(policy.evaluate(request({ profile: profile(patch) })).allowed, false);
+  }
+});
+
 test('fails closed for missing or unknown environment and incomplete request', () => {
   assert.equal(policy.evaluate(request({ environment: '' })).allowed, false);
   assert.equal(policy.evaluate(request({ environment: 'preview' })).allowed, false);
