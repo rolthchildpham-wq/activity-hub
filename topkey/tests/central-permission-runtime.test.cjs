@@ -6,6 +6,28 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 
+test('test emulator bootstrap is inert off localhost and requires an explicit local flag', () => {
+  const source = fs.readFileSync(path.join(root, 'topkey-test-emulator-boot.js'), 'utf8');
+  const remote = { window: {}, location: { hostname: 'topkey-activity-management.web.app', search: '?topkey-emulator=1' }, URLSearchParams };
+  vm.runInNewContext(source, remote);
+  assert.equal(remote.window.__TOPKEY_TEST_EMULATOR_REQUESTED, undefined);
+  const local = { window: {}, location: { hostname: '127.0.0.1', search: '?topkey-emulator=1' }, URLSearchParams };
+  vm.runInNewContext(source, local);
+  assert.equal(local.window.__TOPKEY_TEST_EMULATOR_REQUESTED, true);
+  assert.equal(local.window.__TOPKEY_POLICY_ENVIRONMENT, 'emulator');
+  assert.equal(typeof local.window.__TOPKEY_CONNECT_TEST_EMULATORS, 'function');
+});
+
+test('test admin setup script refuses production and requires local emulator credentials', () => {
+  const setup = fs.readFileSync(path.resolve(root, '..', 'scripts', 'setup-topkey-test-admin.mjs'), 'utf8');
+  assert.match(setup, /FIREBASE_AUTH_EMULATOR_HOST/);
+  assert.match(setup, /FIREBASE_DATABASE_EMULATOR_HOST/);
+  assert.match(setup, /projectId\.startsWith\('demo-'\)/);
+  assert.match(setup, /TOPKEY_TEST_ADMIN_PASSWORD/);
+  assert.match(setup, /environment: 'emulator'/);
+  assert.match(setup, /productionChanged: false/);
+});
+
 test('shared platform honors every assigned sport scope without changing legacy single-sport profiles', () => {
   const source = fs.readFileSync(path.join(root, 'topkey-platform-core.js'), 'utf8');
   const sandbox = { window: {} };
