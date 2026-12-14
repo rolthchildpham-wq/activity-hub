@@ -358,7 +358,7 @@
     };
     ref.on('value',this.profileHandler,error=>console.warn('Profile realtime listener',error));
    }
-   _permissionFingerprint(p){return {role:p?.role||'',active:p?.active,sport:this.sportScope(p),permissions:p?.permissions||{},displayName:p?.displayName||'',status:p?.status||''}}
+   _permissionFingerprint(p){return {role:p?.role||'',active:p?.active,sport:this.sportScope(p),sportScopes:p?.sportScopes||[],permissions:p?.permissions||{},accessPolicy:p?.accessPolicy||{},displayName:p?.displayName||'',status:p?.status||''}}
    async retryProfile(){
     const user=this.ensureAuth()?.currentUser;
     if(!user||user.isAnonymous)throw new Error('Chưa có phiên Firebase. Vui lòng đăng nhập.');
@@ -405,7 +405,35 @@
     if(T.Data.auth)return T.Data.auth.signOut();
    }
    role(){return policy.normalizeRole(this.profile?.role)}
-   can(tab){return policy.canTab(this.role(),tab)}
+   policyEnvironment(){
+    const explicit=String(window.__TOPKEY_POLICY_ENVIRONMENT||'').trim().toLowerCase();
+    if(['production','test','development','emulator'].includes(explicit))return explicit;
+    const projectId=String(T.FIREBASE_CONFIG?.projectId||T.Data?.app?.options?.projectId||'');
+    return projectId==='topkey-badminton'?'production':'';
+   }
+   canAction(resource,action,options={}){
+    const engine=window.TOPKEYPermissionPolicy;
+    if(!engine)return false;
+    const sportKey=Object.prototype.hasOwnProperty.call(options,'sportKey')?options.sportKey:sport();
+    return engine.evaluate({
+     uid:this.user?.uid||'',
+     profile:this.profile,
+     environment:this.policyEnvironment(),
+     organizationId:options.organizationId||'',
+     sportKey,
+     resource,
+     action
+    }).allowed;
+   }
+   can(tab){
+    const grants=this.profile?.accessPolicy?.grants;
+    if(Array.isArray(grants)&&grants.length){
+     const resources={overview:'dashboard',control:'venues',teams:'participants',schedule:'schedule',umpire:'officials',live:'live',finance:'finance',announcements:'announcements',audit:'audit',health:'health',settings:'sportSettings'};
+     const resource=resources[String(tab||'')];
+     return Boolean(resource&&this.canAction(resource,'view'));
+    }
+    return policy.canTab(this.role(),tab);
+   }
    async recoverProductionTournament(){
     try{
      const q=new URLSearchParams(location.search),id=q.get('tid')||'';
