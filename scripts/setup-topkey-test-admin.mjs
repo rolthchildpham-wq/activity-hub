@@ -48,17 +48,19 @@ async function main() {
   const db = getDatabase(app);
 
   if (env.reset) {
+    let existingUid = UID;
     try {
       const existing = await auth.getUserByEmail(TARGET_EMAIL);
+      existingUid = existing.uid;
       await auth.deleteUser(existing.uid);
     } catch (error) {
       if (error?.code !== 'auth/user-not-found') throw error;
     }
-    await db.ref(AUTH_ROOT + '/users/' + UID).remove();
+    await db.ref(AUTH_ROOT + '/users/' + existingUid).remove();
     process.stdout.write(JSON.stringify({
       status: 'reset-in-emulator', environment: 'emulator',
       projectId: env.projectId, email: TARGET_EMAIL, productionChanged: false
-    }, null, 2) + '\\n');
+    }, null, 2) + '\n');
     await app.delete();
     return;
   }
