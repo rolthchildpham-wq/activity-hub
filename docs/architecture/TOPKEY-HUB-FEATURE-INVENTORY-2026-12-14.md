@@ -171,3 +171,21 @@ No Firebase user, role record, permission record or production data was created 
 - Badminton feature registry: 60 entries.
 - Hub/admin supporting modules include Hub auth/guard, layout/navigation, executive dashboard/insights, sport dashboard, club planning, system admin, shared auth and copilot.
 These are source counts, not test pass counts or proof of feature completeness.
+
+## 11. Implementation progress on PR #331
+
+The current branch now includes these first implementation increments:
+- A standalone central permission evaluator with verified-UID matching, explicit environment/sport/resource/action grants, explicit deny precedence and default deny once a scoped policy is configured.
+- Existing System Admin UI extended with a grant editor for environment, sport scope, resource, action and allow/deny; grants persist on user profiles and role presets.
+- Shared VNext auth evaluates explicit grants for tab visibility. Key mutation workflows in VNext now call a common action guard before participant, registration, schedule, venue, scoring, finance, announcement, account, backup and settings writes.
+- Shared sport access now honors all entries in sportScopes, not only the legacy primary sportScope field.
+- Localhost-only Firebase Emulator bootstrap and an emulator-only setup/reset script for bacph.eng@gmail.com. The script requires a demo-* project, local Auth/Database Emulator endpoints and a password supplied locally.
+
+### Not yet complete / release blockers
+
+- These UI/client guards are not a replacement for Firebase Realtime Database Rules. Firebase Rules and server-side authorization have not been changed; do not treat the client policy as a security boundary.
+- The mapping from every remaining legacy button, feature module and non-VNext route to canonical resources/actions still needs a full source audit. VLog remains a separate app.
+- The emulator account has not been created from this ChatGPT session because no local emulator is running here. The script is ready for execution on the user's machine; it does not touch production.
+- Official Chrome DevTools MCP must complete the real login and all seven sport journeys. Static/unit success is not a substitute for that browser evidence.
+- The Hub visual shell and every sport workflow have not yet been fully rebuilt or proven at feature parity. PR #331 remains draft and must not be merged or deployed as a finished product.
+
