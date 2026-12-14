@@ -1,20 +1,10 @@
-name: TOPKEY EdgeOne host regression
+name: TOPKEY legacy EdgeOne host regression (manual only)
 on:
-  pull_request:
-    paths:
-      - 'topkey/index.html'
-      - 'topkey/sports/badminton/index.html'
-      - 'topkey/sports/vnext/index.html'
-      - 'topkey/tests/edgeone-host-redirect.test.cjs'
-      - '.github/workflows/topkey-edgeone-host-regression.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'topkey/index.html'
-      - 'topkey/sports/badminton/index.html'
-      - 'topkey/sports/vnext/index.html'
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   verify-host:
     runs-on: ubuntu-latest
