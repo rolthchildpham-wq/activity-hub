@@ -38,7 +38,7 @@ jobs:
         run: |
           node --check topkey/central-permission-policy.js
           node --check topkey/system-admin.js
-          node --test topkey/tests/central-permission-policy.test.cjs topkey/tests/central-permission-admin-ui.test.cjs
+          node --test topkey/tests/central-permission-policy.test.cjs topkey/tests/central-permission-admin-ui.test.cjs topkey/tests/central-permission-runtime.test.cjs
       - name: Validate H147 wiring and role gates
         run: |
           python - <<'PY'
