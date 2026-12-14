@@ -35,7 +35,7 @@
 
   const WRITE_ACTIONS = new Set([
     'create', 'edit', 'delete', 'approve', 'publish', 'score',
-    'manageAccess', 'backup', 'restore', 'configureSecurity'
+    'export', 'manageAccess', 'backup', 'restore', 'configureSecurity'
   ]);
 
   function result(allowed, reason, source) {
