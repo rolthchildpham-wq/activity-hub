@@ -18,6 +18,15 @@ test('test emulator bootstrap is inert off localhost and requires an explicit lo
   assert.equal(typeof local.window.__TOPKEY_CONNECT_TEST_EMULATORS, 'function');
 });
 
+test('localhost emulator bootstrap is wired before Hub, System Admin and VNext Firebase startup', () => {
+  const hub = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const admin = fs.readFileSync(path.join(root, 'system-admin.html'), 'utf8');
+  const vnext = fs.readFileSync(path.join(root, 'sports/vnext/index.html'), 'utf8');
+  assert.match(hub, /topkey-test-emulator-boot\.js/);
+  assert.match(admin, /topkey-test-emulator-boot\.js/);
+  assert.ok(vnext.indexOf('topkey-test-emulator-boot.js') < vnext.indexOf('topkey-platform-core.js'));
+});
+
 test('test admin setup script refuses production and requires local emulator credentials', () => {
   const setup = fs.readFileSync(path.resolve(root, '..', 'scripts', 'setup-topkey-test-admin.mjs'), 'utf8');
   assert.match(setup, /FIREBASE_AUTH_EMULATOR_HOST/);
