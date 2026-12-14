@@ -81,25 +81,6 @@ const server=http.createServer((req,res)=>{
  if(req.method==='HEAD'){
   res.writeHead(200,{'content-type':mime[path.extname(file).toLowerCase()]||'application/octet-stream','content-length':stat.size,'cache-control':'no-store'});res.end();return;
  }
- // QA-only trace: identify the exact H97 concatenated module that blocks the
- // Chromium renderer. Production files are served byte-for-byte unchanged.
- if(pathname.endsWith('/sports/vnext/index.html')){
-  let source=readFileSync(file,'utf8');
-  source=source.replace('vnext-vlog-auth.js?v=vlog-auth-20261213','vnext-vlog-auth.js?v=vlog-auth-20261213&__qa_trace_h97=1');
-  const body=Buffer.from(source);
-  res.writeHead(200,{'content-type':'text/html; charset=utf-8','content-length':body.length,'cache-control':'no-store','x-topkey-qa-transform':'h97-trace-query'});res.end(body);return;
- }
- if(pathname.endsWith('/sports/vnext/vnext-vlog-auth.js')&&url.searchParams.get('__qa_trace_h97')==='1'){
-  let source=readFileSync(file,'utf8');
-  source=source.replace('h97-vnext.bundle.js?v=vlog-auth-20261213','h97-vnext.bundle.js?v=vlog-auth-20261213&__qa_trace_h97=1');
-  const body=Buffer.from(source);
-  res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','content-length':body.length,'cache-control':'no-store','x-topkey-qa-transform':'vnext-h97-trace-loader'});res.end(body);return;
- }
- if(pathname.endsWith('/sports/vnext/h97-vnext.bundle.js')&&url.searchParams.get('__qa_trace_h97')==='1'){
-  const source=readFileSync(file,'utf8').replace(/\/\* H97 module ([^*]+) \*\//g,(_match,name)=>'/* H97 module '+name+' */\nconsole.info("[H97-TRACE] START '+name.replace(/[^a-zA-Z0-9_./-]/g,'_')+'");');
-  const body=Buffer.from(source);
-  res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','content-length':body.length,'cache-control':'no-store','x-topkey-qa-transform':'h97-module-start-trace'});res.end(body);return;
- }
  res.writeHead(200,{'content-type':mime[path.extname(file).toLowerCase()]||'application/octet-stream','content-length':stat.size,'cache-control':'no-store'});
  createReadStream(file).pipe(res);
 });
