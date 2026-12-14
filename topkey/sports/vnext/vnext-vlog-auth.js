@@ -87,9 +87,10 @@
    W.__TOPKEY_VNEXT_BOOT=loadScript('./src/public-viewer-h137.js?v=h174-20261121');
    return;
   }
-  // Load the domain bundle first: it creates AuthService and installs the
-  // onAuthStateChanged observer before the user can submit the login form.
-  await loadScript('./h97-vnext.bundle.js?v=vlog-auth-20261213');
+  // Load the ordered source modules instead of the 712 KB H97 concatenated bundle.
+  // The modular loader preserves the original module order and public domain APIs.
+  await loadScript('./vnext-domain-loader.js?v=vnext-modules-20261214');
+  await W.__TOPKEY_VNEXT_DOMAIN_LOAD;
   if(typeof W.TopkeyBootAdmin!=='function')throw new Error('VNext domain boot function is unavailable.');
   await W.TopkeyBootAdmin();
   W.__TOPKEY_CORE_READY=true;
