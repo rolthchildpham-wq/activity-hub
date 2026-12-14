@@ -106,6 +106,15 @@ test('explicit deny can restrict a legacy ADMIN permission decision', () => {
   assert.equal(policy.evaluate(request({ profile: admin, environment: 'production' })).allowed, false);
 });
 
+test('test-only ADMIN grants never authorize production', () => {
+  const admin = profile({
+    role: 'ADMIN',
+    accessPolicy: { grants: [grant({ environment: 'test' })] }
+  });
+  assert.equal(policy.evaluate(request({ profile: admin, environment: 'test' })).allowed, true);
+  assert.equal(policy.evaluate(request({ profile: admin, environment: 'production' })).allowed, false);
+});
+
 test('legacy ADMIN compatibility does not grant a test-environment bypass', () => {
   const admin = profile({ role: 'ADMIN' });
   assert.equal(policy.evaluate(request({ profile: admin, environment: 'production', sportKey: '' })).allowed, true);
