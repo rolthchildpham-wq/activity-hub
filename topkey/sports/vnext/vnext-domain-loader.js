@@ -29,6 +29,7 @@
  });
  const run=async()=>{
   // Fetch a small batch concurrently while preserving classic-script execution order.
+  // Authentication must remain independent of non-critical domain module startup.
   // async=false dynamic scripts execute in insertion order; four requests cap mobile pressure.
   let completed=0;
   publishProgress(0,modules.length,'');
