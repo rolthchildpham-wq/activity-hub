@@ -14,6 +14,8 @@ on:
       - "topkey/sw.js"
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
+      - "topkey/tests/chrome-devtools-mcp-workflow.test.cjs"
+      - "topkey/sports/vnext/vnext-domain-loader.js"
       - "topkey/sports/vnext/runtime-contract.js"
       - "topkey/sports/vnext/production-loader.js"
       - "topkey/topkey-hub-guard-core.js"
