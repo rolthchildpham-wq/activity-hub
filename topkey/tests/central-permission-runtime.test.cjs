@@ -133,6 +133,13 @@ test('core sport mutations are guarded by centralized action checks', () => {
   for (const snippet of extraGuards) assert.ok(app.includes(snippet), 'source missing guard: ' + snippet);
 });
 
+test('System Admin discloses the RTDB accessPolicy enforcement gap', () => {
+  const html = fs.readFileSync(path.join(root, 'system-admin.html'), 'utf8');
+  assert.ok(html.includes('Firebase Realtime Database Rules vẫn dùng quyền module/role cũ'));
+  assert.ok(html.includes('chưa đọc'));
+  assert.ok(html.includes('accessPolicy'));
+});
+
 test('served H97 bundle contains the same central permission guards as VNext source', () => {
   const bundle = fs.readFileSync(path.join(root, 'sports/vnext/h97-vnext.bundle.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'sports/vnext/index.html'), 'utf8');

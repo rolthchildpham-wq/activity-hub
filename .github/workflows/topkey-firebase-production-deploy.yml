@@ -93,7 +93,8 @@ jobs:
           grep -Fq 'TOPKEYPermissionPolicy' /tmp/topkey-live-policy.js
           curl --fail --silent --show-error --location --max-time 30 "${base}/sports/vnext/h97-vnext.bundle.js?deploy=${GITHUB_SHA}" -o /tmp/topkey-live-vnext-bundle.js
           grep -Fq 'requireAction(resource,action)' /tmp/topkey-live-vnext-bundle.js
-          echo "PASS: Firebase production serves the 8-card Hub, VNext policy engine and guarded runtime bundle at commit ${GITHUB_SHA}."
+          curl --fail --silent --show-error --location --max-time 30 "${base}/i18n/H115_TRANSLATIONS.json?deploy=${GITHUB_SHA}" -o /tmp/topkey-live-translations.json
+          echo "PASS: Firebase production serves the 8-card Hub, VNext policy engine, guarded runtime bundle and H115 translations at commit ${GITHUB_SHA}."
 
       - name: Remove temporary Firebase credentials
         if: always()

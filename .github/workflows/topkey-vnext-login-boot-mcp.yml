@@ -156,6 +156,11 @@ jobs:
           echo "Firebase preview deployed: ${PREVIEW_URL}"
           curl --fail --silent --show-error --location --max-time 30 "${PREVIEW_URL}/" >/dev/null
           curl --fail --silent --show-error --location --max-time 30 "${PREVIEW_URL}/sports/vnext/index.html?sport=football" >/dev/null
+          curl --fail --silent --show-error --location --max-time 30 "${PREVIEW_URL}/central-permission-policy.js?v=policy-v1" -o /tmp/topkey-preview-policy.js
+          grep -Fq 'TOPKEYPermissionPolicy' /tmp/topkey-preview-policy.js
+          curl --fail --silent --show-error --location --max-time 30 "${PREVIEW_URL}/sports/vnext/h97-vnext.bundle.js" -o /tmp/topkey-preview-bundle.js
+          grep -Fq 'requireAction(resource,action)' /tmp/topkey-preview-bundle.js
+          curl --fail --silent --show-error --location --max-time 30 "${PREVIEW_URL}/i18n/H115_TRANSLATIONS.json" -o /tmp/topkey-preview-translations.json
 
       - name: Build official Chrome DevTools MCP at pinned commit
         shell: bash
@@ -243,7 +248,7 @@ jobs:
                 grep -n ' 404' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-network-after-click.txt" || true
               fi
               ready=0
-              for attempt in $(seq 1 15); do
+              for attempt in $(seq 1 6); do
                 if mcp evaluate_script '() => {
                   const url=new URL(location.href);
                   const login=document.getElementById("login-screen");
@@ -304,7 +309,7 @@ jobs:
                 return "Hub return requested";
               }' --pageId "$page_id" --output-format=json
               returned=0
-              for attempt in $(seq 1 10); do
+              for attempt in $(seq 1 4); do
                 if mcp evaluate_script '() => !!document.querySelector("#topkey-sports a.sport")' --pageId "$page_id" --output-format=json | grep -q true; then
                   returned=1
                   break

@@ -50,7 +50,7 @@ jobs:
           node --check topkey/sports/vnext/src/volleyball-roster-registration-audit.js
           node --check topkey/topkey-test-emulator-boot.js
           node --check scripts/setup-topkey-test-admin.mjs
-          node --test topkey/tests/central-permission-policy.test.cjs topkey/tests/central-permission-admin-ui.test.cjs topkey/tests/central-permission-runtime.test.cjs
+          node --test topkey/tests/central-permission-policy.test.cjs topkey/tests/central-permission-admin-ui.test.cjs topkey/tests/central-permission-runtime.test.cjs topkey/tests/firebase-hosting-ignore.test.cjs
       - name: Validate H147 wiring and role gates
         run: |
           python - <<'PY'

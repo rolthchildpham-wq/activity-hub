@@ -25,6 +25,10 @@ assert.ok(step.includes('for base in https://topkey-activity-management.edgeone.
 assert.ok(workflow.includes('Deploy this PR to an isolated Firebase Hosting preview channel'),'deploy the exact PR tree to a temporary Firebase Hosting channel before browser acceptance');
 assert.ok(workflow.includes('firebase hosting:channel:deploy')&&workflow.includes('--expires 7d'),'use an expiring preview channel, not a production Hosting release');
 assert.ok(workflow.includes('TOPKEY_FIREBASE_PREVIEW_URL='),'pass the actual Firebase CLI preview URL to the browser test');
+assert.ok(workflow.includes('/central-permission-policy.js?v=policy-v1'));
+assert.ok(workflow.includes('/sports/vnext/h97-vnext.bundle.js'));
+assert.ok(workflow.includes('/i18n/H115_TRANSLATIONS.json'));
+assert.ok(step.includes('seq 1 6') && step.includes('seq 1 4'),'browser readiness and Hub-return polls are bounded');
 assert.ok(!workflow.includes('firebase deploy --only hosting'),'the PR browser gate must not deploy to production');
 assert.ok(workflow.includes('TOPKEY_MCP_START_URL: https://topkey-activity-management.edgeone.dev/'),'official MCP must start against the deployed EdgeOne site');
 console.log('PASS: official MCP exercises real Hub clicks on EdgeOne and an isolated Firebase Hosting preview.');
