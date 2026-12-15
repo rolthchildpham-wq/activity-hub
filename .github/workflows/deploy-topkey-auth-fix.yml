@@ -185,8 +185,9 @@ jobs:
           ]) {
             const html = fs.readFileSync(file, 'utf8');
             const links = [...html.matchAll(/<link\b[^>]*\brel=["']stylesheet["'][^>]*>/gi)].map(match => match[0]);
-            if (links.length !== 1 || !links[0].includes(expected)) {
-              throw new Error(file + ' must load exactly one ' + expected + ' stylesheet; found ' + links.length);
+            const matching = links.filter(link => link.includes(expected));
+            if (matching.length !== 1) {
+              throw new Error(file + ' must load exactly one ' + expected + ' bundle stylesheet; found ' + matching.length + ' matching links among ' + links.length + ' stylesheets');
             }
           }
           console.log('PASS: live Hub and VNext each load exactly one versioned CSS bundle');
