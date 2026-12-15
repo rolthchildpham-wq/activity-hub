@@ -12,7 +12,11 @@ function stylesheetLinks(html) {
 }
 function validateBundle(name, htmlPath, bundlePath, expectedModules) {
   const links = stylesheetLinks(read(htmlPath));
-  if (links.length !== 1 || !links[0].includes(path.basename(bundlePath))) {
+  const bundleLinks = links.filter(link => {
+    try { return new URL(link, 'https://topkey.invalid/').pathname.endsWith('/' + path.basename(bundlePath)); }
+    catch { return false; }
+  });
+  if (bundleLinks.length !== 1) {
     throw new Error(name + ': expected exactly one stylesheet link to ' + bundlePath + ', got ' + JSON.stringify(links));
   }
   const css = read(bundlePath);
