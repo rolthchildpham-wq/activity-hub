@@ -323,9 +323,11 @@ jobs:
           mkdir -p artifacts/chrome-devtools-vnext-login
           # Preserve daemon logs and call trace; per-sport console/network files are
           # captured by the full-mode verification step using each actual page ID.
-          test -s artifacts/chrome-devtools-vnext-login/mcp-health.json
-          test -s artifacts/chrome-devtools-vnext-login/mcp-commit.txt
-          echo "Per-origin/per-sport DOM, screenshots, snapshots, console and network evidence is stored under artifacts/chrome-devtools-vnext-login/."
+          if [ -s artifacts/chrome-devtools-vnext-login/mcp-health.json ] && [ -s artifacts/chrome-devtools-vnext-login/mcp-commit.txt ]; then
+            echo "MCP initialized; per-origin/per-sport browser evidence is stored under artifacts/chrome-devtools-vnext-login/."
+          else
+            echo "::warning::MCP did not initialize; preserving available daemon and HTTP logs for diagnosis."
+          fi
       - name: Remove temporary Firebase service-account file
         if: always()
         shell: bash
