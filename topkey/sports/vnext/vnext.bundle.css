@@ -1,0 +1,1446 @@
+/* TOPKEY VNext CSS bundle — original stylesheet order retained. */
+
+/* Source: topkey/sports/vnext/styles.css */
+:root{--bg:#071426;--panel:#0d2036;--panel2:#132a44;--line:#24425f;--txt:#eaf4ff;--muted:#9bb0c8;--green:#12c48b;--red:#ef476f;--amber:#ffbd2e;--blue:#3b82f6;--cyan:#22d3ee}*{box-sizing:border-box}html,body{margin:0;background:linear-gradient(135deg,#06101f,#0a1b31 55%,#09243c);color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}body{min-height:100vh}.hidden{display:none!important}button,input,select,textarea{font:inherit}.topbar{position:sticky;top:0;z-index:40;background:rgba(5,15,29,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;justify-content:space-between;padding:12px 18px}.brand h1{font-size:18px;margin:0}.brand small{color:var(--muted)}.nav{display:flex;gap:6px;overflow:auto;padding:0 12px 10px}.nav button{white-space:nowrap;background:transparent;color:#c9d8e8;border:0;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:700}.nav button.active{background:#103657;color:#5eead4}.shell{max-width:1500px;margin:auto;padding:18px}.page{animation:fade .18s ease}@keyframes fade{from{opacity:.4;transform:translateY(3px)}to{opacity:1}}.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:rgba(13,32,54,.96);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.18)}.card h2,.card h3{margin:0 0 12px}.muted{color:var(--muted)}.kpi strong{font-size:32px;display:block;color:#5eead4}.btn{border:1px solid #315270;background:#173654;color:#fff;border-radius:10px;padding:10px 13px;font-weight:800;cursor:pointer}.btn:hover{filter:brightness(1.15)}.btn.ok{background:#07865f;border-color:#10b981}.btn.danger{background:#9f2745;border-color:#ef476f}.btn.warn{background:#9a6100;border-color:#ffbd2e}.btn.primary{background:#155bd7;border-color:#3b82f6}.btn.mini{padding:6px 9px;font-size:12px}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:#b9c9d9;font-weight:800}.field input,.field select,.field textarea{background:#081a2e;color:#fff;border:1px solid #31506d;border-radius:10px;padding:10px;min-width:0}.field textarea{min-height:80px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:10px;border-bottom:1px solid #1d3853;text-align:left;font-size:13px}th{background:#102944;color:#b8d7ef;position:sticky;top:0}.pill{display:inline-flex;border:1px solid #2c536f;border-radius:999px;padding:4px 8px;font-size:11px;color:#67e8f9}.control-card,.court-card,.list-card,.checkin-row{background:#0a1b2f;border:1px solid var(--line);border-radius:14px;padding:14px}.control-card strong{font-size:26px;color:#fbbf24}.checkin-row,.list-card{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.court{display:grid;grid-template-columns:1fr 4px 1fr;min-height:330px;background:#07966e;border:4px solid #fff;border-radius:16px;overflow:hidden}.court-half{padding:16px;display:flex;flex-direction:column;justify-content:space-around;text-align:center;gap:10px}.court-half b{color:#fff}.net{background:repeating-linear-gradient(#fff 0 4px,transparent 4px 8px);opacity:.9}.player{background:#064c3d;border-radius:12px;padding:18px;font-weight:900}.player.serving{background:#fbbf24;color:#142033;box-shadow:0 0 0 4px #fde68a}.score-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:10px;margin-bottom:12px}.score-head div{background:#091b30;border-radius:14px;padding:10px}.score-head strong{font-size:42px;display:block;color:#67e8f9}.score-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.video-box{position:relative;background:#020617;border-radius:16px;overflow:hidden;aspect-ratio:16/9;max-height:calc(100vh - 220px);margin:auto}.video-box video,.video-box iframe{width:100%;height:100%;object-fit:contain;border:0}.video-box.pseudo-full{position:fixed;inset:0;z-index:9999;width:100vw;height:100vh;max-height:none;aspect-ratio:auto;border-radius:0;background:#000}.live-score{position:absolute;left:12px;bottom:12px;background:rgba(2,6,23,.88);padding:9px 12px;border-radius:10px;font-weight:900;color:#fbbf24;max-width:calc(100% - 24px)}.caption{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);background:rgba(0,0,0,.78);padding:8px 14px;border-radius:10px;max-width:85%;text-align:center}.fallback{position:absolute;inset:auto 12px 12px 12px;background:#7c2d12;padding:10px;border-radius:10px}.toast-box{position:fixed;right:14px;bottom:14px;z-index:10000;display:grid;gap:8px}.toast{padding:11px 14px;border-radius:10px;background:#173654;border:1px solid #315270;max-width:360px}.toast.ok{background:#075d48}.toast.err{background:#7f1d3c}.modal{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:20px}.modal-box{width:min(520px,100%);background:#0d2036;border:1px solid #3a5d7b;border-radius:18px;padding:20px}.audio-overlay{position:fixed;inset:0;z-index:9000;background:rgba(2,6,23,.92);display:grid;place-items:center;text-align:center;padding:24px}.audio-overlay .card{max-width:440px}.login{min-height:100vh;display:grid;place-items:center;padding:20px}.login .card{width:min(520px,100%)}.public-register{position:fixed;inset:0;z-index:11000;background:#071426;overflow:auto;padding:30px}.empty{padding:40px;text-align:center;color:var(--muted);background:#091a2e;border-radius:14px}.health-good{color:#34d399}.health-bad{color:#fb7185}.split{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.qr{background:#fff;padding:8px;width:max-content;border-radius:8px}.note{font-size:12px;color:#9bb0c8}.security-banner{border:1px solid #f59e0b;background:#4b2e08;padding:12px;border-radius:12px;color:#fde68a}.login-tabs{display:grid;grid-template-columns:1fr;gap:12px}.hr{height:1px;background:var(--line);margin:14px 0}@media(max-width:1000px){.g4,.g3{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){.shell{padding:10px}.g4,.g3,.g2,.form-grid{grid-template-columns:1fr}.score-actions{grid-template-columns:repeat(2,1fr)}.court{min-height:260px}.player{padding:12px}.brand{align-items:flex-start;gap:10px}.brand h1{font-size:15px}.video-box{max-height:none}.caption{bottom:50px;font-size:12px}.nav button{padding:9px 10px;font-size:12px}}.action-bar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.action-group{display:flex;gap:5px;flex-wrap:wrap}.subcard{background:#091b30;border:1px solid var(--line);border-radius:14px;padding:14px}.scheduler-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}.scheduler-grid .check-option{display:flex;align-items:center;gap:8px;background:#091b30;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;font-weight:800}.scheduler-rules input,.scheduler-rules select{background:#081a2e;color:#fff;border:1px solid #31506d;border-radius:9px;padding:8px;min-width:0}.rule-list{display:grid;gap:6px;margin-top:9px;max-height:170px;overflow:auto}.rule-chip{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#0d2944;border:1px solid #284a67;border-radius:9px;padding:7px 8px;font-size:11px}.schedule-preview{margin-top:14px;border:1px solid #315270;border-radius:12px;background:#071a2d;padding:12px;max-height:360px;overflow:auto}.schedule-preview .preview-ok{color:#6ee7b7}.schedule-preview .preview-warn{color:#fbbf24}.row-withdrawn{opacity:.62}.status-withdrawn{color:#fb7185;font-weight:900}.table-actions{display:flex;gap:5px;flex-wrap:wrap;min-width:190px}.court-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.modal-box.wide{width:min(760px,100%)}
+@media(max-width:1100px){.scheduler-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:650px){.scheduler-grid{grid-template-columns:1fr}.action-bar{width:100%}.action-bar .btn,.action-bar label.btn{flex:1;text-align:center}.table-actions{min-width:150px}}
+
+.scheduler-rule-stack{display:grid;gap:14px;margin-top:14px}.scheduler-rule-stack .subcard{padding:16px}.rule-toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:10px 0}.rule-toolbar .field{min-width:170px;flex:1}.picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 7px}.team-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:240px;overflow:auto;border:1px solid #294a67;border-radius:12px;padding:10px;background:#071a2d}.team-pick{display:flex;gap:9px;align-items:center;border:1px solid #274761;background:#0c2239;border-radius:10px;padding:9px;cursor:pointer;min-height:48px}.team-pick:hover{border-color:#4f83ad}.team-pick input{width:17px;height:17px;flex:0 0 auto}.team-pick span{font-size:12px;line-height:1.35}.team-pick small{display:block;color:#8ea7c0;margin-top:2px}.team-pick em{color:#fb7185;font-style:normal;font-weight:800}.team-pick.withdrawn{opacity:.55}.rule-list.tall{max-height:240px}.scheduler-lock{border-color:#1e88c7}.scheduler-busy{border-color:#b7791f}.scheduler-priority{border-color:#0f9f70}.scheduler-limit{border-color:#5b5ce2}.scheduler-withdraw{border-color:#d44c6c}.withdrawn-chip{border-color:#8f2948}.schedule-delete-box{max-height:90vh;overflow:auto}.delete-options{display:grid;gap:8px;margin:12px 0}.radio-row{display:flex;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:#091b30}.danger-check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px;border:1px solid #ef476f;border-radius:12px;background:#3a1522}.danger-check input{margin-top:4px}.danger-check span{display:grid;gap:4px}.danger-check small{color:#f6a7b9}.delete-preview{display:grid;gap:7px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#071a2d}.delete-good{color:#6ee7b7}.delete-protect{color:#fbbf24}.delete-danger{color:#fb7185;font-weight:900}
+@media(max-width:1000px){.team-picker{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.team-picker{grid-template-columns:1fr}.picker-head{align-items:flex-start;flex-direction:column}.rule-toolbar{align-items:stretch}.rule-toolbar .btn{width:100%}}
+.hub-link{color:#67e8f9;text-decoration:none;font-weight:800}.official-board{display:grid;gap:14px}.official-score{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center}.official-score .side{background:#081a2e;border:1px solid var(--line);border-radius:16px;padding:18px}.official-score strong{font-size:54px;color:#67e8f9;display:block}.official-score .vs{font-weight:900;color:#fbbf24}.single-result{max-width:620px;margin:auto}.result-input{font-size:28px!important;text-align:center}.mode-note{border:1px solid #315270;background:#071a2d;border-radius:12px;padding:10px 12px}.home-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}@media(max-width:650px){.official-score{grid-template-columns:1fr}.official-score .vs{display:none}}
+
+
+/* Source: topkey/sports/vnext/upgrade9.css */
+/* TOPKEY VNext Upgrade 9 - tournament lifecycle, granular permissions, registration draw, security and scheduler */
+.tk9-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tk9-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tk9-card{background:#091b30;border:1px solid var(--line);border-radius:14px;padding:14px}.tk9-card h3{margin:0 0 10px}.tk9-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tk9-status{display:inline-flex;align-items:center;gap:6px;border:1px solid #315270;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800}.tk9-status.closed{border-color:#ef476f;color:#fda4af}.tk9-status.open{border-color:#10b981;color:#6ee7b7}.tk9-top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.tk9-podium{background:linear-gradient(145deg,#0b2138,#0a192c);border:1px solid #2b4d69;border-radius:15px;padding:14px}.tk9-podium h3{color:#fbbf24;margin:0 0 10px}.tk9-rank{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #1e3851}.tk9-rank:last-child{border-bottom:0}.tk9-medal{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#173654;font-weight:900}.tk9-reg-tools{display:grid;grid-template-columns:minmax(160px,230px) 1fr;gap:16px;align-items:start}.tk9-reg-qr{display:grid;justify-items:center;gap:8px}.tk9-link-row{display:flex;gap:7px}.tk9-link-row input{flex:1}.tk9-counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tk9-count{border-radius:999px;padding:5px 9px;background:#0a1b2f;border:1px solid var(--line);font-size:11px}.tk9-reg-entry{background:#0a1b2f;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.tk9-reg-entry .meta{font-size:11px;color:var(--muted);margin-top:4px}.tk9-reg-entry .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.tk9-seed{display:flex;gap:7px;align-items:center}.tk9-seed select{background:#081a2e;color:#fff;border:1px solid #31506d;border-radius:8px;padding:6px}.tk9-draw-launch{margin-top:14px;border:1px solid #4f46e5;background:linear-gradient(135deg,#111d45,#0c2940);border-radius:16px;padding:16px}.tk9-draw-modal{position:fixed;inset:0;z-index:20000;background:#020b08;color:#7cf5c6;overflow:hidden;transition:.25s}.tk9-draw-modal.mini{inset:auto 16px 16px auto;width:min(560px,calc(100vw - 32px));height:min(440px,calc(100vh - 32px));border:1px solid #34d399;border-radius:18px;box-shadow:0 24px 80px #000c}.tk9-draw-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.48}.tk9-draw-inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:20px}.tk9-draw-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.tk9-draw-head h2{margin:0;color:#67f5c0;font-size:clamp(20px,3vw,34px)}.tk9-draw-run{flex:1;display:grid;place-items:center;text-align:center;min-height:0}.tk9-code-name{font:900 clamp(24px,4vw,54px)/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;text-shadow:0 0 22px #34d399;max-width:1100px}.tk9-progress{width:min(420px,75vw);height:8px;background:#05382c;border-radius:99px;overflow:hidden;margin:18px auto}.tk9-progress>i{display:block;height:100%;background:#34d399;width:0;transition:width .12s linear}.tk9-draw-results{flex:1;overflow:auto;padding:14px 0;min-height:0}.tk9-pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tk9-pair{border:1px solid #2ed69a;background:#053b2dce;border-radius:13px;padding:13px}.tk9-pair strong{display:block;color:#67f5c0;margin-bottom:7px}.tk9-pair b{font-size:16px;color:#fff}.tk9-unpaired{border-color:#f59e0b;background:#3b2608}.tk9-draw-foot{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #17694f;padding-top:12px}.tk9-perm-editor{border:1px solid #2a4964;border-radius:14px;padding:12px;background:#071a2d}.tk9-perm-modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tk9-perm-module{border:1px solid #284a67;border-radius:11px;padding:10px;background:#0b2239}.tk9-perm-module summary{cursor:pointer;font-weight:900}.tk9-perm-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.tk9-perm-head select,.tk9-perm-detail select{background:#081a2e;color:#fff;border:1px solid #31506d;border-radius:7px;padding:5px}.tk9-perm-detail{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #1f3c55;font-size:11px}.tk9-user{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#0a1b2f;border:1px solid var(--line);border-radius:11px;padding:10px;margin-top:8px}.tk9-firewall-corner{position:fixed;right:12px;bottom:12px;z-index:15000;display:flex;gap:7px;align-items:center;background:#071426e8;border:1px solid #ef476f;border-radius:999px;padding:7px 9px;box-shadow:0 8px 30px #0008;font-size:11px}.tk9-firewall-corner button{padding:5px 8px}.tk9-unlock-pop{position:fixed;right:12px;bottom:58px;z-index:15001;width:min(330px,calc(100vw - 24px));background:#0d2036;border:1px solid #ef476f;border-radius:14px;padding:13px;box-shadow:0 18px 50px #000b}.tk9-unlock-pop input{width:100%;background:#081a2e;color:#fff;border:1px solid #31506d;border-radius:9px;padding:9px;margin:8px 0}.tk9-copy-locked{-webkit-user-select:none;user-select:none}.tk9-copy-locked input,.tk9-copy-locked textarea,.tk9-copy-locked select,.tk9-copy-locked [contenteditable="true"],.tk9-copy-locked [data-allow-copy="true"]{-webkit-user-select:text;user-select:text}.tk9-security-note{border:1px solid #f59e0b;background:#3b2a0b;border-radius:12px;padding:10px;color:#fde68a;font-size:11px}.tk9-date-picker{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tk9-date-chip{display:flex;gap:5px;align-items:center;border:1px solid #315270;background:#0a1b2f;border-radius:9px;padding:6px 8px;font-size:11px}.tk9-player-busy{border-color:#c2410c}.tk9-quick-limit{border-color:#7c3aed}.tk9-appearance-preview{min-height:110px;border:1px dashed #315270;border-radius:12px;background-size:cover;background-position:center;display:grid;place-items:center;color:#cbd5e1}.tk9-closed-overview #latest-announcement{display:none}.tk9-hidden-permission{display:none!important}.tk9-readonly{opacity:.82}.tk9-readonly input,.tk9-readonly select,.tk9-readonly textarea,.tk9-readonly button:not([data-view-ok="true"]){pointer-events:none;opacity:.55}.tk9-inline{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.tk9-inline>.field{min-width:160px;flex:1}.tk9-small{font-size:11px;color:var(--muted)}
+@media(max-width:1000px){.tk9-top3,.tk9-pairs{grid-template-columns:repeat(2,minmax(0,1fr))}.tk9-perm-modules{grid-template-columns:1fr}.tk9-reg-tools{grid-template-columns:1fr}.tk9-grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.tk9-grid,.tk9-grid3,.tk9-top3,.tk9-pairs{grid-template-columns:1fr}.tk9-draw-inner{padding:12px}.tk9-draw-modal.mini{inset:8px;width:auto;height:70vh}.tk9-firewall-corner{right:7px;bottom:7px}.tk9-draw-head{flex-direction:column}.tk9-draw-head .tk9-actions{width:100%}}
+
+/* Upgrade 10: navigation, live controls, save feedback */
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hub-back{border-color:#2dd4bf!important;color:#5eead4!important}.live-controls{margin-top:10px;justify-content:center}.live-state-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}.switch-line{display:flex;gap:8px;align-items:center;margin:10px 0;font-weight:700}.save-working{opacity:.7;pointer-events:none}.migration-summary{border:1px solid #2563eb55;background:#0b2440;padding:10px;border-radius:10px;margin-top:8px}.migration-summary b{color:#5eead4}@media(max-width:760px){.top-actions{justify-content:flex-end}.hub-back{order:3;width:100%;text-align:center}.live-controls .btn{flex:1 1 140px}}
+
+
+/* Source: topkey/sports/vnext/upgrade11.css */
+/* Upgrade 11: roster registration, reliable feedback and scrollable permissions */
+.tk11-roster-wrap{grid-column:1/-1;border:1px solid #315270;background:#071a2d;border-radius:14px;padding:12px}.tk11-roster-list{display:grid;gap:8px;margin-top:10px}.tk11-roster-row{display:grid;grid-template-columns:minmax(180px,2fr) minmax(80px,.6fr) minmax(140px,1fr) minmax(100px,.7fr) auto;gap:8px;align-items:center}.tk11-roster-row input,.tk11-roster-row select{background:#081a2e;color:#fff;border:1px solid #31506d;border-radius:9px;padding:9px;min-width:0}.tk11-permission-box,.tk11-scroll-modal{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}.tk11-permission-box>.split:first-child{position:sticky;top:-20px;z-index:4;background:#0d2036;padding:20px 0 10px}.tk11-roster-btn{white-space:nowrap}@media(max-width:760px){.tk11-roster-row{grid-template-columns:1fr 90px}.tk11-roster-row [data-r="employeeId"],.tk11-roster-row [data-r="shirtSize"]{grid-column:auto}.tk11-roster-row [data-remove]{grid-column:1/-1}.tk11-permission-box{max-height:96vh}}
+.tk11-permission-box>.split:last-child{position:sticky;bottom:-20px;z-index:4;background:#0d2036;padding:10px 0 20px;border-top:1px solid var(--line)}
+
+
+/* Source: topkey/sports/vnext/upgrade12.css */
+/* Upgrade 12: viewer-first schedule + one-category quick standings */
+.tk12-category-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}.tk12-cat-btn{border:1px solid #315270;background:#0b2239;color:#b9d3e8;border-radius:999px;padding:8px 12px;font-weight:900;cursor:pointer}.tk12-cat-btn.active{background:#0f9f70;border-color:#34d399;color:#fff;box-shadow:0 0 0 2px rgba(52,211,153,.14)}
+.tk12-day-row td{padding:0;border-bottom:0}.tk12-day-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;margin-top:9px;border:1px solid #315270;background:#0b2239;color:#c7d9ea}.tk12-day-row.today .tk12-day-head{background:#5a3b05;border-color:#fbbf24;color:#fff3c4;box-shadow:inset 4px 0 #fbbf24}.tk12-day-row.upcoming .tk12-day-head{border-left:4px solid #38bdf8}.tk12-day-row.past .tk12-day-head{opacity:.78;border-left:4px solid #64748b}.tk12-day-row.unscheduled .tk12-day-head{border-left:4px solid #a78bfa}.tk12-match-row td{transition:background .15s}.tk12-match-row.tk12-status-finished td{background:rgba(16,185,129,.075)}.tk12-match-row.tk12-status-live td{background:rgba(244,63,94,.09)}.tk12-match-row.tk12-status-paused td{background:rgba(245,158,11,.08)}.tk12-match-row.tk12-status-cancelled{opacity:.55}.tk12-status-badge{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:1000;white-space:nowrap;border:1px solid #315270}.tk12-status-badge.scheduled{background:#2d2409;border-color:#b98512;color:#fde68a}.tk12-status-badge.live{background:#6b102b;border-color:#fb7185;color:#ffe4e6}.tk12-status-badge.finished{background:#075d48;border-color:#34d399;color:#d1fae5}.tk12-status-badge.paused{background:#6b3b09;border-color:#f59e0b;color:#ffedd5}.tk12-status-badge.cancelled{background:#27364a;color:#cbd5e1}
+.tk12-public-schedule{margin-top:16px}.tk12-public-day{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;border-radius:12px;background:#0d2944;border:1px solid #315270}.tk12-public-day.today{background:#5a3b05;border-color:#fbbf24;color:#fff3c4;box-shadow:0 0 0 2px rgba(251,191,36,.12)}.tk12-public-day.upcoming{border-left:5px solid #38bdf8}.tk12-public-day.past{border-left:5px solid #64748b;opacity:.82}.tk12-public-day.unscheduled{border-left:5px solid #a78bfa}.tk12-public-match{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin:8px 0;padding:13px 14px;border-radius:12px;border:1px solid #274761;background:#091b30}.tk12-public-match.tk12-status-finished{border-color:#16866a;background:#082b2a}.tk12-public-match.tk12-status-live{border-color:#fb7185;background:#351326;box-shadow:0 0 0 1px rgba(251,113,133,.12)}.tk12-match-main{display:grid;gap:5px}.tk12-match-main small{color:#9fb4c8}.tk12-match-code{font-size:11px;color:#67e8f9;font-weight:900}.tk12-vs{color:#7f9bb4;font-weight:600}.tk12-match-result{display:grid;gap:7px;justify-items:end}.tk12-match-result strong{font-size:18px;color:#fff}.tk12-standing-row{display:grid;grid-template-columns:36px minmax(0,1fr) 54px;gap:10px;align-items:center;padding:11px 12px;border-bottom:1px solid #1d3853}.tk12-standing-row>b{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#263b51}.tk12-standing-row span{display:grid;gap:3px}.tk12-standing-row small{color:#91a8bf}.tk12-standing-row em{font-style:normal;font-size:20px;font-weight:1000;color:#fbbf24;text-align:right}.tk12-standing-row.top-1>b,.tk12-top-1 td:first-child{background:#fbbf24;color:#1f2937}.tk12-standing-row.top-2>b,.tk12-top-2 td:first-child{background:#cbd5e1;color:#1f2937}.tk12-standing-row.top-3>b,.tk12-top-3 td:first-child{background:#b45309;color:#fff}.tk12-empty{text-align:center;color:#9fb4c8;padding:24px!important}
+@media(max-width:700px){.tk12-public-match{grid-template-columns:1fr}.tk12-match-result{justify-items:start}.tk12-public-day,.tk12-day-head{align-items:flex-start;flex-direction:column}.tk12-cat-btn{flex:1}.tk12-standing-row{grid-template-columns:32px minmax(0,1fr) 44px}}
+
+
+/* Source: topkey/sports/vnext/upgrade14.css */
+.tk14-public-links{margin-top:14px}.tk14-public-links table{min-width:980px}.tk14-public-links th:last-child,.tk14-public-links td:last-child{min-width:280px}.tk14-link-input{min-width:360px;width:100%;font-size:12px}.tk14-actions{display:flex;gap:6px;flex-wrap:wrap}.tk14-small{font-size:12px}.tk14-qr-box{width:292px;min-height:292px;margin:18px auto;padding:16px;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center}.tk14-qr-box img,.tk14-qr-box canvas{max-width:260px!important;max-height:260px!important}.tk14-public-links.hidden{display:none!important}@media(max-width:760px){.tk14-public-links table{min-width:840px}.tk14-link-input{min-width:280px}}
+
+
+/* Source: topkey/sports/vnext/upgrade16.css */
+/* Upgrade 16: search schedule by participant/team */
+.tk16-searchbar{display:grid;grid-template-columns:minmax(280px,1fr) auto auto auto;gap:10px;align-items:end;margin:14px 0 12px;padding:12px;border:1px solid #315270;border-radius:14px;background:#091b30}.tk16-search-field{margin:0}.tk16-search-field input{width:100%}.tk16-search-count{align-self:center;min-width:140px;color:#7dd3fc;font-weight:900;text-align:right}.tk16-searchbar .btn{white-space:nowrap}.tk16-public-searchbar{margin-top:12px;margin-bottom:14px}.tk16-search-empty{border:1px dashed #315270;border-radius:12px;margin-top:10px}
+@media(max-width:820px){.tk16-searchbar{grid-template-columns:1fr 1fr}.tk16-search-field{grid-column:1/-1}.tk16-search-count{grid-column:1/-1;text-align:left;min-width:0}}@media(max-width:480px){.tk16-searchbar{grid-template-columns:1fr}.tk16-search-field,.tk16-search-count{grid-column:1}.tk16-searchbar .btn{width:100%}}
+
+
+/* Source: topkey/sports/vnext/upgrade17.css */
+/* Upgrade 17: compact busy-day rules + multi-team specific-day priority limits */
+.tk17-busy-row{display:grid;grid-template-columns:minmax(210px,1.1fr) minmax(260px,2.5fr) auto;gap:10px;align-items:center;border:1px solid #2c4b68;background:#0a1d32;border-radius:11px;padding:8px 10px;margin:7px 0}.tk17-busy-team{display:flex;gap:7px;align-items:center;min-width:0}.tk17-busy-team b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tk17-busy-team span{color:var(--muted);font-size:11px}.tk17-busy-dates{display:flex;gap:6px;flex-wrap:wrap}.tk17-date-rule{display:inline-flex;align-items:center;gap:5px;background:#123554;border:1px solid #315b7e;border-radius:999px;padding:4px 5px 4px 9px;font-size:11px;font-weight:800}.tk17-date-rule button{width:20px;height:20px;border:0;border-radius:50%;background:#be2448;color:#fff;font-weight:900;cursor:pointer}.tk17-remove-team-rule{white-space:nowrap}.tk17-quick-limit .tk17-limit-toolbar{margin-bottom:10px}.tk17-limit-picker{max-height:230px;overflow:auto}.tk17-team-pick{position:relative}.tk17-select-order{display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;place-items:center;background:#7c3aed;color:#fff;font-style:normal;font-size:11px;font-weight:900;box-shadow:0 0 0 2px #c4b5fd44}.tk17-select-order.show{display:grid}.tk17-priority-help{margin:9px 0;color:#c4b5fd;font-size:11px}.tk17-priority-list{max-height:300px;overflow:auto}.tk17-priority-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:center;border:1px solid #51469b;background:#111d3b;border-radius:10px;padding:8px;margin:6px 0}.tk17-priority-no{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#7c3aed;color:#fff;font-weight:900}.tk17-priority-text{display:grid;gap:2px;min-width:0}.tk17-priority-text b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk17-priority-text small{color:#c7d2fe}.tk17-priority-actions{display:flex;gap:5px}.tk17-priority-actions button:disabled{opacity:.35;cursor:not-allowed}@media(max-width:760px){.tk17-busy-row{grid-template-columns:1fr}.tk17-remove-team-rule{justify-self:start}.tk17-priority-row{grid-template-columns:32px 1fr}.tk17-priority-actions{grid-column:1/-1;justify-content:flex-end}}
+
+
+/* Source: topkey/sports/vnext/upgrade19.css */
+.tk19-viewer-fresh{margin:0 0 12px;padding:8px 12px;border:1px solid #10b981;border-radius:10px;background:#052e2a;color:#a7f3d0;font-size:12px;font-weight:800}.tk19-viewer-fresh[data-kind="err"]{border-color:#ef476f;background:#3b1020;color:#fecdd3}.tk19-withdrawn-pending{opacity:.72}.tk19-withdrawn-pending td{background:#3a1b24!important}.tk19-repair-card{margin-top:14px;border-color:#7c3aed}.tk9-readonly:is(button,input,select,textarea){pointer-events:none!important;opacity:.55!important}
+
+
+/* Source: topkey/sports/vnext/upgrade21.css */
+.tk21-range-note{display:block;margin:6px 0 8px;color:#8fc8ff;font-weight:700}.tk9-date-picker:empty{min-height:42px}
+
+
+/* Source: topkey/sports/vnext/upgrade27.css */
+/* Upgrade 27: dynamic Firebase role presets */
+#tk27-role-card{grid-column:1/-1}
+.tk27-role-create,.tk27-manage{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:12px}
+.tk27-role-create>.field,.tk27-manage>.field{min-width:180px}.tk27-grow{flex:1 1 260px}
+.tk27-status{margin-top:12px;padding:10px 12px;border:1px solid #31506d;border-radius:10px;background:#07182a;color:#cbd5e1;font-size:12px;line-height:1.45}
+.tk27-status[data-state="ok"]{border-color:#10b981;color:#a7f3d0}.tk27-status[data-state="working"]{border-color:#0ea5e9;color:#bae6fd}.tk27-status[data-state="err"]{border-color:#ef4444;color:#fecaca}
+.tk27-role-list{display:grid;gap:8px;margin-top:10px}.tk27-role-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border:1px solid #284762;border-radius:10px;background:#081a2e}.tk27-small{font-size:11px;color:#a9bfd3;margin-top:3px}
+@media(max-width:760px){.tk27-role-create,.tk27-manage{display:grid;grid-template-columns:1fr}.tk27-role-create>.field,.tk27-manage>.field{min-width:0}.tk27-role-row{align-items:flex-start}}
+
+
+/* Source: topkey/sports/vnext/upgrade30.css */
+/* TOPKEY Upgrade 28 - multilingual language picker */
+.tk28-language-launcher{position:fixed;right:18px;bottom:18px;z-index:2147483000;width:48px;height:48px;border-radius:999px;border:1px solid #2c6b8d;background:#0b2942;color:#fff;box-shadow:0 12px 34px #0008;font-size:22px;cursor:pointer;display:grid;place-items:center}.tk28-language-launcher:hover{transform:translateY(-1px);border-color:#38d9c4}.tk28-language-modal{position:fixed;inset:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,10,20,.78);backdrop-filter:blur(8px)}.tk28-language-modal.tk28-hidden{display:none!important}.tk28-language-box{width:min(560px,94vw);border:1px solid #2b5878;border-radius:24px;padding:26px;background:linear-gradient(145deg,#102b46,#07192b);box-shadow:0 28px 90px #000b;color:#eef8ff}.tk28-language-brand{display:flex;align-items:center;gap:12px;margin-bottom:8px}.tk28-language-brand span{font-size:34px}.tk28-language-box h2{font-size:26px;margin:0}.tk28-language-sub{margin:8px 0 20px;color:#b6c9da;line-height:1.55}.tk28-language-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tk28-lang-option{border:1px solid #315b79;border-radius:17px;padding:16px 10px;background:#0a2035;color:#f4fbff;cursor:pointer;text-align:center;font-weight:900;min-height:94px;transition:.15s}.tk28-lang-option:hover,.tk28-lang-option.tk28-active{border-color:#1dd6a4;background:#0d3b42;box-shadow:0 0 0 2px #1dd6a433}.tk28-lang-option .flag{display:block;font-size:28px;margin-bottom:7px}.tk28-lang-option small{display:block;margin-top:5px;color:#9db5c8;font-weight:600}.tk28-language-note{margin:16px 0 0;color:#8ea8bc;font-size:12px;text-align:center}.tk28-language-current{font-size:11px;position:absolute;right:-2px;top:-2px;background:#12b981;color:#032018;border-radius:999px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;font-weight:900;border:2px solid #071426}@media(max-width:560px){.tk28-language-options{grid-template-columns:1fr}.tk28-lang-option{min-height:auto;display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:left;padding:13px 16px}.tk28-lang-option .flag{display:inline;margin:0}.tk28-lang-option small{margin:2px 0 0}.tk28-language-launcher{right:12px;bottom:12px}}
+
+
+/* Source: topkey/sports/vnext/upgrade53.css */
+/* Upgrade 53: responsive containment for generic VNext modules */
+html,body{width:100%;max-width:100%;overflow-x:clip}#app-shell,.topbar,.shell,.page,.card,.grid,.form-grid,.subcard{min-width:0;max-width:100%}#app-shell{width:100%}.topbar{width:100%;max-width:100vw}.shell{width:min(100%,1500px)}.grid>*,.form-grid>*,.split>*{min-width:0}img,video,canvas,iframe{max-width:100%}input,select,textarea,button{max-width:100%}.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}.nav{max-width:100vw;overscroll-behavior-inline:contain;scroll-snap-type:x proximity}.nav button{scroll-snap-align:start}.tk53-install{border-color:#10b981!important;color:#9ff7d8!important;background:#063b32!important}
+@media(max-width:900px){.shell{padding:10px!important;margin:0!important;width:100%!important}.page,.card{width:100%!important;max-width:100%!important}.card{padding:12px!important;border-radius:14px}.g2,.g3,.g4,.form-grid,.scheduler-grid,.team-picker,.tk9-grid,.tk9-grid3,.tk9-top3,.tk9-pairs{grid-template-columns:minmax(0,1fr)!important}.brand{padding:10px 12px 7px!important;align-items:flex-start!important;flex-direction:column!important;gap:8px!important}.brand>div{width:100%;min-width:0}.brand h1{font-size:clamp(15px,4.4vw,20px)!important;overflow-wrap:anywhere}.nav{padding:0 10px 8px!important}.nav button{padding:9px 11px!important;font-size:12px!important;min-height:40px}.score-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}.official-score{grid-template-columns:minmax(0,1fr)!important}.official-score .vs{display:none}.modal{padding:8px!important}.modal-box,.modal-box.wide{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 16px);overflow:auto}.public-register{padding:12px!important}}
+
+
+/* Source: topkey/sports/vnext/upgrade121.css */
+body.tk121-themed{background-color:#071426!important;background-image:linear-gradient(rgba(4,12,24,.80),rgba(4,12,24,.90)),var(--tk121-bg)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important;background-repeat:no-repeat!important}.tk121-themed .card,.tk121-themed .panel,.tk121-themed .subcard{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}@media(max-width:720px){body.tk121-themed{background-attachment:scroll!important;background-position:center top!important}}
+
+/* Source: topkey/sports/vnext/upgrade122-hotfix61.css */
+.tk61-permission-hidden,.tk61-empty-shell{display:none!important;visibility:hidden!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;min-width:0!important;min-height:0!important;width:0!important;height:0!important;overflow:hidden!important}
+.tk61-readonly{opacity:.88}.tk61-readonly input,.tk61-readonly select,.tk61-readonly textarea,.tk61-readonly button:not([data-view-ok="true"]){pointer-events:none!important;opacity:.55!important}
+.tk61-auto-layout .grid.g2,.tk61-auto-layout .grid.g3,.tk61-auto-layout .grid.g4,.tk61-auto-layout .tk9-grid,.tk61-auto-layout .tk9-grid3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;align-items:start}
+.tk61-auto-layout .form-grid,.tk61-auto-layout .scheduler-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important}
+.tk61-auto-layout .action-bar,.tk61-auto-layout .tk9-actions,.tk61-auto-layout .split{flex-wrap:wrap!important}
+.tk61-auto-layout .nav{display:flex!important;flex-wrap:wrap!important;gap:6px!important}.tk61-auto-layout .nav>[data-tab]:not(.tk61-permission-hidden){flex:0 1 auto}
+@media(max-width:760px){.tk61-auto-layout .grid.g2,.tk61-auto-layout .grid.g3,.tk61-auto-layout .grid.g4,.tk61-auto-layout .tk9-grid,.tk61-auto-layout .tk9-grid3,.tk61-auto-layout .form-grid,.tk61-auto-layout .scheduler-grid{grid-template-columns:1fr!important}.tk61-auto-layout .card{min-width:0!important;max-width:100%!important}.tk61-auto-layout .table-wrap{max-width:100%;overflow:auto}}
+
+
+/* Source: topkey/sports/vnext/h104r1-schedule.css */
+/* H104 R1 - schedule readable rows, without changing scoring, data or auth.
+   Applies after the existing CSS. On desktop the table scrolls horizontally
+   rather than wrapping a match title or a winner badge. */
+@media (min-width:981px) {
+  #page-schedule .table-wrap:has(#matches-list) {
+    max-width:100%;
+    overflow-x:auto !important;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  #page-schedule .table-wrap:has(#matches-list) > table {
+    width:max-content !important;
+    min-width:100% !important;
+    table-layout:auto !important;
+  }
+  #page-schedule .table-wrap:has(#matches-list) > table > thead > tr > th,
+  #matches-list > tr:not(.tk12-day-row) > td {
+    padding:8px 5px !important;
+  }
+  #matches-list > tr:not(.tk12-day-row) > td:nth-child(1) {
+    white-space:nowrap !important;
+    max-width:240px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  #matches-list > tr:not(.tk12-day-row) > td:nth-child(2) {
+    white-space:nowrap !important;
+    overflow-wrap:normal !important;
+    word-break:normal !important;
+    min-width:390px;
+    font-size:12px;
+  }
+  #matches-list > tr:not(.tk12-day-row) > td:nth-child(2) .h104-winner {
+    white-space:nowrap !important;
+    display:inline-block;
+    margin-left:8px !important;
+    vertical-align:baseline;
+  }
+  /* td stays a table-cell; 4 direct buttons occupy two balanced lines. */
+  #matches-list > tr:not(.tk12-day-row) > td.table-actions {
+    display:table-cell !important;
+    min-width:188px !important;
+    width:194px !important;
+    padding:6px !important;
+    vertical-align:middle !important;
+    font-size:0 !important;
+    white-space:normal !important;
+    line-height:0 !important;
+  }
+  #matches-list > tr:not(.tk12-day-row) > td.table-actions > button {
+    display:inline-flex !important;
+    align-items:center;
+    justify-content:center;
+    box-sizing:border-box !important;
+    width:calc(50% - 4px) !important;
+    min-width:0 !important;
+    min-height:28px;
+    margin:2px !important;
+    padding:6px 3px !important;
+    font-size:11px !important;
+    line-height:1.2 !important;
+    white-space:nowrap !important;
+    vertical-align:top;
+  }
+}
+/* On phones the pre-existing card layout is kept. Make the team-name line
+   horizontally swipeable, never wrap its winner suffix into a second line. */
+@media (max-width:980px) {
+  body.tk37-admin-mobile #matches-list > tr:not(.tk12-day-row) > td:nth-child(2) {
+    display:block !important;
+    white-space:nowrap !important;
+    overflow-x:auto !important;
+    overflow-wrap:normal !important;
+    word-break:normal !important;
+    -webkit-overflow-scrolling:touch;
+  }
+  body.tk37-admin-mobile #matches-list > tr:not(.tk12-day-row) > td:nth-child(2)::before {
+    display:block !important;
+    margin-bottom:4px;
+  }
+  body.tk37-admin-mobile #matches-list > tr:not(.tk12-day-row) > td:nth-child(2) .h104-winner {
+    white-space:nowrap !important;
+    display:inline !important;
+  }
+  body.tk37-admin-mobile #matches-list > tr:not(.tk12-day-row) > td.table-actions {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    align-items:stretch !important;
+    gap:6px !important;
+    font-size:12px !important;
+  }
+  body.tk37-admin-mobile #matches-list > tr:not(.tk12-day-row) > td.table-actions::before {
+    grid-column:1 / -1;
+  }
+  body.tk37-admin-mobile #matches-list > tr:not(.tk12-day-row) > td.table-actions > button {
+    display:inline-flex !important;
+    justify-content:center !important;
+    align-items:center !important;
+    box-sizing:border-box !important;
+    width:100% !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:7px 4px !important;
+    white-space:nowrap !important;
+  }
+}
+
+
+/* Source: topkey/sports/vnext/sport-identities-h132.css */
+/* TOPKEY H131 — six visual identities on the SAME VNext business engine.
+ * Sport is set synchronously in <head> before first paint.
+ * Never touch RTDB, Auth, officials, scores or routing semantics.
+ */
+html[data-tk-sport]{--sport:#17745a;--sport-strong:#0b4436;--sport-soft:#e5f4ec;--sport-highlight:#6acda3;--sport-court:#075344;--sport-outline:#a7d9c4;--sport-emoji:"⚽";--sport-strap:"TRUNG TÂM ĐIỀU HÀNH BÓNG ĐÁ";--sport-sub:"Lịch đấu · Đội bóng · Tỷ số · Bảng xếp hạng"}
+html[data-tk-sport="football"]{--sport:#16805e;--sport-strong:#104638;--sport-soft:#e5f5ec;--sport-highlight:#73d2a3;--sport-court:#0b634a;--sport-outline:#a8dcc2;--sport-emoji:"⚽";--sport-strap:"SÂN CỎ • FOOTBALL OPERATIONS";--sport-sub:"Đội bóng · Sân đấu · Bàn thắng · Bảng xếp hạng"}
+html[data-tk-sport="volleyball"]{--sport:#b35f16;--sport-strong:#593b27;--sport-soft:#fff2df;--sport-highlight:#fac26b;--sport-court:#744923;--sport-outline:#f1c995;--sport-emoji:"🏐";--sport-strap:"SÂN ĐẤU • VOLLEYBALL ARENA";--sport-sub:"Đội bóng · Set đấu · Trọng tài · Kết quả"}
+html[data-tk-sport="running"]{--sport:#a23e60;--sport-strong:#54243e;--sport-soft:#fbe9ef;--sport-highlight:#f1a5bf;--sport-court:#6e3055;--sport-outline:#edb6c9;--sport-emoji:"🏃";--sport-strap:"ĐƯỜNG CHẠY • RACE CONTROL";--sport-sub:"Vận động viên · Làn chạy · Thời gian · Thành tích"}
+html[data-tk-sport="handmade"]{--sport:#7654ba;--sport-strong:#44306d;--sport-soft:#f0eafd;--sport-highlight:#b99def;--sport-court:#57418d;--sport-outline:#d6c2f4;--sport-emoji:"🧶";--sport-strap:"KHÔNG GIAN SÁNG TẠO • MAKERS STUDIO";--sport-sub:"Thí sinh · Tác phẩm · Giám khảo · Xếp hạng"}
+html[data-tk-sport="shuttle"]{--sport:#087d90;--sport-strong:#155064;--sport-soft:#e3f6f6;--sport-highlight:#80d9dc;--sport-court:#0f606f;--sport-outline:#a9e0e5;--sport-emoji:"🪶";--sport-strap:"SÂN ĐÁ CẦU • SHUTTLECOCK";--sport-sub:"Nội dung đơn/đôi · Sân · Set đấu · Live"}
+html[data-tk-sport="cooking"]{--sport:#b74e3b;--sport-strong:#5d302b;--sport-soft:#fff0e7;--sport-highlight:#f8ab8e;--sport-court:#773b31;--sport-outline:#eeb9a8;--sport-emoji:"👨‍🍳";--sport-strap:"NHÀ BẾP THI ĐẤU • CULINARY STUDIO";--sport-sub:"Đội thi · Khu bếp · Giám khảo · Điểm số"}
+html[data-tk-sport] body:not(.tk-public-boot){background:#f0f5f3!important;background-image:none!important;color:#203d36}
+html[data-tk-sport] #app-shell{display:grid;grid-template-columns:218px minmax(0,1fr);grid-template-rows:70px minmax(0,1fr);min-height:100vh;align-items:start}
+html[data-tk-sport] #app-shell>.topbar{display:contents!important;position:static!important;backdrop-filter:none!important}
+html[data-tk-sport] #app-shell .topbar>.brand{grid-row:1;grid-column:1/-1;min-width:0;height:70px;position:sticky;top:0;z-index:80;display:flex;align-items:center;padding:10px 26px;background:#fff!important;border-bottom:1px solid #d9e6e0;box-shadow:0 2px 12px #12382f0b}
+html[data-tk-sport] #app-shell .brand .home-row{display:flex;gap:14px;align-items:center;min-width:0}
+html[data-tk-sport] #app-shell #tournament-title{color:var(--sport-strong)!important;font-size:clamp(15px,1.35vw,19px);letter-spacing:-.3px;margin:0}
+html[data-tk-sport] #app-shell .brand small{color:#58776e!important;font-size:12px}
+html[data-tk-sport] #app-shell .brand .hub-link{border:1px solid var(--sport-outline);border-radius:9px;padding:9px 12px;background:var(--sport-soft);color:var(--sport-strong)!important;text-decoration:none;white-space:nowrap;font-size:12px;font-weight:750}
+html[data-tk-sport] #app-shell #user-label{border:1px solid var(--sport-outline);color:var(--sport-strong);background:var(--sport-soft)}
+html[data-tk-sport] #app-shell #logout-btn{border:0;background:var(--sport-strong);color:#fff}
+html[data-tk-sport] #app-shell .topbar>.nav{grid-column:1;grid-row:2;align-self:stretch;display:flex!important;flex-direction:column;gap:4px;position:sticky;top:70px;height:calc(100vh - 70px);overflow-y:auto;overflow-x:hidden;min-width:0;background:var(--sport-strong);border-right:1px solid var(--sport-outline);padding:22px 11px 24px;scrollbar-width:thin}
+html[data-tk-sport] #app-shell .nav:before{content:var(--sport-strap);padding:4px 12px 15px;color:#ecfffa;font-size:10px;letter-spacing:.7px;line-height:1.6;font-weight:750;opacity:.82}
+html[data-tk-sport] #app-shell .nav [data-tab]{display:flex;align-items:center;text-align:left;gap:10px;min-height:44px;width:100%;padding:11px 11px;border:1px solid transparent;border-radius:11px;font-size:12px;line-height:1.3;white-space:normal;color:#f1fffb;background:transparent;font-weight:700}
+html[data-tk-sport] #app-shell .nav [data-tab]:hover{background:#ffffff22;color:white}
+html[data-tk-sport] #app-shell .nav [data-tab].active{background:var(--sport-soft);color:var(--sport-strong)!important;border-color:var(--sport-outline)}
+html[data-tk-sport] #app-shell .nav [data-tab]:before{display:inline-grid;place-items:center;content:"▦";font-size:17px;min-width:20px}
+html[data-tk-sport] #app-shell .nav [data-tab="overview"]:before{content:var(--sport-emoji)}
+html[data-tk-sport] #app-shell .nav [data-tab="control"]:before{content:"▤"}
+html[data-tk-sport] #app-shell .nav [data-tab="teams"]:before{content:"♙"}
+html[data-tk-sport] #app-shell .nav [data-tab="schedule"]:before{content:"▦"}
+html[data-tk-sport] #app-shell .nav [data-tab="umpire"]:before{content:"◈"}
+html[data-tk-sport] #app-shell .nav [data-tab="live"]:before{content:"●"}
+html[data-tk-sport] #app-shell .nav [data-tab="finance"]:before{content:"₫"}
+html[data-tk-sport] #app-shell .nav [data-tab="announcements"]:before{content:"◉"}
+html[data-tk-sport] #app-shell .nav [data-tab="audit"]:before{content:"≡"}
+html[data-tk-sport] #app-shell .nav [data-tab="health"]:before{content:"◷"}
+html[data-tk-sport] #app-shell .nav [data-tab="settings"]:before{content:"⚙"}
+html[data-tk-sport] #app-shell>.shell{grid-column:2;grid-row:2;min-width:0;min-height:calc(100vh - 70px);width:100%;max-width:none;margin:0;padding:26px clamp(14px,2.4vw,40px) 48px;background:#f0f5f3}
+html[data-tk-sport] #app-shell .shell>.page{animation:none!important;transform:none!important}
+html[data-tk-sport] #page-overview .grid{gap:14px}
+html[data-tk-sport] #page-overview .card{background:#fff!important;border:1px solid #dce8e2;color:#204339!important;box-shadow:0 8px 20px #2246380a;border-radius:15px;backdrop-filter:none!important}
+html[data-tk-sport] #page-overview .kpi{border-left:4px solid var(--sport);min-height:132px;display:flex;flex-direction:column;justify-content:space-between;padding:23px}
+html[data-tk-sport] #page-overview .kpi:nth-child(2){border-left-color:#558bd2}
+html[data-tk-sport] #page-overview .kpi:nth-child(3){border-left-color:#eeaa61}
+html[data-tk-sport] #page-overview .kpi:nth-child(4){border-left-color:#9473c9}
+html[data-tk-sport] #page-overview .kpi span{font-size:13px;color:#4c6a61!important;font-weight:700}
+html[data-tk-sport] #page-overview .kpi strong{color:var(--sport-strong)!important;font-size:33px;font-variant-numeric:tabular-nums}
+html[data-tk-sport] #page-overview .card h2,
+html[data-tk-sport] #page-overview .card h3{color:#1a3b30!important}
+html[data-tk-sport] #page-overview #latest-announcement,
+html[data-tk-sport] #page-overview .muted{color:#526d63!important}
+html[data-tk-sport] #page-overview table th{background:var(--sport-soft);color:var(--sport-strong)!important}
+html[data-tk-sport] #page-overview table td{color:#244537!important;border-color:#e3ede8}
+html[data-tk-sport] #page-overview .table-wrap{border-color:#d9e8df}
+html[data-tk-sport] #app-shell .tk-h132-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px 25px;margin-bottom:19px;min-height:106px;background:linear-gradient(113deg,var(--sport-strong),var(--sport));border-radius:17px;color:white;overflow:hidden;position:relative;box-shadow:0 10px 22px #153a2b16}
+html[data-tk-sport] #app-shell .tk-h132-hero:after{content:var(--sport-emoji);position:absolute;right:22px;bottom:-40px;font-size:118px;opacity:.12;pointer-events:none}
+html[data-tk-sport] #app-shell .tk-h132-hero strong{display:block;font-size:20px;letter-spacing:-.35px;position:relative;z-index:1}
+html[data-tk-sport] #app-shell .tk-h132-hero small{display:block;margin-bottom:8px;color:#eafff7;font-size:10px;letter-spacing:1px;font-weight:800}
+html[data-tk-sport] #app-shell .tk-h132-hero p{margin:7px 0 0;color:#f4fff9;font-size:12px}
+html[data-tk-sport] #app-shell .tk-h132-hero>*{position:relative;z-index:1}
+html[data-tk-sport] #app-shell .tk-h132-hero .tk-h132-live{font-size:12px;color:var(--sport-strong);font-weight:800;background:#fff;padding:9px 13px;border-radius:999px;white-space:nowrap}
+html[data-tk-sport] #app-shell .page:not(#page-overview) .card,
+html[data-tk-sport] #app-shell .page:not(#page-overview) .subcard{color:#f0f8ff}
+html[data-tk-sport] #app-shell .page:not(#page-overview) .muted,
+html[data-tk-sport] #app-shell .page:not(#page-overview) .note{color:#c1d7e6!important}
+html[data-tk-sport] #app-shell .page:not(#page-overview)>.split h2,
+html[data-tk-sport] #app-shell .page:not(#page-overview)>.split p{color:#244439}
+html[data-tk-sport] #app-shell :is(button,input,select,a):focus-visible{outline:3px solid var(--sport-highlight);outline-offset:2px}
+html[data-tk-sport] #app-shell .nav [data-tab]:focus-visible{outline-color:#fff}
+@media(max-width:950px){
+ html[data-tk-sport] #app-shell{grid-template-columns:178px minmax(0,1fr)}
+ html[data-tk-sport] #app-shell .nav:before{padding:4px 8px 10px;font-size:9px}
+ html[data-tk-sport] #app-shell .nav [data-tab]{font-size:11px;padding:10px 8px}
+ html[data-tk-sport] #app-shell>.shell{padding:19px 14px}
+}
+@media(max-width:690px){
+ html[data-tk-sport] #app-shell{display:block;min-height:100vh}
+ html[data-tk-sport] #app-shell>.topbar{display:block!important;position:sticky!important;top:0;z-index:70}
+ html[data-tk-sport] #app-shell .topbar>.brand{position:static;height:auto;min-height:68px;padding:10px 12px;flex-wrap:wrap}
+ html[data-tk-sport] #app-shell .topbar>.nav{position:static;height:auto;max-height:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:7px 10px;gap:4px;scroll-snap-type:x proximity}
+ html[data-tk-sport] #app-shell .nav:before{display:none}
+ html[data-tk-sport] #app-shell .nav [data-tab]{width:auto;min-width:max-content;white-space:nowrap;padding:9px 12px;scroll-snap-align:start}
+ html[data-tk-sport] #app-shell>.shell{min-height:calc(100vh - 110px);padding:13px 10px}
+ html[data-tk-sport] #app-shell .tk-h132-hero{padding:17px;min-height:102px}
+ html[data-tk-sport] #app-shell .tk-h132-hero strong{font-size:17px}
+ html[data-tk-sport] #app-shell .tk-h132-hero .tk-h132-live{display:none}
+ html[data-tk-sport] #page-overview .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-tk-sport] #page-overview .kpi{min-height:109px;padding:15px}
+ html[data-tk-sport] #page-overview .kpi strong{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){html[data-tk-sport] #app-shell .nav button{transition:none!important}}
+
+
+/* Source: topkey/sports/vnext/text-contrast-h133.css */
+/* TOPKEY H133 - accessibility: legible type across all VNext sports.
+   Readability-only patch: no changes to data, auth, score or schedule behavior.
+   Loaded LAST, after sport-identities-h132.css.
+   Dark public cards use light text; light admin overview retains dark text.
+*/
+html[data-tk-sport] {
+  --tk-readable-main: #f4f9ff;
+  --tk-readable-secondary: #c9daeb;
+  --tk-readable-accent: #8addf6;
+  --tk-readable-light-main: #17382e;
+  --tk-readable-light-secondary: #36564b;
+}
+html[data-tk-sport] body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) {
+  --txt: var(--tk-readable-main);
+  --muted: var(--tk-readable-secondary);
+  /* H132 sport-strong is dark for white admin surfaces, but becomes illegible
+     when used in an inline style inside a dark public card. */
+  --sport-strong: #edf7ff;
+  --sport-highlight: #a0e7ff;
+  color: var(--tk-readable-main);
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) .card,
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) .subcard {
+  color: var(--tk-readable-main) !important;
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) :is(h1,h2,h3,h4,h5,h6,strong,b) {
+  color: var(--tk-readable-main) !important;
+  opacity: 1 !important;
+  font-weight: 750;
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) :is(p,small,label,.muted,.note,.caption-text,.meta,.subtitle) {
+  color: var(--tk-readable-secondary) !important;
+  opacity: 1 !important;
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) :is(input,select,textarea) {
+  color: #f6faff !important;
+  background: #091b2d;
+  border-color: #4c708e;
+  font-size: max(14px, 0.9rem);
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) :is(input,textarea)::placeholder {
+  color: #b5c8dd !important;
+  opacity: 1;
+}
+html[data-tk-sport] #public-spectator :is(.card,.subcard) :is(
+  .team-name,.match-name,.match-title,.fixture-title,.event-title,
+  .day-title,.date-title,.schedule-date,.date-group,.day-header,
+  .match-team,.match-opponent,.team-label
+) {
+  color: #f0f8ff !important;
+  opacity: 1 !important;
+  font-weight: 750;
+}
+html[data-tk-sport] #public-spectator :is(.card,.subcard) :is(
+  .match-time,.match-venue,.match-meta,.fixture-meta,.schedule-meta
+) {
+  color: #c8daee !important;
+  opacity: 1 !important;
+}
+html[data-tk-sport] #public-spectator :is(.card,.subcard) :is(.pill,.badge,[class*="status"],[class*="badge"]) {
+  opacity: 1 !important;
+}
+/* Preserve the intended high-contrast text on semantic buttons and statuses. */
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#login-screen) :is(button,.btn) {
+  font-weight: 750;
+  opacity: 1;
+}
+html[data-tk-sport] #app-shell .page:not(#page-overview) :is(.card,.subcard,.table-wrap) {
+  --txt: #f4f9ff;
+  --muted: #c7daec;
+  color: #f0f8ff;
+}
+html[data-tk-sport] #app-shell .page:not(#page-overview) :is(.card,.subcard) :is(h2,h3,h4,strong,b) {
+  color: #f5faff;
+  opacity: 1;
+}
+html[data-tk-sport] #app-shell .page:not(#page-overview) :is(.muted,.note,.field label,small) {
+  color: #c5daea !important;
+  opacity: 1;
+}
+html[data-tk-sport] #app-shell .page:not(#page-overview) :is(input,select,textarea) {
+  color: #f7fbff;
+}
+html[data-tk-sport] #page-overview :is(h1,h2,h3,h4,strong,b) {
+  color: var(--tk-readable-light-main) !important;
+}
+html[data-tk-sport] #page-overview :is(.muted,.note,small) {
+  color: var(--tk-readable-light-secondary) !important;
+}
+html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge,#app-shell) :is(a,button,input,select,textarea):focus-visible {
+  outline: 3px solid #8addf6;
+  outline-offset: 3px;
+}
+@media(max-width:690px) {
+  html[data-tk-sport] :is(#public-spectator,#public-register,#public-judge) :is(h2,h3) {
+    line-height: 1.35;
+  }
+  html[data-tk-sport] #public-spectator :is(input,select,button,.btn) {
+    min-height: 42px;
+  }
+}
+
+
+/* Source: topkey/sports/vnext/schedule-fixes-h134.css */
+/* H134: keep status options readable and add admin date editor. */
+html[data-tk-sport] #page-schedule #matches-list select,
+html[data-tk-sport] #page-schedule #matches-list select:focus {
+  min-width:130px;
+  min-height:36px;
+  padding:6px 8px;
+  border:1px solid #84b7e0;
+  border-radius:7px;
+  background:#102f4c !important;
+  color:#ffffff !important;
+  font-size:12px;
+  font-weight:700;
+  color-scheme:dark;
+}
+html[data-tk-sport] #page-schedule #matches-list select option,
+html[data-tk-sport] #page-schedule #matches-list select optgroup {
+  background:#102f4c !important;
+  color:#ffffff !important;
+  font-weight:600;
+}
+html[data-tk-sport] #page-schedule #matches-list select:disabled {
+  opacity:.75;
+}
+html[data-tk-sport] #page-schedule #matches-list .tk134-date-edit {
+  display:inline-block !important;
+  margin:5px 0 0 0 !important;
+  padding:5px 9px !important;
+  min-height:30px;
+  border:1px solid #4aa5ee;
+  background:#174671 !important;
+  color:#f5fbff !important;
+  font-size:11px !important;
+  font-weight:800 !important;
+  line-height:1.25;
+  white-space:nowrap;
+}
+.tk134-modal{position:fixed;inset:0;z-index:11050;display:flex;justify-content:center;align-items:center;padding:16px;background:rgba(1,8,18,.82)}
+.tk134-dialog{width:min(440px,100%);padding:24px;border:1px solid #5d93c2;border-radius:16px;background:#0e263f;color:#f5fbff;box-shadow:0 24px 70px #0009}
+.tk134-dialog h2{margin:0 0 12px;font-size:21px;color:#fff}
+.tk134-help{color:#c9dcef;font-size:14px;line-height:1.6}
+.tk134-dialog label{display:block;margin:15px 0;font-weight:750;color:#fff;font-size:14px}
+.tk134-dialog input{display:block;width:100%;min-height:44px;margin-top:7px;padding:9px 12px;color:#ffffff;background:#102f4c;border:1px solid #8bbce2;border-radius:8px;color-scheme:dark}
+.tk134-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
+.tk134-actions button{min-height:42px}
+.tk134-error{color:#ffb9bc;padding:8px;background:#4a1724;border-radius:8px}
+
+
+/* Source: topkey/sports/vnext/share-contrast-h135.css */
+/* H135: readable share-link fields and responsive settings tables.
+ * Presentation-only: do not change URL construction, permissions or rules. */
+html[data-tk-sport] #page-settings :is(input[type="url"],input[readonly],input[aria-readonly="true"],textarea[readonly]),
+html[data-tk-sport] #page-settings :is(.table-wrap,.card) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  color:#f5faff !important;
+  background-color:#0b233c !important;
+  -webkit-text-fill-color:#f5faff !important;
+  border:1px solid #6b9ac1 !important;
+  opacity:1 !important;
+  font-size:clamp(13px,0.9vw,15px);
+  line-height:1.5;
+  min-height:39px;
+}
+html[data-tk-sport] #page-settings :is(input,textarea)::placeholder {
+  color:#bad0e5 !important;
+  opacity:1 !important;
+}
+html[data-tk-sport] #page-settings :is(input,textarea,select):focus-visible {
+  outline:3px solid #80d5ff !important;
+  outline-offset:2px;
+}
+html[data-tk-sport] #page-settings :is(.table-wrap,table) {
+  max-width:100%;
+}
+html[data-tk-sport] #page-settings .table-wrap {
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+}
+html[data-tk-sport] #page-settings :is(th,td) {
+  color:#e8f3ff;
+  vertical-align:middle;
+  line-height:1.5;
+}
+html[data-tk-sport] #page-settings td input {
+  min-width:200px;
+  width:100%;
+}
+html[data-tk-sport] #page-settings :is(.muted,small,.note) {
+  color:#c0d5e9 !important;
+  opacity:1;
+}
+html[data-tk-sport] #page-settings button,
+html[data-tk-sport] #page-settings .btn{
+  color:#fff;
+  white-space:nowrap;
+}
+@media(max-width:800px){
+  html[data-tk-sport] #page-settings .card{min-width:0}
+  html[data-tk-sport] #page-settings .table-wrap{width:100%}
+  html[data-tk-sport] #page-settings td input{min-width:220px}
+}
+
+
+/* Source: topkey/sports/vnext/public-viewer-h137.css */
+/* H137 lightweight spectator mobile layout */
+html.tk-public-boot body{background:#071426;color:#eff7ff}
+html.tk-public-boot #public-spectator{display:block!important;min-height:100vh;padding:clamp(12px,3vw,28px);color:#eff7ff}
+html.tk-public-boot #public-spectator>.card{max-width:100%}
+html.tk-public-boot #public-spectator h1,
+html.tk-public-boot #public-spectator h2{color:#f5faff!important;opacity:1}
+html.tk-public-boot #public-spectator .tk137-message{margin:12px 0;padding:12px 15px;border:1px solid #42769a;border-radius:10px;background:#102a44;color:#d7ebff;font-size:14px;line-height:1.5}
+html.tk-public-boot #public-spectator .tk137-error{border-color:#bf7979;background:#4d202d;color:#ffe7e7}
+html.tk-public-boot #public-spectator .tk137-item{display:flex;flex-direction:column;gap:8px;margin:9px 0;padding:14px 16px;border:1px solid #335575;border-radius:12px;background:#0e2742;color:#f3faff}
+html.tk-public-boot #public-spectator .tk137-item strong{font-size:clamp(15px,2vw,17px);line-height:1.45;font-weight:750;color:#f7fbff}
+html.tk-public-boot #public-spectator .tk137-item small{font-size:13px;color:#caddf0;line-height:1.55}
+html.tk-public-boot #public-spectator .grid.g2{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){html.tk-public-boot #public-spectator .grid.g2{grid-template-columns:minmax(0,1fr)}html.tk-public-boot #public-spectator .split{display:flex;flex-wrap:wrap;gap:10px}}
+
+/* H143: stable public scoreboard and playable remote stream panel. */
+html.tk-public-boot #public-spectator .tk143-live{gap:10px}
+html.tk-public-boot #public-spectator .tk143-score{font-size:clamp(22px,5vw,34px);letter-spacing:.02em;color:#b5fbda}
+html.tk-public-boot #public-spectator .tk143-media{width:100%;min-width:0}
+html.tk-public-boot #public-spectator .tk143-media :is(video,iframe){display:block;width:100%;aspect-ratio:16/9;background:#061528;border:0;border-radius:10px}
+html.tk-public-boot #public-spectator .tk143-stream-note{font-size:14px;line-height:1.55;color:#ffebbd;background:#1f3145;border:1px solid #7a7480;padding:12px;border-radius:9px}
+/* H137 result summaries: compact, readable match scores on public schedule cards. */
+html.tk-public-boot #public-spectator .tk137-result{display:block;margin-top:3px;font-size:clamp(16px,4vw,22px);font-weight:800;letter-spacing:.02em;color:#b5fbda;line-height:1.4;overflow-wrap:anywhere}
+/* H170 public viewer standings */
+html.tk-public-boot #public-spectator .tk137-standings{margin-top:18px;padding:14px;border:1px solid #335575;border-radius:14px;background:#102a44;color:#f3faff}
+html.tk-public-boot #public-spectator .tk137-standings h2{margin:0 0 10px;font-size:clamp(20px,5vw,28px)}
+html.tk-public-boot #public-spectator .tk137-rank-row{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;padding:11px 8px;border-bottom:1px solid #31516d}
+html.tk-public-boot #public-spectator .tk137-rank-name{font-weight:750;overflow-wrap:anywhere}
+html.tk-public-boot #public-spectator .tk137-rank-row small{grid-column:2;color:#b9cfe2;font-size:12px;line-height:1.5}
+
+
+/* Source: topkey/contrast-unified-h140.css */
+/* H140 — TOPKEY cross-sport accessible contrast.
+ * Pure presentation: do not alter match, auth, scoring, Firebase or scheduler state.
+ * Loaded AFTER legacy sport CSS. Respect existing light overview cards and score overlays.
+ */
+:root {
+  --tk140-dark:#0b2036;
+  --tk140-dark-2:#12334e;
+  --tk140-input:#102a43;
+  --tk140-ink:#f4faff;
+  --tk140-muted:#c8dcec;
+  --tk140-line:#537594;
+  --tk140-ring:#8ceaff;
+  --tk140-paper:#ffffff;
+  --tk140-paper-ink:#142e3d;
+  --tk140-paper-muted:#456173;
+}
+
+/* The Hub landing screen is dark, so native form controls must not remain white
+   with inherited white text. Native option menus need an explicit background too. */
+body.tk-bi-hub :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,textarea) {
+  background-color:var(--tk140-input);
+  color:var(--tk140-ink);
+  border:1px solid var(--tk140-line);
+  color-scheme:dark;
+  opacity:1;
+}
+body.tk-bi-hub :is(select option,select optgroup) {
+  background:var(--tk140-dark);
+  color:var(--tk140-ink);
+}
+body.tk-bi-hub :is(input,textarea)::placeholder {
+  color:#c3d5e5;
+  opacity:1;
+}
+body.tk-bi-hub :is(label,.form-label,.field label) {
+  color:var(--tk140-muted);
+}
+body.tk-bi-hub :is(button,.btn) {
+  text-shadow:none;
+}
+body.tk-bi-hub :is(button,.btn):disabled {
+  background:#2d465e;
+  border-color:#6b8194;
+  color:#e3ebf2;
+  opacity:1;
+  cursor:not-allowed;
+}
+
+/* Authenticated sports apps use light overview panels and dark operating panels.
+   Apply the dark palette ONLY inside their dark operational cards and dialogs. */
+html[data-tk-sport] #app-shell .page:not(#page-overview)
+    :is(.card,.subcard,.modal-box) {
+  --tk140-card-text:var(--tk140-ink);
+  --tk140-card-muted:var(--tk140-muted);
+}
+:is(html[data-tk-sport] body,body.tk-smooth-admin) #app-shell .page:not(#page-overview)
+    :is(.card,.subcard) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select,textarea),
+:is(html[data-tk-sport] body,body.tk-smooth-admin) #app-shell
+    :is(.modal-box,.schedule-delete-box) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea) {
+  color:var(--tk140-ink)!important;
+  background-color:var(--tk140-input)!important;
+  border:1px solid var(--tk140-line)!important;
+  border-radius:9px;
+  color-scheme:dark;
+  -webkit-text-fill-color:var(--tk140-ink);
+  opacity:1!important;
+}
+:is(html[data-tk-sport] body,body.tk-smooth-admin) #app-shell .page:not(#page-overview)
+    :is(.card,.subcard) :is(select option,select optgroup),
+:is(html[data-tk-sport] body,body.tk-smooth-admin) #app-shell :is(.modal-box,.schedule-delete-box)
+    :is(select option,select optgroup) {
+  color:var(--tk140-ink);
+  background:var(--tk140-dark);
+}
+:is(html[data-tk-sport] body,body.tk-smooth-admin) #app-shell .page:not(#page-overview)
+    :is(.card,.subcard) :is(input,textarea)::placeholder {
+  color:#c1d6e7!important;
+  opacity:1;
+}
+:is(html[data-tk-sport] body,body.tk-smooth-admin) #app-shell .page:not(#page-overview)
+    :is(.card,.subcard) :is(label,.field label,small,.note,.muted) {
+  color:var(--tk140-muted)!important;
+  opacity:1;
+}
+:is(html[data-tk-sport] body,body.tk-smooth-admin) #app-shell .page:not(#page-overview)
+    :is(.card,.subcard) :is(h2,h3,h4,strong) {
+  color:var(--tk140-ink);
+}
+
+/* H139: explicit stable background on the dark wizard, regardless of sport skin.
+   This fixes white-on-white dropdowns in the provided screenshot. */
+#tk139-format {
+  background:var(--tk140-dark)!important;
+  border-color:var(--tk140-line)!important;
+  color:var(--tk140-ink)!important;
+  color-scheme:dark;
+}
+#tk139-format :is(h3, label, p, .muted) {
+  color:var(--tk140-ink)!important;
+  opacity:1!important;
+}
+#tk139-format label {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-weight:650;
+}
+#tk139-format :is(select,input) {
+  min-height:42px;
+  min-width:0;
+  max-width:100%;
+  background:var(--tk140-input)!important;
+  color:var(--tk140-ink)!important;
+  border:1px solid var(--tk140-line)!important;
+  border-radius:9px;
+  padding:9px 34px 9px 12px;
+  color-scheme:dark;
+  -webkit-text-fill-color:var(--tk140-ink);
+  opacity:1!important;
+}
+#tk139-format option {
+  color:var(--tk140-ink)!important;
+  background:var(--tk140-dark)!important;
+}
+#tk139-format :is(select,input):disabled {
+  background:#30475c!important;
+  color:#e0e9f3!important;
+  -webkit-text-fill-color:#e0e9f3;
+  border-color:#71879a!important;
+  opacity:1!important;
+}
+#tk139-format :is(button,.btn):disabled {
+  background:#2b465f!important;
+  border-color:#68849a!important;
+  color:#d9e6f0!important;
+  opacity:1!important;
+  cursor:not-allowed;
+}
+#tk139-format :is(button,.btn):not(:disabled) {
+  color:#fff!important;
+  background:#1758aa;
+  border-color:#4694ef;
+}
+#tk139-format :is(button,.btn):not(:disabled):hover {
+  background:#246cc6;
+}
+
+/* Visible focus across forms, selectors, navigation, and action buttons. */
+body.tk-bi-hub :is(a,button,input,select,textarea):focus-visible,
+#app-shell :is(a,button,input,select,textarea):focus-visible,
+#tk139-format :is(button,input,select):focus-visible {
+  outline:3px solid var(--tk140-ring)!important;
+  outline-offset:2px;
+}
+#app-shell .page:not(#page-overview) :is(input,select,textarea):disabled {
+  opacity:1!important;
+  cursor:not-allowed;
+}
+#app-shell .page:not(#page-overview) :is(input[type="checkbox"],input[type="radio"]) {
+  accent-color:#38cbb7;
+}
+/* Light overview and white header surfaces must keep DARK text. */
+html[data-tk-sport] #page-overview :is(input,select,textarea),
+body.tk-smooth-admin #page-overview :is(input,select,textarea) {
+  background:var(--tk140-paper)!important;
+  color:var(--tk140-paper-ink)!important;
+  -webkit-text-fill-color:var(--tk140-paper-ink);
+  border:1px solid #839ba9!important;
+  color-scheme:light;
+}
+html[data-tk-sport] #page-overview select option,
+body.tk-smooth-admin #page-overview select option {
+  background:var(--tk140-paper);
+  color:var(--tk140-paper-ink);
+}
+html[data-tk-sport] #app-shell>.topbar .brand,
+body.tk-smooth-admin #app-shell>.topbar .brand {
+  color:var(--tk140-paper-ink);
+}
+
+/* Small screens: labels and selectors must remain readable and not overflow. */
+@media(max-width:700px) {
+  #tk139-format {padding:14px!important}
+  #tk139-format .form-grid {grid-template-columns:1fr!important;gap:12px}
+  #tk139-format :is(input,select,button) {max-width:100%}
+  #tk139-format .action-bar {display:flex;flex-wrap:wrap;gap:8px}
+  #tk139-format .action-bar button {min-height:42px}
+}
+
+
+/* Source: topkey/navigation-h146.css */
+/* H146: stable left navigation rail + nested feature trees. UI-only. */
+#app-shell .topbar{display:block!important;position:sticky!important;top:0;z-index:90}
+#app-shell .topbar>.brand{display:flex;align-items:center;gap:12px;min-height:64px}
+#app-shell .topbar>.nav{position:fixed!important;z-index:80;left:0;top:76px;bottom:0;width:248px;min-width:248px;max-height:calc(100dvh - 76px);overflow:auto;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:12px!important;background:#091a2c!important;border:0!important;border-right:1px solid #29445e!important;border-radius:0!important;box-shadow:12px 0 30px #0002!important;transition:width .18s ease,min-width .18s ease}
+#app-shell .topbar>.nav [data-tab]{display:flex!important;align-items:center;gap:11px;width:100%;min-height:44px;text-align:left;white-space:nowrap;border-radius:10px!important;padding:10px 12px!important;background:transparent!important;color:#c9d9e8!important;border:1px solid transparent!important;font-size:13px!important}
+#app-shell .topbar>.nav [data-tab]:hover,#app-shell .topbar>.nav [data-tab].active{background:#123650!important;border-color:#286579!important;color:#f4fbff!important}
+#app-shell>.shell{margin-left:268px!important;min-width:0;transition:margin-left .18s ease}
+#app-shell .tk146-nav-toggle{margin-left:auto;min-width:42px;min-height:40px;padding:8px 12px;border:1px solid #397b91;border-radius:10px;background:#123b52;color:#f1fbff;font-weight:800;cursor:pointer}
+body.tk146-nav-collapsed #app-shell .topbar>.nav{width:68px;min-width:68px;padding:10px 8px!important}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab]{justify-content:center;padding:10px 4px!important;font-size:0!important;gap:0}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab]::before{font-size:20px;line-height:1}
+body.tk146-nav-collapsed #app-shell>.shell{margin-left:88px!important}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="overview"]::before{content:"⌂"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="control"]::before{content:"◈"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="teams"]::before{content:"♙"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="schedule"]::before{content:"▦"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="umpire"]::before{content:"⚑"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="live"]::before{content:"◉"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="finance"]::before{content:"＄"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="announcements"]::before{content:"▤"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="audit"]::before{content:"✓"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="health"]::before{content:"♡"}
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab="settings"]::before{content:"⚙"}
+#app-shell .tk146-feature-tree{clear:both;margin:10px 0 14px;padding:10px 12px;border:1px solid #2b526c;border-radius:12px;background:#091d30}
+#app-shell .tk146-feature-tree summary{cursor:pointer;color:#8fe5d8;font-size:12px;font-weight:800;list-style:none}
+#app-shell .tk146-feature-tree summary::-webkit-details-marker{display:none}
+#app-shell .tk146-feature-tree summary::before{content:"⌄";display:inline-block;margin-right:8px}
+#app-shell .tk146-feature-tree[open] summary::before{content:"⌃"}
+#app-shell .tk146-tree-list{list-style:none;margin:9px 0 0 8px;padding:0 0 0 16px;border-left:1px solid #39758a;display:grid;gap:5px}
+#app-shell .tk146-tree-list a{display:block;color:#c3d7e7;text-decoration:none;font-size:12px;padding:4px 7px;border-radius:6px}
+#app-shell .tk146-tree-list a::before{content:"├─";color:#54c8b6;margin-right:7px}
+#app-shell .tk146-tree-list a:hover{background:#123650;color:#fff}
+#app-shell [data-tk146-card="1"]>.tk146-card-toggle{float:right;margin:0 0 8px 12px;min-height:34px;padding:6px 10px;border:1px solid #397b91;border-radius:8px;background:#123b52;color:#eafaff;font-size:11px;font-weight:800;cursor:pointer}
+#app-shell [data-tk146-card="1"].tk146-card-folded>:not(.tk146-card-toggle):not(.tk146-feature-tree):not(h2):not(h3):not(h4){display:none!important}
+#app-shell [data-tk146-card="1"].tk146-card-folded{min-height:0!important;height:auto!important;padding:12px 14px!important}
+@media(max-width:700px){
+ #app-shell .topbar>.nav{top:64px;width:min(82vw,280px);min-width:min(82vw,280px);transform:translateX(-105%);transition:transform .18s ease}
+ body:not(.tk146-nav-collapsed) #app-shell .topbar>.nav{transform:translateX(0)}
+ body.tk146-nav-collapsed #app-shell .topbar>.nav{width:min(82vw,280px);min-width:min(82vw,280px)}
+ #app-shell>.shell,body.tk146-nav-collapsed #app-shell>.shell{margin-left:0!important}
+ #app-shell .topbar>.brand{flex-wrap:wrap}
+ #app-shell .tk146-nav-toggle{margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){#app-shell .topbar>.nav,#app-shell>.shell{transition:none!important}}
+
+/* H146 system-admin page: same persistent rail and foldable feature cards. */
+body:has(.section-nav) .section-nav{position:fixed!important;z-index:70;left:0;top:76px;bottom:0;width:248px;overflow:auto;display:flex!important;flex-direction:column;align-items:stretch;gap:6px;padding:12px!important;margin:0!important;border:0;border-right:1px solid #29445e;background:#091a2c}
+body:has(.section-nav) .section-nav a{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;border-radius:9px;background:transparent;color:#c9d9e8;border:1px solid transparent;padding:10px 12px;font-size:13px;white-space:nowrap}
+body:has(.section-nav) .section-nav a:hover{background:#123650;border-color:#286579;color:#fff}
+body:has(.section-nav) main.wrap{margin-left:268px!important;max-width:none!important;transition:margin-left .18s ease}
+body.tk146-admin-collapsed:has(.section-nav) .section-nav{width:68px}
+body.tk146-admin-collapsed:has(.section-nav) .section-nav a{justify-content:center;padding:10px 4px;font-size:0}
+body.tk146-admin-collapsed:has(.section-nav) main.wrap{margin-left:88px!important}
+body:has(.section-nav) .tk146-admin-toggle{min-width:42px;min-height:40px;padding:8px 12px;border:1px solid #397b91;border-radius:10px;background:#123b52;color:#f1fbff;font-weight:800;cursor:pointer}
+body:has(.section-nav) main.wrap> #app>section.card{position:relative}
+body:has(.section-nav) main.wrap .tk146-admin-fold{float:right;min-height:34px;padding:6px 10px;border:1px solid #397b91;border-radius:8px;background:#123b52;color:#eafaff;font-size:11px;font-weight:800;cursor:pointer}
+body:has(.section-nav) main.wrap .tk146-admin-folded>:not(.tk146-admin-fold):not(.tk146-admin-tree):not(h2):not(h3):not(h4){display:none!important}
+body:has(.section-nav) main.wrap .tk146-admin-folded{min-height:0!important;height:auto!important;padding:12px 14px!important}
+body:has(.section-nav) .tk146-admin-tree{clear:both;margin:10px 0 14px;padding:10px 12px;border:1px solid #2b526c;border-radius:12px;background:#091d30}
+body:has(.section-nav) .tk146-admin-tree summary{cursor:pointer;color:#8fe5d8;font-size:12px;font-weight:800}
+body:has(.section-nav) .tk146-admin-tree ul{list-style:none;margin:9px 0 0 8px;padding:0 0 0 16px;border-left:1px solid #39758a;display:grid;gap:5px}
+body:has(.section-nav) .tk146-admin-tree a{display:block;color:#c3d7e7;text-decoration:none;font-size:12px;padding:4px 7px;border-radius:6px}
+body:has(.section-nav) .tk146-admin-tree a::before{content:"├─";color:#54c8b6;margin-right:7px}
+@media(max-width:700px){body:has(.section-nav) .section-nav{top:64px;width:min(82vw,280px);transform:translateX(-105%);transition:transform .18s ease}body:not(.tk146-admin-collapsed):has(.section-nav) .section-nav{transform:translateX(0)}body:has(.section-nav) main.wrap,body.tk146-admin-collapsed:has(.section-nav) main.wrap{margin-left:0!important}}
+
+body.tk146-admin-collapsed:has(.section-nav) .section-nav a::before{content:attr(data-icon);font-size:19px;color:#8fe5d8}
+@media(max-width:700px){body:has(.section-nav) .section-nav{transform:translateX(-105%)}body:not(.tk146-admin-collapsed):has(.section-nav) .section-nav{transform:translateX(0)}}
+
+body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab]>.tk-h130-icon{display:none!important}
+
+
+/* Source: topkey/sports/vnext/live-studio-h144.css */
+/* H144 Live Studio: football and volleyball. No affect on public viewer or badminton. */
+#tk144-live-studio {
+  --tk144-border:#456c91;
+  --tk144-panel:#10253d;
+  width:100%;
+  color:#f5fbff;
+  border:1px solid var(--tk144-border);
+  border-radius:18px;
+  background:#091b30;
+  padding:clamp(10px,1.8vw,18px);
+  margin:0 0 14px;
+  min-width:0;
+}
+#tk144-live-studio :is(.tk144-header,.tk144-toolbar) {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+#tk144-live-studio .tk144-header {justify-content:space-between;gap:12px}
+#tk144-live-studio .tk144-header h2 {font-size:clamp(18px,2.2vw,24px);margin:0;color:#f5fbff}
+#tk144-live-studio .tk144-toolbar {justify-content:flex-end}
+#tk144-live-studio .tk144-toolbar select {
+  min-width:175px;
+  max-width:100%;
+  padding:10px;
+  color:#f5fbff;
+  background:#102d4c;
+  border:1px solid #8ab1d1;
+  border-radius:9px;
+  font-size:14px;
+  color-scheme:dark;
+}
+#tk144-live-studio .tk144-toolbar button{min-height:42px}
+#tk144-live-studio :is(button,select):focus-visible{
+  outline:3px solid #8ceaff;
+  outline-offset:3px;
+}
+#tk144-live-studio .tk144-status {font-size:13px;line-height:1.4;color:#c2d8ee;margin:9px 0}
+#tk144-live-studio .tk144-workspace {
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(310px,1fr);
+  align-items:start;
+  gap:12px;
+  min-width:0;
+}
+#tk144-live-studio :is(.tk144-video-pane,.tk144-official-pane){min-width:0}
+#tk144-live-studio .tk144-video-pane>.card,
+#tk144-live-studio .tk144-official-pane>.card {
+  width:100%;margin:0;min-width:0;
+  box-shadow:none;
+  background:var(--tk144-panel);
+  padding:clamp(10px,1.7vw,17px);
+}
+#page-live:has(#tk144-live-studio) > .grid.g2 {grid-template-columns:minmax(0,1fr)}
+#tk144-live-studio .tk144-pane-label {
+  margin:0 0 7px;padding:8px 10px;background:#14314f;
+  border:1px solid #345f80;border-radius:10px;
+  font-weight:700;color:#d7edff;
+}
+#tk144-live-studio .tk144-official-pane.tk144-collapsed>.card {display:none!important}
+#tk144-live-studio .tk144-workspace:has(.tk144-official-pane.tk144-collapsed),
+#tk144-live-studio .tk144-workspace:has(.tk144-official-pane[hidden]) {
+  grid-template-columns:minmax(0,1fr);
+}
+#tk144-live-studio .tk144-video-pane .form-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#tk144-live-studio .tk144-video-pane .action-bar {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+#tk144-live-studio .tk144-video-pane .action-bar button {
+  flex:1 1 130px;min-height:43px;
+}
+#tk144-live-studio .tk144-video-pane .video-box{
+  width:100%;aspect-ratio:16/9;min-height:180px;
+}
+#tk144-live-studio .tk144-video-pane .video-box :is(video,iframe){
+  width:100%;height:100%;object-fit:contain;
+}
+#tk144-live-studio .tk144-official-pane .official-score strong{font-size:clamp(28px,4vw,54px)}
+#tk144-live-studio .tk144-official-pane .score-actions{
+  display:flex;flex-wrap:wrap;gap:7px;
+}
+#tk144-live-studio .tk144-official-pane .score-actions button{
+  flex:1 1 110px;min-height:43px;
+}
+#tk144-live-studio .tk144-official-pane .form-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#tk144-live-studio .tk144-official-pane .field{min-width:0}
+#tk144-live-studio .tk144-official-pane .field select {max-width:100%}
+#tk144-live-studio #tk144-exit-fullscreen[hidden],
+#tk144-live-studio #tk144-enter-fullscreen[hidden] {display:none!important}
+#tk144-live-studio:fullscreen,
+#tk144-live-studio.tk144-pseudo-fullscreen {
+  position:fixed!important;
+  inset:0!important;
+  z-index:100000!important;
+  width:100vw!important;
+  height:100dvh!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  overflow:auto!important;
+  border-radius:0!important;
+  padding:clamp(8px,1.4vw,18px)!important;
+  background:#071629!important;
+}
+#tk144-live-studio:fullscreen .tk144-workspace,
+#tk144-live-studio.tk144-pseudo-fullscreen .tk144-workspace{
+  min-height:0;
+}
+#tk144-live-studio:fullscreen .tk144-video-pane .video-box,
+#tk144-live-studio.tk144-pseudo-fullscreen .tk144-video-pane .video-box{
+  max-height:58dvh;min-height:0;
+}
+#tk144-live-studio[data-orientation="portrait"]:fullscreen .tk144-workspace,
+#tk144-live-studio[data-orientation="portrait"].tk144-pseudo-fullscreen .tk144-workspace{
+  grid-template-columns:minmax(0,1fr);
+}
+#tk144-live-studio[data-orientation="landscape"]:fullscreen .tk144-workspace,
+#tk144-live-studio[data-orientation="landscape"].tk144-pseudo-fullscreen .tk144-workspace{
+  grid-template-columns:minmax(0,1.25fr) minmax(270px,1fr);
+}
+@media(max-width:900px){
+  #tk144-live-studio .tk144-workspace{grid-template-columns:minmax(0,1fr)}
+  #tk144-live-studio .tk144-header {align-items:flex-start}
+  #tk144-live-studio .tk144-toolbar {justify-content:flex-start;width:100%}
+  #tk144-live-studio .tk144-toolbar>* {flex:1 1 150px;min-width:0}
+  #tk144-live-studio .tk144-official-pane .official-score{grid-template-columns:1fr auto 1fr}
+  #tk144-live-studio .tk144-official-pane .official-score .vs{display:block}
+}
+@media(max-width:700px){
+  #tk144-live-studio .tk144-video-pane .form-grid,
+  #tk144-live-studio .tk144-official-pane .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tk144-live-studio .tk144-official-pane .score-actions button{flex-basis:calc(50% - 7px);min-height:48px}
+  #tk144-live-studio .tk144-video-pane .video-box{aspect-ratio:9/14}
+  #tk144-live-studio[data-orientation="portrait"]:fullscreen .tk144-video-pane .video-box,
+  #tk144-live-studio[data-orientation="portrait"].tk144-pseudo-fullscreen .tk144-video-pane .video-box{
+    aspect-ratio:9/11;max-height:38dvh;
+  }
+  #tk144-live-studio:fullscreen .tk144-header h2,
+  #tk144-live-studio.tk144-pseudo-fullscreen .tk144-header h2{font-size:16px}
+}
+@media(orientation:landscape) and (max-height:600px) {
+  #tk144-live-studio:fullscreen .tk144-workspace,
+  #tk144-live-studio.tk144-pseudo-fullscreen .tk144-workspace{
+    grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr);
+  }
+  #tk144-live-studio:fullscreen .tk144-video-pane .video-box,
+  #tk144-live-studio.tk144-pseudo-fullscreen .tk144-video-pane .video-box{
+    aspect-ratio:16/9;max-height:48dvh;
+  }
+  #tk144-live-studio .tk144-official-pane .score-actions button{
+    padding:7px;min-height:38px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  #tk144-live-studio *{scroll-behavior:auto!important;transition:none!important}
+}
+
+
+/* Source: topkey/sports/vnext/live-two-scroll-h155.css */
+/* H155 — Independent scrolling for Live camera and referee board.
+ * Scoped to H144 Studio only; preserves existing DOM and event handlers.
+ */
+#tk144-live-studio {
+  --tk155-pane-height:clamp(420px,calc(100dvh - 215px),940px);
+}
+#tk144-live-studio .tk144-workspace{
+  align-items:stretch;
+  min-height:0;
+}
+#tk144-live-studio .tk144-video-pane,
+#tk144-live-studio .tk144-official-pane{
+  box-sizing:border-box;
+  height:var(--tk155-pane-height);
+  max-height:var(--tk155-pane-height);
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#78a9c8 #10253d;
+  border:1px solid #456c91;
+  border-radius:13px;
+  padding:5px;
+}
+#tk144-live-studio .tk144-video-pane:focus-visible,
+#tk144-live-studio .tk144-official-pane:focus-visible{
+  outline:3px solid #8ceaff;
+  outline-offset:2px;
+}
+#tk144-live-studio .tk144-video-pane::-webkit-scrollbar,
+#tk144-live-studio .tk144-official-pane::-webkit-scrollbar{width:10px}
+#tk144-live-studio .tk144-video-pane::-webkit-scrollbar-thumb,
+#tk144-live-studio .tk144-official-pane::-webkit-scrollbar-thumb{
+  border-radius:10px;
+  border:2px solid #10253d;
+  background:#78a9c8;
+}
+#tk144-live-studio #tk144-official-pane>.tk144-pane-label{
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+#tk144-live-studio .tk144-video-pane>.card,
+#tk144-live-studio .tk144-official-pane>.card{
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+#tk144-live-studio:fullscreen,
+#tk144-live-studio.tk144-pseudo-fullscreen{
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+}
+#tk144-live-studio:fullscreen .tk144-workspace,
+#tk144-live-studio.tk144-pseudo-fullscreen .tk144-workspace{
+  flex:1 1 auto;
+  height:0;
+  min-height:0;
+}
+#tk144-live-studio:fullscreen :is(.tk144-video-pane,.tk144-official-pane),
+#tk144-live-studio.tk144-pseudo-fullscreen :is(.tk144-video-pane,.tk144-official-pane){
+  height:100%;
+  max-height:100%;
+  min-height:0;
+}
+#tk144-live-studio .tk144-pane-scroll-label{
+  display:inline-block;
+  margin:0 0 6px;
+  padding:4px 8px;
+  background:#153650;
+  color:#e5f4ff;
+  border-radius:7px;
+  font-size:12px;
+}
+@media(max-width:900px){
+  /* Stacked panes should each retain independent touch scrolling. */
+  #tk144-live-studio .tk144-video-pane,
+  #tk144-live-studio .tk144-official-pane{
+    height:clamp(280px,47dvh,650px);
+    max-height:clamp(280px,47dvh,650px);
+  }
+  #tk144-live-studio:fullscreen .tk144-workspace,
+  #tk144-live-studio.tk144-pseudo-fullscreen .tk144-workspace{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+  }
+  #tk144-live-studio:fullscreen :is(.tk144-video-pane,.tk144-official-pane),
+  #tk144-live-studio.tk144-pseudo-fullscreen :is(.tk144-video-pane,.tk144-official-pane){
+    height:100%;
+    max-height:100%;
+  }
+}
+@media(orientation:landscape) and (max-height:650px){
+  #tk144-live-studio:fullscreen .tk144-workspace,
+  #tk144-live-studio.tk144-pseudo-fullscreen .tk144-workspace{
+    grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+  }
+}
+#tk144-live-studio[data-orientation="landscape"]:fullscreen .tk144-workspace,
+#tk144-live-studio[data-orientation="landscape"].tk144-pseudo-fullscreen .tk144-workspace{
+  grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+}
+#tk144-live-studio[data-orientation="portrait"]:fullscreen .tk144-workspace,
+#tk144-live-studio[data-orientation="portrait"].tk144-pseudo-fullscreen .tk144-workspace{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;
+}
+#tk144-live-studio .tk155-camera-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:8px 0;
+}
+#tk144-live-studio #tk155-camera-direct{
+  min-height:44px;
+  color:#fff!important;
+  background:#087b61!important;
+  border:1px solid #52c5a6!important;
+  border-radius:9px;
+  font-weight:700;
+  cursor:pointer;
+  padding:9px 13px;
+}
+#tk144-live-studio #tk155-camera-direct:disabled{
+  background:#30475c!important;
+  cursor:not-allowed;
+}
+#tk144-live-studio .tk155-camera-state{
+  color:#dcecff;
+  font-size:13px;
+  line-height:1.4;
+}
+
+
+/* Source: topkey/sports/vnext/fullscreen-referee-h156.css */
+/* H156 — deterministic one-icon navigation and accessible fullscreen referee actions.
+ * Cosmetic only; no scoring handlers, auth, tournament data or RTDB changes.
+ */
+html[data-tk-sport] #app-shell .topbar>.nav [data-tab]::after {
+  content:none!important;
+  display:none!important;
+}
+/* H132 ::before is the single canonical sport icon; H156 removes JS duplicates. */
+html[data-tk-sport] #app-shell .topbar>.nav [data-tab] > :is(.tk141-nav-icon,.tk-h130-icon,.tk-nav-icon,.nav-icon,.icon) {
+  display:none!important;
+}
+#tk144-live-studio .tk144-workspace {
+  min-height:0!important;
+  overflow:visible!important;
+}
+#tk144-live-studio .tk144-official-pane {
+  position:relative;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important;
+}
+#tk144-live-studio .tk144-official-pane > .card {
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+#tk144-live-studio .tk144-official-pane #umpire-board {
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  min-height:0!important;
+}
+#tk144-live-studio .tk144-official-pane #set-actions,
+#tk144-live-studio .tk144-official-pane #single-actions {
+  position:relative;
+  z-index:1;
+}
+/* Sticky shortcuts reveal existing buttons in the original referee DOM.
+   They NEVER execute a score/penalty by themselves. */
+#tk144-live-studio .tk156-referee-shortcuts {
+  position:sticky;
+  top:0;
+  z-index:35;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+  padding:9px;
+  margin:0 0 8px;
+  border:1px solid #6996b6;
+  border-radius:10px;
+  background:#0b2945;
+  box-shadow:0 4px 14px rgba(0,0,0,.4);
+}
+#tk144-live-studio .tk156-referee-shortcuts button {
+  flex:1 1 112px;
+  min-width:0;
+  min-height:44px;
+  padding:8px 9px;
+  border:1px solid #81b3d5;
+  border-radius:9px;
+  background:#214b6c;
+  color:#fff;
+  font:700 13px/1.3 system-ui,sans-serif;
+  cursor:pointer;
+}
+#tk144-live-studio .tk156-referee-shortcuts button:disabled {
+  opacity:.75;
+  cursor:not-allowed;
+}
+#tk144-live-studio .tk156-referee-shortcuts button:focus-visible {
+  outline:3px solid #9af3ff;
+  outline-offset:2px;
+}
+#tk144-live-studio .tk156-referee-help {
+  width:100%;
+  font-size:12px;
+  color:#d7edff;
+  line-height:1.4;
+}
+#tk144-live-studio .tk156-highlight {
+  outline:3px solid #ffd166!important;
+  outline-offset:4px;
+  scroll-margin-top:95px;
+}
+#tk144-live-studio .tk144-official-pane :is(button,select,input) {
+  scroll-margin-top:110px;
+}
+#tk144-live-studio:fullscreen .tk144-workspace,
+#tk144-live-studio.tk144-pseudo-fullscreen .tk144-workspace {
+  min-height:0!important;
+  overflow:hidden!important;
+}
+#tk144-live-studio:fullscreen .tk144-official-pane,
+#tk144-live-studio.tk144-pseudo-fullscreen .tk144-official-pane {
+  height:100%!important;
+  max-height:100%!important;
+  overflow-y:auto!important;
+}
+@media(max-width:900px) {
+  #tk144-live-studio .tk156-referee-shortcuts {
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scrollbar-width:thin;
+  }
+  #tk144-live-studio .tk156-referee-shortcuts button {
+    flex:0 0 auto;
+    white-space:nowrap;
+  }
+  #tk144-live-studio .tk156-referee-help {
+    display:none;
+  }
+}
+
+
+/* Source: topkey/sports/vnext/youtube-live-h157.css */
+/* H157 YouTube Live integration: display-only styles, respects existing dark panels. */
+#tk157-youtube-panel{grid-column:1/-1;background:#10283f;border:1px solid #6292b8;color:#eaf6ff;border-radius:12px;padding:14px;margin:8px 0;display:grid;gap:10px}
+#tk157-youtube-panel h3{margin:0;color:#fff;font-size:18px}
+#tk157-youtube-panel .tk157-hint{margin:0;color:#d4e8fa;line-height:1.45;font-size:14px}
+#tk157-youtube-panel label{color:#eaf6ff;font-weight:650}
+#tk157-youtube-panel input{width:100%;min-width:0;padding:11px;border:1px solid #85b5d5;border-radius:9px;background:#0c2238;color:#fff;font:inherit;color-scheme:dark}
+#tk157-youtube-panel .tk157-buttons{display:flex;flex-wrap:wrap;gap:8px}
+#tk157-youtube-panel .tk157-buttons :is(button,a){cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:1 1 150px;min-height:44px;padding:9px 12px;color:#fff;background:#175b8d;border:1px solid #80bcdf;border-radius:9px;font:650 14px/1.4 system-ui;text-decoration:none;text-align:center}
+#tk157-youtube-panel .tk157-buttons :is(button,a):hover{background:#2073ad}
+#tk157-youtube-panel :is(input,button,a):focus-visible{outline:3px solid #8ceaff;outline-offset:2px}
+#tk157-youtube-panel #tk157-status{color:#dcf0ff;line-height:1.5}
+
+
+/* Source: topkey/sports/vnext/commentary-audio-h160.css */
+/* H160 audio recovery controls do not alter Live/Viewer layout or scoring. */
+#tk160-audio-panel{background:#112b43;border:1px solid #6da1c4;border-radius:10px;padding:10px;margin:10px 0;color:#e9f7ff;display:grid;gap:8px}
+#tk160-audio-panel .tk160-audio-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tk160-audio-panel .tk160-audio-row button{flex:1 1 155px;min-height:44px}
+#tk160-audio-panel small{line-height:1.5;color:#d7ecff}
+#tk160-audio-panel button:focus-visible{outline:3px solid #86eafb;outline-offset:2px}
+
+
+/* Source: topkey/sports/vnext/twitch-mobile-live-h161.css */
+/* H161 official Twitch mobile-to-Viewer source controls. */
+#tk161-panel{grid-column:1/-1;display:grid;gap:10px;background:#102b43;border:1px solid #6fa7c6;border-radius:12px;padding:14px;color:#e9f6ff}
+#tk161-panel h3{margin:0;font-size:18px;color:#fff}
+#tk161-panel p,#tk161-panel small{margin:0;line-height:1.5;color:#d8eafa}
+#tk161-panel label{font-weight:700;color:#fff}
+#tk161-panel input{width:100%;min-width:0;padding:11px;background:#081b31;color:#fff;border:1px solid #91b5cd;border-radius:9px;font:inherit}
+#tk161-panel .tk161-actions{display:flex;flex-wrap:wrap;gap:8px}
+#tk161-panel .tk161-actions :is(a,button){min-height:44px;display:inline-flex;justify-content:center;align-items:center;flex:1 1 180px;padding:9px 13px;border:1px solid #81b4d7;border-radius:9px;background:#175681;color:#fff;font:700 14px/1.3 system-ui;text-align:center;text-decoration:none;cursor:pointer}
+#tk161-panel :is(a,button,input):focus-visible{outline:3px solid #84f5ff;outline-offset:2px}
+#spectator-live .tk143-media iframe[src^="https://player.twitch.tv/"]{width:100%;min-height:300px;aspect-ratio:16/9}
+
+#spectator-live .tk161-twitch-fallback{display:block;margin:8px 0;color:#c5eafa;font-weight:700;text-decoration:underline}
+#spectator-live .tk161-twitch-fallback:focus-visible{outline:3px solid #85eeff;outline-offset:2px}
+
+
+/* Source: topkey/login-visual-h200.css */
+/* TOPKEY H200: light glass login inspired by supplied reference video.
+   Only presentation; original Firebase form IDs, roles, viewer links remain. */
+body:has(#login-screen:not(.hidden)){background:radial-gradient(circle at 15% 20%,#c8f4ed 0,transparent 32%),radial-gradient(circle at 90% 82%,#d9e9ff 0,transparent 38%),#f2f8fa!important}
+#login-screen.login:not(.hidden){min-height:100dvh;display:flex;justify-content:center;align-items:center;padding:clamp(18px,5vh,56px) 15px!important;overflow:auto}
+#login-screen.login:not(.hidden)>.card{position:relative;width:min(100%,490px)!important;max-width:490px!important;margin:auto!important;background:rgba(255,255,255,.88)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.95)!important;border-radius:30px!important;box-shadow:0 26px 70px #23546926,0 0 0 1px #b7dedb65!important;padding:clamp(23px,4vw,38px)!important;color:#13384c!important;isolation:isolate}
+#login-screen.login:not(.hidden)>.card:before{content:"";display:block;width:76px;height:76px;margin:0 auto 16px;background:radial-gradient(circle at 32% 28%,#39d4c4,#078a97 76%);border-radius:28px;box-shadow:0 10px 26px #078a9744;transform:rotate(-9deg)}
+#login-screen.login:not(.hidden)>.card:after{content:"TK";position:absolute;top:calc(clamp(23px,4vw,38px) + 17px);left:50%;transform:translateX(-50%);font-weight:900;font-size:24px;color:white;letter-spacing:.02em;pointer-events:none}
+#login-screen.login:not(.hidden) .home-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+#login-screen.login:not(.hidden) .home-row #tk-release-badge,#login-screen.login:not(.hidden) #tk-release-badge{display:none!important}
+#login-screen.login:not(.hidden) h1{color:#16384e!important;text-align:center;font-size:clamp(1.35rem,4vw,1.8rem)!important;line-height:1.24;margin:14px 0 8px}
+#login-screen.login:not(.hidden) .muted{color:#557184!important;text-align:center;line-height:1.5;font-size:.88rem}
+#login-screen.login:not(.hidden) .security-banner{background:#e8f7f3!important;color:#315e67!important;border:1px solid #c6ebe5!important;border-radius:12px!important;padding:12px!important;font-size:.78rem;line-height:1.5}
+#login-screen.login:not(.hidden) form.login-tabs{display:grid;gap:13px;margin-top:20px!important}
+#login-screen.login:not(.hidden) form.login-tabs .field{display:grid;gap:6px}
+#login-screen.login:not(.hidden) form.login-tabs label{color:#25495c!important;font-weight:700;font-size:.88rem}
+#login-screen.login:not(.hidden) form.login-tabs input{width:100%;min-height:52px;border-radius:13px!important;border:1px solid #b8d4dc!important;background:#fff!important;color:#15384b!important;padding:12px 14px!important;font:inherit;box-sizing:border-box}
+#login-screen.login:not(.hidden) form.login-tabs input:focus{outline:3px solid #55caba55!important;border-color:#099a8c!important}
+#login-screen.login:not(.hidden) form.login-tabs button[type=submit]{min-height:52px;border-radius:13px!important;background:linear-gradient(105deg,#086c7a,#0fac96)!important;color:#fff!important;font-weight:800;font-size:1rem;border:0;box-shadow:0 9px 20px #068e8b35}
+#login-screen.login:not(.hidden) form.login-tabs a.btn{min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid #b6dcd9!important;border-radius:12px!important;background:#effaf7!important;color:#086f75!important;font-weight:700}
+#login-screen.login:not(.hidden) a.hub-link,#login-screen.login:not(.hidden) a.hub-back{min-height:44px;display:inline-flex;align-items:center;color:#086f75!important;text-decoration:none}
+#login-screen.login:not(.hidden) details{color:#234459!important}
+#login-screen.login:not(.hidden) :is(button,a,summary):focus-visible{outline:3px solid #0c9588!important;outline-offset:3px}
+@media(max-width:520px){#login-screen.login:not(.hidden){align-items:flex-start;padding:20px 12px!important}#login-screen.login:not(.hidden)>.card{padding:23px 19px!important;border-radius:24px!important}#login-screen.login:not(.hidden)>.card:after{top:40px}}
+@media(prefers-reduced-transparency:reduce){#login-screen.login:not(.hidden)>.card{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff!important}}
+
+
+/* Source: topkey/sport-dashboard-h201.css */
+/* H201 - Sport Dashboard after user video: restrained emerald/navy dashboard.
+ * Shared badminton + VNext. Scope to authenticated app only.
+ * Never hide controls, test-lab diagnostics, auth banners or data tables.
+ */
+#app-shell:not(.hidden){--h201-bg:#eff7f6;--h201-ink:#103d43;--h201-line:#d4e6e3;--h201-accent:#009f89;color:var(--h201-ink);background:var(--h201-bg);min-height:100dvh}
+#app-shell:not(.hidden)>.topbar{background:#fff!important;color:#123c42!important;border-bottom:1px solid #d5e8e5!important;box-shadow:0 3px 16px #0f554211!important}
+#app-shell:not(.hidden)>.topbar .brand{background:transparent!important;color:#123c42!important}
+#app-shell:not(.hidden)>.topbar h1{color:#0c4146!important;font-size:clamp(16px,1.4vw,21px)!important}
+#app-shell:not(.hidden)>.topbar small{color:#51797a!important}
+#app-shell:not(.hidden) .shell{max-width:none!important;background:#eff7f6!important;min-width:0;padding:clamp(14px,2vw,26px)!important}
+#app-shell:not(.hidden) .nav{background:#083a34!important;border:0!important}
+#app-shell:not(.hidden) .nav [data-tab]{color:#dffaf2!important;border:0!important;min-height:44px!important;white-space:normal!important;text-align:left;font-size:13px}
+#app-shell:not(.hidden) .nav [data-tab].active{color:#074138!important;background:#dff8ed!important;border-radius:11px!important}
+#app-shell:not(.hidden) .nav [data-tab]:hover{background:#13554a!important;color:#fff!important}
+#app-shell:not(.hidden) .nav [data-tab].active:hover{background:#dff8ed!important;color:#074138!important}
+#app-shell:not(.hidden) .page>.grid{min-width:0}
+#app-shell:not(.hidden) .page .card{min-width:0;border-radius:17px!important;border:1px solid #d5e7e3!important;background:#fff!important;color:#123c43!important;box-shadow:0 8px 22px #1253440b!important}
+#app-shell:not(.hidden) .page .card :is(h2,h3){color:#103d43!important}
+#app-shell:not(.hidden) .page .muted,#app-shell:not(.hidden) .page .note{color:#52757c!important}
+#app-shell:not(.hidden) .page .card .kpi{color:#103d43}
+#app-shell:not(.hidden) .page .table-wrap{max-width:100%;overflow:auto;border:1px solid #dceae7!important;border-radius:12px}
+#app-shell:not(.hidden) .page .table-wrap table{color:#173e48!important}
+#app-shell:not(.hidden) .page .table-wrap th{background:#e8f4ef!important;color:#164b45!important}
+#app-shell:not(.hidden) .page .table-wrap td{color:#254d56!important;border-color:#e4efec!important}
+#app-shell:not(.hidden) .page .card .field label{color:#365d63!important}
+#app-shell:not(.hidden) .page .card :is(input,select,textarea){color:#113c46;background:#f9fdfc;border:1px solid #b8d8d2}
+#app-shell:not(.hidden) .page .card :is(button,a,input,select,textarea):focus-visible,#app-shell:not(.hidden) .nav button:focus-visible{outline:3px solid #0ea995!important;outline-offset:2px}
+#app-shell:not(.hidden) #page-overview{display:grid;gap:18px;align-content:start}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px;margin:0!important}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi{min-height:122px;padding:18px 20px!important;position:relative;overflow:hidden;border-top:4px solid #0ead93!important}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi:nth-child(2){border-top-color:#2badd7!important}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi:nth-child(3){border-top-color:#f0a13d!important}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi:nth-child(4){border-top-color:#8066d8!important}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi:after{content:"";position:absolute;right:-25px;top:-30px;width:88px;height:88px;border-radius:50%;background:#06b59c12}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi span{display:block;color:#4d7275!important;font-size:13px;font-weight:700}
+#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi strong{font-size:clamp(29px,3vw,42px)!important;line-height:1.2;color:#0b4b42!important}
+#app-shell:not(.hidden) #page-overview>.grid.g2{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;gap:16px;margin-top:0!important}
+#app-shell:not(.hidden) #page-overview>.grid.g2>.card{min-width:0}
+#app-shell:not(.hidden) #h201-analytics{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:16px}
+#app-shell:not(.hidden) #h201-analytics .h201-panel{background:#fff;border:1px solid #d4e6e3;border-radius:17px;padding:21px 22px;box-shadow:0 8px 22px #1253440b;min-width:0}
+#app-shell:not(.hidden) #h201-analytics h2{font-size:16px;font-weight:800;color:#154844;margin:0 0 5px}
+#app-shell:not(.hidden) #h201-analytics .h201-sub{font-size:12px;color:#5a7d7e;margin:0 0 18px}
+#app-shell:not(.hidden) #h201-analytics .h201-bars{display:grid;gap:13px;margin-top:15px}
+#app-shell:not(.hidden) #h201-analytics .h201-bar-row{display:grid;grid-template-columns:minmax(112px,1fr) minmax(60px,3fr) 40px;align-items:center;gap:12px;font-size:12px;color:#42676a}
+#app-shell:not(.hidden) #h201-analytics .h201-track{height:13px;background:#e8f2ee;border-radius:12px;overflow:hidden}
+#app-shell:not(.hidden) #h201-analytics .h201-fill{height:100%;width:0;background:linear-gradient(90deg,#0e756b,#20bca0);border-radius:12px;transition:width .22s ease}
+#app-shell:not(.hidden) #h201-analytics .h201-bar-row:nth-child(2) .h201-fill{background:linear-gradient(90deg,#1280a3,#36bcda)}
+#app-shell:not(.hidden) #h201-analytics .h201-bar-row:nth-child(3) .h201-fill{background:linear-gradient(90deg,#d58a26,#f7c46b)}
+#app-shell:not(.hidden) #h201-analytics .h201-bar-row:nth-child(4) .h201-fill{background:linear-gradient(90deg,#6c54b7,#b69af1)}
+#app-shell:not(.hidden) #h201-analytics .h201-donut{width:160px;height:160px;margin:10px auto 15px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#12a58d 0%,#e8f2ef 0%)}
+#app-shell:not(.hidden) #h201-analytics .h201-donut-inner{background:white;border-radius:50%;width:120px;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#app-shell:not(.hidden) #h201-analytics .h201-donut-inner strong{font-size:28px;color:#087e70}
+#app-shell:not(.hidden) #h201-analytics .h201-donut-inner small{font-size:12px;color:#56797b}
+#app-shell:not(.hidden) #h201-analytics .h201-explain{text-align:center;font-size:12px;color:#597b7c}
+@media(min-width:1050px){
+ #app-shell:not(.hidden){display:grid!important;grid-template-columns:206px minmax(0,1fr);grid-template-rows:auto 1fr}
+ #app-shell:not(.hidden)>.topbar{display:contents!important}
+ #app-shell:not(.hidden)>.topbar .brand{grid-column:1/-1;grid-row:1;background:#fff!important;min-height:70px;border-bottom:1px solid #d6e8e4;padding:12px 24px!important}
+ #app-shell:not(.hidden)>.topbar .nav{grid-column:1;grid-row:2;display:flex!important;flex-direction:column!important;align-items:stretch;gap:5px;min-height:calc(100dvh - 70px);padding:24px 10px!important;overflow:auto}
+ #app-shell:not(.hidden)>.topbar .nav>[data-tab]{width:100%;flex:0 0 auto!important}
+ #app-shell:not(.hidden)>.shell{grid-column:2;grid-row:2;width:100%;padding:26px 28px!important;min-width:0}
+}
+@media(max-width:1049px){#app-shell:not(.hidden) .nav{display:flex!important;gap:6px;overflow-x:auto;padding:10px!important}#app-shell:not(.hidden) .nav>[data-tab]{flex:0 0 auto!important;white-space:nowrap!important}}
+@media(max-width:850px){#app-shell:not(.hidden) #h201-analytics{grid-template-columns:1fr}#app-shell:not(.hidden) #page-overview>.grid.g2{grid-template-columns:1fr!important}}
+@media(max-width:640px){#app-shell:not(.hidden) #page-overview>.grid.g4:first-child{grid-template-columns:repeat(2,minmax(0,1fr))!important}#app-shell:not(.hidden) #page-overview>.grid.g4:first-child>.card.kpi{min-height:104px;padding:13px!important}#app-shell:not(.hidden) #h201-analytics .h201-panel{padding:15px}#app-shell:not(.hidden) #h201-analytics .h201-bar-row{grid-template-columns:93px 1fr 31px;gap:7px}#app-shell:not(.hidden) .shell{padding:12px!important}}
+@media(max-width:350px){#app-shell:not(.hidden) #page-overview>.grid.g4:first-child{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){#app-shell:not(.hidden) #h201-analytics .h201-fill{transition:none}}
+
+/* H204 — resolve the H146 fixed-rail / H201 grid collision.
+ * H146 owns the collapsible rail interaction; H201 owns the authenticated workspace layout.
+ * Reset only geometry at each breakpoint. No routes, roles, data or controls are changed.
+ */
+@media(min-width:1050px){
+  #app-shell:not(.hidden)>.topbar>.nav{
+    position:sticky!important;top:70px!important;left:auto!important;bottom:auto!important;
+    width:auto!important;min-width:0!important;height:calc(100dvh - 70px)!important;
+    max-height:none!important;transform:none!important;overflow-x:hidden!important;overflow-y:auto!important;
+    border-right:1px solid #d5e7e3!important;box-shadow:none!important;
+  }
+  #app-shell:not(.hidden)>.shell{
+    margin-left:0!important;grid-column:2;grid-row:2;min-width:0!important;
+  }
+}
+@media(min-width:701px) and (max-width:1049px){
+  #app-shell:not(.hidden){display:block!important}
+  #app-shell:not(.hidden)>.topbar{
+    display:block!important;position:sticky!important;top:0!important;z-index:90!important;
+  }
+  #app-shell:not(.hidden)>.topbar>.brand{
+    position:relative!important;top:auto!important;left:auto!important;height:auto!important;
+    min-height:64px!important;grid-column:auto!important;grid-row:auto!important;
+  }
+  #app-shell:not(.hidden)>.topbar>.nav{
+    position:relative!important;top:auto!important;left:auto!important;bottom:auto!important;
+    width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;
+    transform:none!important;display:flex!important;flex-direction:row!important;align-items:center!important;
+    overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap;
+    padding:9px 12px!important;border:0!important;border-top:1px solid #d5e8e5!important;
+    border-bottom:1px solid #d5e8e5!important;box-shadow:none!important;border-radius:0!important;
+  }
+  #app-shell:not(.hidden)>.topbar>.nav>[data-tab]{
+    width:auto!important;min-width:max-content!important;flex:0 0 auto!important;white-space:nowrap!important;
+  }
+  #app-shell:not(.hidden)>.shell{
+    display:block!important;width:100%!important;max-width:none!important;
+    margin-left:0!important;grid-column:auto!important;grid-row:auto!important;
+  }
+}
+@media(max-width:700px){
+  #app-shell:not(.hidden){display:block!important;grid-template-columns:none!important;grid-template-rows:none!important}
+  #app-shell:not(.hidden)>.topbar{display:block!important}
+  #app-shell:not(.hidden)>.topbar>.brand{grid-column:auto!important;grid-row:auto!important}
+  #app-shell:not(.hidden)>.shell{
+    display:block!important;width:100%!important;max-width:none!important;
+    margin-left:0!important;grid-column:auto!important;grid-row:auto!important;
+  }
+}
+@media(min-width:1050px){
+  body.tk146-nav-collapsed #app-shell:not(.hidden){
+    grid-template-columns:88px minmax(0,1fr)!important;
+  }
+  body.tk146-nav-collapsed #app-shell:not(.hidden)>.shell{margin-left:0!important}
+}
+@media(min-width:701px) and (max-width:1049px){
+  body.tk146-nav-collapsed #app-shell:not(.hidden)>.topbar>.nav{
+    width:100%!important;min-width:0!important;transform:none!important;
+  }
+  body.tk146-nav-collapsed #app-shell:not(.hidden)>.shell{margin-left:0!important}
+}
+
+
+/* Source: topkey/sports/vnext/dashboard-truth-h202.css */
+#app-shell:not(.hidden) #tk202-status{background:#fff;color:#153e44;border:1px solid #cee5df;border-radius:16px;padding:20px;display:grid;gap:14px;box-shadow:0 8px 24px #1253440b}
+#tk202-status .tk202-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#tk202-status .tk202-head strong{font-size:17px;color:#105449}
+#tk202-environment{border-radius:99px;background:#e5f7ee;color:#075b4d;padding:7px 11px;font-size:12px;font-weight:800;overflow-wrap:anywhere;max-width:100%}
+#tk202-source{font-size:13px;color:#38696f;margin:0}
+#tk202-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:12px}
+#tk202-stages .tk202-phase{background:#f3faf7;border:1px solid #dbebe4;border-radius:12px;padding:14px;display:grid;gap:8px;font-size:12px}
+#tk202-stages .tk202-phase strong{font-size:13px;color:#154d45}
+#tk202-stages .tk202-phase>span{color:#527579}
+#tk202-stages .tk202-track{height:10px;background:#e1eee9;border-radius:10px;overflow:hidden}
+#tk202-stages .tk202-track span{display:block;height:100%;background:#0c9a83;border-radius:10px}
+#tk202-groups{display:flex;gap:8px;flex-wrap:wrap}
+#tk202-groups span{border-radius:99px;padding:7px 10px;background:#edf5fd;color:#276080;font-size:12px;font-weight:700}
+#tk202-warning{font-size:12px;color:#98602b;line-height:1.5;margin:0}
+@media(max-width:600px){#app-shell:not(.hidden) #tk202-status{padding:14px}}

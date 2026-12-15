@@ -6,7 +6,7 @@ const start=source.indexOf('function startSport(options={})');
 assert.notEqual(start,-1,'shared sport bootstrap exists');
 const end=source.indexOf('W.TopkeyPlatform=Object.freeze',start);
 const block=source.slice(start,end);
-assert.match(block,/const shellPromise=\(async\(\)=>\{[\s\S]*?await loadFirebase\(config,options\.firebaseOptions\);[\s\S]*?return prepareAuthShell\(\);/,'login readiness must wait for Firebase and shared identity shell');
+assert.match(block,/await loadFirebase\(config,options\.firebaseOptions\);[\s\S]*?const shell=prepareAuthShell\(\);[\s\S]*?return shell;/,'login readiness must wait for Firebase and shared identity shell');
 assert.match(block,/const ready=shellPromise\.then\(T=>\{/,'ready must resolve from the identity shell without awaiting session restore');
 assert.match(block,/Promise\.resolve\(\)\.then\(\(\)=>T\.Auth\.init\?\.\(\)\)/,'persisted-session restore must run in the background');
 assert.doesNotMatch(block,/const ready=shellPromise\.then\(async T=>\{\s*await T\.Auth\.init/,'ready must not await Auth.init');

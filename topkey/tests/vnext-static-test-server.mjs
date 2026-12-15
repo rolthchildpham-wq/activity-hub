@@ -6,7 +6,7 @@
  * No Firebase/Auth/profile/session API is mocked.
  */
 import http from 'node:http';
-import {createReadStream, statSync} from 'node:fs';
+import {createReadStream, readFileSync, statSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -21,6 +21,10 @@ const mime={
 };
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url||'/',`http://127.0.0.1:${port}`);
+ const traceDomainLoader=url.pathname==='/sports/vnext/vnext-domain-loader.js';
+ if(traceDomainLoader)process.stdout.write(`[TOPKEY-DOMAIN-HTTP] start ${req.method} ${url.pathname}\\n`);
+ res.on('finish',()=>{if(traceDomainLoader)process.stdout.write(`[TOPKEY-DOMAIN-HTTP] finish ${res.statusCode} bytes=${res.getHeader('content-length')||'stream'}\\n`)});
+ res.on('close',()=>{if(traceDomainLoader&&!res.writableFinished)process.stdout.write('[TOPKEY-DOMAIN-HTTP] closed-before-finish\\n')});
  if(req.method==='POST'&&url.pathname==='/api/topkey-translate'){
   let body='';
   req.on('data',chunk=>{body+=chunk;if(body.length>128*1024)req.destroy()});
@@ -47,10 +51,14 @@ const server=http.createServer((req,res)=>{
  if(qaProfile&&url.pathname==='/sports/vnext/index.html'){
   // Diagnostic-only script isolation. Production responses are never transformed.
   const profiles={
-   minimal:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|\/src\/config\.js(?:\?|$)/,
-   sport:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|\/src\/(?:config|testlab-preboot122-hotfix|webrtc-client-h154|sport-identities-h132)\.js(?:\?|$)|\/runtime-lifecycle\.js/,
-   schedule:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|\/src\/(?:config|schedule-date-h134|schedule-delete-h138|roster-csv-recovery|volleyball-roster-registration-audit)\.js(?:\?|$)|\/schedule-format-h139\.js/,
-   live:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-shared-auth|h108-auth-guard)\.js|hub-entry-guard\.js|\/src\/(?:config|live-state-h143|webrtc-client-h154|commentary-pronunciation-h152|smart-commentary-h153|live-publisher-h154|live-studio-h144|live-two-scroll-h155|fullscreen-referee-h156|youtube-live-h157|commentary-audio-h160|score-audio-auto-h162|twitch-mobile-live-h161)\.js(?:\?|$)/,
+   minimal:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-firebase-identity|topkey-shared-auth|runtime-contract|production-loader|vnext-vlog-auth)\.js|hub-entry-guard\.js|firebase-(?:app|auth|database)-compat\.js|\/src\/config\.js(?:\?|$)/,
+   sport:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-firebase-identity|topkey-shared-auth|runtime-contract|production-loader|vnext-vlog-auth)\.js|hub-entry-guard\.js|firebase-(?:app|auth|database)-compat\.js|\/src\/(?:config|testlab-preboot122-hotfix|webrtc-client-h154|sport-identities-h132)\.js(?:\?|$)|\/runtime-lifecycle\.js/,
+   schedule:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-firebase-identity|topkey-shared-auth|runtime-contract|production-loader|vnext-vlog-auth)\.js|hub-entry-guard\.js|firebase-(?:app|auth|database)-compat\.js|\/src\/(?:config|schedule-date-h134|schedule-delete-h138|roster-csv-recovery|volleyball-roster-registration-audit)\.js(?:\?|$)|\/schedule-format-h139\.js/,
+   live:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-firebase-identity|topkey-shared-auth|runtime-contract|production-loader|vnext-vlog-auth)\.js|hub-entry-guard\.js|firebase-(?:app|auth|database)-compat\.js|\/src\/(?:config|live-state-h143|webrtc-client-h154|commentary-pronunciation-h152|smart-commentary-h153|live-publisher-h154|live-studio-h144|live-two-scroll-h155|fullscreen-referee-h156|youtube-live-h157|commentary-audio-h160|score-audio-auto-h162|twitch-mobile-live-h161)\.js(?:\?|$)/,
+    runtime:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-firebase-identity|topkey-shared-auth|runtime-contract|production-loader|vnext-vlog-auth)\.js|hub-entry-guard\.js|firebase-(?:app|auth|database)-compat\.js|\/src\/config\.js(?:\?|$)|\/vendor\/qrcode\.min\.js/,
+    i18n:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-firebase-identity|topkey-shared-auth|runtime-contract|production-loader|vnext-vlog-auth)\.js|hub-entry-guard\.js|firebase-(?:app|auth|database)-compat\.js|\/src\/config\.js(?:\?|$)|\/topkey-dynamic-i18n\.js/,
+    navigation:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-firebase-identity|topkey-shared-auth|runtime-contract|production-loader|vnext-vlog-auth)\.js|hub-entry-guard\.js|firebase-(?:app|auth|database)-compat\.js|\/src\/config\.js(?:\?|$)|\/navigation-h146\.js/,
+    dashboard:/\/(?:release-runtime|topkey-platform-core|topkey-hub-guard-core|topkey-firebase-identity|topkey-shared-auth|runtime-contract|production-loader|vnext-vlog-auth)\.js|hub-entry-guard\.js|firebase-(?:app|auth|database)-compat\.js|\/src\/config\.js(?:\?|$)|\/sport-dashboard-h201\.js|\/src\/dashboard-truth-h202\.js/,
    all:/\.js(?:\?|$)/
   };
   const keepSrc=profiles[qaProfile];
@@ -74,8 +82,12 @@ const server=http.createServer((req,res)=>{
  if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403);res.end('forbidden');return}
  let stat;
  try{stat=statSync(file);if(!stat.isFile())throw new Error('not file')}catch{res.writeHead(404);res.end('not found');return}
+ if(req.method==='HEAD'){
+  res.writeHead(200,{'content-type':mime[path.extname(file).toLowerCase()]||'application/octet-stream','content-length':stat.size,'cache-control':'no-store'});res.end();return;
+ }
  res.writeHead(200,{'content-type':mime[path.extname(file).toLowerCase()]||'application/octet-stream','content-length':stat.size,'cache-control':'no-store'});
- if(req.method==='HEAD'){res.end();return}
- createReadStream(file).pipe(res);
+ const stream=createReadStream(file);
+ stream.on('error',error=>{process.stderr.write(`[TOPKEY-STATIC-ERROR] ${pathname}: ${error.message}\\n`);if(!res.headersSent){res.writeHead(500);res.end('static file read failed')}else res.destroy(error)});
+ stream.pipe(res);
 });
 server.listen(port,'127.0.0.1',()=>process.stdout.write(`TOPKEY test origin listening on 127.0.0.1:${port}\n`));

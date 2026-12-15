@@ -11,7 +11,7 @@ const SDK={
 };
 const PRIMARY=`https://www.gstatic.com/firebasejs/${SDK_VERSION}/`;
 const FALLBACK=`https://cdnjs.cloudflare.com/ajax/libs/firebase/${SDK_VERSION}/`;
-const state={firebasePromise:null,publicFirebasePromise:null,appPromise:null,authPromise:null,databasePromise:null,loginBound:false,loginBusy:false,bootPromise:null,sportController:null};
+const state={firebasePromise:null,publicFirebasePromise:null,appPromise:null,authPromise:null,databasePromise:null,loginBound:false,loginBusy:false,bootPromise:null,sportController:null,bootStage:'idle'};
 const sports=Object.freeze(['badminton','football','volleyball','running','handmade','shuttle','cooking']);
 // Runtime role presets extend this shared table; every sport keeps the same object.
 const roles={
@@ -87,8 +87,9 @@ function loadFirebase(config,options={}){
  if(W.firebase?.initializeApp&&W.firebase?.database&&(!withAuth||W.firebase?.auth)){
   if(!W.firebase.apps.length)W.firebase.initializeApp(config);
   const ready=Promise.resolve(W.firebase);
-  if(withAuth)return state.firebasePromise||(state.firebasePromise=ready);
-  return state.publicFirebasePromise||(state.publicFirebasePromise=ready);
+  if(withAuth){state.firebasePromise=ready;return ready}
+  state.publicFirebasePromise=ready;
+  return ready;
  }
  if(withAuth&&state.firebasePromise)return state.firebasePromise;
  if(!withAuth&&state.publicFirebasePromise)return state.publicFirebasePromise;
@@ -205,11 +206,16 @@ function prepareAuthShell(){
 function startSport(options={}){
  if(state.sportController)return state.sportController;
  let corePromise=null;
+ state.bootStage='sport:config';
  const shellPromise=(async()=>{
   const config=typeof options.config==='function'?await options.config():options.config;
+  state.bootStage='sport:firebase';
   await loadFirebase(config,options.firebaseOptions);
-  return prepareAuthShell();
- })();
+  state.bootStage='sport:auth-shell';
+  const shell=prepareAuthShell();
+  state.bootStage='sport:ready';
+  return shell;
+ })().catch(error=>{state.bootStage='sport:error:'+String(error?.message||error);throw error});
  const ensureCore=()=>{
   if(corePromise)return corePromise;
   corePromise=(async()=>{

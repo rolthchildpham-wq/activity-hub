@@ -1,0 +1,209 @@
+name: TOPKEY ArchitectUI reference and rebuild audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "topkey/index.html"
+      - "topkey/hub.bundle.css"
+      - "topkey/architectui-commerce-theme.css"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/vnext-vlog-auth.js"
+      - "topkey/tests/hub-bi-visual-regression.test.cjs"
+      - ".github/workflows/topkey-architectui-reference-audit.yml"
+  workflow_dispatch:
+  pull_request:
+    branches: [main, agents/topkey-full-site-quality-20261212]
+    paths:
+      - "topkey/index.html"
+      - "topkey/architectui-commerce-theme.css"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/vnext-vlog-auth.js"
+      - "topkey/tests/vnext-vlog-auth-flow.test.cjs"
+      - "topkey/hub.bundle.css"
+      - "topkey/architectui-commerce-theme.css"
+      - ".github/workflows/topkey-architectui-reference-audit.yml"
+      - "topkey/sport-dashboard-h201.css"
+      - "topkey/hub-liberty-theme.css"
+
+permissions:
+  contents: read
+
+jobs:
+  reference-and-local-audit:
+    name: Official Chrome DevTools MCP — reference and TOPKEY
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Serve TOPKEY source tree
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --directory topkey > /tmp/topkey-architectui-http.log 2>&1 &
+          echo $! > /tmp/topkey-architectui-http.pid
+          for attempt in $(seq 1 30); do
+            curl --silent --fail http://127.0.0.1:4173/ >/dev/null && break
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4173/ >/dev/null
+
+      - name: Build official Chrome DevTools MCP from pinned source
+        run: |
+          set -euo pipefail
+          mkdir -p .tools artifacts/architectui-reference
+          git clone https://github.com/ChromeDevTools/chrome-devtools-mcp.git .tools/chrome-devtools-mcp
+          git -C .tools/chrome-devtools-mcp checkout 8c43179464d368a6a3c7f8ce2ee024e1e736b795
+          npm ci --prefix .tools/chrome-devtools-mcp
+          cd .tools/chrome-devtools-mcp
+          git submodule update --init
+          node scripts/gclient-sync.ts
+          npm run build
+          cd "$GITHUB_WORKSPACE"
+          test -f .tools/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js
+
+      - name: Start official MCP client
+        env:
+          TOPKEY_MCP_START_URL: https://demo.dashboardpack.com/architectui-html-pro/dashboards-commerce-variation.html
+        run: |
+          set -euo pipefail
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-architectui-mcp.log 2>&1 &
+          echo $! > /tmp/topkey-architectui-mcp.pid
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:4174/health >/dev/null; then break; fi
+            if ! kill -0 "$(cat /tmp/topkey-architectui-mcp.pid)" 2>/dev/null; then
+              cat /tmp/topkey-architectui-mcp.log
+              exit 1
+            fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/architectui-reference/mcp-health.json
+          page_id="$(node -e 'const h=require("./artifacts/architectui-reference/mcp-health.json"); if(!Number.isInteger(h.pageId)) process.exit(1); process.stdout.write(String(h.pageId))')"
+          echo "page_id=$page_id" >> "$GITHUB_ENV"
+          echo "$page_id" > artifacts/architectui-reference/page-id.txt
+          cat /tmp/topkey-architectui-mcp.log > artifacts/architectui-reference/mcp-bootstrap.log
+
+      - name: Inspect reference layout, colors, controls and widgets
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp navigate_page "$page_id" --url "https://demo.dashboardpack.com/architectui-html-pro/dashboards-commerce-variation.html"
+          sleep 3
+          mcp take_snapshot "$page_id" --filePath artifacts/architectui-reference/reference-desktop.txt
+          mcp evaluate_script '() => {
+            const visible = el => !!el && el.getBoundingClientRect().width > 0 && getComputedStyle(el).display !== "none";
+            const pick = (selector) => [...document.querySelectorAll(selector)].filter(visible).slice(0,30).map(el => {
+              const s=getComputedStyle(el),r=el.getBoundingClientRect();
+              return {tag:el.tagName,selector,classes:String(el.className||"").slice(0,120),
+                text:(el.innerText||el.getAttribute("aria-label")||"").trim().slice(0,100),
+                rect:{x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)},
+                bg:s.backgroundColor,color:s.color,border:s.borderColor,radius:s.borderRadius,
+                shadow:s.boxShadow,font:s.fontFamily,fontSize:s.fontSize,weight:s.fontWeight};
+            });
+            const result={url:location.href,title:document.title,viewport:[innerWidth,innerHeight],
+              body:{bg:getComputedStyle(document.body).backgroundColor,font:getComputedStyle(document.body).fontFamily},
+              header:pick("header,.app-header,.app-header__content,.app-header__logo"),
+              sidebar:pick(".app-sidebar,.app-sidebar__inner,.vertical-nav-menu,.app-sidebar__heading"),
+              nav:pick(".vertical-nav-menu a,.metismenu a"),
+              cards:pick(".card,.main-card,.widget-content"),
+              charts:pick("canvas,svg,.chart-wrapper"),
+              tables:pick("table,thead,tbody"),
+              buttons:pick("button,.btn"),
+              tabs:pick("[data-toggle=tab],.nav-tabs a,[role=tab]"),
+              content:pick(".app-main__inner,.app-main,.app-container,.app-theme-white"),
+              stylesheets:[...document.styleSheets].map(s=>s.href).filter(Boolean)};
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/architectui-reference/reference-style-inventory.json
+          mcp take_screenshot "$page_id" --filePath artifacts/architectui-reference/reference-desktop.png
+
+      - name: Exercise reference tabs and navigation
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp evaluate_script '() => {
+            const candidates=[...document.querySelectorAll("a,button,[role=tab]")];
+            const labels=candidates.map(el=>(el.innerText||el.getAttribute("aria-label")||"").trim()).filter(Boolean);
+            const income=candidates.find(el=>/^Income$/i.test((el.innerText||"").trim()));
+            const expenses=candidates.find(el=>/^Expenses$/i.test((el.innerText||"").trim()));
+            const settings=candidates.find(el=>/Settings/i.test((el.innerText||"").trim()) && el.getBoundingClientRect().width>0);
+            const before={income:!!income,expenses:!!expenses,settings:!!settings,visibleControls:labels.slice(0,80)};
+            if(income){income.click();before.incomeClicked=true;}
+            if(expenses){expenses.click();before.expensesClicked=true;}
+            if(settings){settings.click();before.settingsClicked=true;}
+            return JSON.stringify(before);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/architectui-reference/reference-interactions.json
+          sleep 1
+          mcp take_screenshot "$page_id" --filePath artifacts/architectui-reference/reference-after-interactions.png
+          mcp resize_page "$page_id" 390 844
+          sleep 1
+          mcp evaluate_script '() => JSON.stringify({viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,sidebarVisible:[...document.querySelectorAll(".app-sidebar")].some(x=>x.getBoundingClientRect().width>0),cards:[...document.querySelectorAll(".card,.main-card")].filter(x=>x.getBoundingClientRect().width>0).length})' --pageId "$page_id" --output-format=json | tee artifacts/architectui-reference/reference-mobile.json
+          mcp take_screenshot "$page_id" --filePath artifacts/architectui-reference/reference-mobile.png
+
+      - name: Inspect TOPKEY rebuilt dashboard
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp resize_page "$page_id" 1440 1000
+          mcp navigate_page "$page_id" --url "http://127.0.0.1:4173/"
+          sleep 2
+          mcp evaluate_script '() => {
+            const option=[...document.querySelectorAll("button,[role=button]")].find(el=>/Tiếng Việt/.test(el.innerText||""));
+            if(option)option.click();
+            return JSON.stringify({languageChooserDismissed:!!option});
+          }' --pageId "$page_id" --output-format=json | tee artifacts/architectui-reference/topkey-language-chooser.json
+          sleep 1
+          mcp take_snapshot "$page_id" --filePath artifacts/architectui-reference/topkey-desktop.txt
+          mcp evaluate_script '() => {
+            const visible=el=>!!el&&el.getBoundingClientRect().width>0&&getComputedStyle(el).display!=="none";
+            const cards=[...document.querySelectorAll("#topkey-sports .sport")].filter(visible);
+            const grid=document.querySelector("#topkey-sports"),sidebar=document.querySelector(".tk-architect-sidebar");
+            const result={title:document.title,viewport:[innerWidth,innerHeight],cardCount:cards.length,
+              sidebarVisible:visible(sidebar),sidebarWidth:sidebar?Math.round(sidebar.getBoundingClientRect().width):0,
+              sidebarLinks:[...document.querySelectorAll(".tk-architect-sidebar a")].filter(visible).map(a=>a.innerText.trim()),
+              bodyBackground:getComputedStyle(document.body).backgroundColor,
+              headerBackground:getComputedStyle(document.querySelector(".top")).backgroundColor,
+              gridColumns:grid?getComputedStyle(grid).gridTemplateColumns.split(/\s+/).length:0,
+              cardBackground:cards[0]?getComputedStyle(cards[0]).backgroundColor:null,
+              cardBorderRadius:cards[0]?getComputedStyle(cards[0]).borderRadius:null,
+              stylesheetCount:document.querySelectorAll("link[rel=stylesheet]").length,
+              horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2};
+            if(result.cardCount!==8||!result.sidebarVisible||result.gridColumns!==4||result.horizontalOverflow)
+              throw new Error("TOPKEY ArchitectUI desktop mismatch: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/architectui-reference/topkey-desktop.json
+          mcp take_screenshot "$page_id" --filePath artifacts/architectui-reference/topkey-desktop.png
+
+      - name: Verify TOPKEY mobile navigation and cards
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp resize_page "$page_id" 390 844
+          sleep 1
+          mcp evaluate_script '() => {
+            const cards=[...document.querySelectorAll("#topkey-sports .sport")];
+            const sidebar=document.querySelector(".tk-architect-sidebar");
+            const result={viewport:[innerWidth,innerHeight],cardCount:cards.length,
+              visibleCards:cards.filter(x=>x.getBoundingClientRect().width>0).length,
+              sidebarVisible:!!sidebar&&sidebar.getBoundingClientRect().width>0,
+              sidebarMode:sidebar?getComputedStyle(sidebar).position:"missing",
+              gridColumns:getComputedStyle(document.querySelector("#topkey-sports")).gridTemplateColumns.split(/\s+/).length,
+              documentWidth:document.documentElement.scrollWidth};
+            if(result.cardCount!==8||result.visibleCards!==8||!result.sidebarVisible||result.documentWidth>innerWidth+2)
+              throw new Error("TOPKEY mobile mismatch: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/architectui-reference/topkey-mobile.json
+          mcp take_screenshot "$page_id" --filePath artifacts/architectui-reference/topkey-mobile.png
+
+      - name: Upload reference and TOPKEY evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-architectui-reference-mcp
+          path: artifacts/architectui-reference/
+          retention-days: 30
