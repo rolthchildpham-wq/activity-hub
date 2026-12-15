@@ -27,8 +27,7 @@ function auditRows(registrations,teams){
  return rows.sort((a,b)=>a.teamName.localeCompare(b.teamName,'vi'));
 }
 function authorized(){
- const role=T?.Auth?.role?.(),p=T?.Auth?.profile||{};
- return role==='ADMIN'||p.permissions?.modules?.teams==='edit';
+ return T?.Auth?.canAction?.('participants','edit')===true;
 }
 async function getSnap(type,id){
  const ref=T.Data.db?.ref(T.Data.path(type+'/'+id));
@@ -109,6 +108,7 @@ function install(){
   const [latestReg,latestTeam]=await Promise.all([getSnap('registrations',row.id),getSnap('teams',row.teamId)]);
   if(!latestReg||!latestTeam||latestReg.teamId!==row.teamId||latestTeam.registrationId!==row.id||count(latestTeam.roster)||JSON.stringify(latestReg.roster)!==JSON.stringify(reg.roster))
    throw Error('Dữ liệu đã thay đổi; cần kiểm tra lại trước khi lưu');
+  if(!authorized())throw Error('Quyền sửa đội hình đã thay đổi; không ghi dữ liệu');
   const path=T.Data.path('teams/'+row.teamId);
   await T.Data.queueMulti({[path+'/roster']:latestReg.roster,[path+'/updatedAt']:Date.now()},{type:'TEAM_UPDATE'});
   if(T.Data.connected&&!T.Data.pending){

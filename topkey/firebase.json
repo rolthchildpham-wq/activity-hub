@@ -14,7 +14,7 @@
       "**/*.md",
       "**/.*",
       "**/node_modules/**",
-      "**/H*_*.json",
+      "H*_*.json",
       "**/*_TEST*.json",
       "**/*_AUDIT*.json",
       "**/*_REPORT*.json",

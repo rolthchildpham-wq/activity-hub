@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "topkey/**"
       - "topkey/sports/vnext/index.html"
       - "topkey/topkey-platform-core.js"
       - "topkey/topkey-shared-auth.js"
@@ -115,6 +116,52 @@ jobs:
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html >/dev/null
           curl --silent --show-error --fail -X POST http://127.0.0.1:4173/api/topkey-translate -H 'content-type: application/json' --data '{"target":"en","segments":["TOPKEY test"]}' | grep -q '"translations":\["TOPKEY test"\]'
 
+      - name: Install pinned Firebase CLI for isolated PR preview
+        run: npm install --global firebase-tools@15.38.1
+
+      - name: Authenticate to Firebase Hosting preview
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT}" ]; then
+            echo "::error::Missing Firebase Hosting preview service-account secret."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
+
+      - name: Deploy this PR to an isolated Firebase Hosting preview channel
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || 0 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHANNEL_ID="manual-preview"
+          if [ "${EVENT_NAME}" = "pull_request" ]; then CHANNEL_ID="pr-${PR_NUMBER}"; fi
+          cd topkey
+          firebase hosting:channel:deploy "${CHANNEL_ID}" \
+            --project topkey-activity-management --expires 7d --non-interactive 2>&1 | tee "${RUNNER_TEMP}/topkey-firebase-preview.log"
+          cd "${GITHUB_WORKSPACE}"
+          PREVIEW_URL="$(grep -Eo 'https://topkey-activity-management--[^[:space:]]+\.web\.app' "${RUNNER_TEMP}/topkey-firebase-preview.log" | tail -n 1 || true)"
+          if [ -z "${PREVIEW_URL}" ]; then
+            cat "${RUNNER_TEMP}/topkey-firebase-preview.log"
+            echo "::error::Firebase CLI did not return a preview channel URL."
+            exit 1
+          fi
+          echo "TOPKEY_FIREBASE_PREVIEW_URL=${PREVIEW_URL}" >> "${GITHUB_ENV}"
+          echo "Firebase preview deployed: ${PREVIEW_URL}"
+          curl --fail --silent --show-error --location --max-time 30 "${PREVIEW_URL}/" >/dev/null
+          curl --fail --silent --show-error --location --max-time 30 "${PREVIEW_URL}/sports/vnext/index.html?sport=football" >/dev/null
+          curl --fail --silent --show-error --location --max-time 30 "${PREVIEW_URL}/central-permission-policy.js?v=policy-v1" -o /tmp/topkey-preview-policy.js
+          grep -Fq 'TOPKEYPermissionPolicy' /tmp/topkey-preview-policy.js
+          curl --fail --silent --show-error --location --max-time 30 "${PREVIEW_URL}/sports/vnext/h97-vnext.bundle.js" -o /tmp/topkey-preview-bundle.js
+          grep -Fq 'requireAction(resource,action)' /tmp/topkey-preview-bundle.js
+          curl --fail --silent --show-error --location --max-time 30 "${PREVIEW_URL}/i18n/H115_TRANSLATIONS.json" -o /tmp/topkey-preview-translations.json
+
       - name: Build official Chrome DevTools MCP at pinned commit
         shell: bash
         run: |
@@ -154,8 +201,12 @@ jobs:
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          for base in https://topkey-activity-management.edgeone.dev https://topkey-activity-management.web.app; do
-            echo "=== Live deployment: $base ==="
+          for base in https://topkey-activity-management.edgeone.dev "$TOPKEY_FIREBASE_PREVIEW_URL"; do
+            case "$base" in
+              *edgeone.dev) origin_key="edgeone" ;;
+              *) origin_key="firebase-preview" ;;
+            esac
+            echo "=== Browser acceptance origin: $base ==="
             page_output="$(mcp new_page --url "$base/")"
             page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
             test -n "$page_id"
@@ -169,7 +220,7 @@ jobs:
                 return {ready:true,build:health.BUILD,status:health.state.status,
                   canLaunch:health.canLaunch(sport),root:health.state.root,badminton:health.state.badminton,
                   vnext:health.state.vnext,errors:health.state.errors};
-              }" --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/\${sport}-hub-release.json"
+              }" --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/\${origin_key}-${sport}-hub-release.json"
               mcp evaluate_script "async () => {
                 const sport = '$sport';
                 const url = new URL(location.href);
@@ -186,9 +237,18 @@ jobs:
                 await health.ready;
                 setTimeout(() => card.click(), 0);
                 return JSON.stringify({sport, clickScheduled:true, canLaunch:health.canLaunch(sport), releaseStatus:health.state.status, href:card.href});
-              }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/${sport}-hub-click.json"
+              }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-hub-click.json"
+              mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-network-after-click.txt"
+              mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-console-after-click.txt"
+              sleep 3
+              mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-network-after-wait.txt"
+              mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-console-after-wait.txt"
+              if grep -Eq ' 404([[:space:]]|$)' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-network-after-click.txt"; then
+                echo "WARNING: 404 response detected immediately after Hub click for $base · $sport"
+                grep -n ' 404' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-network-after-click.txt" || true
+              fi
               ready=0
-              for attempt in $(seq 1 15); do
+              for attempt in $(seq 1 6); do
                 if mcp evaluate_script '() => {
                   const url=new URL(location.href);
                   const login=document.getElementById("login-screen");
@@ -211,31 +271,33 @@ jobs:
                     bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
                     bootError:window.__TOPKEY_QA_BOOT_ERROR||""
                   };
-                }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" 2> "artifacts/chrome-devtools-vnext-login/${sport}-dom-error.log"; then
-                  if grep -q '"sport":"'$sport'"' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"entry":"hub"' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"hubTicketPresent":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"loginVisible":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"formVisible":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"fieldsReady":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"loginBound":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"bootResolved":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json"; then
+                }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" 2> "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom-error.log"; then
+                  if grep -q '"sport":"'$sport'"' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"entry":"hub"' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"hubTicketPresent":true' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"loginVisible":true' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"formVisible":true' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"fieldsReady":true' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"loginBound":true' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"bootResolved":true' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json"; then
                     ready=1
                     break
                   fi
                 fi
                 sleep 1
               done
-              mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${sport}.png"
-              mcp take_snapshot --pageId "$page_id" > "artifacts/chrome-devtools-vnext-login/${sport}-snapshot.txt"
-              mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${sport}-console.json"
-              mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${sport}-network.json"
               if [ "$ready" -ne 1 ]; then
                 echo "FAIL: real Hub click did not reach a ready VNext login shell for $base · $sport"
-                cat "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" "artifacts/chrome-devtools-vnext-login/${sport}-dom-error.log" 2>/dev/null || true
+                cat "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom-error.log" 2>/dev/null || true
+                cat "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-network-after-click.txt" "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-console-after-click.txt" 2>/dev/null || true
+                cat "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-network-after-wait.txt" "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-console-after-wait.txt" 2>/dev/null || true
                 exit 1
               fi
-              if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|UncaughtException|MCP_TOOL_ERROR' "artifacts/chrome-devtools-vnext-login/${sport}-console.json"; then
+              mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}.png"
+              mcp take_snapshot --pageId "$page_id" > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-snapshot.txt"
+              mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-console.json"
+              mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-network.json"
+              if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|UncaughtException|MCP_TOOL_ERROR' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-console.json"; then
                 echo "FAIL: fatal browser console error for $base · $sport"; exit 1
               fi
               echo "PASS: real Hub click, valid ticket, Firebase shell and interactive login verified for $base · $sport"
@@ -247,7 +309,7 @@ jobs:
                 return "Hub return requested";
               }' --pageId "$page_id" --output-format=json
               returned=0
-              for attempt in $(seq 1 10); do
+              for attempt in $(seq 1 4); do
                 if mcp evaluate_script '() => !!document.querySelector("#topkey-sports a.sport")' --pageId "$page_id" --output-format=json | grep -q true; then
                   returned=1
                   break
@@ -266,9 +328,16 @@ jobs:
           mkdir -p artifacts/chrome-devtools-vnext-login
           # Preserve daemon logs and call trace; per-sport console/network files are
           # captured by the full-mode verification step using each actual page ID.
-          test -s artifacts/chrome-devtools-vnext-login/mcp-health.json
-          test -s artifacts/chrome-devtools-vnext-login/mcp-commit.txt
-          echo "Per-sport full-mode DOM, screenshots, snapshots, console and network are stored under full-mode/."
+          if [ -s artifacts/chrome-devtools-vnext-login/mcp-health.json ] && [ -s artifacts/chrome-devtools-vnext-login/mcp-commit.txt ]; then
+            echo "MCP initialized; per-origin/per-sport browser evidence is stored under artifacts/chrome-devtools-vnext-login/."
+          else
+            echo "::warning::MCP did not initialize; preserving available daemon and HTTP logs for diagnosis."
+          fi
+      - name: Remove temporary Firebase service-account file
+        if: always()
+        shell: bash
+        run: rm -f "${RUNNER_TEMP}/firebase-service-account.json"
+
       - name: Upload MCP evidence
         if: always()
         uses: actions/upload-artifact@v4

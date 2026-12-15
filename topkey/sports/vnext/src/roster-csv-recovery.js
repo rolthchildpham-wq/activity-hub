@@ -59,6 +59,7 @@ function install(){
  if(!T||!App||!U||!['football','volleyball'].includes(T.SPORT?.key)||App.__rosterCsvRecoveryInstalled)return;
  App.__rosterCsvRecoveryInstalled=true;
  App.importTeamsCSV=async (file,input)=>{
+  if(!App.requireAction?.('participants','create'))return;
   if(!file)return;
   try{
    const csv=U.parseCsv(await file.text());
@@ -67,6 +68,7 @@ function install(){
    if(!count){U.toast('Không có đội hình mới để nhập. Đội cũ không bị thay đổi.','info');return}
    const reason='Tạo '+changes.created+' đội; khôi phục đội hình cho '+changes.recovered+' đội đã có; bỏ qua '+changes.skipped+' dòng. '+(changes.missingRoster?'Có '+changes.missingRoster+' đội mới chưa có danh sách cầu thủ.':'')+' Giữ nguyên ID đội và lịch đấu đã có.';
    if(!await U.confirmDanger('Nhập / khôi phục danh sách đội',reason,'XÁC NHẬN NHẬP'))return;
+   if(!App.requireAction?.('participants','create'))return;
    const paths={};for(const [relative,value] of Object.entries(changes.updates))paths[T.Data.path(relative)]=value;
    await T.Data.queueMulti(paths,{type:'IMPORT_TEAMS'});
    U.toast(T.Data.connected?'Đã nhập '+changes.created+' đội và khôi phục '+changes.recovered+' đội hình.':'Đã xếp hàng chờ đồng bộ. Không đóng trình duyệt trước khi đồng bộ.',T.Data.connected?'ok':'info');

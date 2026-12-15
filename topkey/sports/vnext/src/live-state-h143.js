@@ -9,6 +9,7 @@
   app.__h143LivePatch=true;
   const original=app.applyStream.bind(app);
   app.applyStream=async function(){
+   if(!this.requireAction?.('live','edit'))return;
    const cid=document.getElementById('stream-court')?.value;
    const kind=document.getElementById('stream-type')?.value;
    const url=document.getElementById('stream-url')?.value?.trim()||'';
@@ -27,6 +28,7 @@
     const player=document.getElementById('live-video'),frame=document.getElementById('live-iframe');
     if(frame)frame.classList.add('hidden');
     if(player){player.classList.remove('hidden');player.srcObject=media;await player.play().catch(()=>{})}
+    if(!this.requireAction?.('live','edit')){media.getTracks().forEach(track=>track.stop());this.localMedia=null;this.setLiveState('OFFLINE');return}
     try{
      await T.Data.queueSet('courts/'+cid,{...court,
       stream:{type:'CAMERA',url:'',status:'LOCAL_ONLY'},updatedAt:Date.now()},

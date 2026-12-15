@@ -39,19 +39,26 @@ function normalizeScope(profileOrValue){
  const value=profileOrValue&&typeof profileOrValue==='object'?(profileOrValue.sportScope||profileOrValue.assignedSport||''):profileOrValue;
  return normalizeSport(value);
 }
+function normalizeScopes(profile){
+ if(Array.isArray(profile?.sportScopes)){
+  return [...new Set(profile.sportScopes.map(normalizeSport).filter(scope=>sports.includes(scope)))];
+ }
+ const legacy=normalizeScope(profile);
+ return legacy&&sports.includes(legacy)?[legacy]:[];
+}
 function normalizeRole(value){const role=String(value||'VIEWER').trim().toUpperCase();return Object.hasOwn(roles,role)?role:'VIEWER'}
 function isBlocked(profile){return !profile||profile.active===false||profile.disabled===true||profile.locked===true||profile.enabled===false||profile.isActive===false||['DISABLED','BLOCKED','SUSPENDED','INACTIVE'].includes(String(profile.status||'').toUpperCase())}
 function canAccess(profile,targetSport){
  if(isBlocked(profile))return false;
- const role=normalizeRole(profile.role),target=normalizeSport(targetSport),scope=normalizeScope(profile);
+ const role=normalizeRole(profile.role),target=normalizeSport(targetSport),scopes=normalizeScopes(profile);
  if(!sports.includes(target))return false;
  if(role==='ADMIN')return true;
- if(role==='BTC')return !!scope&&scope===target;
- return !scope||scope===target;
+ if(role==='BTC')return scopes.includes(target);
+ return !scopes.length||scopes.includes(target);
 }
 const policy=Object.freeze({
  version:'H119',mechanism:'UNIFIED_MULTISPORT',sports,roles,
- normalizeSport,normalizeScope,normalizeRole,isBlocked,canAccess,
+ normalizeSport,normalizeScope,normalizeScopes,normalizeRole,isBlocked,canAccess,
  tabs:role=>roles[normalizeRole(role)],
  canTab:(role,tab)=>roles[normalizeRole(role)].includes(String(tab||''))
 });
@@ -84,8 +91,17 @@ function ensureModule(name,verify,loader){
 
 function loadFirebase(config,options={}){
  const withAuth=options.auth!==false;
+ const emulatorMode=W.__TOPKEY_TEST_EMULATOR_REQUESTED===true&&['localhost','127.0.0.1'].includes(String(W.location?.hostname||''));
+ const effectiveConfig=emulatorMode?{...config,apiKey:'demo-api-key',authDomain:'demo-topkey-test.firebaseapp.com',databaseURL:'http://127.0.0.1:9000/?ns=demo-topkey-test',projectId:'demo-topkey-test',appId:'1:000000000000:web:topkey-test-emulator'}:config;
+ const connectEmulators=()=>{
+  if(!emulatorMode)return;
+  if(W.firebase?.app?.()?.options?.projectId!=='demo-topkey-test')throw new Error('Refusing emulator mode: Firebase app project is not demo-topkey-test.');
+  if(typeof W.__TOPKEY_CONNECT_TEST_EMULATORS!=='function')throw new Error('TOPKEY emulator bootstrap is missing.');
+  W.__TOPKEY_CONNECT_TEST_EMULATORS();
+ };
  if(W.firebase?.initializeApp&&W.firebase?.database&&(!withAuth||W.firebase?.auth)){
-  if(!W.firebase.apps.length)W.firebase.initializeApp(config);
+  if(!W.firebase.apps.length)W.firebase.initializeApp(effectiveConfig);
+  connectEmulators();
   const ready=Promise.resolve(W.firebase);
   if(withAuth)return state.firebasePromise||(state.firebasePromise=ready);
   return state.publicFirebasePromise||(state.publicFirebasePromise=ready);
@@ -96,12 +112,13 @@ function loadFirebase(config,options={}){
  const run=(async()=>{
   await ensureModule('app',()=>typeof W.firebase?.initializeApp==='function',loader);
   if(!W.firebase.apps.length){
-   if(!config?.apiKey||!config?.databaseURL)throw new Error('Cấu hình Firebase chưa đầy đủ');
-   W.firebase.initializeApp(config);
+   if(!effectiveConfig?.apiKey||!effectiveConfig?.databaseURL)throw new Error('Cấu hình Firebase chưa đầy đủ');
+   W.firebase.initializeApp(effectiveConfig);
   }
   const modules=[ensureModule('database',()=>typeof W.firebase?.database==='function',loader)];
   if(withAuth)modules.push(ensureModule('auth',()=>typeof W.firebase?.auth==='function',loader));
   await Promise.all(modules);
+  connectEmulators();
   return W.firebase;
  })().catch(error=>{if(withAuth)state.firebasePromise=null;else state.publicFirebasePromise=null;throw error});
  if(withAuth)state.firebasePromise=run;else state.publicFirebasePromise=run;

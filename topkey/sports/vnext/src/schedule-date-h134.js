@@ -5,7 +5,7 @@
   if(!tbody||window.__tkH134DateEditor)return;
   window.__tkH134DateEditor=true;
   const getTopkey=()=>window.Topkey;
-  const admin=()=>{try{return String(getTopkey()?.Auth?.role?.()||"").toUpperCase()==="ADMIN"}catch{return false}};
+  const canEditSchedule=()=>{try{return getTopkey()?.Auth?.canAction?.("schedule","edit")===true}catch{return false}};
   const findMatch=code=>{
     const matches=getTopkey()?.App?.state?.matches||{};
     return Object.values(matches).find(m=>String(m?.code||"")===code);
@@ -14,7 +14,7 @@
   let pending=false;
   const decorate=()=>{
     pending=false;
-    if(!admin())return;
+    if(!canEditSchedule())return;
     tbody.querySelectorAll("tr").forEach(row=>{
       if(row.querySelector(".tk134-date-edit"))return;
       const cells=[...row.children].filter(c=>c.tagName==="TD");
@@ -38,7 +38,7 @@
     queueMicrotask(decorate);
   };
   function openEditor(matchId){
-    if(!admin())return;
+    if(!canEditSchedule())return;
     const tk=getTopkey(),m=tk?.App?.state?.matches?.[matchId];
     if(!m||!tk?.Data?.queueSet){tk?.U?.toast?.("Không thể tải trận đấu, hãy tải lại trang.","err");return}
     if(document.getElementById("tk134-editor-modal"))return;
@@ -54,7 +54,7 @@
     root.addEventListener("click",e=>{if(e.target===root)close()});
     form.addEventListener("submit",async e=>{
       e.preventDefault();
-      if(!admin()){close();return}
+      if(!canEditSchedule()){close();return}
       const valueDate=date.value,valueTime=time.value;
       const error=root.querySelector(".tk134-error");
       if(!/^\d{4}-\d{2}-\d{2}$/.test(valueDate)||!/^\d{2}:\d{2}$/.test(valueTime)){error.hidden=false;error.textContent="Ngày hoặc giờ không hợp lệ.";return}
@@ -65,6 +65,7 @@
       const save=root.querySelector(".tk134-save");save.disabled=true;save.textContent="Đang lưu...";
       const after={...fresh,date:valueDate,time:valueTime,updatedAt:Date.now()};
       try{
+        if(!canEditSchedule()){error.hidden=false;error.textContent="Bạn không còn quyền sửa lịch.";save.disabled=false;save.textContent="Lưu thay đổi";return}
         await tk.Data.queueSet("matches/"+matchId,after,{type:"MATCH_RESCHEDULE_MANUAL"});
         try{await tk.Data.audit?.("RESCHEDULE","event",matchId,fresh,after)}catch(e){console.warn("Schedule audit",e)}
         tk.U?.toast?.("Đã lưu ngày và giờ thi đấu.","ok");
@@ -87,5 +88,5 @@
   if(window.__TOPKEY_VNEXT_BOOT?.then)window.__TOPKEY_VNEXT_BOOT.then(requestDecorate).catch(()=>{});
   requestDecorate();
   // The role can be resolved after the initial table paint.
-  const tick=setInterval(()=>{if(!document.isConnected){clearInterval(tick);return}if(admin())requestDecorate()},5000);
+  const tick=setInterval(()=>{if(!document.isConnected){clearInterval(tick);return}if(canEditSchedule())requestDecorate()},5000);
 })();

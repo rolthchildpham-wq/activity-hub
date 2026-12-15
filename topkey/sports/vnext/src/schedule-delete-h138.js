@@ -4,7 +4,7 @@
   if (window.__TOPKEY_PUBLIC_ROUTE) return;
   const protectedStatuses = new Set(['LIVE','FINISHED','WALKOVER','RETIRED','DISQUALIFIED','SUSPENDED']);
   const byId = id => window.Topkey?.App?.state?.matches?.[id];
-  const isAdmin = () => String(window.Topkey?.Auth?.role?.() || '').toUpperCase() === 'ADMIN';
+  const canDeleteSchedule = () => window.Topkey?.Auth?.canAction?.('schedule','delete') === true;
   const hasResult = (app, m) => {
     const result = app.resultLabel?.(m);
     return !!m.startedAt || protectedStatuses.has(m.status) ||
@@ -21,7 +21,7 @@
       new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'}));
   };
   async function persistDelete(T, matches, action) {
-    if (!isAdmin()) throw new Error('Chỉ ADMIN được xóa trận.');
+    if (!canDeleteSchedule()) throw new Error('Tài khoản không có quyền xóa trận.');
     if (!T.Data?.db || !T.Data.connected || !T.Data.auth?.currentUser)
       throw new Error('Firebase chưa kết nối. Không ghi lệnh xóa offline.');
     if (!matches.length || matches.length > 200) throw new Error('Mỗi lần chỉ được xóa 1–200 trận.');
@@ -36,7 +36,7 @@
     const current = snapshots.map(s => s.val());
     if (current.some((m,i) => !m || JSON.stringify(m) !== JSON.stringify(matches[i])))
       throw new Error('Một trận đã được thay đổi từ thiết bị khác. Tải lại trước khi xóa.');
-    if (!isAdmin()) throw new Error('Quyền ADMIN đã thay đổi.');
+    if (!canDeleteSchedule()) throw new Error('Quyền ADMIN đã thay đổi.');
     const updates = {};
     for (const m of matches) updates[T.Data.path('matches/' + m.id)] = null;
     const auditId = T.U.id('audit');
@@ -65,7 +65,7 @@
     const render = app.renderMatches.bind(app);
     app.renderMatches = function(...args) {
       const result = render(...args);
-      if (!isAdmin()) return result;
+      if (!canDeleteSchedule()) return result;
       document.querySelectorAll('#matches-list tr.tk12-match-row').forEach(row => {
         if (row.querySelector('.tk138-delete-match')) return;
         const id = row.dataset.matchId || Object.values(this.state.matches || {})
@@ -87,7 +87,7 @@
     };
     app.deleteMatch = async function(id) {
       const m = byId(id);
-      if (!m || !isAdmin()) return T.U.toast('Không có quyền hoặc trận không còn tồn tại.', 'err');
+      if (!m || !canDeleteSchedule()) return T.U.toast('Không có quyền hoặc trận không còn tồn tại.', 'err');
       if (hasResult(this, m)) return T.U.toast('Trận đã bắt đầu/có kết quả được bảo vệ.', 'err');
       if (!T.Data.connected) return T.U.toast('Mất kết nối Firebase: không xóa offline.', 'err');
       jsonBackup(T, [m], 'single');
@@ -126,7 +126,7 @@
       }
     };
     app.executeDelete = async function() {
-      if (!isAdmin()) return T.U.toast('Chỉ ADMIN được xóa lịch.', 'err');
+      if (!canDeleteSchedule()) return T.U.toast('Tài khoản không có quyền xóa lịch.', 'err');
       let plan;
       try { plan = this.previewDelete(false); } catch (e) { return T.U.toast(e.message, 'err'); }
       if (!plan?.deletable?.length) return T.U.toast('Không có trận trong phạm vi đã chọn. Chọn “Chưa xếp ngày” để xóa các trận chưa có ngày.', 'info');
