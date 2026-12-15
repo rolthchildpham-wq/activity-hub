@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "topkey/**"
       - "topkey/sports/vnext/index.html"
       - "topkey/topkey-platform-core.js"
       - "topkey/topkey-shared-auth.js"
@@ -155,7 +156,11 @@ jobs:
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           for base in https://topkey-activity-management.edgeone.dev https://topkey-activity-management.web.app; do
-            echo "=== Live deployment: $base ==="
+            case "$base" in
+              *edgeone.dev) origin_key="edgeone" ;;
+              *) origin_key="firebase-preview" ;;
+            esac
+            echo "=== Browser acceptance origin: $base ==="
             page_output="$(mcp new_page --url "$base/")"
             page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
             test -n "$page_id"
@@ -169,7 +174,7 @@ jobs:
                 return {ready:true,build:health.BUILD,status:health.state.status,
                   canLaunch:health.canLaunch(sport),root:health.state.root,badminton:health.state.badminton,
                   vnext:health.state.vnext,errors:health.state.errors};
-              }" --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/\${sport}-hub-release.json"
+              }" --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/\${origin_key}-${sport}-hub-release.json"
               mcp evaluate_script "async () => {
                 const sport = '$sport';
                 const url = new URL(location.href);
@@ -186,7 +191,14 @@ jobs:
                 await health.ready;
                 setTimeout(() => card.click(), 0);
                 return JSON.stringify({sport, clickScheduled:true, canLaunch:health.canLaunch(sport), releaseStatus:health.state.status, href:card.href});
-              }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/${sport}-hub-click.json"
+              }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-hub-click.json"
+              mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-network-after-click.txt"
+              mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-console-after-click.txt"
+              mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-after-click.png"
+              if grep -Eq ' 404([[:space:]]|$)' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-network-after-click.txt"; then
+                echo "WARNING: 404 response detected immediately after Hub click for $base · $sport"
+                grep -n ' 404' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-network-after-click.txt" || true
+              fi
               ready=0
               for attempt in $(seq 1 15); do
                 if mcp evaluate_script '() => {
@@ -211,31 +223,31 @@ jobs:
                     bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
                     bootError:window.__TOPKEY_QA_BOOT_ERROR||""
                   };
-                }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" 2> "artifacts/chrome-devtools-vnext-login/${sport}-dom-error.log"; then
-                  if grep -q '"sport":"'$sport'"' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"entry":"hub"' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"hubTicketPresent":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"loginVisible":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"formVisible":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"fieldsReady":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"loginBound":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" &&
-                     grep -q '"bootResolved":true' "artifacts/chrome-devtools-vnext-login/${sport}-dom.json"; then
+                }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" 2> "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom-error.log"; then
+                  if grep -q '"sport":"'$sport'"' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"entry":"hub"' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"hubTicketPresent":true' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"loginVisible":true' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"formVisible":true' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"fieldsReady":true' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"loginBound":true' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" &&
+                     grep -q '"bootResolved":true' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json"; then
                     ready=1
                     break
                   fi
                 fi
                 sleep 1
               done
-              mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${sport}.png"
-              mcp take_snapshot --pageId "$page_id" > "artifacts/chrome-devtools-vnext-login/${sport}-snapshot.txt"
-              mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${sport}-console.json"
-              mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${sport}-network.json"
+              mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}.png"
+              mcp take_snapshot --pageId "$page_id" > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-snapshot.txt"
+              mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-console.json"
+              mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-network.json"
               if [ "$ready" -ne 1 ]; then
                 echo "FAIL: real Hub click did not reach a ready VNext login shell for $base · $sport"
-                cat "artifacts/chrome-devtools-vnext-login/${sport}-dom.json" "artifacts/chrome-devtools-vnext-login/${sport}-dom-error.log" 2>/dev/null || true
+                cat "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom.json" "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-dom-error.log" 2>/dev/null || true
                 exit 1
               fi
-              if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|UncaughtException|MCP_TOOL_ERROR' "artifacts/chrome-devtools-vnext-login/${sport}-console.json"; then
+              if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|UncaughtException|MCP_TOOL_ERROR' "artifacts/chrome-devtools-vnext-login/${origin_key}-${sport}-console.json"; then
                 echo "FAIL: fatal browser console error for $base · $sport"; exit 1
               fi
               echo "PASS: real Hub click, valid ticket, Firebase shell and interactive login verified for $base · $sport"
@@ -268,7 +280,7 @@ jobs:
           # captured by the full-mode verification step using each actual page ID.
           test -s artifacts/chrome-devtools-vnext-login/mcp-health.json
           test -s artifacts/chrome-devtools-vnext-login/mcp-commit.txt
-          echo "Per-sport full-mode DOM, screenshots, snapshots, console and network are stored under full-mode/."
+          echo "Per-origin/per-sport DOM, screenshots, snapshots, console and network evidence is stored under artifacts/chrome-devtools-vnext-login/."
       - name: Upload MCP evidence
         if: always()
         uses: actions/upload-artifact@v4

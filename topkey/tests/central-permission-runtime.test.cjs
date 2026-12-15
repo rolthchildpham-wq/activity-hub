@@ -117,7 +117,39 @@ test('core sport mutations are guarded by centralized action checks', () => {
     /addAnnouncement\(e\)\{e\.preventDefault\(\);if\(!this\.requireAction\('announcements','create'\)\)return;/
   ];
   for (const pattern of guards) assert.match(app, pattern);
-  assert.match(app, /requireAction\(resource,action\)/);
+  assert.match(app, /requireAction\\(resource,action\\)/);
+  const extraGuards = [
+    /exportTeamsCSV\\(\\)\\{if\\(!this\\.requireAction\\('participants','export'\\)\\)return;/,
+    /importMatchesCSV\\(file,input\\)\\{if\\(!this\\.requireAction\\('schedule','create'\\)\\)return;/,
+    /importBackup\\(file\\)\\{if\\(!this\\.requireAction\\('restore','restore'\\)\\)return;/,
+    /advanceFinance\\(id\\)\\{if\\(!this\\.requireAction\\('finance','approve'\\)\\)return;/,
+    /exportFinanceZip\\(\\)\\{if\\(!this\\.requireAction\\('finance','export'\\)\\)return;/,
+    /applyStream\\(\\)\\{\\s*if\\(!this\\.requireAction\\('live','edit'\\)\\)return;/,
+    /stopLive\\(\\)\\{if\\(!this\\.requireAction\\('live','edit'\\)\\)return;/,
+    /comment\\(text\\)\\{if\\(!this\\.requireAction\\('live','edit'\\)\\)return;/,
+    /seedIfEmpty\\(\\)\\{if\\(await T\\.Data\\.read\\('courts'\\)\\)return;if\\(!this\\.requireAction\\('venues','create'\\)\\|\\|!this\\.requireAction\\('sportSettings','edit'\\)\\)return;/
+  ];
+  for (const pattern of extraGuards) assert.match(app, pattern);
+});
+
+test('served H97 bundle contains the same central permission guards as VNext source', () => {
+  const bundle = fs.readFileSync(path.join(root, 'sports/vnext/h97-vnext.bundle.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'sports/vnext/index.html'), 'utf8');
+  const sw = fs.readFileSync(path.join(root, 'sports/vnext/sw.js'), 'utf8');
+  assert.match(html, /h97-vnext\\.bundle\\.js/);
+  for (const required of [
+    'requireAction(resource,action)',
+    "participants','create'",
+    "participants','export'",
+    "schedule','create'",
+    "restore','restore'",
+    "finance','approve'",
+    "finance','export'",
+    "live','edit'",
+    "sportSettings','edit'"
+  ]) assert.ok(bundle.includes(required), 'served bundle missing ' + required);
+  assert.match(sw, /central-permission-policy\\.js/);
+  assert.match(sw, /topkey-test-emulator-boot\\.js/);
 });
 
 test('shared VNext auth loads the policy engine before runtime and uses scoped grants for tabs', () => {

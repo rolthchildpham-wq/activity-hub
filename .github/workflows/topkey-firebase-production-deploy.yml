@@ -4,9 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "topkey/index.html"
-      - "topkey/hub-liberty-theme.css"
-      - "topkey/firebase.json"
+      - "topkey/**"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
 
 permissions:
@@ -39,6 +37,10 @@ jobs:
           const rc=JSON.parse(fs.readFileSync(".firebaserc","utf8"));
           const html=fs.readFileSync("index.html","utf8");
           const css=fs.readFileSync("hub-liberty-theme.css","utf8");
+          const vnext=fs.readFileSync("sports/vnext/index.html","utf8");
+          const bundle=fs.readFileSync("sports/vnext/h97-vnext.bundle.js","utf8");
+          if(!vnext.includes("central-permission-policy.js")||!vnext.includes("topkey-test-emulator-boot.js")) throw new Error("VNext policy/emulator runtime wiring missing.");
+          if(!bundle.includes("requireAction(resource,action)")||!bundle.includes("finance','approve'")) throw new Error("VNext served bundle is missing central action guards.");
           if(rc.projects?.default!=="topkey-activity-management") throw new Error("Unexpected Firebase project.");
           if(config.hosting?.public!==".") throw new Error("Unexpected Hosting public root.");
           if(!html.includes("hub-liberty-theme.css?v=screenbench-sports-20261211")) throw new Error("ScreenBench stylesheet version missing.");
@@ -85,7 +87,13 @@ jobs:
           curl --fail --silent --show-error --location --max-time 30 "${base}/hub-liberty-theme.css?v=screenbench-sports-20261211" -o /tmp/topkey-live-theme.css
           grep -Fq -- '--sb-lime:#c7f36b' /tmp/topkey-live-theme.css
           grep -Fq -- '--sb-bg:#07111f' /tmp/topkey-live-theme.css
-          echo "PASS: Firebase production serves the 8-card Hub and ScreenBench CSS at commit ${GITHUB_SHA}."
+          curl --fail --silent --show-error --location --max-time 30 "${base}/sports/vnext/index.html?deploy=${GITHUB_SHA}" -o /tmp/topkey-live-vnext.html
+          grep -Fq 'central-permission-policy.js' /tmp/topkey-live-vnext.html
+          curl --fail --silent --show-error --location --max-time 30 "${base}/central-permission-policy.js?v=policy-v1" -o /tmp/topkey-live-policy.js
+          grep -Fq 'TOPKEYPermissionPolicy' /tmp/topkey-live-policy.js
+          curl --fail --silent --show-error --location --max-time 30 "${base}/sports/vnext/h97-vnext.bundle.js?deploy=${GITHUB_SHA}" -o /tmp/topkey-live-vnext-bundle.js
+          grep -Fq 'requireAction(resource,action)' /tmp/topkey-live-vnext-bundle.js
+          echo "PASS: Firebase production serves the 8-card Hub, VNext policy engine and guarded runtime bundle at commit ${GITHUB_SHA}."
 
       - name: Remove temporary Firebase credentials
         if: always()
