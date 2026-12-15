@@ -8,7 +8,7 @@
  const modules=["src/config.js","src/utils.js","src/idb.js","src/firebase.js","src/auth.js","src/app.js","src/core/performance-runtime.js","src/upgrade119.js","src/upgrade9.js","src/upgrade11.js","src/upgrade12.js","src/upgrade14.js","src/upgrade16.js","src/upgrade17.js","src/upgrade19.js","src/upgrade21.js","src/upgrade27.js","src/upgrade30.js","upgrade53.js","src/testlab122.js","src/upgrade121.js","src/upgrade122-hotfix58.js","src/upgrade122-hotfix59.js","src/upgrade122-hotfix60.js","src/upgrade122-hotfix61.js","src/upgrade122-hotfix63.js","src/upgrade122-hotfix64.js","src/upgrade122-hotfix65.js","src/upgrade122-hotfix66.js","src/upgrade122-hotfix67.js","src/upgrade122-hotfix76.js","src/upgrade122-hotfix80.js","src/upgrade122-hotfix68.js","src/upgrade122-hotfix85.js","src/upgrade122-hotfix86.js","src/upgrade122-hotfix88-judging.js","src/upgrade122-hotfix88-officials.js"];
  const version='vnext-modules-20261214';
  const urlFor=path=>'./'+path+'?v='+version;
- const timeoutMs=20000;
+ const timeoutMs=20000;\n const batchSize=4;\n const publishProgress=(loaded,total,path)=>{\n  W.__TOPKEY_VNEXT_DOMAIN_PROGRESS={loaded,total,path};\n  try{W.dispatchEvent(new CustomEvent('topkey:vnext-domain-progress',{detail:W.__TOPKEY_VNEXT_DOMAIN_PROGRESS}))}catch{}\n };
  const load=src=>new Promise((resolve,reject)=>{
   const script=D.createElement('script');
   let settled=false;
