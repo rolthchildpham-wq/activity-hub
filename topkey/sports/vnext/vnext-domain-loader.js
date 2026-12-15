@@ -28,9 +28,16 @@
   D.head.appendChild(script);
  });
  const run=async()=>{
-  // Execute one source file at a time in the exact H97 concatenation order.
-  // Avoid a 37-request preload burst that can starve the first interactive boot.
-  for(const path of modules)await load(urlFor(path));
+  // Fetch a small batch concurrently while preserving classic-script execution order.
+  // async=false dynamic scripts execute in insertion order; four requests cap mobile pressure.
+  let completed=0;
+  publishProgress(0,modules.length,'');
+  for(let offset=0;offset<modules.length;offset+=batchSize){
+   const batch=modules.slice(offset,offset+batchSize);
+   await Promise.all(batch.map(path=>load(urlFor(path))));
+   completed+=batch.length;
+   publishProgress(completed,modules.length,batch[batch.length-1]);
+  }
   if(typeof W.TopkeyBootAdmin!=='function')throw new Error('VNext domain modules loaded but TopkeyBootAdmin is missing');
   W.__TOPKEY_VNEXT_DOMAIN_READY=true;
   return true;
