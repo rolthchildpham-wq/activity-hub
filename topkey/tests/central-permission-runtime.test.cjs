@@ -21,8 +21,52 @@ test('test emulator bootstrap is inert off localhost and requires an explicit lo
   const local = { window: {}, location: { hostname: '127.0.0.1', search: '?topkey-emulator=1' }, URLSearchParams };
   vm.runInNewContext(source, local);
   assert.equal(local.window.__TOPKEY_TEST_EMULATOR_REQUESTED, true);
-  assert.equal(local.window.__TOPKEY_POLICY_ENVIRONMENT, 'emulator');
+  assert.equal(local.window.__TOPKEY_POLICY_ENVIRONMENT, undefined, 'environment is not trusted before Firebase project verification');
   assert.equal(typeof local.window.__TOPKEY_CONNECT_TEST_EMULATORS, 'function');
+});
+
+test('emulator bootstrap fails closed when a production Firebase app was initialized first', () => {
+  const app = { options: { projectId: 'topkey-badminton' } };
+  const firebase = { apps: [app], app: () => app, initializeApp: () => { throw new Error('must not initialize'); } };
+  const sandbox = {
+    window: { firebase }, firebase,
+    location: { hostname: 'localhost', search: '?topkey-emulator=1' },
+    URLSearchParams, console: { error() {} }
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'topkey-test-emulator-boot.js'), 'utf8'), sandbox);
+  assert.equal(sandbox.window.__TOPKEY_TEST_EMULATOR_BLOCKED, true);
+  assert.equal(sandbox.window.__TOPKEY_TEST_EMULATOR_REQUESTED, false);
+  assert.equal(sandbox.window.__TOPKEY_POLICY_ENVIRONMENT, undefined);
+});
+
+test('emulator bootstrap enables emulator policy only after verifying demo project and connecting services', () => {
+  const app = { options: { projectId: 'demo-topkey-test' } };
+  const connected = [];
+  const firebase = {
+    apps: [app], app: () => app,
+    initializeApp: () => { throw new Error('unexpected new default app'); },
+    database: target => ({ useEmulator: (host, port) => connected.push(['database', target, host, port]) }),
+    auth: target => ({ useEmulator: (url, options) => connected.push(['auth', target, url, options]) })
+  };
+  const sandbox = {
+    window: { firebase }, firebase,
+    location: { hostname: '127.0.0.1', search: '?topkey-emulator=1' },
+    URLSearchParams, console: { error() {} }
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'topkey-test-emulator-boot.js'), 'utf8'), sandbox);
+  assert.equal(sandbox.window.__TOPKEY_POLICY_ENVIRONMENT, 'emulator');
+  assert.equal(sandbox.window.__TOPKEY_TEST_EMULATOR_BLOCKED, false);
+  assert.equal(connected.length, 2);
+  const secondary = { options: { projectId: 'demo-topkey-test' } };
+  assert.equal(sandbox.window.__TOPKEY_CONNECT_TEST_EMULATORS_FOR_APP(secondary), true);
+  assert.equal(connected.length, 4);
+});
+
+test('System Admin refuses emulator test-user creation unless default Auth and Database are both demo project', () => {
+  const source = fs.readFileSync(path.join(root, 'system-admin.js'), 'utf8');
+  assert.match(source, /defaultApp\.options\?\.projectId!=='demo-topkey-test'/);
+  assert.match(source, /db\?\.app\?\.options\?\.projectId!=='demo-topkey-test'/);
+  assert.match(source, /__TOPKEY_TEST_EMULATOR_BLOCKED===true/);
 });
 
 test('localhost emulator bootstrap is wired before Hub, System Admin and VNext Firebase startup', () => {
