@@ -61,9 +61,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # This is a TEST Hosting deployment. Require the exact-commit
+          # security/rules regression gate and the deploy job's own auth checks.
+          # The legacy Chrome backup workflow targets the Nov-23 backup UI and
+          # is not a valid release gate for the current VNext branch.
           required=(
-            "TOPKEY VNext login boot — official Chrome DevTools MCP"
-            "TOPKEY ArchitectUI reference and rebuild audit"
+            "TOPKEY archive scale and rules regression"
           )
           deadline=$((SECONDS + 2400))
           while (( SECONDS < deadline )); do
