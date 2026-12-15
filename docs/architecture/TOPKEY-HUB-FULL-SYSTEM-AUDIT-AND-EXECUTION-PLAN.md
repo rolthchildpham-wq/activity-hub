@@ -1,6 +1,6 @@
 # TOPKEY Activity Hub — Full-System Audit and Execution Plan
 
-**Audit baseline:** PR #331, commit `aa9fe2d67bb1d41bb97a371fb77cee003c900a32`  
+**Audit baseline:** PR #331, commit `aa9fe2d67bb1d41bb97a371fb77cee003c900a32`
 **Status:** Draft / audit in progress. No merge, production deploy, Firebase Rules change, schema migration, or production account mutation is authorized by this document.
 
 ## Executive finding
