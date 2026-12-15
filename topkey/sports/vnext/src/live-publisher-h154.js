@@ -58,6 +58,7 @@
    });
    const originalApply=app.applyStream.bind(app);
    app.applyStream=async function(){
+     if(select.value==='WEBRTC'&&!this.requireAction?.('live','edit'))return;
      if(select.value!=='WEBRTC')return originalApply();
      const T=window.Topkey,cid=court.value,room=this.state.courts?.[cid];
      if(!room)return T.U.toast('Chọn sân trước khi phát Live','err');
@@ -85,6 +86,7 @@
          sport:T.SPORT.key,tid:T.Data.tid,court:cid,stream:mixed,token:await user.getIdToken()
        });
        state.rtc=rtc;
+       if(!this.requireAction?.('live','edit')){closeSession();this.setLiveState('OFFLINE');return}
        await T.Data.queueSet('courts/'+cid,{...room,
          stream:{type:'WEBRTC',url:'',status:'LIVE',publisherUid:user.uid,startedAt:Date.now()},
          updatedAt:Date.now()},{type:'STREAM_WEBRTC'});

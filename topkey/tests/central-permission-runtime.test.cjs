@@ -117,26 +117,27 @@ test('core sport mutations are guarded by centralized action checks', () => {
     /addAnnouncement\(e\)\{e\.preventDefault\(\);if\(!this\.requireAction\('announcements','create'\)\)return;/
   ];
   for (const pattern of guards) assert.match(app, pattern);
-  assert.match(app, /requireAction\\(resource,action\\)/);
+  assert.ok(app.includes('requireAction(resource,action)'));
   const extraGuards = [
-    /exportTeamsCSV\\(\\)\\{if\\(!this\\.requireAction\\('participants','export'\\)\\)return;/,
-    /importMatchesCSV\\(file,input\\)\\{if\\(!this\\.requireAction\\('schedule','create'\\)\\)return;/,
-    /importBackup\\(file\\)\\{if\\(!this\\.requireAction\\('restore','restore'\\)\\)return;/,
-    /advanceFinance\\(id\\)\\{if\\(!this\\.requireAction\\('finance','approve'\\)\\)return;/,
-    /exportFinanceZip\\(\\)\\{if\\(!this\\.requireAction\\('finance','export'\\)\\)return;/,
-    /applyStream\\(\\)\\{\\s*if\\(!this\\.requireAction\\('live','edit'\\)\\)return;/,
-    /stopLive\\(\\)\\{if\\(!this\\.requireAction\\('live','edit'\\)\\)return;/,
-    /comment\\(text\\)\\{if\\(!this\\.requireAction\\('live','edit'\\)\\)return;/,
-    /seedIfEmpty\\(\\)\\{if\\(await T\\.Data\\.read\\('courts'\\)\\)return;if\\(!this\\.requireAction\\('venues','create'\\)\\|\\|!this\\.requireAction\\('sportSettings','edit'\\)\\)return;/
+    "exportTeamsCSV(){if(!this.requireAction('participants','export'))return;",
+    "async importMatchesCSV(file,input){if(!this.requireAction('schedule','create'))return;",
+    "async importBackup(file){if(!this.requireAction('restore','restore'))return;",
+    "async advanceFinance(id){if(!this.requireAction('finance','approve'))return;",
+    "async exportFinanceZip(){if(!this.requireAction('finance','export'))return;",
+    "async applyStream(){\n if(!this.requireAction('live','edit'))return;",
+    "async stopLive(){if(!this.requireAction('live','edit'))return;",
+    "async comment(text){if(!this.requireAction('live','edit'))return;",
+    "async seedIfEmpty(){if(await T.Data.read('courts'))return;if(!this.requireAction('venues','create')||!this.requireAction('sportSettings','edit'))return;",
+    "async ensureSchema(){try{const meta=await T.Data.read('meta');if(!meta&&T.Auth?.canAction?.('sportSettings','edit'))await"
   ];
-  for (const pattern of extraGuards) assert.match(app, pattern);
+  for (const snippet of extraGuards) assert.ok(app.includes(snippet), 'source missing guard: ' + snippet);
 });
 
 test('served H97 bundle contains the same central permission guards as VNext source', () => {
   const bundle = fs.readFileSync(path.join(root, 'sports/vnext/h97-vnext.bundle.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'sports/vnext/index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(root, 'sports/vnext/sw.js'), 'utf8');
-  assert.match(html, /h97-vnext\\.bundle\\.js/);
+  assert.ok(html.includes('h97-vnext.bundle.js'));
   for (const required of [
     'requireAction(resource,action)',
     "participants','create'",
@@ -148,8 +149,24 @@ test('served H97 bundle contains the same central permission guards as VNext sou
     "live','edit'",
     "sportSettings','edit'"
   ]) assert.ok(bundle.includes(required), 'served bundle missing ' + required);
-  assert.match(sw, /central-permission-policy\\.js/);
-  assert.match(sw, /topkey-test-emulator-boot\\.js/);
+  assert.ok(sw.includes('central-permission-policy.js'));
+  assert.ok(sw.includes('topkey-test-emulator-boot.js'));
+});
+
+test('late-loaded VNext mutation extensions honor centralized permission actions', () => {
+  const read = name => fs.readFileSync(path.join(root, 'sports/vnext/src', name), 'utf8');
+  const scheduleDate = read('schedule-date-h134.js');
+  const scheduleDelete = read('schedule-delete-h138.js');
+  const liveState = read('live-state-h143.js');
+  const livePublisher = read('live-publisher-h154.js');
+  const rosterCsv = read('roster-csv-recovery.js');
+  const volleyballAudit = read('volleyball-roster-registration-audit.js');
+  assert.ok(scheduleDate.includes('canAction?.("schedule","edit")'));
+  assert.ok(scheduleDelete.includes("canAction?.('schedule','delete')"));
+  assert.ok(liveState.includes("if(!this.requireAction?.('live','edit'))return;"));
+  assert.ok(livePublisher.includes("if(select.value==='WEBRTC'&&!this.requireAction?.('live','edit'))return;"));
+  assert.ok(rosterCsv.includes("if(!App.requireAction?.('participants','create'))return;"));
+  assert.ok(volleyballAudit.includes("T?.Auth?.canAction?.('participants','edit')===true"));
 });
 
 test('shared VNext auth loads the policy engine before runtime and uses scoped grants for tabs', () => {
