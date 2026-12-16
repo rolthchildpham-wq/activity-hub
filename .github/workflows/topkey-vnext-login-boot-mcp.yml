@@ -242,6 +242,41 @@ jobs:
           curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/chrome-devtools-vnext-login/mcp-health.json
           cat /tmp/topkey-vnext-mcp.log | tee artifacts/chrome-devtools-vnext-login/mcp-bootstrap.log
 
+      - name: Diagnose VNext startup by isolated script profiles through MCP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
+            base="https://topkey-activity-management.web.app"
+          else
+            base="http://127.0.0.1:4173"
+          fi
+          mkdir -p artifacts/chrome-devtools-vnext-login/profiles
+          # The static test server has QA-only script isolation profiles. Open
+          # each profile in a fresh tab so a blocked renderer cannot poison the
+          # next profile. No production source or Firebase data is modified.
+          for profile in all minimal sport runtime i18n navigation dashboard schedule live; do
+            echo "=== VNext isolated boot profile: $profile ==="
+            page_output="$(mcp new_page --url "$base/sports/vnext/index.html?sport=football&__qa_profile=$profile")"
+            page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
+            test -n "$page_id"
+            sleep 3
+            mcp evaluate_script '() => ({
+              url:location.href,readyState:document.readyState,
+              loginScreen:!!document.getElementById("login-screen"),
+              loginForm:!!document.getElementById("login-form"),
+              platform:!!window.TopkeyPlatform,
+              coreReady:window.__TOPKEY_CORE_READY===true,
+              runtimeLoaderReady:window.__TOPKEY_RUNTIME_LOADER===true,
+              sportBoot:!!window.__TOPKEY_SPORT_BOOT,
+              domainLoadError:window.__TOPKEY_VNEXT_DOMAIN_ERROR||"",
+              scripts:[...document.scripts].map(s=>s.src).filter(Boolean).slice(-12),
+              resources:performance.getEntriesByType("resource").filter(x=>/\.js(\?|$)/.test(x.name)).slice(-20).map(x=>({name:x.name,duration:Math.round(x.duration),size:x.transferSize}))
+            }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/profiles/$profile.json"
+            cat "artifacts/chrome-devtools-vnext-login/profiles/$profile.json"
+          done
+
       - name: Verify full VNext login boot for all seven sports through MCP
         shell: bash
         run: |
