@@ -35,7 +35,7 @@ for(const evidence of [
   'vnext.bundle.css?v=vnext-bundle-20261212',
   'ScreenBench H276',
   'Source: topkey/sport-dashboard-h201.css',
-  'links.length !== 1'
+  'matching.length !== 1'
 ]){
   assert.ok(workflow.includes(evidence),'missing post-deploy evidence check: '+evidence);
 }
