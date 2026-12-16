@@ -292,16 +292,16 @@ jobs:
                 return JSON.stringify({sport, clickScheduled:true, canLaunch:health.canLaunch(sport), releaseStatus:health.state.status, href:card.href});
               }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-click.json"
               # Allow the cross-origin document navigation to settle before the first
-              # renderer evaluation. Capture browser-level evidence first so a slow
-              # Firebase-hosted boot cannot erase the state that caused the timeout.
+              # renderer evaluation. Do not enumerate all browser pages during a
+              # cross-origin navigation: the official MCP list_pages call can wait on
+              # the transitioning target and starve the per-page diagnostics.
               sleep 5
-              mcp list_pages | tee "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-pages-after-click.txt"
-              # Capture CDP-level diagnostics before asking the renderer to execute JS.
-              # This distinguishes a blocked main thread from missing/failed script and network requests.
+              # Capture CDP-level diagnostics first; these are browser-level reads and
+              # do not require evaluating JavaScript in a potentially busy renderer.
               mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console-before-dom.json"
               mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-network-before-dom.json"
               # Do not capture a screenshot while Chromium is still committing the
-              # cross-origin navigation. On slow PR-preview boots this can block the
+              # cross-origin navigation. On slow Firebase boots this can block the
               # renderer and consume the MCP request timeout before DOM polling starts.
               ready=0
               for attempt in $(seq 1 2); do
