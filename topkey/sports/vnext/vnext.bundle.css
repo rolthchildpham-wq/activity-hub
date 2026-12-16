@@ -1484,31 +1484,3 @@ body:has(#login-screen:not(.hidden)){background:radial-gradient(circle at 15% 20
 #tk202-groups span{border-radius:99px;padding:7px 10px;background:#edf5fd;color:#276080;font-size:12px;font-weight:700}
 #tk202-warning{font-size:12px;color:#98602b;line-height:1.5;margin:0}
 @media(max-width:600px){#app-shell:not(.hidden) #tk202-status{padding:14px}}
-
-
-/* TOPKEY mobile navigation repair: keep sport tabs in document flow, never as an overlay drawer. */
-@media(max-width:700px){
- html[data-tk-sport] #app-shell:not(.hidden)>.topbar{display:block!important;position:sticky!important;top:0!important;z-index:40!important;background:#071426!important}
- html[data-tk-sport] #app-shell:not(.hidden)>.topbar>.brand{position:relative!important;top:auto!important;z-index:1!important;display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important;height:auto!important;min-height:64px!important;padding:10px 12px!important;background:#071426!important}
- html[data-tk-sport] #app-shell:not(.hidden)>.topbar>.nav,
- html[data-tk-sport] #app-shell:not(.hidden)>.topbar>.nav#tk146-navigation{position:relative!important;inset:auto!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:5px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;transform:none!important;transition:none!important;padding:7px 10px 9px!important;margin:0!important;background:#0b2135!important;border:0!important;border-top:1px solid #24425f!important;border-right:0!important;box-shadow:none!important;scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
- html[data-tk-sport] #app-shell:not(.hidden)>.topbar>.nav:before{display:none!important;content:none!important}
- html[data-tk-sport] #app-shell:not(.hidden)>.topbar>.nav>[data-tab]{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;width:auto!important;min-width:max-content!important;min-height:42px!important;white-space:nowrap!important;padding:9px 12px!important;border-radius:10px!important;font-size:12px!important}
- html[data-tk-sport] #app-shell:not(.hidden)>.topbar>.brand .tk146-nav-toggle{display:none!important}
- html[data-tk-sport] #app-shell:not(.hidden)>.shell{display:block!important;position:relative!important;z-index:0!important;width:100%!important;max-width:none!important;min-height:calc(100dvh - 120px)!important;margin:0!important;padding:12px 10px 28px!important}
- html[data-tk-sport] #app-shell:not(.hidden)>.shell>.page{position:relative!important;z-index:0!important}
- html[data-tk-sport] #app-shell:not(.hidden) .modal{z-index:10001!important}
-}
-
-
-/* TOPKEY mobile navigation repair: keep sport tabs in document flow, never as an overlay drawer. */
-@media(max-width:700px){
- html[data-tk-sport] #app-shell:not(.hidden)>.topbar{display:block!important;position:sticky!important;top:0!important;z-index:40!important;background:#071426!important}
- html[data-tk-sport] #app-shell:not(.hidden)>.topbar>.brand{position:relative!important;top:auto!important;z-index:1!important;display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important;height:auto!important;min-height:64px!important;padding:10px 12px!important;background:#071426!important}
- html[data-tk-sport] #app-shell:not(.hidden)>.topbar>.nav{position:relative!important;inset:auto!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:5px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;transform:none!important;transition:none!important;padding:7px 10px 9px!important;margin:0!important;background:#0b2135!important;border:0!important;border-top:1px solid #24425f!important;border-right:0!important;box-shadow:none!important;scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
- html[data-tk-sport] #app-shell:not(.hidden)>.topbar>.nav:before{display:none!important;content:none!important}
- html[data-tk-sport] #app-shell:not(.hidden)>.topbar>.nav>[data-tab]{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;width:auto!important;min-width:max-content!important;min-height:42px!important;white-space:nowrap!important;padding:9px 12px!important;border-radius:10px!important;font-size:12px!important}
- html[data-tk-sport] #app-shell:not(.hidden)>.topbar>.brand .tk146-nav-toggle{display:none!important}
- html[data-tk-sport] #app-shell:not(.hidden)>.shell{display:block!important;position:relative!important;z-index:0!important;width:100%!important;max-width:none!important;min-height:calc(100dvh - 120px)!important;margin:0!important;padding:12px 10px 28px!important}
- html[data-tk-sport] #app-shell:not(.hidden)>.shell>.page{position:relative!important;z-index:0!important}
-}
