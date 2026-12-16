@@ -68,6 +68,7 @@
   return true;
  }
  async function initializeGuest(){
+  guardEarlySubmit();
   W.__TOPKEY_GUEST_MODE=true;
   const T=W.Topkey;
   if(!T?.SPORT)throw new Error('Thiếu cấu hình môn thể thao.');
