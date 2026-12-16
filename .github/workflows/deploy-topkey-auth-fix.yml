@@ -34,6 +34,7 @@ on:
       - "topkey/sports/badminton/sw.js"
       - "topkey/tests/auth-profile-pending.test.cjs"
       - ".github/workflows/deploy-topkey-auth-fix.yml"
+      - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
 
 permissions:
   contents: read
