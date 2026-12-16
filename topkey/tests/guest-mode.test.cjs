@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const source=fs.readFileSync('topkey/sports/vnext/src/guest-mode.js','utf8');
 const values=new Map();
 const classes={add(){},remove(){}};
-const document={readyState:'complete',getElementById(){return null},querySelector(){return null},querySelectorAll(){return[]},head:{appendChild(){}},createElement(){return{classList:classes,set textContent(v){},set id(v){}}}};
+const document={readyState:'complete',getElementById(){return null},querySelector(){return null},querySelectorAll(){return[]},head:{appendChild(){}},body:{prepend(){}},createElement(){return{classList:classes,set textContent(v){},set id(v){}}}};
 const localStorage={getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
 const callbacks=[];
 const data={tid:'main_2026',pending:0};
