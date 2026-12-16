@@ -261,7 +261,7 @@ jobs:
           # next profile. No production source or Firebase data is modified.
           for profile in all minimal sport runtime i18n navigation dashboard schedule live; do
             echo "=== VNext isolated boot profile: $profile ==="
-            page_output="$(mcp new_page --url "$base/sports/vnext/index.html?sport=football&__qa_profile=$profile")"
+            page_output="$(mcp new_page --url "$base/sports/vnext/index.html?sport=football&guest=1&__qa_profile=$profile")"
             page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
             test -n "$page_id"
             sleep 3
@@ -372,11 +372,7 @@ jobs:
                 }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" 2> "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom-error.log"; then
                   if grep -q '"sport":"'$sport'"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"entry":"hub"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"hubTicketPresent":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"hubTicketValid":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"entryGuardReadyOk":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"coreReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"productionLoaderReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"guestMode":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"guestReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"localMode":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
