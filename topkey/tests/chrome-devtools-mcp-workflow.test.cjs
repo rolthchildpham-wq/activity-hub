@@ -61,3 +61,10 @@ for(const css of [mobileCss,mobileBundle]){
 assert.ok(navigation.includes("set(mobile()?false:store.get(key)==='1',false)"),'mobile navigation starts expanded as an inline tab row');
 assert.ok(navigation.includes("requestAnimationFrame(()=>target.scrollIntoView"),'selecting a mobile tab scrolls it into view instead of opening/closing a drawer');
 console.log('PASS: mobile sport navigation stays inline and cannot cover the page.');
+
+const h146Css=fs.readFileSync('topkey/navigation-h146.css','utf8');
+assert.ok(h146Css.includes('H146 mobile repair v2'),'final loaded H146 stylesheet must override the fixed drawer');
+assert.ok(h146Css.includes('position:relative!important;inset:auto!important'),'mobile nav must return to normal document flow');
+assert.ok(h146Css.includes('overflow-x:auto!important'),'mobile sport navigation must be horizontally scrollable');
+assert.ok(h146Css.includes('transform:none!important'),'mobile nav must not slide over and cover sport content');
+console.log('PASS: final H146 stylesheet overrides the mobile drawer.');
