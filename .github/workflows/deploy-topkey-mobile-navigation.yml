@@ -1,0 +1,74 @@
+name: Deploy TOPKEY mobile navigation repair
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "topkey/navigation-h146.css"
+      - "topkey/navigation-h146.js"
+      - "topkey/sports/vnext/styles.css"
+      - "topkey/sports/vnext/vnext.bundle.css"
+      - ".github/workflows/deploy-topkey-mobile-navigation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-mobile-navigation-hosting
+  cancel-in-progress: false
+
+jobs:
+  deploy-mobile-navigation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact UI repair
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate navigation and Hosting contracts
+        run: |
+          set -euo pipefail
+          node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
+          node topkey/tests/firebase-hosting-deploy-contract.test.cjs
+          node topkey/tests/css-bundle-contract.test.cjs
+          node -e "const fs=require('node:fs');const c=JSON.parse(fs.readFileSync('topkey/firebase.json','utf8'));const r=JSON.parse(fs.readFileSync('topkey/.firebaserc','utf8'));if(r.projects?.default!=='topkey-activity-management'||c.hosting?.public!=='.')process.exit(1);console.log('Firebase Hosting target verified.')"
+
+      - name: Install pinned Firebase CLI
+        run: npm install --global firebase-tools@15.38.1
+
+      - name: Authenticate to existing Firebase project
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT}" ]; then
+            echo "::error::Missing FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
+
+      - name: Deploy Hosting only
+        working-directory: topkey
+        run: firebase deploy --only hosting --project topkey-activity-management --non-interactive
+
+      - name: Verify deployed mobile navigation CSS and sport route
+        run: |
+          set -euo pipefail
+          base="https://topkey-activity-management.web.app"
+          curl --fail --silent --show-error --location --max-time 30 "${base}/navigation-h146.css?repair=${GITHUB_SHA}" -o /tmp/live-navigation-h146.css
+          grep -q "H146 mobile repair v2" /tmp/live-navigation-h146.css
+          grep -q "overflow-x:auto!important" /tmp/live-navigation-h146.css
+          curl --fail --silent --show-error --location --max-time 30 "${base}/sports/vnext/index.html?repair=${GITHUB_SHA}" -o /tmp/live-vnext.html
+          grep -q "navigation-h146.css" /tmp/live-vnext.html
+          echo "PASS: Firebase Hosting serves the mobile navigation repair and VNext route."
+
+      - name: Remove temporary service-account file
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/firebase-service-account.json"
