@@ -56,6 +56,7 @@
  };
  T.Auth=auth;
  const hideSensitive=()=>{
+  if(!document.getElementById('tk-guest-demo-banner')){const banner=document.createElement('div');banner.id='tk-guest-demo-banner';banner.textContent='CHẾ ĐỘ DEMO KHÔNG ĐĂNG NHẬP · Dữ liệu chỉ lưu trên thiết bị này, không đồng bộ Firebase';banner.style.cssText='position:sticky;top:0;z-index:9999;padding:9px 14px;background:#fef3c7;color:#78350f;text-align:center;font:700 12px/1.4 system-ui;border-bottom:1px solid #f59e0b';document.body.prepend(banner)}
   document.getElementById('login-screen')?.classList.add('hidden');
   const form=document.getElementById('user-form');
   form?.closest('.card')?.classList.add('tk-guest-hidden');
