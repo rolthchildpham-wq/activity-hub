@@ -44,7 +44,7 @@ permissions:
   checks: read
 
 concurrency:
-  group: topkey-firebase-hosting-production
+  group: ${{ contains(github.event.head_commit.message, 'mobile UI repair') && 'topkey-firebase-hosting-mobile-ui-repair' || 'topkey-firebase-hosting-production' }}
   cancel-in-progress: false
 
 jobs:
