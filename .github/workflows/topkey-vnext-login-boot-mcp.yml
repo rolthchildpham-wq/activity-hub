@@ -76,7 +76,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  reject-failed-deploy-trigger:
+    name: Reject unsuccessful Hosting deployment trigger
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail closed when Hosting deployment failed
+        run: |
+          echo "::error::VNext browser verification cannot be reported successful because the triggering Hosting deployment did not succeed."
+          exit 1
+
   multisport-access-matrix:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     name: Multisport access matrix — lane ${{ matrix.lane }}
     runs-on: ubuntu-latest
     strategy:
