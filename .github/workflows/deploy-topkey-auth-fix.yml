@@ -29,6 +29,8 @@ on:
       - "topkey/sport-dashboard-h201.css"
       - "topkey/hub.bundle.css"
       - "topkey/sports/vnext/vnext.bundle.css"
+      - "topkey/sports/vnext/styles.css"
+      - "topkey/navigation-h146.js"
       - "topkey/navigation-h146.css"
       - "topkey/sports/badminton/index.html"
       - "topkey/sports/badminton/sw.js"
