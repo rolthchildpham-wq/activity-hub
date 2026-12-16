@@ -31,6 +31,8 @@ vm.runInNewContext(source,context);
  const sportIndex=fs.readFileSync('topkey/sports/vnext/index.html','utf8');
  assert.ok(sportIndex.includes("get('secure')!=='1'"),'VNext login must be off by default; secure login requires an explicit opt-in');
  assert.ok(adapter.includes('await T.App.afterLogin()'));
+ const app=fs.readFileSync('topkey/sports/vnext/src/app.js','utf8');
+ assert.ok(app.includes('if(T.Data.localMode||!T.Data.db?.ref)return'),'guest local mode must not start Firebase heartbeat');
  const hub=fs.readFileSync('topkey/hub-auth-flow.js','utf8');
  assert.ok(hub.includes("u.searchParams.set('guest','1')"));
  const index=fs.readFileSync('topkey/index.html','utf8');
