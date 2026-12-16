@@ -64,6 +64,7 @@
   const settings=document.querySelector('#page-settings .grid.g2 .card:last-child');
   if(settings)settings.classList.add('tk-guest-hidden');
   const label=document.getElementById('user-label');if(label)label.textContent='Khách · Demo cục bộ';
+  const reload=document.getElementById('logout-btn');if(reload)reload.textContent='Tải lại demo';
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hideSensitive,{once:true});else hideSensitive();
  const style=document.createElement('style');style.textContent='.tk-guest-hidden{display:none!important}#login-screen{display:none!important}#app-shell:not(.hidden){display:block}';document.head.appendChild(style);
