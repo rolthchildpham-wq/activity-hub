@@ -48,3 +48,16 @@ assert.ok(!auth.includes('h97-vnext.bundle.js'),'login adapter must not request 
 assert.ok(domainLoader.includes('script.async=false')&&domainLoader.includes('await Promise.all(batch.map(path=>load(urlFor(path))))')&&domainLoader.includes('offset+=batchSize'),'domain modules must fetch in bounded batches while classic scripts execute in source order');
 assert.ok(staticServer.includes('stream.pipe(res)')&&staticServer.includes('TOPKEY-DOMAIN-HTTP'),'ordinary static assets must be served without response-body rewriting');
 console.log('PASS: official MCP tests the exact PR source before deploy and Firebase Hosting after deploy.');
+
+const mobileCss=fs.readFileSync('topkey/sports/vnext/styles.css','utf8');
+const mobileBundle=fs.readFileSync('topkey/sports/vnext/vnext.bundle.css','utf8');
+const navigation=fs.readFileSync('topkey/navigation-h146.js','utf8');
+for(const css of [mobileCss,mobileBundle]){
+ assert.ok(css.includes('TOPKEY mobile navigation repair'),'mobile navigation repair must exist in source and deployed bundle');
+ assert.ok(css.includes('overflow-x:auto!important'),'mobile tabs must scroll horizontally');
+ assert.ok(css.includes('transform:none!important'),'mobile navigation must never be translated over the content');
+ assert.ok(css.includes('position:relative!important'),'mobile nav must stay in document flow');
+}
+assert.ok(navigation.includes("set(mobile()?false:store.get(key)==='1',false)"),'mobile navigation starts expanded as an inline tab row');
+assert.ok(navigation.includes("requestAnimationFrame(()=>target.scrollIntoView"),'selecting a mobile tab scrolls it into view instead of opening/closing a drawer');
+console.log('PASS: mobile sport navigation stays inline and cannot cover the page.');
