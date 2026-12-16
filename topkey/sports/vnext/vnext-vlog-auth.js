@@ -67,7 +67,31 @@
   });
   return true;
  }
+ async function initializeGuest(){
+  W.__TOPKEY_GUEST_MODE=true;
+  const T=W.Topkey;
+  if(!T?.SPORT)throw new Error('Thiếu cấu hình môn thể thao.');
+  W.__TOPKEY_VLOG_BOOT_STAGE='guest:domain';
+  await loadScript('./vnext-domain-loader.js?v=guest-local-20261216');
+  await W.__TOPKEY_VNEXT_DOMAIN_LOAD;
+  if(typeof W.TopkeyBootAdmin!=='function')throw new Error('VNext domain boot function is unavailable.');
+  await W.TopkeyBootAdmin();
+  await T.Data.init();
+  await T.App.afterLogin();
+  doc.getElementById('login-screen')?.classList.add('hidden');
+  doc.getElementById('app-shell')?.classList.remove('hidden');
+  const label=doc.getElementById('user-label');if(label)label.textContent='Khách · Demo cục bộ';
+  W.__TOPKEY_VLOG_BOOT_STAGE='guest-ready';
+  W.__TOPKEY_GUEST_READY=true;
+  W.__TOPKEY_VNEXT_BOOT=Promise.resolve(T);
+  W.__TOPKEY_SPORT_BOOT=W.__TOPKEY_VNEXT_BOOT;
+  W.__TOPKEY_ENSURE_CORE=async()=>T;
+ }
  async function initialize(){
+  if(new URLSearchParams(location.search).get('guest')==='1'){
+   initializeGuest().catch(error=>{console.error('TOPKEY guest demo startup',error);message('Không khởi động được chế độ demo: '+String(error?.message||error));});
+   return;
+  }
   guardEarlySubmit();
   const T=W.Topkey;
   if(!T?.SPORT||!T.FIREBASE_CONFIG)throw new Error('Thiếu cấu hình môn thể thao hoặc Firebase.');
