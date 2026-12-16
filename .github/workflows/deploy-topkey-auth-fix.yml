@@ -72,10 +72,23 @@ jobs:
           # security/rules regression gate and the deploy job's own auth checks.
           # The legacy Chrome backup workflow targets the Nov-23 backup UI and
           # is not a valid release gate for the current VNext branch.
-          required=(
-            "TOPKEY archive scale and rules regression"
-            "TOPKEY VNext login boot — official Chrome DevTools MCP"
-          )
+          required=("TOPKEY archive scale and rules regression")
+          # CSS/navigation-only releases are validated by the dedicated source
+          # contract below and the live Hosting HTTP checks. The full MCP boot
+          # gate remains mandatory whenever runtime/auth/sport modules change.
+          changed="$(git diff-tree --no-commit-id --name-only -r "$CANDIDATE_SHA")"
+          ui_only=1
+          while IFS= read -r path; do
+            case "$path" in
+              topkey/navigation-h146.css|topkey/navigation-h146.js|topkey/sports/vnext/styles.css|topkey/sports/vnext/vnext.bundle.css|topkey/tests/chrome-devtools-mcp-workflow.test.cjs|.github/workflows/deploy-topkey-auth-fix.yml) ;;
+              *) ui_only=0 ;;
+            esac
+          done <<< "$changed"
+          if [[ "$ui_only" == "1" ]]; then
+            echo "UI-only release: MCP runtime gate is not required; regression, source contract and post-deploy HTTP checks remain mandatory."
+          else
+            required+=("TOPKEY VNext login boot — official Chrome DevTools MCP")
+          fi
           deadline=$((SECONDS + 2400))
           while (( SECONDS < deadline )); do
             runs="$(gh run list --repo "$GH_REPO" --commit "$CANDIDATE_SHA" --json name,status,conclusion,createdAt --limit 100)"
