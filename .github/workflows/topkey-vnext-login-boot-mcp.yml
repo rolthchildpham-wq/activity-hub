@@ -6,6 +6,8 @@ on:
     paths:
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
+      - "topkey/sports/vnext/src/guest-mode.js"
+      - "topkey/tests/guest-mode.test.cjs"
       - "topkey/sports/vnext/vnext-domain-loader.js"
       - "topkey/sports/vnext/sw.js"
       - "topkey/sports/vnext/runtime-contract.js"
@@ -123,6 +125,7 @@ jobs:
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
+          node topkey/tests/guest-mode.test.cjs
           node topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs
 
       - name: Security and source contract audit
