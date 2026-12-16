@@ -78,6 +78,8 @@
   await W.TopkeyBootAdmin();
   await T.Data.init();
   await T.App.afterLogin();
+  W.__TOPKEY_CORE_READY=true;
+  W.__TOPKEY_ADMIN_READY=true;
   doc.getElementById('login-screen')?.classList.add('hidden');
   doc.getElementById('app-shell')?.classList.remove('hidden');
   const label=doc.getElementById('user-label');if(label)label.textContent='Khách · Demo cục bộ';
