@@ -90,11 +90,11 @@
   W.__TOPKEY_ENSURE_CORE=async()=>T;
  }
  async function initialize(){
+  guardEarlySubmit();
   if(new URLSearchParams(location.search).get('guest')==='1'){
    initializeGuest().catch(error=>{console.error('TOPKEY guest demo startup',error);message('Không khởi động được chế độ demo: '+String(error?.message||error));});
    return;
   }
-  guardEarlySubmit();
   const T=W.Topkey;
   if(!T?.SPORT||!T.FIREBASE_CONFIG)throw new Error('Thiếu cấu hình môn thể thao hoặc Firebase.');
   W.__TOPKEY_VLOG_BOOT_STAGE='sport:entry-guard';
