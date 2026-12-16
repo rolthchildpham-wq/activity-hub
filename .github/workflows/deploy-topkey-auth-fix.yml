@@ -16,6 +16,10 @@ on:
       - "topkey/sports/vnext/vnext-vlog-auth.js"
       - "topkey/tests/chrome-devtools-mcp-workflow.test.cjs"
       - "topkey/sports/vnext/vnext-domain-loader.js"
+      - "topkey/sports/vnext/src/guest-mode.js"
+      - "topkey/tests/guest-mode.test.cjs"
+      - "topkey/tests/chrome-devtools-mcp-workflow.test.cjs"
+      - "topkey/tests/firebase-hosting-deploy-contract.test.cjs"
       - "topkey/sports/vnext/runtime-contract.js"
       - "topkey/sports/vnext/production-loader.js"
       - "topkey/topkey-hub-guard-core.js"
@@ -67,6 +71,7 @@ jobs:
           # is not a valid release gate for the current VNext branch.
           required=(
             "TOPKEY archive scale and rules regression"
+            "TOPKEY VNext login boot — official Chrome DevTools MCP"
           )
           deadline=$((SECONDS + 2400))
           while (( SECONDS < deadline )); do
@@ -97,6 +102,7 @@ jobs:
           node --check topkey/topkey-shared-auth.js
           node --check topkey/topkey-platform-core.js
           node --check topkey/sports/vnext/vnext-vlog-auth.js
+          node --check topkey/sports/vnext/src/guest-mode.js
           node --check topkey/sports/vnext/sw.js
           node --check topkey/sports/vnext/runtime-contract.js
           node --check topkey/sports/vnext/production-loader.js
@@ -105,6 +111,9 @@ jobs:
           node --check topkey/tests/auth-profile-pending.test.cjs
           node topkey/tests/auth-profile-pending.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
+          node topkey/tests/guest-mode.test.cjs
+          node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
+          node topkey/tests/firebase-hosting-deploy-contract.test.cjs
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
           node topkey/tests/auth-restore-does-not-block-login.test.cjs
@@ -164,6 +173,12 @@ jobs:
                curl --fail --silent --show-error --location --max-time 20 "${base}/?deploy=${GITHUB_SHA}" -o /tmp/live-hub.html 2>/dev/null &&
                grep -q 'sports/vnext/index.html' /tmp/live-hub.html &&
                grep -q 'sport=badminton' /tmp/live-hub.html &&
+               curl --fail --silent --show-error --location --max-time 20 "${base}/hub-auth-flow.js?deploy=${GITHUB_SHA}" -o /tmp/live-hub-flow.js 2>/dev/null &&
+               grep -q "searchParams.set('guest','1')" /tmp/live-hub-flow.js &&
+               curl --fail --silent --show-error --location --max-time 20 "${base}/sports/vnext/vnext-domain-loader.js?deploy=${GITHUB_SHA}" -o /tmp/live-vnext-domain-loader.js 2>/dev/null &&
+               grep -q 'src/guest-mode.js' /tmp/live-vnext-domain-loader.js &&
+               curl --fail --silent --show-error --location --max-time 20 "${base}/sports/vnext/src/guest-mode.js?deploy=${GITHUB_SHA}" -o /tmp/live-guest-mode.js 2>/dev/null &&
+               grep -q 'data.localMode=true' /tmp/live-guest-mode.js &&
                grep -q 'tk-architect-ui' /tmp/live-hub.html &&
                grep -q 'tk-architect-sidebar' /tmp/live-hub.html &&
                curl --fail --silent --show-error --location --max-time 20 "${base}/hub.bundle.css?v=hub-bundle-20261212" -o /tmp/live-hub.bundle.css 2>/dev/null &&
@@ -193,14 +208,15 @@ jobs:
           console.log('PASS: live Hub and VNext each load exactly one versioned CSS bundle');
           NODE
           for sport in football volleyball running handmade shuttle cooking badminton; do
-            route="${base}/sports/vnext/index.html?sport=${sport}&deploy=${GITHUB_SHA}"
+            route="${base}/sports/vnext/index.html?sport=${sport}&guest=1&deploy=${GITHUB_SHA}"
             curl --fail --silent --show-error --location --max-time 20 "$route" -o "/tmp/live-vnext-${sport}.html"
             grep -q 'vnext-vlog-auth.js?v=vlog-auth-20261213' "/tmp/live-vnext-${sport}.html"
             ! grep -q 'h108-auth-guard.js' "/tmp/live-vnext-${sport}.html" &&
             grep -q 'topkey-hub-guard-core.js' "/tmp/live-vnext-${sport}.html" &&
             grep -q 'hub-entry-guard.js' "/tmp/live-vnext-${sport}.html" &&
             grep -q 'runtime-contract.js' "/tmp/live-vnext-${sport}.html" &&
-            grep -q 'production-loader.js' "/tmp/live-vnext-${sport}.html"
+            grep -q 'production-loader.js' "/tmp/live-vnext-${sport}.html" &&
+            grep -q '__TOPKEY_GUEST_MODE=guest' "/tmp/live-vnext-${sport}.html"
             ! grep -q 'TopkeyPlatform.startSport' "/tmp/live-vnext-${sport}.html"
             echo "PASS: live VNext entry for ${sport}"
           done
