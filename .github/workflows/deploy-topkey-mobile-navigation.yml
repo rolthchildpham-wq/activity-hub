@@ -62,11 +62,11 @@ jobs:
         run: |
           set -euo pipefail
           base="https://topkey-activity-management.web.app"
-          curl --fail --silent --show-error --location --max-time 30 "${base}/navigation-h146.css?repair=${GITHUB_SHA}" -o /tmp/live-navigation-h146.css
-          grep -q "H146 mobile repair v2" /tmp/live-navigation-h146.css
-          grep -q "overflow-x:auto!important" /tmp/live-navigation-h146.css
+          curl --fail --silent --show-error --location --max-time 30 "${base}/sports/vnext/vnext.bundle.css?repair=${GITHUB_SHA}" -o /tmp/live-vnext.bundle.css
+          grep -q "H146 mobile repair v2" /tmp/live-vnext.bundle.css
+          grep -q "overflow-x:auto!important" /tmp/live-vnext.bundle.css
           curl --fail --silent --show-error --location --max-time 30 "${base}/sports/vnext/index.html?repair=${GITHUB_SHA}" -o /tmp/live-vnext.html
-          grep -q "navigation-h146.css" /tmp/live-vnext.html
+          grep -q "vnext.bundle.css" /tmp/live-vnext.html
           echo "PASS: Firebase Hosting serves the mobile navigation repair and VNext route."
 
       - name: Remove temporary service-account file
