@@ -91,7 +91,7 @@
  }
  async function initialize(){
   guardEarlySubmit();
-  if(new URLSearchParams(location.search).get('guest')==='1'){
+  if(W.__TOPKEY_GUEST_MODE===true){
    initializeGuest().catch(error=>{console.error('TOPKEY guest demo startup',error);message('Không khởi động được chế độ demo: '+String(error?.message||error));});
    return;
   }
