@@ -26,6 +26,7 @@
  data.read=async path=>get(path)||null;
  data.listen=(path,callback)=>{const item={path:String(path||''),callback};listeners.add(item);callback(get(item.path)||null);return()=>listeners.delete(item)};
  data.listenAuthUsers=callback=>{callback({});return()=>{}};
+ data.readPage=async(path,{orderBy='key',size=100,cursor=null}={})=>{const value=get(path)||{};let entries=Object.entries(value).map(([key,item])=>({key,value:item}));entries.sort((a,b)=>String(orderBy==='key'?a.key:a.value?.[orderBy]||'').localeCompare(String(orderBy==='key'?b.key:b.value?.[orderBy]||'')));if(cursor)entries=entries.filter(item=>String(orderBy==='key'?item.key:item.value?.[orderBy]||'')>String(orderBy==='key'?cursor.key:cursor.value||''));const count=Math.min(200,Math.max(1,Number(size)||100));const hasMore=entries.length>count;entries=entries.slice(0,count);const last=entries[entries.length-1];return{items:entries,hasMore,nextCursor:hasMore&&last?{key:last.key,value:orderBy==='key'?last.key:last.value?.[orderBy]??null}:null}};
  data.refreshQueueStats=async()=>{data.pending=0;T.App?.renderHealth();return 0};
  data.queueMulti=async updates=>{
   for(const [absolute,value] of Object.entries(updates||{})){
