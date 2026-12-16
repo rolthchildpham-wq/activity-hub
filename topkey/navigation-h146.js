@@ -25,8 +25,8 @@
   menu.id='tk146-navigation';
   const set=(collapsed,save=true)=>{document.body.classList.toggle('tk146-nav-collapsed',!!collapsed);btn.setAttribute('aria-expanded',String(!collapsed));btn.setAttribute('aria-label',collapsed?'Mở thanh điều hướng':'Thu gọn thanh điều hướng');btn.title=collapsed?'Mở thanh điều hướng':'Thu gọn thanh điều hướng';btn.textContent=collapsed?'☰':'‹';menu.setAttribute('aria-label','Điều hướng các phân hệ');$$('[data-tab]',menu).forEach(x=>{x.title=x.textContent.trim();x.setAttribute('aria-label',x.textContent.trim())});if(save)store.set(key,collapsed?'1':'0')};
   if(!btn.dataset.bound){btn.addEventListener('click',()=>set(!document.body.classList.contains('tk146-nav-collapsed')));btn.dataset.bound='1'}
-  set(mobile()?true:store.get(key)==='1',false);
-  if(!menu.dataset.bound){menu.addEventListener('click',e=>{if(mobile()&&e.target.closest('[data-tab]'))set(true)});menu.dataset.bound='1'}
+  set(mobile()?false:store.get(key)==='1',false);
+  if(!menu.dataset.bound){menu.addEventListener('click',e=>{if(mobile()&&e.target.closest('[data-tab]')){const target=e.target.closest('[data-tab]');requestAnimationFrame(()=>target.scrollIntoView({block:'nearest',inline:'nearest'}));}});menu.dataset.bound='1'}
   return true;
  }
  function setupAdminNav(){
