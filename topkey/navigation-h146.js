@@ -37,7 +37,7 @@
   $$('a',menu).forEach((a,i)=>{a.title=a.textContent.trim();a.setAttribute('aria-label',a.textContent.trim());a.dataset.icon=icons[i]||'›'});
   const set=(collapsed,save=true)=>{document.body.classList.toggle('tk146-admin-collapsed',!!collapsed);btn.textContent=collapsed?'☰':'‹';btn.title=collapsed?'Mở thanh điều hướng':'Thu gọn thanh điều hướng';btn.setAttribute('aria-expanded',String(!collapsed));if(save)store.set(key,collapsed?'1':'0')};
   if(!btn.dataset.bound){btn.addEventListener('click',()=>set(!document.body.classList.contains('tk146-admin-collapsed')));btn.dataset.bound='1'}
-  set(mobile()?true:store.get(key)==='1',false);
+  set(mobile()?false:store.get(key)==='1',false);
   if(!menu.dataset.bound){menu.addEventListener('click',e=>{if(mobile()&&e.target.closest('a'))set(true)});menu.dataset.bound='1'}
   return true;
  }
