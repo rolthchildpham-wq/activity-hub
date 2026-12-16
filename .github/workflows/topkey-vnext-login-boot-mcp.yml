@@ -129,7 +129,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin main --depth=1
+          git fetch origin main
           git diff --check origin/main...HEAD
           node --input-type=module <<'NODE'
           import {readFileSync} from 'node:fs';
