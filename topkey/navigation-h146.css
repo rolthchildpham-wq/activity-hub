@@ -67,3 +67,34 @@ body.tk146-admin-collapsed:has(.section-nav) .section-nav a::before{content:attr
 @media(max-width:700px){body:has(.section-nav) .section-nav{transform:translateX(-105%)}body:not(.tk146-admin-collapsed):has(.section-nav) .section-nav{transform:translateX(0)}}
 
 body.tk146-nav-collapsed #app-shell .topbar>.nav [data-tab]>.tk-h130-icon{display:none!important}
+
+
+/* H146 mobile repair v2: override the fixed drawer rules above, including their later mobile overrides. */
+@media(max-width:700px){
+ #app-shell .topbar>.nav,
+ #app-shell .topbar>.nav#tk146-navigation,
+ body:not(.tk146-nav-collapsed) #app-shell .topbar>.nav,
+ body.tk146-nav-collapsed #app-shell .topbar>.nav{
+  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;
+  max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;
+  transform:none!important;transition:none!important;margin:0!important;padding:7px 10px 9px!important;
+  background:#0b2135!important;border:0!important;border-top:1px solid #24425f!important;border-right:0!important;
+  border-radius:0!important;box-shadow:none!important;gap:5px!important;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;scrollbar-width:thin;
+ }
+ #app-shell .topbar>.nav:before{display:none!important;content:none!important}
+ #app-shell .topbar>.nav [data-tab]{
+  display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:max-content!important;min-height:42px!important;white-space:nowrap!important;
+  padding:9px 12px!important;font-size:12px!important;border-radius:10px!important;
+ }
+ #app-shell>.shell,body.tk146-nav-collapsed #app-shell>.shell{display:block!important;position:relative!important;
+  z-index:0!important;width:100%!important;max-width:none!important;min-height:calc(100dvh - 120px)!important;
+  margin:0!important;padding:12px 10px 28px!important}
+ #app-shell .topbar{position:sticky!important;top:0!important;z-index:90!important}
+ #app-shell .topbar>.brand{position:relative!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;flex-wrap:wrap!important;min-height:64px!important;padding:10px 12px!important}
+ #app-shell .tk146-nav-toggle{display:none!important}
+}
