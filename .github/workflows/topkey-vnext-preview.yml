@@ -79,6 +79,7 @@ jobs:
           echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
 
       - name: Deploy isolated Firebase Hosting preview channel
+        working-directory: topkey
         shell: bash
         run: |
           set -euo pipefail
