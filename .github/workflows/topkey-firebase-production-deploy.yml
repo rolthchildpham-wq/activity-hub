@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "TOPKEY_Activity_Hub_v4_TestDataBuilder.zip"
+      - "scripts/integrate-v4-smart-scheduler-h97.py"
+      - "scripts/topkey-v4-smart-scheduler-h97.js"
+      - "scripts/test-topkey-v4-smart-scheduler-h97.cjs"
       - "topkey/index.html"
       - "topkey/system-admin.html"
       - "topkey/system-admin.js"
