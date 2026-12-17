@@ -15,6 +15,7 @@ on:
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
       - "topkey/tests/chrome-devtools-mcp-workflow.test.cjs"
+      - "topkey/tests/chrome-devtools-mcp-client.mjs"
       - "topkey/sports/vnext/vnext-domain-loader.js"
       - "topkey/sports/vnext/src/guest-mode.js"
       - "topkey/tests/guest-mode.test.cjs"
