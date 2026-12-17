@@ -274,10 +274,14 @@ jobs:
           # next profile. No production source or Firebase data is modified.
           for profile in all minimal sport runtime i18n navigation dashboard schedule live; do
             echo "=== VNext isolated boot profile: $profile ==="
-            page_output="$(mcp new_page --url "$base/sports/vnext/index.html?sport=football&guest=1&testlab=1&tid=__testlab_ci&__qa_profile=$profile")"
+            # Create a blank tab first: MCP new_page waits for the target URL's
+            # load lifecycle and times out on VNext's long-lived Firebase/runtime
+            # listeners. Navigate asynchronously through the already-selected page.
+            page_output="$(mcp new_page --url "about:blank")"
             page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
             test -n "$page_id"
-            sleep 3
+            mcp navigate_fast --url "$base/sports/vnext/index.html?sport=football&guest=1&testlab=1&tid=__testlab_ci&__qa_profile=$profile" --pageId "$page_id" >/dev/null
+            sleep 5
             mcp evaluate_script '() => ({
               url:location.href,readyState:document.readyState,
               loginScreen:!!document.getElementById("login-screen"),
