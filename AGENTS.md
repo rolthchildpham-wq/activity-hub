@@ -66,3 +66,27 @@ This repository vendors reviewed Agent Skills under `.github/skills/`. Read the 
 5. Include the skills applied, checks run, screenshots/logs, and any blocked checks in the PR evidence. Never claim a check passed without evidence.
 
 Skill source URLs and revision metadata are recorded in `.github/skills/SKILLS-CATALOG.md`.
+
+
+## Google Agent Skills — scoped use and anti-drift rules
+
+Upstream catalogue: `google/skills` at pinned revision `b1e44180e3f334c1df0124e1eefdba3dc6508ffd`.
+
+1. Before a task involving Google/Firebase products, search this pinned Google Agent Skills catalogue for a skill whose declared scope matches the actual task. Read the full `SKILL.md` and every required reference before applying it. Record the exact skill and revision in the PR.
+2. A skill is a scoped procedure, not permission to redesign the architecture. Never apply a skill outside its declared scope or copy its sample architecture blindly into TOPKEY.
+3. Verified scope boundaries:
+   - `firebase-basics` is for Firebase CLI setup/login, project selection, and app config downloads only. Its upstream description explicitly excludes Firebase Hosting deploy, Firebase Auth, Firestore, and other Firebase services.
+   - `google-cicd-deploy` targets Google Cloud Storage, Cloud Run, and GKE; it is not a Firebase Hosting deployment recipe.
+   - `google-cicd-pipeline-design` targets Google Cloud CI/CD architecture (Cloud Build/Developer Connect/Cloud Deploy); use it only if that architecture is actually in scope. Do not replace TOPKEY's existing GitHub Actions + Firebase Hosting release flow with it.
+4. For Firebase Hosting, preserve the existing project, hosting site, `firebase.json`, GitHub Actions workflow, build output and rollback behavior. Use the official Firebase Hosting documentation and the repository's existing workflow as the implementation source; do not infer Hosting commands from an unrelated Google Cloud skill.
+5. Google skills supplement ECC, TOPKEY's frontend/security requirements and the pinned Chrome DevTools MCP gate. They do not override protected-invariant approval requirements. Do not install all skills or add a runtime dependency just to consume skill instructions.
+
+## Stop-the-line debugging protocol — mandatory
+
+1. State the single reproducible symptom and expected behavior. Capture the exact failing route, role, browser console/network error, commit and test evidence.
+2. Trace the failure to its owning layer (test harness, Hub entry guard, sport adapter, Firebase SDK/config, Auth, Rules/App Check, Hosting, or CSS). Do not edit a different layer to silence the symptom.
+3. Add or identify one failing regression test before changing product code.
+4. Make the smallest coherent fix for that root cause. One owner edits each shared file; no parallel speculative patches, broad refactors, unrelated UI changes, or duplicate CSS overrides.
+5. Rerun the exact reproduction first, then the relevant regression suite, then the full integrated suite and official Chrome DevTools MCP. Verify the same commit throughout.
+6. If the same failure repeats three times, stop. Report the exact blocker and request/perform targeted diagnosis; do not keep stacking guesses.
+7. Never call a workflow green while required jobs are queued, running, skipped, or blocked. Never merge or deploy until all mandatory gates pass on the exact release commit.
