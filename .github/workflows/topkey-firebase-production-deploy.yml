@@ -53,24 +53,17 @@ jobs:
           echo "V4 preview files:"
           find topkey/v4-preview -maxdepth 3 -type f | sort | sed -n '1,120p'
 
-      - name: Inspect V4 scheduler integration points
+      - name: Inspect V4 scheduler method bindings
         shell: bash
         run: |
-          set -euo pipefail
           python3 - <<'PY'
           import pathlib
-          root=pathlib.Path("topkey/v4-preview")
-          app=(root/"assets/js/app.js").read_text()
-          sched=(root/"assets/js/smart-scheduler.js").read_text()
-          html=(root/"index.html").read_text()
-          for q in ["function renderSportSchedule","function saveSchedule","function applySchedule","function addMatch","window.Hub =","window.Hub=","function switchTab","function renderSportAudit"]:
-              i=app.find(q)
+          p=pathlib.Path("topkey/v4-preview/assets/js/app.js")
+          s=p.read_text()
+          for q in ["previewSmartSchedule","optimizeDaySchedule","switchTab","const Hub","Hub ="]:
+              i=s.rfind(q)
               print("\\n=== "+q+" @ "+str(i)+" ===")
-              if i>=0: print(app[max(0,i-800):i+6500])
-          print("\\n=== SCHEDULER FILE ===\\n"+sched)
-          print("\\n=== HTML SCRIPT TAGS ===")
-          for line in html.splitlines():
-              if "<script" in line: print(line.strip())
+              if i>=0: print(s[max(0,i-1800):i+7000])
           PY
 
       - name: Validate Firebase target and ScreenBench Hub release
