@@ -53,6 +53,19 @@ jobs:
           echo "V4 preview files:"
           find topkey/v4-preview -maxdepth 3 -type f | sort | sed -n '1,120p'
 
+      - name: Inspect V4 scheduler integration points
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== V4 entry HTML script/style references ==="
+          grep -Eo '<(script|link)[^>]*(src|href)=["'"'][^"'"']+' topkey/v4-preview/index.html | head -100 || true
+          echo "=== V4 JavaScript files ==="
+          find topkey/v4-preview -type f -name '*.js' -print | sort
+          echo "=== V4 scheduler and match symbols ==="
+          grep -RniE 'schedule|fixture|match|court|team|localStorage|firebase|createTestData|function |const [A-Za-z0-9_]+ ?=' topkey/v4-preview --include='*.js' | head -220 || true
+          echo "=== V4 HTML IDs containing schedule/match ==="
+          grep -Eo 'id=["'][^"']*(schedule|match|court|team)[^"']*["']' topkey/v4-preview/index.html | sort -u | head -120 || true
+
       - name: Validate Firebase target and ScreenBench Hub release
         shell: bash
         run: |
