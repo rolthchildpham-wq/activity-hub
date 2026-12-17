@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "TOPKEY_Activity_Hub_v4_TestDataBuilder.zip"
       - "topkey/index.html"
       - "topkey/system-admin.html"
       - "topkey/system-admin.js"
@@ -29,6 +30,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Extract V4 TestDataBuilder into isolated preview path
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="TOPKEY_Activity_Hub_v4_TestDataBuilder.zip"
+          test -s "$archive"
+          echo "Archive contents:"
+          unzip -Z1 "$archive" | sed -n '1,100p'
+          rm -rf topkey/v4-preview
+          mkdir -p topkey/v4-preview
+          unzip -q "$archive" -d /tmp/topkey-v4-archive
+          entry="$(find /tmp/topkey-v4-archive -type f -name index.html -print -quit)"
+          if [ -z "$entry" ]; then
+            echo "::error::V4 archive does not contain index.html; refusing deploy."
+            exit 1
+          fi
+          root="$(dirname "$entry")"
+          cp -a "$root"/. topkey/v4-preview/
+          test -s topkey/v4-preview/index.html
+          echo "V4 preview files:"
+          find topkey/v4-preview -maxdepth 3 -type f | sort | sed -n '1,120p'
 
       - name: Validate Firebase target and ScreenBench Hub release
         shell: bash
@@ -94,6 +117,9 @@ jobs:
           grep -Fq -- '--sb-lime:#c7f36b' /tmp/topkey-live-theme.css
           grep -Fq -- '--sb-bg:#07111f' /tmp/topkey-live-theme.css
           echo "PASS: Firebase production serves the 8-card Hub and ScreenBench CSS at commit ${GITHUB_SHA}."
+          curl --fail --silent --show-error --location --max-time 30 "${base}/v4-preview/?deploy=${GITHUB_SHA}" -o /tmp/topkey-v4-preview.html
+          grep -Eiq '<!doctype html|<html' /tmp/topkey-v4-preview.html
+          echo "PASS: V4 preview is served at ${base}/v4-preview/ for commit ${GITHUB_SHA}."
 
       - name: Remove temporary Firebase credentials
         if: always()
