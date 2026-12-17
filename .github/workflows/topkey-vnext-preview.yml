@@ -10,6 +10,14 @@ on:
       - "topkey/sports/badminton/**"
       - "topkey/sports/vnext/**"
       - "topkey/sports/diy-vlog/**"
+  pull_request:
+    paths:
+      - "TOPKEY_Activity_Hub_Production_Deploy (122026).zip"
+      - ".github/workflows/topkey-vnext-preview.yml"
+      - "scripts/integrate-legacy-modules.py"
+      - "topkey/sports/badminton/**"
+      - "topkey/sports/vnext/**"
+      - "topkey/sports/diy-vlog/**"
   workflow_dispatch:
 
 permissions:
@@ -81,6 +89,7 @@ jobs:
         run: npm install --global firebase-tools@15.38.1
 
       - name: Authenticate Firebase Hosting preview
+        if: github.event_name != 'pull_request'
         shell: bash
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
@@ -95,6 +104,7 @@ jobs:
           echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
 
       - name: Deploy isolated Firebase Hosting preview channel
+        if: github.event_name != 'pull_request'
         working-directory: topkey
         shell: bash
         run: |
@@ -117,6 +127,7 @@ jobs:
           NODE
 
       - name: Verify preview page and application assets over HTTPS
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
