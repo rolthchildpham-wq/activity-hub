@@ -53,18 +53,14 @@ jobs:
           echo "V4 preview files:"
           find topkey/v4-preview -maxdepth 3 -type f | sort | sed -n '1,120p'
 
-      - name: Inspect V4 scheduler method bindings
+      - name: Integrate and test H97/TK9 Smart Scheduler into V4 preview
         shell: bash
         run: |
-          python3 - <<'PY'
-          import pathlib
-          p=pathlib.Path("topkey/v4-preview/assets/js/app.js")
-          s=p.read_text()
-          for q in ["previewSmartSchedule","optimizeDaySchedule","switchTab","const Hub","Hub ="]:
-              i=s.rfind(q)
-              print("\\n=== "+q+" @ "+str(i)+" ===")
-              if i>=0: print(s[max(0,i-1800):i+7000])
-          PY
+          set -euo pipefail
+          python3 scripts/integrate-v4-smart-scheduler-h97.py
+          node --check topkey/v4-preview/assets/js/app.js
+          node --check topkey/v4-preview/assets/js/smart-scheduler-h97.js
+          echo "PASS: H97/TK9 integration and scheduler unit smoke test completed."
 
       - name: Validate Firebase target and ScreenBench Hub release
         shell: bash
