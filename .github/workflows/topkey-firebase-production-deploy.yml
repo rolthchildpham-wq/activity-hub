@@ -42,7 +42,7 @@ jobs:
           const html=fs.readFileSync("index.html","utf8");
           const adminHtml=fs.readFileSync("system-admin.html","utf8");
           const adminJs=fs.readFileSync("system-admin.js","utf8");
-          if(!adminHtml.includes("id=\\"testDataBuilder\\"") || !adminHtml.includes("id=\\"testDataCreate\\"")) throw new Error("Test data builder UI missing.");
+          if(!adminHtml.includes('id="testDataBuilder"') || !adminHtml.includes('id="testDataCreate"')) throw new Error("Test data builder UI missing.");
           if(!adminJs.includes("function createTestData") || !adminJs.includes("TEST_PREFIX")) throw new Error("Test data builder logic missing.");
           fs.writeFileSync("/tmp/topkey-system-admin-check.js",adminJs);
           const css=fs.readFileSync("hub-liberty-theme.css","utf8");
