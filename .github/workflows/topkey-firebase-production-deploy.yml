@@ -132,6 +132,14 @@ jobs:
           curl --fail --silent --show-error --location --max-time 30 "${base}/v4-preview/?deploy=${GITHUB_SHA}" -o /tmp/topkey-v4-preview.html
           grep -Eiq '<!doctype html|<html' /tmp/topkey-v4-preview.html
           echo "PASS: V4 preview is served at ${base}/v4-preview/ for commit ${GITHUB_SHA}."
+          curl --fail --silent --show-error --location --max-time 30 "${base}/v4-preview/assets/js/smart-scheduler-h97.js?verify=${GITHUB_SHA}" -o /tmp/topkey-v4-h97.js
+          grep -Fq 'V4-H97-TK9' /tmp/topkey-v4-h97.js
+          curl --fail --silent --show-error --location --max-time 30 "${base}/v4-preview/assets/js/app.js?verify=${GITHUB_SHA}" -o /tmp/topkey-v4-app.js
+          grep -Fq 'teamDailyLimitsText' /tmp/topkey-v4-app.js
+          curl --fail --silent --show-error --location --max-time 30 "${base}/v4-preview/?verify=${GITHUB_SHA}" -o /tmp/topkey-v4-live.html
+          grep -Fq 'smart-scheduler-h97.js?v=v4-h97-tk9-20261217' /tmp/topkey-v4-live.html
+          grep -Fq 'sch-player-busy' /tmp/topkey-v4-live.html
+          echo "PASS: V4 live page, H97 engine asset, app wiring and player-busy UI are served."
 
       - name: Remove temporary Firebase credentials
         if: always()
