@@ -189,7 +189,7 @@ function parseLegacy(argv) {
       // with subsequent MCP calls instead of waiting for the load event.
       return {name: 'evaluate_script', arguments: {
         pageId: targetPage,
-        function: '() => { location.assign(' + JSON.stringify(flags.url) + '); return "VNext navigation requested"; }',
+        function: '() => { const target = ' + JSON.stringify(flags.url) + '; requestAnimationFrame(() => location.assign(target)); return "VNext navigation scheduled"; }',
         format: 'function',
       }};
     case 'evaluate_script':
