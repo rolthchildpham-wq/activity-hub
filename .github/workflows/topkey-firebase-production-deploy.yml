@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "topkey/index.html"
+      - "topkey/system-admin.html"
+      - "topkey/system-admin.js"
       - "topkey/hub-liberty-theme.css"
       - "topkey/firebase.json"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
@@ -38,6 +40,11 @@ jobs:
           const config=JSON.parse(fs.readFileSync("firebase.json","utf8"));
           const rc=JSON.parse(fs.readFileSync(".firebaserc","utf8"));
           const html=fs.readFileSync("index.html","utf8");
+          const adminHtml=fs.readFileSync("system-admin.html","utf8");
+          const adminJs=fs.readFileSync("system-admin.js","utf8");
+          if(!adminHtml.includes("id=\\"testDataBuilder\\"") || !adminHtml.includes("id=\\"testDataCreate\\"")) throw new Error("Test data builder UI missing.");
+          if(!adminJs.includes("function createTestData") || !adminJs.includes("TEST_PREFIX")) throw new Error("Test data builder logic missing.");
+          fs.writeFileSync("/tmp/topkey-system-admin-check.js",adminJs);
           const css=fs.readFileSync("hub-liberty-theme.css","utf8");
           if(rc.projects?.default!=="topkey-activity-management") throw new Error("Unexpected Firebase project.");
           if(config.hosting?.public!==".") throw new Error("Unexpected Hosting public root.");
@@ -47,7 +54,8 @@ jobs:
           for(const s of ["--sb-bg:#07111f","--sb-lime:#c7f36b","@media","focus-visible","prefers-reduced-motion"]) {
             if(!css.includes(s)) throw new Error("Missing responsive/accessibility design token: "+s);
           }
-          console.log("Firebase target, Hosting root, 8 sport cards and ScreenBench stylesheet validated.");
+          require("node:child_process").execFileSync(process.execPath,["--check","/tmp/topkey-system-admin-check.js"]);
+          console.log("Firebase target, Hosting root, 8 sport cards, ScreenBench CSS and test-data builder validated.");
           NODE
 
       - name: Install pinned Firebase CLI
