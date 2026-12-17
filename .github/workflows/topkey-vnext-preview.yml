@@ -6,6 +6,18 @@ on:
     paths:
       - "TOPKEY_Activity_Hub_Production_Deploy (122026).zip"
       - ".github/workflows/topkey-vnext-preview.yml"
+      - "scripts/integrate-legacy-modules.py"
+      - "topkey/sports/badminton/**"
+      - "topkey/sports/vnext/**"
+      - "topkey/sports/diy-vlog/**"
+  pull_request:
+    paths:
+      - "TOPKEY_Activity_Hub_Production_Deploy (122026).zip"
+      - ".github/workflows/topkey-vnext-preview.yml"
+      - "scripts/integrate-legacy-modules.py"
+      - "topkey/sports/badminton/**"
+      - "topkey/sports/vnext/**"
+      - "topkey/sports/diy-vlog/**"
   workflow_dispatch:
 
 permissions:
@@ -39,6 +51,18 @@ jobs:
           test -s topkey/vnext-preview/assets/css/styles.css
           test -s topkey/vnext-preview/assets/js/app.js
 
+      - name: Integrate preserved badminton and legacy VLog engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s topkey/sports/vnext/index.html
+          test -s topkey/sports/badminton/src/app.js
+          test -s topkey/sports/diy-vlog/index.html
+          python3 scripts/integrate-legacy-modules.py
+          node --check topkey/vnext-preview/assets/js/app.js
+          grep -Fq 'renderLegacyModule' topkey/vnext-preview/assets/js/app.js
+          echo "PASS: Hub routes to the existing badminton and VLog applications."
+
       - name: Validate JavaScript and static application structure
         shell: bash
         run: |
@@ -65,6 +89,7 @@ jobs:
         run: npm install --global firebase-tools@15.38.1
 
       - name: Authenticate Firebase Hosting preview
+        if: github.event_name != 'pull_request'
         shell: bash
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
@@ -79,6 +104,7 @@ jobs:
           echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
 
       - name: Deploy isolated Firebase Hosting preview channel
+        if: github.event_name != 'pull_request'
         working-directory: topkey
         shell: bash
         run: |
@@ -101,6 +127,7 @@ jobs:
           NODE
 
       - name: Verify preview page and application assets over HTTPS
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
