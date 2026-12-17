@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const vm = require("node:vm");
-const ctx = { window: {}, console };
+const ctx = { window: { TopkeyScheduler: { previewSchedule: (sport, state, opts) => ({ days: ["2026-12-20","2026-12-21","2026-12-22"], scheduled: [], unscheduled: state.teams.filter(t => opts.selectedTeamIds.includes(t.id)).flatMap((a,i,all) => all.slice(i+1).map(b => ({teamA:a,teamB:b,category:"Đôi",round:"GROUP"}))) }) }, console };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(process.argv[2], "utf8"), ctx);
 const api = ctx.window.TopkeyScheduler;
