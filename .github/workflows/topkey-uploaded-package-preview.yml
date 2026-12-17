@@ -1,0 +1,64 @@
+name: TOPKEY uploaded package temporary preview
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Firebase Hosting preview channel
+        required: true
+        default: uploaded-package-20261217
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: topkey-uploaded-package-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify uploaded package archive
+        run: |
+          set -euo pipefail
+          test -s preview-artifacts/TOPKEY_Activity_Hub_Production_Deploy_122026.zip
+          mkdir -p "$RUNNER_TEMP/topkey-preview"
+          unzip -q preview-artifacts/TOPKEY_Activity_Hub_Production_Deploy_122026.zip -d "$RUNNER_TEMP/topkey-preview"
+          test -s "$RUNNER_TEMP/topkey-preview/index.html"
+          test -s "$RUNNER_TEMP/topkey-preview/assets/js/app.js"
+          test -s "$RUNNER_TEMP/topkey-preview/assets/css/styles.css"
+          node --check "$RUNNER_TEMP/topkey-preview/assets/js/app.js"
+          node -e "const fs=require('fs');const p=process.argv[1];const m=JSON.parse(fs.readFileSync(p+'/release-manifest.json','utf8'));if(m.version!=='VNext-2026.12.17'||m.firebaseProject!=='topkey-badminton')process.exit(1);console.log('Package manifest validated:',m.version)" "$RUNNER_TEMP/topkey-preview"
+      - name: Configure isolated Firebase Hosting preview
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+        run: |
+          set -euo pipefail
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::Missing Firebase Hosting service-account secret."
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/topkey-preview/firebase.json" <<'JSON'
+          {"hosting":{"public":".","ignore":["firebase.json","**/.*","**/node_modules/**","**/*.md","**/*.zip"]}}
+          JSON
+          cat > "$RUNNER_TEMP/topkey-preview/.firebaserc" <<'JSON'
+          {"projects":{"default":"topkey-activity-management"}}
+          JSON
+          umask 077
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+      - name: Deploy preview channel only
+        env:
+          CHANNEL_ID: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          [[ "$CHANNEL_ID" =~ ^[a-z0-9][a-z0-9-]{0,39}$ ]]
+          npm install --global firebase-tools@15.38.1
+          cd "$RUNNER_TEMP/topkey-preview"
+          firebase hosting:channel:deploy "$CHANNEL_ID" --project topkey-activity-management --expires 7d --non-interactive
+      - name: Cleanup credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-service-account.json"
