@@ -49,6 +49,7 @@ on:
       - "topkey/sports/vnext/hub-entry-guard.js"
       - "topkey/tests/chrome-devtools-mcp-client.mjs"
       - "topkey/tests/chrome-devtools-mcp-workflow.test.cjs"
+      - "topkey/tests/chrome-devtools-mcp-client.mjs"
       - "topkey/tests/vnext-firebase-sdk-order.test.cjs"
       - "topkey/tests/multisport-access-matrix.test.cjs"
       - "topkey/tests/vnext-static-test-server.mjs"
