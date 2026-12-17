@@ -138,7 +138,7 @@ jobs:
           grep -Fq 'teamDailyLimitsText' /tmp/topkey-v4-app.js
           curl --fail --silent --show-error --location --max-time 30 "${base}/v4-preview/?verify=${GITHUB_SHA}" -o /tmp/topkey-v4-live.html
           grep -Fq 'smart-scheduler-h97.js?v=v4-h97-tk9-20261217' /tmp/topkey-v4-live.html
-          grep -Fq 'sch-player-busy' /tmp/topkey-v4-live.html
+          grep -Fq 'sch-player-busy' /tmp/topkey-v4-app.js
           echo "PASS: V4 live page, H97 engine asset, app wiring and player-busy UI are served."
 
       - name: Remove temporary Firebase credentials
