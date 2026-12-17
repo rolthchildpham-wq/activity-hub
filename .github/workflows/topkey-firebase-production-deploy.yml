@@ -58,25 +58,19 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import pathlib,re
+          import pathlib
           root=pathlib.Path("topkey/v4-preview")
           app=(root/"assets/js/app.js").read_text()
           sched=(root/"assets/js/smart-scheduler.js").read_text()
           html=(root/"index.html").read_text()
-          print("=== HTML SCRIPT TAGS ===")
+          for q in ["function renderSportSchedule","function saveSchedule","function applySchedule","function addMatch","window.Hub =","window.Hub=","function switchTab","function renderSportAudit"]:
+              i=app.find(q)
+              print("\\n=== "+q+" @ "+str(i)+" ===")
+              if i>=0: print(app[max(0,i-800):i+6500])
+          print("\\n=== SCHEDULER FILE ===\\n"+sched)
+          print("\\n=== HTML SCRIPT TAGS ===")
           for line in html.splitlines():
               if "<script" in line: print(line.strip())
-          print("=== APP FUNCTION INDEX ===")
-          for m in re.finditer(r'function\\s+([A-Za-z0-9_$]+)\\s*\\(',app): print(m.group(1),m.start())
-          print("=== SCHEDULE REFERENCES ===")
-          for q in ["renderSportSchedule","previewSchedule","applySchedule","generateSchedule","switchTab","addMatch","saveSport","window.Hub"]:
-              i=app.find(q)
-              print(f"--- {q} @ {i} ---")
-              if i>=0: print(app[max(0,i-1000):i+5200])
-          print("=== SCHEDULER SOURCE FULL ===")
-          print(sched)
-          print("=== HTML SCHEDULE IDS ===")
-          print(" ".join(sorted(set(re.findall(r'id=[\\"\']([^\\"\']+)',html,re.I)))))
           PY
 
       - name: Validate Firebase target and ScreenBench Hub release
