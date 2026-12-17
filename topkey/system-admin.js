@@ -118,8 +118,11 @@ let lastTestUrl='';
 function testSelected(){return [...document.querySelectorAll('#testDataOptions input:checked')].map(x=>x.value)}
 function testEstimate(){
  const n=Math.max(2,Math.min(128,Number($('testTeams')?.value)||2)),g=Math.max(1,Math.min(n,Number($('testGroups')?.value)||1)),p=Math.max(1,Math.min(30,Number($('testPlayers')?.value)||1));
- const per=Math.ceil(n/g),matches=g*(per*(per-1)/2);
- $('testDataPreview').textContent=`Dự kiến: ${n} đội · ${n*p} thành viên · ${matches} trận vòng bảng${$('testFormat').value==='round_robin_ko'?' + vòng bán kết/chung kết':''}. Chỉ tạo các nhóm đã tick.`;
+ const sizes=Array.from({length:g},(_,i)=>Math.ceil((n-i)/g)).filter(x=>x>0);
+ const matches=sizes.reduce((sum,size)=>sum+size*(size-1)/2,0);
+ const format=$('testFormat').value;
+ const suffix=format==='round_robin_ko'?' + 2 trận bán kết (chung kết chờ kết quả)':format==='knockout'?' · nhánh loại trực tiếp mô phỏng':'';
+ $('testDataPreview').textContent=`Dự kiến: ${n} đội · ${n*p} thành viên · ${format==='knockout'?Math.floor(n/2):matches} trận vòng đầu${suffix}. Chỉ tạo các nhóm đã tick.`;
 }
 function makeTestDataset({sport,tid,title,teamCount,playersPerTeam,groupCount,format,selected}){
  const now=Date.now(),day=n=>new Date(now+n*86400000).toISOString().slice(0,10),data={};
@@ -139,12 +142,25 @@ function makeTestDataset({sport,tid,title,teamCount,playersPerTeam,groupCount,fo
  if(selected.includes('courts')){for(let i=1;i<=Math.min(16,Math.max(2,Math.ceil(teamCount/4)));i++)courts['qa_court_'+i]={id:'qa_court_'+i,name:`Sân test ${i}`,status:'AVAILABLE',activeMatchId:'',testLab:true};data.courts=courts}
  if(selected.includes('matches')||selected.includes('results')){
   let seq=0;const groups=Array.from({length:groupCount},(_,g)=>ids.filter((_,i)=>i%groupCount===g));
-  const add=(a,b,stage='GROUP',status='SCHEDULED')=>{const id='qa_match_'+String(++seq).padStart(4,'0'),finished=status==='FINISHED';matches[id]={id,code:`QA-${String(seq).padStart(3,'0')}`,teamAId:a,teamBId:b,category:'OPEN',stage,date:day(Math.floor((seq-1)/8)),time:`${String(8+Math.floor((seq-1)%8)).padStart(2,'0')}:00`,courtId:'qa_court_'+(1+((seq-1)%Math.max(1,Object.keys(courts).length))),status,sets:finished?[{a:21,b:15,finished:true},{a:21,b:18,finished:true}]:[],winnerId:finished?a:'',createdAt:now,testLab:true}}
-  groups.forEach(group=>{for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++)add(group[i],group[j],'GROUP',selected.includes('results')&&seq%3===0?'FINISHED':'SCHEDULED')});
-  if(format==='round_robin_ko'&&teamCount>=4){const qualifiers=groups.map(g=>g[0]).filter(Boolean);if(qualifiers.length>=4){add(qualifiers[0],qualifiers[3],'SEMIFINAL',selected.includes('results')?'FINISHED':'SCHEDULED');add(qualifiers[1],qualifiers[2],'SEMIFINAL','SCHEDULED');add(qualifiers[0],qualifiers[1],'FINAL','SCHEDULED')}}
+  const add=(a,b,stage='GROUP',status='SCHEDULED')=>{const id='qa_match_'+String(++seq).padStart(4,'0'),finished=status==='FINISHED';matches[id]={id,code:`QA-${String(seq).padStart(3,'0')}`,teamAId:a,teamBId:b,category:'OPEN',stage,date:day(Math.floor((seq-1)/8)),time:`${String(8+Math.floor((seq-1)%8)).padStart(2,'0')}:00`,courtId:selected.includes('courts')?'qa_court_'+(1+((seq-1)%Math.max(1,Object.keys(courts).length))):'',status,sets:finished?[{a:21,b:15,finished:true},{a:21,b:18,finished:true}]:[],winnerId:finished?a:'',createdAt:now,testLab:true}}
+  if(format==='knockout'){
+   for(let i=0;i+1<ids.length;i+=2)add(ids[i],ids[i+1],'KNOCKOUT_R1',selected.includes('results')&&i===0?'FINISHED':'SCHEDULED');
+  }else{
+   groups.forEach(group=>{for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++)add(group[i],group[j],'GROUP',selected.includes('results')&&seq%3===0?'FINISHED':'SCHEDULED')});
+   if(format==='round_robin_ko'&&groups.length>=2&&groups.every(g=>g.length>=2)){
+    const q=[groups[0][0],groups[0][1],groups[1][0],groups[1][1]];
+    add(q[0],q[3],'SEMIFINAL',selected.includes('results')?'FINISHED':'SCHEDULED');
+    add(q[2],q[1],'SEMIFINAL','SCHEDULED');
+   }
+  }
   data.matches=matches;
  }
- if(selected.includes('standings'))ids.forEach((id,i)=>standings[id]={teamId:id,rank:i+1,played:0,wins:0,losses:0,setDiff:0,pointDiff:0,points:0,testLab:true}),data.standings=standings;
+ if(selected.includes('standings')){
+  ids.forEach((id,i)=>standings[id]={teamId:id,rank:i+1,played:0,wins:0,losses:0,setDiff:0,pointDiff:0,points:0,testLab:true});
+  for(const match of Object.values(matches)){if(match.status!=='FINISHED')continue;const a=standings[match.teamAId],b=standings[match.teamBId];if(!a||!b)continue;a.played++;b.played++;a.wins++;b.losses++;a.points+=3;}
+  Object.values(standings).sort((a,b)=>b.points-a.points||b.wins-a.wins).forEach((row,index)=>row.rank=index+1);
+  data.standings=standings;
+ }
  if(selected.includes('finance'))data.finance={qa_income:{id:'qa_income',seq:1,date:day(0),type:'INCOME',category:'Tài trợ test',amount:10000000,note:'Dữ liệu giả lập',status:'PAID',testLab:true},qa_expense:{id:'qa_expense',seq:2,date:day(0),type:'EXPENSE',category:'Chi phí test',amount:2500000,note:'Dữ liệu giả lập',status:'PAID',testLab:true}};
  if(selected.includes('announcements'))data.announcements={qa_notice:{id:'qa_notice',title:'Thông báo kiểm thử',body:`Dữ liệu giả lập cho ${title} · ${tid}`,level:'INFO',createdAt:now,author:'TOPKEY Test Lab',testLab:true}};
  data.testLab={enabled:true,tid,sport,build:'configurable-test-data-v1',createdAt:now,createdBy:auth.currentUser.uid,selected,counts:{teams:teamCount,players:selected.includes('players')?teamCount*playersPerTeam:0,matches:Object.keys(matches).length,courts:Object.keys(courts).length}};
