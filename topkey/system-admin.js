@@ -171,6 +171,8 @@ async function createTestData(){
  const sport=$('testSport').value,root=SPORTS[sport]?.[1];if(!root)return alert('Môn chưa có cấu hình dữ liệu.');
  const selected=testSelected();if(!selected.length)return alert('Chọn ít nhất một nhóm dữ liệu cần tạo.');
  const teamCount=Math.max(2,Math.min(128,Number($('testTeams').value)||2)),playersPerTeam=Math.max(1,Math.min(30,Number($('testPlayers').value)||1)),groupCount=Math.max(1,Math.min(teamCount,Number($('testGroups').value)||1)),format=$('testFormat').value,title=$('testTitle').value.trim()||'TOPKEY · Giải kiểm thử';
+ if(format==='knockout'&&(teamCount&(teamCount-1))!==0)return alert('Với khung loại trực tiếp mô phỏng, số đội phải là lũy thừa của 2 (4, 8, 16, 32...).');
+ if(format==='round_robin_ko'&&(groupCount<2||teamCount<4||Math.floor(teamCount/groupCount)<2))return alert('Vòng bảng + bán kết cần ít nhất 2 bảng và tối thiểu 2 đội mỗi bảng.');
  if((selected.includes('matches')||selected.includes('results')||selected.includes('standings'))&&!selected.includes('teams'))return alert('Để tạo lịch hoặc BXH, vui lòng tick thêm Đội / đơn vị.');
  if(selected.includes('players')&&!selected.includes('teams'))return alert('Để tạo VĐV, vui lòng tick thêm Đội / đơn vị.');
  const tid=TEST_PREFIX+sport+'_'+Date.now().toString(36),ref=db.ref(`${root}/tournaments/${tid}`);
