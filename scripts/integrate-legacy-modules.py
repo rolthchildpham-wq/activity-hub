@@ -54,6 +54,7 @@ if "function renderLegacyModule(" not in source:
   }
 
 '''
+    legacy = legacy.replace("\\`", "`").replace("\\${", "${")
     if source.count(anchor) != 1:
         raise SystemExit("Could not locate renderSportOverview insertion point")
     source = source.replace(anchor, legacy + anchor, 1)
