@@ -112,6 +112,65 @@ async function saveClubConfig(){
   $('clubMsg').textContent='✓ Đã lưu cấu hình xã đoàn & CLB. Dashboard Hub sẽ dùng cấu hình mới ở lần cập nhật tiếp theo.';
 }
 
-async function boot(){if(!firebase.apps.length)firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.database();initSelects();$('loginForm').onsubmit=async e=>{e.preventDefault();try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value)}catch(x){toast('Đăng nhập thất bại: '+x.message,true)}};$('logout').onclick=()=>auth.signOut();$('createUser').onsubmit=createUser;$('newRole').onchange=toggleNewSport;toggleNewSport();$('permSaveUser').onclick=()=>saveUserPerm(true).catch(e=>toast('Không lưu được quyền: '+(e.message||e),true));$('saveSelectedAccount').onclick=()=>saveUserPerm(true).catch(e=>toast('Không lưu được tài khoản: '+(e.message||e),true));$('clearSelectedUser').onclick=clearSelectedUser;$('editRole').onchange=toggleEditSport;$('roleNew').onclick=newRole;$('roleLoad').onclick=loadRole;$('roleSave').onclick=saveRole;$('roleApply').onclick=applyRole;$('roleDelete').onclick=deleteRole;$('roleSelect').onchange=()=>{if(editorTarget==='role'){editorTarget='';roleEditing='';$('permEditor').textContent='Bấm Nạp quyền để chỉnh sửa vai trò đã chọn.'}};$('backupExport').onclick=exportBackup;$('backupImport').onchange=e=>importBackup(e.target.files[0]).catch(x=>alert(x.message));$('fwLoad').onclick=fwLoad;$('fwSave').onclick=fwSave;$('clubReload').onclick=()=>loadClubConfig().catch(x=>{$('clubMsg').textContent='Lỗi: '+x.message});$('clubSave').onclick=()=>saveClubConfig().catch(x=>{$('clubMsg').textContent='Lỗi: '+x.message});$('hubAppearanceLoad').onclick=()=>loadHubAppearance().catch(x=>{$('hubAppearanceMsg').textContent='Lỗi: '+x.message});$('hubAppearanceSave').onclick=()=>saveHubAppearance().catch(x=>{$('hubAppearanceMsg').textContent='Lỗi: '+x.message});$('hubBgClear').onclick=()=>{hubBgData='';$('hubBgUrl').value='';hubPreview('')};$('hubBgFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{hubBgData=await compressHubImage(f);$('hubBgUrl').value='';hubPreview(hubBgData)}catch(x){alert('Không đọc được ảnh: '+x.message)}};auth.onAuthStateChanged(u=>onUser(u).catch(x=>{console.error(x);toast(x.message,true)}))}
+
+const TEST_PREFIX='__topkey_test_';
+let lastTestUrl='';
+function testSelected(){return [...document.querySelectorAll('#testDataOptions input:checked')].map(x=>x.value)}
+function testEstimate(){
+ const n=Math.max(2,Math.min(128,Number($('testTeams')?.value)||2)),g=Math.max(1,Math.min(n,Number($('testGroups')?.value)||1)),p=Math.max(1,Math.min(30,Number($('testPlayers')?.value)||1));
+ const per=Math.ceil(n/g),matches=g*(per*(per-1)/2);
+ $('testDataPreview').textContent=`Dự kiến: ${n} đội · ${n*p} thành viên · ${matches} trận vòng bảng${$('testFormat').value==='round_robin_ko'?' + vòng bán kết/chung kết':''}. Chỉ tạo các nhóm đã tick.`;
+}
+function makeTestDataset({sport,tid,title,teamCount,playersPerTeam,groupCount,format,selected}){
+ const now=Date.now(),day=n=>new Date(now+n*86400000).toISOString().slice(0,10),data={};
+ const teams={},matches={},courts={},standings={},finance={},announcements={};
+ const names=['Alpha','Bravo','Charlie','Delta','Echo','Foxtrot','Golf','Hotel','India','Juliet','Kilo','Lima','Mike','November','Oscar','Papa'];
+ const ids=Array.from({length:teamCount},(_,i)=>'qa_team_'+String(i+1).padStart(3,'0'));
+ if(selected.includes('teams')||selected.includes('matches')||selected.includes('standings')){
+  ids.forEach((id,i)=>{
+   const players=Array.from({length:playersPerTeam},(_,j)=>({id:`${id}_p${j+1}`,name:`QA VĐV ${i+1}-${j+1}`,number:j+1,dept:i%2?'Sản xuất':'Văn phòng',testLab:true}));
+   const group=String.fromCharCode(65+(i%groupCount));
+   teams[id]={id,code:`QA${String(i+1).padStart(3,'0')}`,name:`Đội ${names[i%names.length]} ${i+1}`,group,category:'OPEN',dept:i%2?'Sản xuất':'Văn phòng',p1:players[0]?.name||'',p2:players[1]?.name||'',players:selected.includes('players')?players:[],checkedIn:true,withdrawn:false,createdAt:now,testLab:true};
+  });
+ }
+ if(selected.includes('tournament'))data.config={title,location:'TOPKEY QA Sandbox',tournamentStatus:'ACTIVE',publicMode:true,rulesLocked:false,rules:{bestOf:3,points:21,winBy:2,cap:30},format,groupCount,testLab:{enabled:true,build:'configurable-test-data-v1',tid,sport,createdAt:now,createdBy:auth.currentUser.uid,selected}};
+ if(selected.includes('teams'))data.teams=teams;
+ if(selected.includes('players')){if(!data.teams)data.teams=teams;data.config={...(data.config||{}),testLab:{...(data.config?.testLab||{}),playersPerTeam}}}
+ if(selected.includes('courts')){for(let i=1;i<=Math.min(16,Math.max(2,Math.ceil(teamCount/4)));i++)courts['qa_court_'+i]={id:'qa_court_'+i,name:`Sân test ${i}`,status:'AVAILABLE',activeMatchId:'',testLab:true};data.courts=courts}
+ if(selected.includes('matches')||selected.includes('results')){
+  let seq=0;const groups=Array.from({length:groupCount},(_,g)=>ids.filter((_,i)=>i%groupCount===g));
+  const add=(a,b,stage='GROUP',status='SCHEDULED')=>{const id='qa_match_'+String(++seq).padStart(4,'0'),finished=status==='FINISHED';matches[id]={id,code:`QA-${String(seq).padStart(3,'0')}`,teamAId:a,teamBId:b,category:'OPEN',stage,date:day(Math.floor((seq-1)/8)),time:`${String(8+Math.floor((seq-1)%8)).padStart(2,'0')}:00`,courtId:'qa_court_'+(1+((seq-1)%Math.max(1,Object.keys(courts).length))),status,sets:finished?[{a:21,b:15,finished:true},{a:21,b:18,finished:true}]:[],winnerId:finished?a:'',createdAt:now,testLab:true}}
+  groups.forEach(group=>{for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++)add(group[i],group[j],'GROUP',selected.includes('results')&&seq%3===0?'FINISHED':'SCHEDULED')});
+  if(format==='round_robin_ko'&&teamCount>=4){const qualifiers=groups.map(g=>g[0]).filter(Boolean);if(qualifiers.length>=4){add(qualifiers[0],qualifiers[3],'SEMIFINAL',selected.includes('results')?'FINISHED':'SCHEDULED');add(qualifiers[1],qualifiers[2],'SEMIFINAL','SCHEDULED');add(qualifiers[0],qualifiers[1],'FINAL','SCHEDULED')}}
+  data.matches=matches;
+ }
+ if(selected.includes('standings'))ids.forEach((id,i)=>standings[id]={teamId:id,rank:i+1,played:0,wins:0,losses:0,setDiff:0,pointDiff:0,points:0,testLab:true}),data.standings=standings;
+ if(selected.includes('finance'))data.finance={qa_income:{id:'qa_income',seq:1,date:day(0),type:'INCOME',category:'Tài trợ test',amount:10000000,note:'Dữ liệu giả lập',status:'PAID',testLab:true},qa_expense:{id:'qa_expense',seq:2,date:day(0),type:'EXPENSE',category:'Chi phí test',amount:2500000,note:'Dữ liệu giả lập',status:'PAID',testLab:true}};
+ if(selected.includes('announcements'))data.announcements={qa_notice:{id:'qa_notice',title:'Thông báo kiểm thử',body:`Dữ liệu giả lập cho ${title} · ${tid}`,level:'INFO',createdAt:now,author:'TOPKEY Test Lab',testLab:true}};
+ data.testLab={enabled:true,tid,sport,build:'configurable-test-data-v1',createdAt:now,createdBy:auth.currentUser.uid,selected,counts:{teams:teamCount,players:selected.includes('players')?teamCount*playersPerTeam:0,matches:Object.keys(matches).length,courts:Object.keys(courts).length}};
+ return data;
+}
+async function createTestData(){
+ if(mode!=='edit'||roleKey(me?.role)!=='ADMIN')return alert('Chỉ ADMIN hệ thống được tạo dữ liệu test.');
+ const sport=$('testSport').value,root=SPORTS[sport]?.[1];if(!root)return alert('Môn chưa có cấu hình dữ liệu.');
+ const selected=testSelected();if(!selected.length)return alert('Chọn ít nhất một nhóm dữ liệu cần tạo.');
+ const teamCount=Math.max(2,Math.min(128,Number($('testTeams').value)||2)),playersPerTeam=Math.max(1,Math.min(30,Number($('testPlayers').value)||1)),groupCount=Math.max(1,Math.min(teamCount,Number($('testGroups').value)||1)),format=$('testFormat').value,title=$('testTitle').value.trim()||'TOPKEY · Giải kiểm thử';
+ if((selected.includes('matches')||selected.includes('standings'))&&!selected.includes('teams'))return alert('Để tạo lịch hoặc BXH, vui lòng tick thêm Đội / đơn vị.');
+ if(selected.includes('players')&&!selected.includes('teams'))return alert('Để tạo VĐV, vui lòng tick thêm Đội / đơn vị.');
+ const tid=TEST_PREFIX+sport+'_'+Date.now().toString(36),ref=db.ref(`${root}/tournaments/${tid}`);
+ if(!confirm(`Tạo dữ liệu test riêng cho ${sport.toUpperCase()}?\nĐội: ${teamCount}\nThành viên/đội: ${playersPerTeam}\nSố bảng: ${groupCount}\nNhóm dữ liệu: ${selected.join(', ')}\n\nDữ liệu sẽ nằm trong namespace ${tid} và không ghi đè giải thật.`))return;
+ $('testDataCreate').disabled=true;$('testDataStatus').textContent='Đang tạo dữ liệu test…';
+ try{
+  const payload=makeTestDataset({sport,tid,title,teamCount,playersPerTeam,groupCount,format,selected});
+  await ref.transaction(current=>current===null?payload:undefined);
+  const verify=(await ref.once('value')).val();if(!verify?.testLab?.enabled)throw new Error('Không xác minh được dữ liệu sau khi tạo.');
+  lastTestUrl=`./sports/vnext/index.html?sport=${encodeURIComponent(sport)}&tid=${encodeURIComponent(tid)}&testlab=1`;
+  $('testDataOpen').disabled=false;$('testDataStatus').textContent=`✓ Đã tạo và đọc xác minh. ID: ${tid} · ${payload.testLab.counts.teams} đội · ${payload.testLab.counts.players} thành viên · ${payload.testLab.counts.matches} trận. Nhóm: ${selected.join(', ')}.`;
+  $('testDataOpen').onclick=()=>window.open(lastTestUrl,'_blank','noopener');
+ }catch(e){$('testDataStatus').textContent='✕ Tạo dữ liệu thất bại: '+(e?.message||e);console.error('Test data builder',e)}
+ finally{$('testDataCreate').disabled=false}
+}
+
+async function boot(){if(!firebase.apps.length)firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.database();initSelects();$('loginForm').onsubmit=async e=>{e.preventDefault();try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value)}catch(x){toast('Đăng nhập thất bại: '+x.message,true)}};$('logout').onclick=()=>auth.signOut();$('createUser').onsubmit=createUser;$('newRole').onchange=toggleNewSport;toggleNewSport();$('permSaveUser').onclick=()=>saveUserPerm(true).catch(e=>toast('Không lưu được quyền: '+(e.message||e),true));$('saveSelectedAccount').onclick=()=>saveUserPerm(true).catch(e=>toast('Không lưu được tài khoản: '+(e.message||e),true));$('clearSelectedUser').onclick=clearSelectedUser;$('editRole').onchange=toggleEditSport;$('roleNew').onclick=newRole;$('roleLoad').onclick=loadRole;$('roleSave').onclick=saveRole;$('roleApply').onclick=applyRole;$('roleDelete').onclick=deleteRole;$('roleSelect').onchange=()=>{if(editorTarget==='role'){editorTarget='';roleEditing='';$('permEditor').textContent='Bấm Nạp quyền để chỉnh sửa vai trò đã chọn.'}};$('testTeams').oninput=testEstimate;$('testPlayers').oninput=testEstimate;$('testGroups').oninput=testEstimate;$('testFormat').onchange=testEstimate;$('testDataCreate').onclick=()=>createTestData().catch(e=>{$('testDataStatus').textContent='✕ '+(e?.message||e)});$('testSelectAll').onchange=e=>document.querySelectorAll('#testDataOptions input').forEach(x=>x.checked=e.target.checked);document.querySelectorAll('#testDataOptions input').forEach(x=>x.onchange=()=>{$('testSelectAll').checked=[...document.querySelectorAll('#testDataOptions input')].every(x=>x.checked)});testEstimate();$('backupExport').onclick=exportBackup;$('backupImport').onchange=e=>importBackup(e.target.files[0]).catch(x=>alert(x.message));$('fwLoad').onclick=fwLoad;$('fwSave').onclick=fwSave;$('clubReload').onclick=()=>loadClubConfig().catch(x=>{$('clubMsg').textContent='Lỗi: '+x.message});$('clubSave').onclick=()=>saveClubConfig().catch(x=>{$('clubMsg').textContent='Lỗi: '+x.message});$('hubAppearanceLoad').onclick=()=>loadHubAppearance().catch(x=>{$('hubAppearanceMsg').textContent='Lỗi: '+x.message});$('hubAppearanceSave').onclick=()=>saveHubAppearance().catch(x=>{$('hubAppearanceMsg').textContent='Lỗi: '+x.message});$('hubBgClear').onclick=()=>{hubBgData='';$('hubBgUrl').value='';hubPreview('')};$('hubBgFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{hubBgData=await compressHubImage(f);$('hubBgUrl').value='';hubPreview(hubBgData)}catch(x){alert('Không đọc được ảnh: '+x.message)}};auth.onAuthStateChanged(u=>onUser(u).catch(x=>{console.error(x);toast(x.message,true)}))}
 boot();
 })();
