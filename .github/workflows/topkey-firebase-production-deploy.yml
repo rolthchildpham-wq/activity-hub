@@ -57,14 +57,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "=== V4 entry HTML script/style references ==="
-          grep -Eo '<(script|link)[^>]*(src|href)=["'"'][^"'"']+' topkey/v4-preview/index.html | head -100 || true
-          echo "=== V4 JavaScript files ==="
-          find topkey/v4-preview -type f -name '*.js' -print | sort
-          echo "=== V4 scheduler and match symbols ==="
-          grep -RniE 'schedule|fixture|match|court|team|localStorage|firebase|createTestData|function |const [A-Za-z0-9_]+ ?=' topkey/v4-preview --include='*.js' | head -220 || true
-          echo "=== V4 HTML IDs containing schedule/match ==="
-          grep -Eo 'id=["'][^"']*(schedule|match|court|team)[^"']*["']' topkey/v4-preview/index.html | sort -u | head -120 || true
+          python3 - <<'PY'
+          import pathlib,re
+          root=pathlib.Path("topkey/v4-preview")
+          html=(root/"index.html").read_text()
+          print("=== HTML ASSETS ===")
+          for x in re.findall(r'<(?:script|link)\\b[^>]*(?:src|href)=[\\"\']([^\\"\']+)',html,re.I): print(x)
+          print("=== JAVASCRIPT SOURCE ===")
+          for p in sorted(root.rglob("*.js")):
+              s=p.read_text()
+              print(f"--- {p} ({len(s)} chars) ---")
+              print(s[:16000])
+          print("=== HTML IDs ===")
+          print("\\n".join(sorted(set(re.findall(r'id=[\\"\']([^\\"\']+)',html,re.I)))))
+          PY
 
       - name: Validate Firebase target and ScreenBench Hub release
         shell: bash
