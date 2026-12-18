@@ -89,7 +89,7 @@ jobs:
           while IFS= read -r -d '' f; do node --check "$f"; done < <(find topkey/v8-preview -type f -name '*.js' -print0)
           echo "PASS: every JavaScript file parses."
 
-      - name: Confirm unchanged Firebase Hosting project and production root
+      - name: Rebuild existing V4 preview in the same Hosting tree\n        shell: bash\n        run: |\n          set -euo pipefail\n          test -s TOPKEY_Activity_Hub_v4_TestDataBuilder.zip\n          rm -rf /tmp/topkey-v4-archive topkey/v4-preview\n          mkdir -p /tmp/topkey-v4-archive topkey/v4-preview\n          unzip -q TOPKEY_Activity_Hub_v4_TestDataBuilder.zip -d /tmp/topkey-v4-archive\n          entry="$(find /tmp/topkey-v4-archive -type f -name index.html -print -quit)"\n          test -n "$entry"\n          cp -a "$(dirname "$entry")"/. topkey/v4-preview/\n          python3 scripts/integrate-v4-smart-scheduler-h97.py\n          node --check topkey/v4-preview/assets/js/app.js\n          node --check topkey/v4-preview/assets/js/smart-scheduler-h97.js\n          test -s topkey/v4-preview/index.html\n\n      - name: Confirm unchanged Firebase Hosting project and production root
         shell: bash
         run: |
           set -euo pipefail
