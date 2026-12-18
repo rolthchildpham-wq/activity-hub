@@ -55,18 +55,24 @@ jobs:
           test -s topkey/v7-preview/index.html
           python3 - <<'PY'
           from pathlib import Path
-          import re
           app=Path("topkey/v7-preview/assets/js/app.js")
           if not app.is_file():
               raise SystemExit("V7 app.js missing; refusing deploy")
           source=app.read_text(encoding="utf-8")
-          # The ZIP contains a literal newline inside the regex delimiter:
-          # .split(/<newline>/). Replace only that malformed expression.
-          fixed,count=re.subn(r'\.split\(/\s*\r?\n\s*/\)', r'.split(/\\r?\\n/)', source)
-          if count != 1:
-              raise SystemExit(f"Expected exactly one malformed CSV split regex; repaired {count}")
-          app.write_text(fixed,encoding="utf-8")
-          print("PASS: repaired malformed CSV line-split regex.")
+          marker=".split(/"
+          start=source.find(marker)
+          if start < 0:
+              raise SystemExit("CSV split expression not found")
+          close=source.find(")",start)
+          if close < 0 or close-start > 80:
+              raise SystemExit("CSV split expression boundary is unexpected")
+          expression=source[start:close+1]
+          print("CSV split source:",repr(expression))
+          if "\n" not in expression and "\r" not in expression:
+              raise SystemExit("Expected malformed multiline CSV regex was not present; refusing blind patch")
+          source=source[:start]+".split(/\\r?\\n/)"+source[close+1:]
+          app.write_text(source,encoding="utf-8")
+          print("PASS: repaired multiline CSV split regex.")
           PY
           echo "Extracted V7 preview tree:"
           find topkey/v7-preview -type f | sort | sed -n '1,220p'
