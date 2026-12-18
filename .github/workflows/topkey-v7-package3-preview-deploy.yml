@@ -1,0 +1,116 @@
+name: TOPKEY V7 Package3 preview deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "TOPKEY_Activity_Hub_v7_Package3.zip"
+      - ".github/workflows/topkey-v7-package3-preview-deploy.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-v7-package3-preview
+  cancel-in-progress: false
+
+jobs:
+  deploy-v7-preview:
+    name: Validate and deploy V7 package to isolated preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate and extract V7 archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="TOPKEY_Activity_Hub_v7_Package3.zip"
+          test -s "$archive"
+          unzip -t "$archive"
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import PurePosixPath
+          archive = "TOPKEY_Activity_Hub_v7_Package3.zip"
+          with zipfile.ZipFile(archive) as z:
+              bad = [n for n in z.namelist() if PurePosixPath(n).is_absolute() or ".." in PurePosixPath(n).parts]
+              if bad:
+                  raise SystemExit("Unsafe archive paths: " + repr(bad[:10]))
+              files = [n for n in z.namelist() if not n.endswith("/")]
+              entries = [n for n in files if PurePosixPath(n).name.lower() == "index.html"]
+              if not entries:
+                  raise SystemExit("V7 archive has no index.html entry point")
+              print("Archive files:", len(files))
+              print("HTML entry points:", *entries[:20], sep="\n - ")
+          PY
+          rm -rf /tmp/topkey-v7-package3 topkey/v4-preview
+          mkdir -p /tmp/topkey-v7-package3 topkey/v4-preview
+          unzip -q "$archive" -d /tmp/topkey-v7-package3
+          entry="$(find /tmp/topkey-v7-package3 -type f -iname index.html -print -quit)"
+          test -n "$entry"
+          root="$(dirname "$entry")"
+          cp -a "$root"/. topkey/v4-preview/
+          test -s topkey/v4-preview/index.html
+          echo "Preview entry:"
+          find topkey/v4-preview -maxdepth 3 -type f | sort | sed -n '1,180p'
+          echo "Extracted $(find topkey/v4-preview -type f | wc -l) files."
+
+      - name: Validate preview assets and app entry
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s topkey/v4-preview/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("topkey/v4-preview")
+          html = (root / "index.html").read_text(encoding="utf-8", errors="replace")
+          if "<html" not in html.lower():
+              raise SystemExit("Invalid HTML entry point")
+          assets = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".js", ".css"}]
+          if not assets:
+              raise SystemExit("No JS/CSS assets found in V7 package")
+          print(f"PASS: HTML entry point and {len(assets)} JS/CSS assets found.")
+          PY
+
+      - name: Install pinned Firebase CLI
+        run: npm install --global firebase-tools@15.38.1
+
+      - name: Authenticate to Firebase project
+        shell: bash
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT}" ]; then
+            echo "::error::Missing FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT secret."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
+
+      - name: Deploy Hosting preview (no Auth, Database or Storage changes)
+        working-directory: topkey
+        run: firebase deploy --only hosting --project topkey-activity-management --non-interactive
+
+      - name: Verify deployed V7 preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://topkey-activity-management.web.app/v4-preview"
+          curl --fail --silent --show-error --location --max-time 30 "${base}/?deploy=${GITHUB_SHA}" -o /tmp/topkey-v7-live.html
+          grep -Eiq '<!doctype html|<html' /tmp/topkey-v7-live.html
+          echo "PASS: V7 Package3 entry point is served at ${base}/"
+          curl --fail --silent --show-error --location --max-time 30 "https://topkey-activity-management.web.app/?deploy=${GITHUB_SHA}" -o /tmp/topkey-hub-live.html
+          grep -Fq 'id="topkey-sports"' /tmp/topkey-hub-live.html
+          echo "PASS: production Hub root remains available."
+
+      - name: Remove temporary Firebase credentials
+        if: always()
+        shell: bash
+        run: rm -f "${RUNNER_TEMP}/firebase-service-account.json"
