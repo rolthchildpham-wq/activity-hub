@@ -35,7 +35,7 @@ jobs:
           const unsigned = b64({alg:'RS256',typ:'JWT'})+'.'+b64({iss:sa.client_email,scope:'https://www.googleapis.com/auth/cloud-platform',aud:sa.token_uri||'https://oauth2.googleapis.com/token',iat:now,exp:now+3600});
           const assertion = unsigned+'.'+crypto.sign('RSA-SHA256',Buffer.from(unsigned),sa.private_key).toString('base64url');
           async function main(){
-            const tokenRes=await fetch(sa.token_uri||'https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer,assertion})});
+            const tokenRes=await fetch(sa.token_uri||'https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion})});
             const tokenData=await tokenRes.json(); if(!tokenRes.ok) throw new Error('OAuth token error: '+JSON.stringify(tokenData));
             const headers={authorization:'Bearer '+tokenData.access_token,'content-type':'application/json'};
             const site='sites/topkey-activity-management';
