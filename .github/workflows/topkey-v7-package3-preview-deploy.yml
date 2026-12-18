@@ -53,6 +53,17 @@ jobs:
           root="$(dirname "$entry")"
           cp -a "$root"/. topkey/v7-preview/
           test -s topkey/v7-preview/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          app=Path("topkey/v7-preview/assets/js/app.js")
+          if app.exists():
+              s=app.read_text(encoding="utf-8")
+              broken="split(/" + chr(10) + "/)"
+              if broken in s:
+                  s=s.replace(broken, "split(/\\\\r?\\\\n/)")
+                  app.write_text(s,encoding="utf-8")
+                  print("Patched malformed CSV line-split regex in extracted app.js")
+          PY
           echo "Extracted V7 preview tree:"
           find topkey/v7-preview -type f | sort | sed -n '1,220p'
 
