@@ -1,4 +1,4 @@
-name: TOPKEY V7 Package3 preview deploy
+name: TOPKEY V7 Package3 preview deploy (V4 deployment pattern)
 
 on:
   push:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   deploy-v7-preview:
-    name: Validate and deploy V7 package to isolated preview
+    name: Build full Hosting tree and publish isolated V7 preview
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -26,56 +26,70 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Validate and extract V7 archive
+      - name: Validate and extract V7 archive like V4
         shell: bash
         run: |
           set -euo pipefail
           archive="TOPKEY_Activity_Hub_v7_Package3.zip"
           test -s "$archive"
           unzip -t "$archive"
+          rm -rf /tmp/topkey-v7-archive topkey/v7-preview
+          mkdir -p /tmp/topkey-v7-archive topkey/v7-preview
           python3 - <<'PY'
           import zipfile
           from pathlib import PurePosixPath
-          archive = "TOPKEY_Activity_Hub_v7_Package3.zip"
-          with zipfile.ZipFile(archive) as z:
-              bad = [n for n in z.namelist() if PurePosixPath(n).is_absolute() or ".." in PurePosixPath(n).parts]
-              if bad:
-                  raise SystemExit("Unsafe archive paths: " + repr(bad[:10]))
-              files = [n for n in z.namelist() if not n.endswith("/")]
-              entries = [n for n in files if PurePosixPath(n).name.lower() == "index.html"]
-              if not entries:
-                  raise SystemExit("V7 archive has no index.html entry point")
-              print("Archive files:", len(files))
-              print("HTML entry points:", *entries[:20], sep="\n - ")
+          p="TOPKEY_Activity_Hub_v7_Package3.zip"
+          with zipfile.ZipFile(p) as z:
+              bad=[n for n in z.namelist() if PurePosixPath(n).is_absolute() or ".." in PurePosixPath(n).parts]
+              if bad: raise SystemExit("Unsafe ZIP paths: "+repr(bad[:10]))
+              z.extractall("/tmp/topkey-v7-archive")
+              entries=[n for n in z.namelist() if not n.endswith("/") and PurePosixPath(n).name.lower()=="index.html"]
+              print("ZIP files:",len([n for n in z.namelist() if not n.endswith("/")]))
+              print("HTML entry points:",entries)
+              if len(entries)!=1: raise SystemExit("Expected exactly one V7 index.html, found "+str(len(entries)))
           PY
-          rm -rf /tmp/topkey-v7-package3 topkey/v4-preview
-          mkdir -p /tmp/topkey-v7-package3 topkey/v4-preview
-          unzip -q "$archive" -d /tmp/topkey-v7-package3
-          entry="$(find /tmp/topkey-v7-package3 -type f -iname index.html -print -quit)"
+          entry="$(find /tmp/topkey-v7-archive -type f -iname index.html -print -quit)"
           test -n "$entry"
           root="$(dirname "$entry")"
-          cp -a "$root"/. topkey/v4-preview/
-          test -s topkey/v4-preview/index.html
-          echo "Preview entry:"
-          find topkey/v4-preview -maxdepth 3 -type f | sort | sed -n '1,180p'
-          echo "Extracted $(find topkey/v4-preview -type f | wc -l) files."
+          cp -a "$root"/. topkey/v7-preview/
+          test -s topkey/v7-preview/index.html
+          echo "Extracted V7 preview tree:"
+          find topkey/v7-preview -type f | sort | sed -n '1,220p'
 
-      - name: Validate preview assets and app entry
+      - name: Validate all local references and JavaScript syntax
         shell: bash
         run: |
           set -euo pipefail
-          test -s topkey/v4-preview/index.html
           python3 - <<'PY'
           from pathlib import Path
-          root = Path("topkey/v4-preview")
-          html = (root / "index.html").read_text(encoding="utf-8", errors="replace")
-          if "<html" not in html.lower():
-              raise SystemExit("Invalid HTML entry point")
-          assets = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".js", ".css"}]
-          if not assets:
-              raise SystemExit("No JS/CSS assets found in V7 package")
-          print(f"PASS: HTML entry point and {len(assets)} JS/CSS assets found.")
+          from html.parser import HTMLParser
+          from urllib.parse import urlparse
+          root=Path("topkey/v7-preview")
+          html=(root/"index.html").read_text(encoding="utf-8")
+          class Refs(HTMLParser):
+              def __init__(self): super().__init__(); self.refs=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  for k in ("src","href"):
+                      v=a.get(k,"")
+                      if v and not v.startswith(("http://","https://","data:","//","#","javascript:")):
+                          self.refs.append(v.split("?")[0].split("#")[0])
+          p=Refs(); p.feed(html)
+          missing=[v for v in p.refs if not (root/v).is_file() and not (root/v.rstrip("/")/"index.html").is_file()]
+          if missing: raise SystemExit("Missing local HTML assets: "+repr(missing))
+          if not any(x.suffix.lower()==".css" for x in root.rglob("*.css")): raise SystemExit("No CSS found")
+          if not any(x.suffix.lower()==".js" for x in root.rglob("*.js")): raise SystemExit("No JS found")
+          print("PASS: all",len(p.refs),"local HTML references resolve.")
           PY
+          while IFS= read -r -d '' f; do node --check "$f"; done < <(find topkey/v7-preview -type f -name '*.js' -print0)
+
+      - name: Verify Hosting configuration remains the V4 production layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e "const c=require('./topkey/firebase.json');const r=require('./topkey/.firebaserc');if(c.hosting.public!=='.')throw Error('Unexpected Hosting public dir');if(r.projects.default!=='topkey-activity-management')throw Error('Unexpected Firebase project');console.log('PASS: same Hosting public root and Firebase target as V4.')"
+          test -s topkey/index.html
+          test -s topkey/v7-preview/index.html
 
       - name: Install pinned Firebase CLI
         run: npm install --global firebase-tools@15.38.1
@@ -94,21 +108,50 @@ jobs:
           printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
 
-      - name: Deploy Hosting preview (no Auth, Database or Storage changes)
+      - name: Deploy Hosting using the same V4 site tree
         working-directory: topkey
         run: firebase deploy --only hosting --project topkey-activity-management --non-interactive
 
-      - name: Verify deployed V7 preview
+      - name: Verify production Hub is intact and V7 assets are live
         shell: bash
         run: |
           set -euo pipefail
-          base="https://topkey-activity-management.web.app/v4-preview"
-          curl --fail --silent --show-error --location --max-time 30 "${base}/?deploy=${GITHUB_SHA}" -o /tmp/topkey-v7-live.html
-          grep -Eiq '<!doctype html|<html' /tmp/topkey-v7-live.html
-          echo "PASS: V7 Package3 entry point is served at ${base}/"
-          curl --fail --silent --show-error --location --max-time 30 "https://topkey-activity-management.web.app/?deploy=${GITHUB_SHA}" -o /tmp/topkey-hub-live.html
-          grep -Fq 'id="topkey-sports"' /tmp/topkey-hub-live.html
-          echo "PASS: production Hub root remains available."
+          base="https://topkey-activity-management.web.app"
+          curl --fail --silent --show-error --location --max-time 30 "${base}/?verify=${GITHUB_SHA}" -o /tmp/hub.html
+          grep -Fq 'id="topkey-sports"' /tmp/hub.html
+          curl --fail --silent --show-error --location --max-time 30 "${base}/v7-preview/?verify=${GITHUB_SHA}" -o /tmp/v7.html
+          grep -Eiq '<!doctype html|<html' /tmp/v7.html
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          class P(HTMLParser):
+              def __init__(self): super().__init__(); self.refs=[]
+              def handle_starttag(self,t,a):
+                  d=dict(a)
+                  for k in ("src","href"):
+                      v=d.get(k,"")
+                      if v.startswith("assets/"): self.refs.append(v.split("?")[0])
+          p=P(); p.feed(open("/tmp/v7.html",encoding="utf-8").read())
+          if not p.refs: raise SystemExit("No relative V7 assets referenced from live HTML")
+          print("Live V7 asset refs:",p.refs)
+          PY
+          while IFS= read -r asset; do
+            curl --fail --silent --show-error --location --max-time 30 "${base}/v7-preview/${asset}?verify=${GITHUB_SHA}" -o /tmp/v7-asset
+            test -s /tmp/v7-asset
+            echo "PASS ${asset} ($(wc -c </tmp/v7-asset) bytes)"
+          done < <(python3 - <<'PY'
+          from html.parser import HTMLParser
+          class P(HTMLParser):
+              def __init__(self): super().__init__(); self.refs=[]
+              def handle_starttag(self,t,a):
+                  d=dict(a)
+                  for k in ("src","href"):
+                      v=d.get(k,"")
+                      if v.startswith("assets/") and v.split("?")[0] not in self.refs: self.refs.append(v.split("?")[0])
+          p=P();p.feed(open("/tmp/v7.html",encoding="utf-8").read())
+          print("\n".join(p.refs))
+          PY
+          )
+          echo "PASS: production Hub root and isolated V7 package are served."
 
       - name: Remove temporary Firebase credentials
         if: always()
