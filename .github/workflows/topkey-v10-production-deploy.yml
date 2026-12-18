@@ -1,0 +1,165 @@
+name: TOPKEY V10 Audit Ready production Hosting deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "TOPKEY_Activity_Hub_v10_Audit_Ready_Full.zip"
+      - ".github/workflows/topkey-v10-production-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-firebase-hosting-production
+  cancel-in-progress: false
+
+jobs:
+  deploy-v10:
+    name: Validate V10 archive and deploy Hosting only
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate and extract V10 archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="TOPKEY_Activity_Hub_v10_Audit_Ready_Full.zip"
+          test -s "$archive"
+          unzip -t "$archive"
+          rm -rf /tmp/topkey-v10-archive topkey/v10-production
+          mkdir -p /tmp/topkey-v10-archive topkey/v10-production
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import PurePosixPath
+          p="TOPKEY_Activity_Hub_v10_Audit_Ready_Full.zip"
+          with zipfile.ZipFile(p) as z:
+              files=[n for n in z.namelist() if not n.endswith("/")]
+              unsafe=[n for n in files if PurePosixPath(n).is_absolute() or ".." in PurePosixPath(n).parts]
+              if unsafe: raise SystemExit("Unsafe ZIP paths: "+repr(unsafe[:10]))
+              entries=[n for n in files if PurePosixPath(n).name.lower()=="index.html"]
+              if len(entries)!=1: raise SystemExit("Expected exactly one index.html; got "+repr(entries))
+              print("V10 archive files:",len(files))
+              print("V10 entry:",entries[0])
+              for n in files: print("ARCHIVE_FILE",n)
+              z.extractall("/tmp/topkey-v10-archive")
+          PY
+          entry="$(find /tmp/topkey-v10-archive -type f -iname index.html -print -quit)"
+          test -n "$entry"
+          cp -a "$(dirname "$entry")"/. topkey/v10-production/
+          test -s topkey/v10-production/index.html
+          echo "Extracted V10 payload:"
+          find topkey/v10-production -type f | sort
+
+      - name: Static release gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t jsfiles < <(find topkey/v10-production -type f -name '*.js' | sort)
+          if [ "${#jsfiles[@]}" -eq 0 ]; then echo "::error::No JavaScript files found"; exit 1; fi
+          for f in "${jsfiles[@]}"; do node --check "$f"; done
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          root=Path("topkey/v10-production")
+          html=(root/"index.html").read_text(encoding="utf-8")
+          class Assets(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.refs=[]
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  for k in ("src","href"):
+                      v=a.get(k,"")
+                      if v and not v.startswith(("http://","https://","//","data:","mailto:","#","javascript:")):
+                          self.refs.append(v.split("?")[0].split("#")[0])
+          parser=Assets(); parser.feed(html)
+          missing=[]
+          for ref in parser.refs:
+              p=(root/ref.lstrip("/")).resolve()
+              if not str(p).startswith(str(root.resolve())) or not p.is_file():
+                  missing.append(ref)
+          if missing: raise SystemExit("Missing or unsafe local assets: "+repr(missing))
+          print("PASS: index.html exists; local referenced assets:",len(parser.refs))
+          print("PASS: JavaScript syntax checked.")
+          PY
+          test -s topkey/.firebaserc
+          test -s topkey/firebase.json
+
+      - name: Verify Hosting target and prepare isolated V10 public directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs=require("node:fs");
+          const p="topkey/firebase.json";
+          const c=JSON.parse(fs.readFileSync(p,"utf8"));
+          const rc=JSON.parse(fs.readFileSync("topkey/.firebaserc","utf8"));
+          if(rc.projects?.default!=="topkey-activity-management") throw new Error("Unexpected Firebase Hosting project");
+          c.hosting=c.hosting||{};
+          c.hosting.public="v10-production";
+          fs.writeFileSync(p,JSON.stringify(c,null,2)+"\n");
+          console.log("Hosting target:",rc.projects.default,"public:",c.hosting.public);
+          NODE
+
+      - name: Install pinned Firebase CLI
+        run: npm install --global firebase-tools@15.38.1
+
+      - name: Authenticate to existing Firebase project
+        shell: bash
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT}" ]; then
+            echo "::error::Missing FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT secret."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
+
+      - name: Deploy V10 to Firebase Hosting only
+        working-directory: topkey
+        run: firebase deploy --only hosting --project topkey-activity-management --non-interactive
+
+      - name: Verify production root and deployed V10 assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://topkey-activity-management.web.app"
+          curl --fail --silent --show-error --location --max-time 30 "${base}/?verify=${GITHUB_SHA}" -o /tmp/topkey-v10-live.html
+          test -s /tmp/topkey-v10-live.html
+          grep -Eiq '<html|<!doctype' /tmp/topkey-v10-live.html
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Assets(HTMLParser):
+              def __init__(self): super().__init__(); self.refs=[]
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  for k in ("src","href"):
+                      v=a.get(k,"")
+                      if v and not v.startswith(("http://","https://","//","data:","mailto:","#","javascript:")):
+                          self.refs.append(v.split("?")[0].split("#")[0])
+          p=Assets(); p.feed(Path("/tmp/topkey-v10-live.html").read_text(encoding="utf-8",errors="replace"))
+          if not p.refs: raise SystemExit("No local assets found in live V10 HTML")
+          Path("/tmp/topkey-v10-assets.txt").write_text("\n".join(p.refs))
+          PY
+          while IFS= read -r asset; do
+            [ -n "$asset" ] || continue
+            curl --fail --silent --show-error --location --max-time 30 "${base}/${asset#/}?verify=${GITHUB_SHA}" -o /tmp/topkey-v10-asset
+            test -s /tmp/topkey-v10-asset
+            echo "PASS live asset: ${asset}"
+          done < /tmp/topkey-v10-assets.txt
+          echo "PASS: V10 entry point and referenced local assets served from Firebase Hosting."
+
+      - name: Remove temporary Firebase credentials
+        if: always()
+        shell: bash
+        run: rm -f "${RUNNER_TEMP}/firebase-service-account.json"
