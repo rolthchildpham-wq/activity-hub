@@ -105,7 +105,8 @@ jobs:
           node --check topkey/v4-preview/assets/js/smart-scheduler-h97.js
           test -s topkey/v4-preview/index.html
 
-\n      - name: Confirm unchanged Firebase Hosting project and production root
+
+      - name: Confirm unchanged Firebase Hosting project and production root
         shell: bash
         run: |
           set -euo pipefail
