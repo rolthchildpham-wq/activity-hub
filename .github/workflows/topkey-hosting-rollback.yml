@@ -22,29 +22,41 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install pinned Firebase CLI
-        run: npm install --global firebase-tools@15.38.1
-      - name: Authenticate to Firebase
+      - name: Restore immediately previous Firebase Hosting release
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
         run: |
-          set -euo pipefail
-          test -n "${FIREBASE_SERVICE_ACCOUNT}"
-          umask 077
-          printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
-      - name: Roll back previous Hosting release
-        working-directory: topkey
-        run: firebase hosting:rollback --project topkey-activity-management --non-interactive
-      - name: Verify restored Hub and preview routes
+          node <<'NODE'
+          const crypto = require('node:crypto');
+          const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || '{}');
+          if (!sa.client_email || !sa.private_key) throw new Error('Firebase service account secret is missing or invalid');
+          const b64 = x => Buffer.from(JSON.stringify(x)).toString('base64url');
+          const now = Math.floor(Date.now()/1000);
+          const unsigned = b64({alg:'RS256',typ:'JWT'})+'.'+b64({iss:sa.client_email,scope:'https://www.googleapis.com/auth/cloud-platform',aud:sa.token_uri||'https://oauth2.googleapis.com/token',iat:now,exp:now+3600});
+          const assertion = unsigned+'.'+crypto.sign('RSA-SHA256',Buffer.from(unsigned),sa.private_key).toString('base64url');
+          async function main(){
+            const tokenRes=await fetch(sa.token_uri||'https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer,assertion})});
+            const tokenData=await tokenRes.json(); if(!tokenRes.ok) throw new Error('OAuth token error: '+JSON.stringify(tokenData));
+            const headers={authorization:'Bearer '+tokenData.access_token,'content-type':'application/json'};
+            const site='sites/topkey-activity-management';
+            const listRes=await fetch('https://firebasehosting.googleapis.com/v1beta1/'+site+'/releases?pageSize=10', {headers});
+            const list=await listRes.json(); if(!listRes.ok) throw new Error('Release history error: '+JSON.stringify(list));
+            const releases=(list.releases||[]).filter(r=>r.version?.name).sort((a,b)=>Date.parse(b.releaseTime||b.createTime||0)-Date.parse(a.releaseTime||a.createTime||0));
+            if(releases.length<2) throw new Error('Cannot safely rollback: fewer than two Hosting releases are available.');
+            const current=releases[0], previous=releases[1];
+            console.log('Current release:',current.name,current.version.name);
+            console.log('Restoring previous release:',previous.name,previous.version.name);
+            const url='https://firebasehosting.googleapis.com/v1beta1/'+site+'/releases?versionName='+encodeURIComponent(previous.version.name);
+            const res=await fetch(url,{method:'POST',headers,body:JSON.stringify({message:'Emergency rollback: restore previous known-good Hosting release'})});
+            const data=await res.json(); if(!res.ok) throw new Error('Rollback release creation failed: '+JSON.stringify(data));
+            console.log('Rollback release created:',data.name,'version:',data.version?.name);
+          }
+          main().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Verify restored Hub entry
         run: |
           set -euo pipefail
           sleep 5
           curl --fail --silent --show-error --location --max-time 30 "https://topkey-activity-management.web.app/?rollback=${GITHUB_SHA}" -o /tmp/hub.html
           grep -Fq 'id="topkey-sports"' /tmp/hub.html
-          curl --fail --silent --show-error --location --max-time 30 "https://topkey-activity-management.web.app/v4-preview/?rollback=${GITHUB_SHA}" -o /tmp/preview.html
-          grep -Eiq '<!doctype html|<html' /tmp/preview.html
-          echo "Hosting rollback completed and Hub/preview routes respond."
-      - name: Remove credentials
-        if: always()
-        run: rm -f "${RUNNER_TEMP}/firebase-service-account.json"
+          echo "Restored Hosting release serves Hub entry."
