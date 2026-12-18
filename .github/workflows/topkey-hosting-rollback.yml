@@ -1,0 +1,50 @@
+name: TOPKEY Hosting emergency rollback
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/hosting-rollback.request"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-firebase-hosting-production
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned Firebase CLI
+        run: npm install --global firebase-tools@15.38.1
+      - name: Authenticate to Firebase
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+        run: |
+          set -euo pipefail
+          test -n "${FIREBASE_SERVICE_ACCOUNT}"
+          umask 077
+          printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
+      - name: Roll back previous Hosting release
+        working-directory: topkey
+        run: firebase hosting:rollback --project topkey-activity-management --non-interactive
+      - name: Verify restored Hub and preview routes
+        run: |
+          set -euo pipefail
+          sleep 5
+          curl --fail --silent --show-error --location --max-time 30 "https://topkey-activity-management.web.app/?rollback=${GITHUB_SHA}" -o /tmp/hub.html
+          grep -Fq 'id="topkey-sports"' /tmp/hub.html
+          curl --fail --silent --show-error --location --max-time 30 "https://topkey-activity-management.web.app/v4-preview/?rollback=${GITHUB_SHA}" -o /tmp/preview.html
+          grep -Eiq '<!doctype html|<html' /tmp/preview.html
+          echo "Hosting rollback completed and Hub/preview routes respond."
+      - name: Remove credentials
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/firebase-service-account.json"
