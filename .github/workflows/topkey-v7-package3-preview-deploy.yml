@@ -108,7 +108,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node -e "const c=require('./topkey/firebase.json');const r=require('./topkey/.firebaserc');if(c.hosting.public!=='.')throw Error('Unexpected Hosting public dir');if(r.projects.default!=='topkey-activity-management')throw Error('Unexpected Firebase project');console.log('PASS: same Hosting public root and Firebase target as V4.')"
+          node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('./topkey/firebase.json'));const r=JSON.parse(fs.readFileSync('./topkey/.firebaserc'));if(c.hosting.public!=='.')throw Error('Unexpected Hosting public dir');if(r.projects.default!=='topkey-activity-management')throw Error('Unexpected Firebase project');console.log('PASS: same Hosting public root and Firebase target as V4.')"
           test -s topkey/index.html
           test -s topkey/v7-preview/index.html
 
