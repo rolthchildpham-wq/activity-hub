@@ -382,7 +382,7 @@ if(baseEndMatch)App.endMatch=async function(...args){
  let finishResult,finishError=null;try{finishResult=await baseEndMatch(...args)}catch(error){finishError=error}
  try{
   const [savedMatch,activeAfter,courtsAfter]=await Promise.all([T.Data.read('matches/'+match.id),T.Data.read('activeMatches/'+this.currentCourt),T.Data.read('courts/'+this.currentCourt)]);
-  if(norm(savedMatch?.status)!=='FINISHED'||!savedMatch?.winnerId||!Array.isArray(savedMatch.sets)||savedMatch.sets.length<2||activeAfter?.matchId===match.id)throw new Error('Firebase chưa xác nhận kết quả FINISHED và giải phóng phiên trọng tài.');
+  if(norm(savedMatch?.status)!=='FINISHED'||!savedMatch?.winnerId||!Array.isArray(savedMatch.sets)||savedMatch.sets.length<2||activeAfter?.matchId===match.id||courtsAfter?.activeMatchId===match.id||courtsAfter&&norm(courtsAfter.status)!=='AVAILABLE')throw new Error('Firebase chưa xác nhận kết quả FINISHED và giải phóng phiên trọng tài/sân.');
   this.state.matches[match.id]=savedMatch;this.state.activeMatches[this.currentCourt]=activeAfter||null;if(courtsAfter)this.state.courts[this.currentCourt]=courtsAfter;this.renderOfficial();
   if(finishError)U.toast('Kết quả đã lưu FINISHED; Audit phụ gặp lỗi: '+(finishError.message||finishError),'warn');
   return finishResult;
