@@ -54,7 +54,8 @@ const ranking = P.canonicalRanking({ teams, matches, category:'DON_NAM', rules:{
 const active = ranking.filter(x => !x.withdrawn && ['A','B','C'].includes(x.id));
 assert.deepEqual(Array.from(active, x=>x.id), ['C','A','B'], '3+ tied teams must use mini-league, not pairwise comparator');
 assert.ok(active.every(x => x.points === x.w), 'TOPKEY badminton standings points must equal wins');
-console.log('DEBUG ranking', Array.from(ranking, x=>[x.id,x.played,x.w,x.l]), 'counted', ranking.countedMatches, 'virtual', ranking.virtualFixtures?.map(x=>x.id));\nassert.equal(ranking.find(x=>x.id==='D').played, 3, 'knockout, cancelled and ambiguous results must not count');
+console.log('DEBUG ranking', Array.from(ranking, x=>[x.id,x.played,x.w,x.l]), 'counted', ranking.countedMatches, 'virtual', ranking.virtualFixtures?.map(x=>x.id));
+assert.equal(ranking.find(x=>x.id==='D').played, 3, 'knockout, cancelled and ambiguous results must not count');
 assert.ok(ranking.anomalies.some(x=>x.type==='MISSING_WINNER'), 'ambiguous result must be audited');
 assert.equal(ranking.filter(x=>x.id==='X').length, 0, 'categories must remain independent');
 const eligible = P.rankingEligible(ranking);
