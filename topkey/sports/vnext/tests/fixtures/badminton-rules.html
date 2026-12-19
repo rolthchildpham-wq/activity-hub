@@ -138,16 +138,16 @@
     const finalLive=clone(App.state.activeMatches.C1);
     assert(finalLive.setIndex===2,'The engine must never create Set 4');
     assert(finalLive.finished===true,'A side winning two sets must mark the match ready to finish');
+    const panelBeforeFinish=!!document.getElementById('tk163-service-panel'),historyBeforeFinish=!!document.querySelector('.tk163-set-history');
     await App.endMatch();
     const saved=App.state.matches.M1;
     assert(saved.status==='FINISHED','The match must persist as FINISHED');
     assert(saved.winnerId==='B','The match winner must be the side with two set wins');
     assert(Object.keys(saved.openingServers||{}).length===3,'All three opening servers must remain in the immutable ledger');
     assert(saved.sets.length===3,'The final match must persist exactly three sets');
-    const panel=document.getElementById('tk163-service-panel');
-    assert(!!panel,'The referee screen must render the service/rotation panel');
-    assert(!!document.querySelector('.tk163-set-history'),'The referee screen must render set history');
-    return {format:saved.formatProfile,sets:saved.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:saved.winnerId,status:saved.status,openingServers:saved.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:!!panel,setHistory:!!document.querySelector('.tk163-set-history')};
+    assert(panelBeforeFinish,'The referee screen must render the service/rotation panel');
+    assert(historyBeforeFinish,'The referee screen must render set history');
+    return {format:saved.formatProfile,sets:saved.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:saved.winnerId,status:saved.status,openingServers:saved.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:panelBeforeFinish,setHistory:historyBeforeFinish};
   };
 })();
 </script>
