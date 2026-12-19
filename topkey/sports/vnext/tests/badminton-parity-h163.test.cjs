@@ -131,6 +131,7 @@ assert.ok(paritySource.includes("const DEFAULT_PROFILE='';") && paritySource.inc
 assert.ok(paritySource.includes('formatProfile:format'), 'new badminton matches must persist the selected format');
 assert.ok(paritySource.includes('BƯỚC 1: Chọn người phát đầu') && paritySource.includes('SET_COMMIT_NEXT_H163') && paritySource.includes('AUTO_SET_ROTATION'), 'new matches must gate start on opening server selection and commit/rotate sets');
 assert.ok(paritySource.includes('renderFormatAssignmentPanel') && paritySource.includes('BADMINTON_FORMAT_ASSIGN_H163'), 'legacy scheduled matches without a format must require an explicit, persisted format before start');
+assert.ok(paritySource.includes("profile.points.join('/')") && !paritySource.includes('profile.targets.join'), 'legacy format assignment picker must render the actual per-set points profile without a runtime TypeError');
 assert.ok(paritySource.includes("format=m?.formatProfile||''") && paritySource.includes("key=current?.formatProfile||m?.formatProfile||''"), 'global default format must not be retroactively applied to legacy matches');
 assert.ok(paritySource.lastIndexOf('window.__TOPKEY_BADMINTON_PARITY_H163__=true')>paritySource.lastIndexOf('App.auditStandingTeam'), 'H163 ready flag must be set only after all overrides are installed');
 assert.ok(paritySource.includes('openingServers') && paritySource.includes('serverAfter'), 'opening-server ledger and service rotation must be persisted and audited');
