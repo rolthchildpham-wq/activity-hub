@@ -14,6 +14,7 @@ const GROUP=new Set(['GROUP','ROUND_ROBIN','LEAGUE','VONG_BANG','VÒNG BẢNG'])
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
 const norm=v=>String(v||'').trim().toUpperCase();
 const clone=v=>U.clone?U.clone(v):JSON.parse(JSON.stringify(v??null));
+async function auditSafely(...args){try{await T.Data.audit(...args);return true}catch(error){console.warn('H163 audit write failed',error);return false}}
 const pairKey=(a,b)=>[String(a||''),String(b||'')].sort().join('|');
 async function readAllPages(path){
  if(!T.Data?.readPage)throw new Error('Data runtime chưa hỗ trợ đọc phân trang an toàn.');
@@ -140,7 +141,7 @@ if(baseAddMatch)App.addMatch=async function(e){
  e.preventDefault();const f=new FormData(e.target),a=f.get('teamAId'),b=f.get('teamBId'),format=(this.state.config?.rulesLocked&&Object.values(this.state.matches||{}).some(m=>m?.startedAt||['LIVE','FINISHED','WALKOVER','RETIRED','DISQUALIFIED'].includes(norm(m?.status)))?this.state.config?.badmintonFormatProfile:document.getElementById('tk163-match-format')?.value)||this.state.config?.badmintonFormatProfile||'';
  if(!a)return U.toast('Chọn '+S.participantLabel,'err');if(!b||a===b)return U.toast('Chọn hai đối tượng khác nhau','err');if(!profileFor(format))return U.toast('Chọn định dạng trận cầu lông hợp lệ','err');
  const id=U.id('match'),row={id,code:this.nextCode('M',this.state.matches),teamAId:a,teamBId:b,category:f.get('category'),stage:f.get('stage'),date:f.get('date'),time:f.get('time'),courtId:f.get('courtId'),status:'SCHEDULED',sets:[],formatProfile:format,createdAt:Date.now()};
- await T.Data.queueSet('matches/'+id,row,{type:'MATCH_CREATE'});await T.Data.audit('CREATE','event',id,null,row);e.target.reset();const picker=document.getElementById('tk163-match-format');if(picker)picker.value=this.state.config?.badmintonFormatProfile||'';
+ await T.Data.queueSet('matches/'+id,row,{type:'MATCH_CREATE'});const auditOk=await auditSafely('CREATE','event',id,null,row);e.target.reset();const picker=document.getElementById('tk163-match-format');if(picker)picker.value=this.state.config?.badmintonFormatProfile||'';if(!auditOk)U.toast('Trận đã lưu nhưng Audit chưa ghi được.','warn');
 };
 const baseMatchLabel=App.matchLabel?.bind(App);
 if(baseMatchLabel)App.matchLabel=function(m){const label=baseMatchLabel(m),p=profileFor(m?.formatProfile);return p?label+' · '+p.label:label};
@@ -233,7 +234,7 @@ App.assignMatchFormat=async function(format){
  const now=Date.now(),after={...m,formatProfile:format,updatedAt:now},session=ensureServiceState(clone(current),after);session.formatProfile=format;session.updatedAt=now;
  const updates={};updates[T.Data.path('matches/'+m.id)]=after;updates[T.Data.path('activeMatches/'+this.currentCourt)]=session;
  await T.Data.queueMulti(updates,{type:'BADMINTON_FORMAT_ASSIGN_H163'});const [savedMatch,savedSession]=await Promise.all([T.Data.read('matches/'+m.id),T.Data.read('activeMatches/'+this.currentCourt)]);if(savedMatch?.formatProfile!==format||savedSession?.formatProfile!==format)throw new Error('Firebase chưa xác nhận format cho cả trận và phiên trọng tài.');this.state.matches[m.id]=savedMatch;this.state.activeMatches[this.currentCourt]=savedSession;
- await T.Data.audit('FORMAT_ASSIGN','match',m.id,m,savedMatch);this.renderOfficial();U.toast('Đã lưu format '+profileFor(format).label+' cho trận.','ok');return after;
+ const auditOk=await auditSafely('FORMAT_ASSIGN','match',m.id,m,savedMatch);this.renderOfficial();U.toast('Đã lưu format '+profileFor(format).label+' cho trận.'+(auditOk?'':' · Audit phụ chưa ghi.'),auditOk?'ok':'warn');return savedMatch;
 };
 const baseStart=App.startOfficial?.bind(App);
 if(baseStart)App.startOfficial=async function(...args){
@@ -292,7 +293,7 @@ if(baseNextSet)App.nextSet=async function(){
  const completed=s.sets.slice(0,nextIndex).map(x=>({...x})),after={...m,status:'LIVE',sets:completed,liveSetIndex:idx,formatProfile:key,openingServers:clone(s.openingServers),openingServerSideSet1:anchor,openingServerPlayerSet1:s.openingServerPlayerSet1,serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions),sideSwapped:s.sideSwapped,updatedAt:Date.now()};
  const eventId=U.id('evt'),event={id:eventId,type:'SET_COMMITTED_NEXT',matchId:m.id,courtId:this.currentCourt,completedSet:idx+1,score:{a:activeSet.a,b:activeSet.b},nextSet:nextIndex+1,nextOpeningSide:nextSide,nextOpeningPlayer:s.serverPlayer,sideSwapped:s.sideSwapped,actorUid:T.Auth?.user?.uid||'local',clientAt:Date.now()};
  const updates={};updates[T.Data.path('activeMatches/'+this.currentCourt)]=s;updates[T.Data.path('matches/'+m.id)]=after;updates[T.Data.path('events/'+this.currentCourt+'/'+eventId)]=event;
- await T.Data.queueMulti(updates,{type:'SET_COMMIT_NEXT_H163',eventId});this.state.activeMatches[this.currentCourt]=s;this.state.matches[m.id]=after;await T.Data.audit('SET_COMMIT','match',m.id,m,after);this.renderOfficial();this.renderLiveScore?.();
+ await T.Data.queueMulti(updates,{type:'SET_COMMIT_NEXT_H163',eventId});this.state.activeMatches[this.currentCourt]=s;this.state.matches[m.id]=after;const auditOk=await auditSafely('SET_COMMIT','match',m.id,m,after);this.renderOfficial();this.renderLiveScore?.();if(!auditOk)U.toast('Đã chuyển set nhưng Audit phụ chưa ghi được.','warn');
  U.toast('Đã lưu Set '+(idx+1)+': '+activeSet.a+'–'+activeSet.b+' · Set '+(nextIndex+1)+' bắt đầu 0–0 · '+(nextSide==='B'?this.teamName(m.teamBId):this.teamName(m.teamAId))+' phát đầu.','ok');
 };
 const baseUndo=App.undo?.bind(App);
@@ -329,7 +330,7 @@ async function resetMatchResult(matchId,{source='ADMIN_RESULT_RESET_H163'}={}){
   const sessionChecks=await Promise.all(hits.map(async([courtId])=>({courtId,session:await T.Data.read('activeMatches/'+courtId),court:await T.Data.read('courts/'+courtId)})));
   if(sessionChecks.some(x=>x.session?.matchId===matchId||x.court?.activeMatchId===matchId||x.court&&String(x.court.status||'').toUpperCase()!=='AVAILABLE'))throw new Error('Firebase chưa xác nhận đã giải phóng phiên chấm và sân.');
   App.state.matches[matchId]=verified;for(const [courtId] of hits){delete App.state.activeMatches[courtId];const court=App.state.courts?.[courtId];if(court)App.state.courts[courtId]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
-  await T.Data.audit('ADMIN_RESULT_RESET','match',matchId,before,{...verified,source});
+  const auditOk=await auditSafely('ADMIN_RESULT_RESET','match',matchId,before,{...verified,source});
   App.renderAll?.();App.renderMatches?.();U.toast('Đã reset kết quả trên Firebase; lịch và sân được giữ nguyên.','ok');return verified;
  }catch(error){console.error('H163 admin reset failed',error);U.toast('Không reset được kết quả: '+(error?.message||error),'err');return null}
 }
@@ -414,7 +415,7 @@ App.saveRules=async function(e){
  if(!profileFor(format)&&!(started&&lockWas&&!oldConfig.badmintonFormatProfile))return U.toast('Chọn một trong ba format cầu lông mặc định trước khi lưu cấu hình.','err');
  if(started&&(lockWas||lockNow)&&(rulesChanged||formatChanged))return U.toast('Luật và format đã khóa sau khi có trận bắt đầu. Muốn thay đổi phải mở khóa riêng trước; không đổi luật giữa giải.','err');
  const after={...oldConfig,title:f.get('title').trim()||S.title,location:f.get('location').trim(),rules:nextRules,rulesLocked:lockNow,badmintonFormatProfile:format,updatedAt:Date.now()};
- await T.Data.queueSet('config',after,{type:'CONFIG'});await T.Data.audit('UPDATE','config',S.key,oldConfig,after);this.state.config=after;
+ await T.Data.queueSet('config',after,{type:'CONFIG'});const auditOk=await auditSafely('UPDATE','config',S.key,oldConfig,after);this.state.config=after;if(!auditOk)U.toast('Cài đặt đã lưu nhưng Audit phụ chưa ghi được.','warn');
  const matchSelect=document.getElementById('tk163-match-format');if(matchSelect&&!matchSelect.disabled)matchSelect.value=format;
  U.toast('Đã lưu luật và format cầu lông mặc định.','ok');
 };
@@ -442,7 +443,7 @@ if(baseAutoSchedule)App.autoSchedule=async function(){
   const savedRows=await Promise.all(plan.plan.map(x=>T.Data.read('matches/'+x.after.id))),saved=Object.fromEntries(plan.plan.map((x,i)=>[x.after.id,savedRows[i]])),failed=plan.plan.filter(x=>{const m=saved[x.after.id];return !m||m.date!==x.after.date||m.time!==x.after.time||m.courtId!==x.after.courtId||m.status!=='SCHEDULED'});
   if(failed.length)throw new Error('Firebase chưa xác nhận đủ lịch đã xếp: '+failed.map(x=>x.after.code).join(', '));
   committedMatches=saved;
-  await T.Data.audit('SMART_SCHEDULE','schedule','bulk',null,{count:plan.plan.length,unplaced:plan.unplaced.length,input:plan.input,verified:true});
+  const auditOk=await auditSafely('SMART_SCHEDULE','schedule','bulk',null,{count:plan.plan.length,unplaced:plan.unplaced.length,input:plan.input,verified:true});if(!auditOk)U.toast('Lịch đã lưu và xác minh; Audit phụ chưa ghi được.','warn');
   U.toast('Đã lưu và xác minh '+plan.plan.length+' lịch trên Firebase.','ok');
  }catch(e){U.toast(e?.message||String(e),'err')}
  finally{Object.assign(this.state,prior);if(Object.keys(committedMatches).length)this.state.matches={...(prior.matches||{}),...committedMatches};this.renderScheduler?.();this.renderMatches?.()}
@@ -468,9 +469,9 @@ if(baseExecuteDelete)App.executeDelete=async function(){
   await T.Data.queueMulti(updates,{type:'DELETE_SCHEDULE_H163'});
   const removed=await Promise.all(ids.map(id=>T.Data.read('matches/'+id))),activeAfter=await readAllPages('activeMatches'),courtsAfter=await T.Data.read('courts')||{};
   if(removed.some(Boolean)||Object.values(activeAfter||{}).some(x=>x&&ids.includes(x.matchId))||Object.values(courtsAfter).some(c=>c?.activeMatchId&&ids.includes(c.activeMatchId)))throw new Error('Firebase chưa xác nhận xóa sạch lịch/phiên trọng tài.');
-  await T.Data.audit('DELETE_SCHEDULE','schedule','bulk',null,{ids,verified:true,backupCreated:true});
+  const auditOk=await auditSafely('DELETE_SCHEDULE','schedule','bulk',null,{ids,verified:true,backupCreated:true});
   this.state.matches={...latestMatches};ids.forEach(id=>delete this.state.matches[id]);this.state.activeMatches=activeAfter||{};this.state.courts={...this.state.courts,...courtsAfter};
-  document.getElementById('schedule-delete-modal')?.classList.add('hidden');this.renderScheduler?.();this.renderMatches?.();U.toast('Đã xóa và xác minh '+ids.length+' lịch; backup JSON đã được tạo.','ok');
+  document.getElementById('schedule-delete-modal')?.classList.add('hidden');this.renderScheduler?.();this.renderMatches?.();U.toast('Đã xóa và xác minh '+ids.length+' lịch; backup JSON đã được tạo.'+(auditOk?'':' · Audit phụ chưa ghi.'),auditOk?'ok':'warn');
  }catch(error){U.toast(error?.message||String(error),'err')}
  finally{try{this.state.matches=await readAllPages('matches');this.state.activeMatches=await readAllPages('activeMatches');this.state.courts={...this.state.courts,...(await T.Data.read('courts')||{})}}catch(e){console.warn('Schedule delete readback refresh failed',e)}}
 };
