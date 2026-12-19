@@ -22,7 +22,8 @@ async function readAllPages(path){
  do{const page=await T.Data.readPage(path,{orderBy:'key',size:200,cursor});for(const item of (page?.items||[]))rows[item.key]=item.value;cursor=page?.nextCursor||null;if(++pages>1000)throw new Error('Dữ liệu '+path+' vượt giới hạn phân trang an toàn.')}while(cursor);
  return rows;
 }
-const teamCategory=t=>String(t?.category||S.categories?.[0]||'OPEN');
+const canonicalCategory=value=>{const raw=String(value||'').trim().toUpperCase().replace(/[\\s-]+/g,'_');return({MEN:'DOI_NAM',WOMEN:'DOI_NU',MIX:'DOI_NAM_NU',MIXED:'DOI_NAM_NU',MEN_DOUBLES:'DOI_NAM',WOMEN_DOUBLES:'DOI_NU',MIX_DOUBLES:'DOI_NAM_NU',MIXED_DOUBLES:'DOI_NAM_NU',MEN_SINGLES:'DON_NAM',SINGLES_MEN:'DON_NAM',WOMEN_SINGLES:'DON_NU',SINGLES_WOMEN:'DON_NU'})[raw]||raw};
+const teamCategory=t=>canonicalCategory(t?.category||t?.gender||t?.division||S.categories?.[0]||'OPEN');
 const categoryLabel=key=>({DON_NAM:'Đơn Nam',DON_NU:'Đơn Nữ',DOI_NAM:'Đôi Nam',DOI_NU:'Đôi Nữ',DOI_NAM_NU:'Đôi Nam – Nữ'})[key]||key;
 const groupMatch=m=>GROUP.has(norm(m?.stage||'GROUP'));
 function profileFor(key){return PROFILES[key]||null}
@@ -31,7 +32,7 @@ function isSetWon(a,b,key,index,rules={}){const p=profileFor(key);if(!p)return f
 function shouldSwitchEnds(set,before,after,key,index){const p=profileFor(key);if(!p||set?.sideSwapped)return false;const target=num(p.switchAt[Math.min(2,Math.max(0,Number(index)||0))]);if(!target)return false;return num(after?.a)>=target||num(after?.b)>=target}
 function ensurePositions(s){s.positions=s.positions||{};for(const side of ['A','B']){const p=s.positions[side]||(s.positions[side]={p1:'right',p2:'left'});if(!['right','left'].includes(p.p1)||!['right','left'].includes(p.p2)||p.p1===p.p2){p.p1='right';p.p2='left'}}return s.positions}
 function playerAt(s,side,pos='right',teams={}){ensurePositions(s);const id=side==='B'?s.teamBId:s.teamAId,team=teams[id]||{};if(!isDoublesMatch(s)||!String(team.p2||'').trim())return 'p1';return s.positions[side].p1===pos?'p1':'p2'}
-function initialServiceState(match,side='A',player='p1',teams={}){const s={matchId:match.id,teamAId:match.teamAId,teamBId:match.teamBId,category:match.category||'',sets:[{a:0,b:0,finished:false}],setIndex:0,serverSide:side,serverPlayer:player,positions:{A:{p1:player==='p1'?'right':'left',p2:player==='p1'?'left':'right'},B:{p1:'right',p2:'left'}},openingServerSelected:true,openingServerSetIndex:0,openingServerSideSet1:side,openingServerPlayerSet1:player,openingServers:{},started:false,finished:false,history:[]};s.openingServers['0']=openingSnapshot(s,0,teams,'REFEREE_SELECTION',false);return s}
+function initialServiceState(match,side='A',player='p1',teams={}){const s={matchId:match.id,teamAId:match.teamAId,teamBId:match.teamBId,category:canonicalCategory(match.category||''),sets:[{a:0,b:0,finished:false}],setIndex:0,serverSide:side,serverPlayer:player,positions:{A:{p1:player==='p1'?'right':'left',p2:player==='p1'?'left':'right'},B:{p1:'right',p2:'left'}},openingServerSelected:true,openingServerSetIndex:0,openingServerSideSet1:side,openingServerPlayerSet1:player,openingServers:{},started:false,finished:false,history:[]};s.openingServers['0']=openingSnapshot(s,0,teams,'REFEREE_SELECTION',false);return s}
 function applyRallyService(state,side,delta,teams={}){const s=clone(state);ensurePositions(s);const set=s.sets?.[s.setIndex];if(!set)throw new Error('Missing active set');const before={serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions)};const key=side==='B'?'b':'a';set[key]=Math.max(0,num(set[key])+num(delta));if(num(delta)>0){if(s.serverSide===side){const team=teams[side==='B'?s.teamBId:s.teamAId]||{};if(isDoublesMatch(s)&&String(team.p2||'').trim()){const p=s.positions[side];[p.p1,p.p2]=[p.p2,p.p1]}}else{s.serverSide=side;const score=num(set[key]),wanted=score%2===0?'right':'left';s.serverPlayer=playerAt(s,side,wanted,teams)}}return {state:s,before,after:{serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions)}}}
 function openingForSet(state,index,teams={}){const anchor=state.openingServerSideSet1||state.serverSide,side=Number(index)%2===0?anchor:(anchor==='A'?'B':'A');return {side,player:playerAt(state,side,'right',teams)}}
 function openingSnapshot(state,index,teams={},source='AUTO',locked=true){const side=state.serverSide,player=state.serverPlayer,id=side==='B'?state.teamBId:state.teamAId,team=teams[id]||{};return {setIndex:Number(index)||0,side,player,playerName:String(team[player]||''),teamId:id||'',teamName:String(team.name||''),positions:clone(state.positions),sideSwapped:!!state.sideSwapped,selectedAt:Date.now(),source,locked:!!locked}}
@@ -76,7 +77,7 @@ function canonicalRanking({teams={},matches={},category=null,rules={}}={}){
  for(const [k,m] of selected){
   const A=rows[m.teamAId],B=rows[m.teamBId];if(!A||!B)continue;
   if(A.category!==B.category){anomalies.push({type:'CATEGORY_TEAM_MISMATCH',matchId:m.id,pair:k});continue}
-  if(m.category&&String(m.category)!==A.category)anomalies.push({type:'CATEGORY_MATCH_MISMATCH',matchId:m.id,matchCategory:m.category,teamCategory:A.category});
+  if(m.category&&canonicalCategory(m.category)!==A.category)anomalies.push({type:'CATEGORY_MATCH_MISMATCH',matchId:m.id,matchCategory:m.category,teamCategory:A.category});
   const winner=winnerOf(m,rules);if(winner!==m.teamAId&&winner!==m.teamBId){anomalies.push({type:'MISSING_WINNER',matchId:m.id,pair:k});continue}
   const sets=(m.sets?.length?m.sets:(norm(m.status)==='WALKOVER'?[{a:11,b:0,finished:true},{a:11,b:0,finished:true}]:[]));
   let pA=0,pB=0,sAf=0,sAa=0,sBf=0,sBa=0;
@@ -152,22 +153,22 @@ App.generateSchedule=async function(...args){
  const format=this.state.config?.badmintonFormatProfile;if(!profileFor(format))return U.toast('Chọn format cầu lông mặc định trong Cài đặt trước khi tạo lịch.','err');
  try{
   await T.Data.flushQueue?.();
-  const [teams,matches]=await Promise.all([readAllPages('teams'),readAllPages('matches')]),teamRows=Object.values(teams||{}).filter(t=>t&&!t.withdrawn&&t.id&&t.category),matchRows=Object.values(matches||{}),tournamentId=this.state.config?.tournamentId||'';
+  const [teams,matches]=await Promise.all([readAllPages('teams'),readAllPages('matches')]),teamRows=Object.values(teams||{}).filter(t=>t&&!t.withdrawn&&t.id&&teamCategory(t)),matchRows=Object.values(matches||{}),tournamentId=this.state.config?.tournamentId||'';
   if(teamRows.length<2)return U.toast('Cần ít nhất hai đội/VĐV còn hoạt động để tạo lịch.','info');
-  const signatures=new Set(matchRows.filter(m=>['GROUP','ROUND_ROBIN','LEAGUE'].includes(String(m.stage||'GROUP').toUpperCase())&&norm(m.status)!=='CANCELLED').map(m=>[m.teamAId,m.teamBId].filter(Boolean).sort().join('|')+'|'+m.category+'|'+(m.tournamentId||'')));
+  const signatures=new Set(matchRows.filter(m=>['GROUP','ROUND_ROBIN','LEAGUE'].includes(String(m.stage||'GROUP').toUpperCase())&&norm(m.status)!=='CANCELLED').map(m=>[m.teamAId,m.teamBId].filter(Boolean).sort().join('|')+'|'+canonicalCategory(m.category)+'|'+(m.tournamentId||'')));
   const existingCodes=new Set(matchRows.map(m=>m.code).filter(Boolean)),updates={},created=[],categoryCounts={};let sequence=matchRows.length+1;
   for(let i=0;i<teamRows.length;i++)for(let j=i+1;j<teamRows.length;j++){
-   const a=teamRows[i],b=teamRows[j];if(a.category!==b.category)continue;
-   const sig=[a.id,b.id].sort().join('|')+'|'+a.category+'|'+tournamentId;if(signatures.has(sig))continue;
+   const a=teamRows[i],b=teamRows[j];const category=teamCategory(a);if(category!==teamCategory(b))continue;
+   const sig=[a.id,b.id].sort().join('|')+'|'+category+'|'+tournamentId;if(signatures.has(sig))continue;
    const id=U.id('match');let code;do{code='M'+String(sequence++).padStart(3,'0')}while(existingCodes.has(code));existingCodes.add(code);
-   const now=Date.now(),row={id,code,teamAId:a.id,teamBId:b.id,category:a.category,stage:'GROUP',date:'',time:'',courtId:'',status:'SCHEDULED',sets:[],formatProfile:format,...(tournamentId?{tournamentId}:{}),createdAt:now,updatedAt:now,createdBy:T.Auth?.user?.uid||''};
-   updates[T.Data.path('matches/'+id)]=row;created.push(row);signatures.add(sig);categoryCounts[a.category]=(categoryCounts[a.category]||0)+1;
+   const now=Date.now(),row={id,code,teamAId:a.id,teamBId:b.id,category,stage:'GROUP',date:'',time:'',courtId:'',status:'SCHEDULED',sets:[],formatProfile:format,...(tournamentId?{tournamentId}:{}),createdAt:now,updatedAt:now,createdBy:T.Auth?.user?.uid||''};
+   updates[T.Data.path('matches/'+id)]=row;created.push(row);signatures.add(sig);categoryCounts[category]=(categoryCounts[category]||0)+1;
   }
   if(!created.length)return U.toast('Không có cặp vòng bảng còn thiếu; không tạo lịch trùng.','info');
   const now=Date.now(),eventId=U.id('evt');updates[T.Data.path('events/general/'+eventId)]={id:eventId,type:'GENERATE_SCHEDULE',payload:{count:created.length,categoryCounts,formatProfile:format,tournamentId},uid:T.Auth?.user?.uid||'',at:now,sport:S.key};
   await T.Data.queueMulti(updates,{type:'GENERATE_BADMINTON_GROUP_SCHEDULE_H163'});
   const matchesAfter=await readAllPages('matches');
-  const failed=created.filter(row=>{const saved=matchesAfter?.[row.id];return !saved||saved.teamAId!==row.teamAId||saved.teamBId!==row.teamBId||saved.category!==row.category||saved.stage!=='GROUP'||saved.status!=='SCHEDULED'||saved.formatProfile!==format||(saved.tournamentId||'')!==tournamentId});
+  const failed=created.filter(row=>{const saved=matchesAfter?.[row.id];return !saved||saved.teamAId!==row.teamAId||saved.teamBId!==row.teamBId||canonicalCategory(saved.category)!==row.category||saved.stage!=='GROUP'||saved.status!=='SCHEDULED'||saved.formatProfile!==format||(saved.tournamentId||'')!==tournamentId});
   if(failed.length)throw new Error('Firebase chưa xác minh đầy đủ '+failed.length+' trận mới hoặc format per-match.');
   this.state.matches=matchesAfter||{};const auditOk=await auditSafely('GENERATE','schedule','bulk',null,{added:created.length,categoryCounts,formatProfile:format,tournamentId,verified:true});
   this.renderMatches?.();this.renderScheduler?.();U.toast('Đã tạo và xác minh '+created.length+' trận vòng bảng; mỗi trận đã lưu format riêng.'+(auditOk?'':' · Audit phụ chưa ghi.'),auditOk?'ok':'warn');return created;
@@ -181,7 +182,7 @@ function rosterReady(app,m){const doubles=isDoublesMatch(app,m);return ['A','B']
 
 function sidePlayerName(app,s,side,player){const m=app.state.matches?.[s?.matchId],team=app.state.teams?.[sideTeamId(m,side)]||{};return String(team[player]||'').trim()}
 function ensureServiceState(s,m){
- s.teamAId=m?.teamAId||s.teamAId;s.teamBId=m?.teamBId||s.teamBId;s.category=m?.category||s.category;
+ s.teamAId=m?.teamAId||s.teamAId;s.teamBId=m?.teamBId||s.teamBId;s.category=canonicalCategory(m?.category||s.category);
  ensurePositions(s);s.openingServers=s.openingServers||m?.openingServers||{};
  s.serverSide=s.serverSide||m?.serverSide||'A';s.serverPlayer=s.serverPlayer||m?.serverPlayer||'p1';
  s.openingServerSideSet1=s.openingServerSideSet1||m?.openingServerSideSet1||'';
@@ -596,9 +597,9 @@ if(App){
   if(S.key!=='badminton'||!baseRenderStandings)return baseRenderStandings?.(...args);
   const select=document.getElementById('ranking-category-filter'),head=document.getElementById('ranking-head'),box=document.getElementById('standings-list'),note=document.getElementById('ranking-tiebreaker-note');if(note)note.classList.remove('hidden');
   if(!head||!box)return baseRenderStandings(...args);
-  if(select&&!select.dataset.h163Ready){select.replaceChildren();const all=document.createElement('option');all.value='ALL';all.textContent='Tất cả nội dung';select.appendChild(all);for(const key of S.categories||[]){const option=document.createElement('option');option.value=key;option.textContent=categoryLabel(key);select.appendChild(option)}select.value='ALL';select.dataset.h163Ready='1';select.addEventListener('change',()=>this.renderStandings())}
+  if(select&&!select.dataset.h163Ready){select.replaceChildren();const all=document.createElement('option');all.value='ALL';all.textContent='Tất cả nội dung';select.appendChild(all);const categoryKeys=Array.from(new Set([...(S.categories||[]),...Object.values(this.state.teams||{}).map(teamCategory)])).map(canonicalCategory).filter(Boolean);for(const key of categoryKeys){const option=document.createElement('option');option.value=key;option.textContent=categoryLabel(key);select.appendChild(option)}select.value='ALL';select.dataset.h163Ready='1';select.addEventListener('change',()=>this.renderStandings())}
   if(select)select.classList.remove('hidden');
-  const chosen=select?.value||'ALL',categories=chosen==='ALL'?(S.categories||[]):[chosen];
+  const chosen=select?.value||'ALL',categories=chosen==='ALL'?Array.from(new Set([...(S.categories||[]),...Object.values(this.state.teams||{}).map(teamCategory)])).map(canonicalCategory).filter(Boolean):[canonicalCategory(chosen)];
   head.innerHTML='<tr><th>#</th><th>Đội</th><th>Trận</th><th>W–L</th><th>Set +/-</th><th>Điểm +/-</th><th>Trạng thái</th><th>Giải trình</th></tr>';box.replaceChildren();
   let count=0;
   for(const category of categories){
