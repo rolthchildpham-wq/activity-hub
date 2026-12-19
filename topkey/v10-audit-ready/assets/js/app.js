@@ -629,7 +629,7 @@
                   <thead><tr><th>STT</th><th>Giờ</th><th>Sân</th><th>Vòng</th><th>Cặp đấu</th><th>Tỷ số</th><th>Trạng thái</th><th>Thứ tự</th></tr></thead>
                   <tbody>
                     ${list.map((m, idx) => {
-                      const prot = m.status !== "SCHEDULED" || Number(m.scoreA || 0) > 0 || Number(m.scoreB || 0) > 0;
+                      const prot = window.TopkeyScheduler?.isProtectedMatch ? window.TopkeyScheduler.isProtectedMatch(m) : (m.status !== "SCHEDULED" || Number(m.scoreA || 0) > 0 || Number(m.scoreB || 0) > 0 || !!m.winnerId || (Array.isArray(m.sets) && m.sets.some((s) => Number(s.a || 0) > 0 || Number(s.b || 0) > 0)));
                       return `
                         <tr class="${prot ? "protected-row" : ""}">
                           <td><strong>${idx + 1}</strong></td>
@@ -1600,7 +1600,7 @@
     },
     safeDeleteSchedule(sportId) {
       const st = S.loadSport(sportId);
-      const protectedMatches = st.matches.filter((m) => m.status !== "SCHEDULED");
+      const protectedMatches = st.matches.filter((m) => window.TopkeyScheduler?.isProtectedMatch ? window.TopkeyScheduler.isProtectedMatch(m) : (m.status !== "SCHEDULED" || Number(m.scoreA || 0) > 0 || Number(m.scoreB || 0) > 0 || !!m.winnerId || (Array.isArray(m.sets) && m.sets.some((s) => Number(s.a || 0) > 0 || Number(s.b || 0) > 0)));
       if (!confirm(`Tự động backup JSON trước khi xóa ${st.matches.length - protectedMatches.length} trận SCHEDULED (giữ nguyên ${protectedMatches.length} trận đã bắt đầu/kết thúc)?`)) return;
       S.downloadFile(`backup-${sportId}-matches.json`, JSON.stringify(st.matches, null, 2), "application/json");
       st.matches = protectedMatches;
@@ -1650,7 +1650,7 @@
         keepExisting: document.getElementById("sch-keep-existing").checked
       };
       const res = window.TopkeyScheduler.previewSchedule(sp, st, opts);
-      lastPreview = { sportId, opts, ...res };
+      lastPreview = { sportId, opts, ...res, snapshotMatches: JSON.stringify(st.matches), snapshotTeams: JSON.stringify(st.teams), snapshotCourts: JSON.stringify(st.courts), snapshotSettings: JSON.stringify(st.settings) };
       renderPreviewBox(sportId, lastPreview);
     },
     forceScheduleOne(sportId, idx) {
@@ -1667,6 +1667,7 @@
         dayOrder: 99,
         courtId: court.id,
         courtName: court.name,
+        formatProfile: sportId === "badminton" ? (st.settings.format || R.SPORTS.badminton.defaultFormat) : undefined,
         round: u.round,
         category: u.category,
         teamAId: u.teamA.id, teamAName: u.teamA.name,
@@ -1680,15 +1681,37 @@
       renderSport(document.getElementById("view-container"), sportId);
     },
     commitPreview(sportId) {
-      if (!lastPreview) return;
+      if (!lastPreview || lastPreview.sportId !== sportId) return;
       const st = S.loadSport(sportId);
-      if (!lastPreview.opts.keepExisting) {
-        st.matches = st.matches.filter((m) => m.status !== "SCHEDULED" || Number(m.scoreA || 0) > 0 || Number(m.scoreB || 0) > 0);
+      if (JSON.stringify(st.matches) !== lastPreview.snapshotMatches || JSON.stringify(st.teams) !== lastPreview.snapshotTeams || JSON.stringify(st.courts) !== lastPreview.snapshotCourts || JSON.stringify(st.settings) !== lastPreview.snapshotSettings) {
+        lastPreview = null;
+        toast("Dữ liệu giải đã thay đổi sau Preview. Hãy chạy Preview lại để tránh ghi đè kết quả hoặc lịch mới.");
+        renderSport(document.getElementById("view-container"), sportId);
+        return;
       }
-      st.matches.push(...lastPreview.scheduled);
+      const isProtected = (m) => window.TopkeyScheduler?.isProtectedMatch ? window.TopkeyScheduler.isProtectedMatch(m) : (m.status !== "SCHEDULED" || Number(m.scoreA || 0) > 0 || Number(m.scoreB || 0) > 0 || !!m.winnerId || (Array.isArray(m.sets) && m.sets.some((s) => Number(s.a || 0) > 0 || Number(s.b || 0) > 0)));
+      const nextMatches = lastPreview.opts.keepExisting ? [...st.matches, ...lastPreview.scheduled] : [...st.matches.filter(isProtected), ...lastPreview.scheduled];
+      const snapshot = window.TopkeyScheduler?.createSnapshot ? window.TopkeyScheduler.createSnapshot(sportId, st) : null;
+      const savedSnapshot = window.TopkeyScheduler?.getSnapshot ? window.TopkeyScheduler.getSnapshot(sportId) : null;
+      if (window.TopkeyScheduler?.createSnapshot && (!snapshot || !savedSnapshot || savedSnapshot.matchCount !== st.matches.length)) {
+        toast("Không tạo được backup lịch trước khi ghi. Đã hủy thao tác.");
+        return;
+      }
+      const diff = window.TopkeyScheduler?.diffMatches ? window.TopkeyScheduler.diffMatches(st.matches, nextMatches) : { removedScheduledCount: 0, addedCount: lastPreview.scheduled.length };
+      if (!confirm(`Xác nhận ghi lịch? Thêm ${diff.addedCount} trận, cập nhật ${diff.updatedCount || 0}, loại ${diff.removedScheduledCount || 0} trận SCHEDULED chưa có kết quả. Trận đã có điểm/kết quả và trận đang diễn ra sẽ được giữ nguyên.`)) return;
+      st.matches = nextMatches;
       S.saveSport(sportId, st);
-      S.addAudit(sportId, currentUser.name, "COMMIT_SMART_SCHEDULE", `Đã ghi ${lastPreview.scheduled.length} trận (bỏ qua ${lastPreview.unscheduled.length} trận chưa xếp)`);
-      toast(`Đã lưu ${lastPreview.scheduled.length} trận vào hệ thống!`);
+      const verified = S.loadSport(sportId);
+      const expectedIds = nextMatches.map((m) => m.id).sort();
+      const actualIds = (verified.matches || []).map((m) => m.id).sort();
+      if (JSON.stringify(expectedIds) !== JSON.stringify(actualIds) || JSON.stringify(verified.matches) !== JSON.stringify(nextMatches)) {
+        if (savedSnapshot?.matches) { st.matches = savedSnapshot.matches; S.saveSport(sportId, st); }
+        toast("Không xác minh được dữ liệu sau khi lưu. Đã khôi phục snapshot nếu có; vui lòng kiểm tra lại.");
+        lastPreview = null;
+        return;
+      }
+      S.addAudit(sportId, currentUser.name, "COMMIT_SMART_SCHEDULE", `Đã ghi ${lastPreview.scheduled.length} trận; backup + diff + verify thành công`);
+      toast(`Đã lưu ${lastPreview.scheduled.length} trận; dữ liệu sau lưu đã được xác minh.`);
       lastPreview = null;
       renderSport(document.getElementById("view-container"), sportId);
     },
@@ -1700,14 +1723,14 @@
     optimizeDaySchedule(sportId, date) {
       const sp = R.SPORTS[sportId];
       const st = S.loadSport(sportId);
-      const { fixed, updatedMovable } = window.TopkeyScheduler.optimizeDay(
-        st.matches, date, "08:00", sp.durationMin || 35, sp.restMin ?? 20
+      const { fixed, updatedMovable, unscheduled = [] } = window.TopkeyScheduler.optimizeDay(
+        st.matches, date, "08:00", sp.durationMin || 35, sp.restMin ?? 20, "18:00", st.courts
       );
       const others = st.matches.filter((m) => m.date !== date);
-      st.matches = [...others, ...fixed, ...updatedMovable];
+      st.matches = [...others, ...fixed, ...updatedMovable, ...unscheduled];
       S.saveSport(sportId, st);
-      S.addAudit(sportId, currentUser.name, "OPTIMIZE_DAY", `${date}: tối ưu ${updatedMovable.length} trận, bảo vệ ${fixed.length} trận`);
-      toast(`Đã tối ưu ngày ${date}: điều chỉnh ${updatedMovable.length} trận, giữ nguyên ${fixed.length} trận bảo vệ!`);
+      S.addAudit(sportId, currentUser.name, "OPTIMIZE_DAY", `${date}: đổi ${updatedMovable.length} trận, giữ ${fixed.length} trận bảo vệ, không tìm được slot cho ${unscheduled.length} trận`);
+      toast(`Đã tối ưu ${updatedMovable.length} trận; giữ nguyên ${fixed.length} trận bảo vệ; ${unscheduled.length} trận không đủ slot nên không bị di chuyển.`);
       renderSport(document.getElementById("view-container"), sportId);
     },
     moveMatchOrder(sportId, date, matchId, dir) {
