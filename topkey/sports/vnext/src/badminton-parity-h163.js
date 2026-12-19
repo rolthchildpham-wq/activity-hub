@@ -166,6 +166,8 @@ if(baseNextSet)App.nextSet=async function(){
  s.setIndex=Number(s.setIndex||0)+1;s.sets[s.setIndex]={a:0,b:0,finished:false};s.updatedAt=Date.now();this.state.activeMatches[this.currentCourt]=s;
  await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'NEXT_SET'});await this.logEvent('NEXT_SET',{setIndex:s.setIndex,formatProfile:key});this.renderOfficial();
 };
+const baseEndMatch=App.endMatch?.bind(App);
+if(baseEndMatch)App.endMatch=async function(...args){const session=this.state.activeMatches?.[this.currentCourt],match=this.state.matches?.[session?.matchId];if(match&&session?.formatProfile){this.state.matches[match.id]={...match,formatProfile:session.formatProfile,setIndex:session.setIndex}}return baseEndMatch(...args)};
 const baseRenderOfficial=App.renderOfficial?.bind(App);
 if(baseRenderOfficial)App.renderOfficial=function(...args){const out=baseRenderOfficial(...args);const s=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile,p=profileFor(key),box=document.getElementById('umpire-board');if(box&&S.key==='badminton'&&!p){let warning=box.querySelector('#tk163-legacy-format-warning');if(!warning){warning=document.createElement('p');warning.id='tk163-legacy-format-warning';warning.className='muted';warning.style.textAlign='center';box.appendChild(warning)}warning.textContent='Trận cũ chưa lưu format riêng · đang dùng luật chung cũ của giải. Các trận mới cần gán một trong ba format.'}if(box&&p){let note=box.querySelector('#tk163-format-note');if(!note){note=document.createElement('p');note.id='tk163-format-note';note.className='muted';note.style.textAlign='center';box.appendChild(note)}const set=s?.sets?.[s?.setIndex];note.textContent=p.label+(set?.sideSwapped?' · ĐÃ ĐỔI SÂN — hai bên đổi vị trí, điểm giữ nguyên':' · Đổi sân khi một bên đạt '+p.switchAt[s?.setIndex||0]+' điểm')}return out};
 App.saveRules=async function(e){
@@ -233,8 +235,9 @@ async function applyWithdrawals(app,ids,mode){
   const a=teamMap[m.teamAId]||app.state.teams?.[m.teamAId],b=teamMap[m.teamBId]||app.state.teams?.[m.teamBId];
   const both=!!(a?.withdrawn||selected.has(m.teamAId))&&!!(b?.withdrawn||selected.has(m.teamBId));
   const withdrawnId=selected.has(m.teamAId)?m.teamAId:m.teamBId;
-  const isActive=Object.values(activeMap).some(session=>session?.matchId===m.id);
-  const next=withdrawalTransition(m,withdrawnId,mode,both,isActive);if(!next)continue;
+  const activeEntry=Object.entries(activeMap).find(([,session])=>session?.matchId===m.id),isActive=!!activeEntry,session=activeEntry?.[1];
+  const source=session?{...m,sets:session.sets||m.sets||[],setIndex:session.setIndex,formatProfile:session.formatProfile||m.formatProfile,startedAt:session.startedAt||m.startedAt}:m;
+  const next=withdrawalTransition(source,withdrawnId,mode,both,isActive);if(!next)continue;
   updates[T.Data.path('matches/'+m.id)]=next;auditRows.push({id:m.id,before:m,after:next});
   for(const [courtId,session] of Object.entries(activeMap)){if(session?.matchId!==m.id)continue;
    updates[T.Data.path('activeMatches/'+courtId)]=null;
