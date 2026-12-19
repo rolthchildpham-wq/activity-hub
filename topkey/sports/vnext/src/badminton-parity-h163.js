@@ -547,14 +547,17 @@ async function applyWithdrawals(app,ids,mode){
  for(const m of Object.values(matchMap)){
   if(!m?.id||(!selected.has(m.teamAId)&&!selected.has(m.teamBId)))continue;
   const a=teamMap[m.teamAId],b=teamMap[m.teamBId],both=!!(a?.withdrawn||selected.has(m.teamAId))&&!!(b?.withdrawn||selected.has(m.teamBId)),withdrawnId=selected.has(m.teamAId)?m.teamAId:m.teamBId;
-  const activeEntry=Object.entries(activeMap).find(([,session])=>session?.matchId===m.id),isActive=!!activeEntry,session=activeEntry?.[1];
+  const activeEntry=Object.entries(activeMap).find(([,session])=>session?.matchId===m.id),courtEntry=Object.entries(courtMap).find(([,court])=>court?.activeMatchId===m.id),isActive=!!activeEntry||!!courtEntry,session=activeEntry?.[1];
   const source=session?{...m,sets:session.sets||m.sets||[],setIndex:session.setIndex,formatProfile:session.formatProfile||m.formatProfile,startedAt:session.startedAt||m.startedAt,openingServers:session.openingServers||m.openingServers,serviceRotation:session.serviceRotation||m.serviceRotation}:m;
   const next=withdrawalTransition(source,withdrawnId,mode,both,isActive);if(!next)continue;
   updates[T.Data.path('matches/'+m.id)]=next;auditRows.push({id:m.id,before:m,after:next});
-  for(const [courtId,live] of Object.entries(activeMap)){if(live?.matchId!==m.id)continue;
-   updates[T.Data.path('activeMatches/'+courtId)]=null;
-   const court=courtMap[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now};
-   affectedCourts.push({courtId,courtAfter:court?{...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}:null});
+  const releaseCourtIds=new Set(Object.entries(activeMap).filter(([,live])=>live?.matchId===m.id).map(([courtId])=>courtId));
+  for(const [courtId,court] of Object.entries(courtMap))if(court?.activeMatchId===m.id)releaseCourtIds.add(courtId);
+  for(const courtId of releaseCourtIds){
+   if(activeMap[courtId]?.matchId===m.id)updates[T.Data.path('activeMatches/'+courtId)]=null;
+   const court=courtMap[courtId],courtAfter=court?{...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}:null;
+   if(courtAfter)updates[T.Data.path('courts/'+courtId)]=courtAfter;
+   affectedCourts.push({courtId,courtAfter});
   }
  }
  const [teamsNow,matchesNow,activeNow,courtsNow]=await Promise.all([readAllPages('teams'),readAllPages('matches'),readAllPages('activeMatches'),T.Data.read('courts')||{}]);
