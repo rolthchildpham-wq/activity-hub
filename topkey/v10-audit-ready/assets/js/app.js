@@ -707,78 +707,64 @@
 
   function renderSportUmpire(body, sp, st) {
     const canEdit = P.canEdit(currentUser.role, "umpire");
+    const canChangeFormat = P.canEdit(currentUser.role, "settings") || currentUser.role === "ADMIN";
     if (!canEdit && !P.canView(currentUser.role, "umpire")) {
       body.innerHTML = `<div class="alert alert-warn">Bạn không có quyền truy cập khu vực Trọng tài.</div>`;
       return;
     }
-
     if (sp.type === "rubric") {
       body.innerHTML = `
         <h4>Chấm điểm Rubric 100 (${esc(sp.name)})</h4>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Đội / Thí sinh</th>${sp.rubric.map((r) => `<th>${esc(r.label)} (/${r.max})</th>`).join("")}<th>Tổng</th><th>Lưu</th></tr></thead>
-            <tbody>
-              ${st.teams.map((t) => `
-                <tr>
-                  <td><strong>${esc(t.name)}</strong></td>
-                  ${sp.rubric.map((r) => `<td><input type="number" min="0" max="${r.max}" id="rb-${t.id}-${r.key}" value="${(t.rubric && t.rubric[r.key]) || 0}" style="width:72px;" /></td>`).join("")}
-                  <td><strong>${t.rubricTotal || 0}/100</strong></td>
-                  <td><button class="btn btn-success btn-sm" ${canEdit ? "" : "disabled"} onclick="window.Hub.saveRubric('${sp.id}','${t.id}')">Lưu</button></td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-      `;
+        <div class="table-wrap"><table>
+          <thead><tr><th>Đội / Thí sinh</th>${sp.rubric.map((r) => `<th>${esc(r.label)} (/${r.max})</th>`).join("")}<th>Tổng</th><th>Lưu</th></tr></thead>
+          <tbody>${st.teams.map((t) => `
+            <tr><td><strong>${esc(t.name)}</strong></td>
+              ${sp.rubric.map((r) => `<td><input type="number" min="0" max="${r.max}" id="rb-${t.id}-${r.key}" value="${(t.rubric && t.rubric[r.key]) || 0}" style="width:72px;" ${canEdit ? "" : "disabled"} /></td>`).join("")}
+              <td><strong>${t.rubricTotal || 0}/100</strong></td>
+              <td><button class="btn btn-success btn-sm" ${canEdit ? "" : "disabled"} onclick="window.Hub.saveRubric('${sp.id}','${t.id}')">Lưu</button></td>
+            </tr>`).join("")}</tbody>
+        </table></div>`;
       return;
     }
-
     const fmtOptions = sp.formats ? sp.formats.map((f) => `<option value="${esc(f.code)}" ${st.settings.format === f.code ? "selected" : ""}>${esc(f.label)}</option>`).join("") : "";
+    const badminton = sp.id === "badminton";
     body.innerHTML = `
       <div class="umpire-panel-box" id="umpire-fs-box">
         <div class="panel-head">
-          <h4>🎯 Điều hành & Chấm điểm trực tiếp (${esc(sp.name)})</h4>
+          <h4>🎯 Điều hành & Chấm điểm (${esc(sp.name)})</h4>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            ${fmtOptions ? `<select id="ump-fmt" onchange="window.Hub.changeSportFormat('${sp.id}', this.value)" style="min-height:36px;">${fmtOptions}</select>` : ""}
-            <button type="button" class="btn btn-outline btn-sm" onclick="window.Hub.undoLastScore('${sp.id}')">↩ Undo</button>
+            ${fmtOptions ? (canChangeFormat ? `<select id="ump-fmt" onchange="window.Hub.changeSportFormat('${sp.id}', this.value)" style="min-height:36px;">${fmtOptions}</select>` : `<span class="badge b-blue">${esc(sp.formats?.find((f) => f.code === st.settings.format)?.label || "Thể thức mặc định")}</span>`) : ""}
+            <button type="button" class="btn btn-outline btn-sm" ${canEdit ? "" : "disabled"} onclick="window.Hub.undoLastScore('${sp.id}')">↩ Undo</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.Hub.toggleUmpireFullscreen()">⛶ Toàn màn hình</button>
           </div>
         </div>
-        ${sp.id === "badminton" ? `
-          <div class="set-pills">
-            <span style="font-size:12px;color:var(--text-muted);align-self:center;">Set hiện tại:</span>
-            ${[1, 2, 3].map((s) => `<button type="button" class="set-pill ${(window._activeSet || 1) === s ? "active" : ""}" onclick="window._activeSet=${s};window.Hub.switchTab('${sp.id}','umpire')">Set ${s}</button>`).join("")}
-          </div>
-        ` : ""}
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Trận</th><th>Cặp đấu</th><th>Điểm A</th><th>Điểm B</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        ${badminton ? `<div class="alert alert-info" style="margin:8px 0 12px;">Nhập tỷ số từng set trong cửa sổ kết quả. Hệ thống khóa thể thức theo từng trận, kiểm tra thắng cách biệt 2 điểm / trần 30 và ghi nhận mốc đổi sân 10 hoặc 7 theo format.</div>` : ""}
+        <div class="table-wrap"><table>
+          <thead><tr><th>Trận</th><th>Cặp đấu</th><th>${badminton ? "Kết quả theo set" : "Điểm A"}</th>${badminton ? "" : "<th>Điểm B</th>"}<th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody>
             ${st.matches.length === 0 ? `<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">Chưa có trận đấu để điều hành.</td></tr>` :
-              st.matches.map((m, i) => `
-                <tr>
-                  <td>#${i + 1}</td>
-                  <td><strong>${esc(m.teamAName)}</strong> vs <strong>${esc(m.teamBName)}</strong></td>
-                  <td><input type="number" id="sa-${m.id}" value="${m.scoreA}" min="0" style="width:68px;" ${canEdit ? "" : "disabled"} /></td>
-                  <td><input type="number" id="sb-${m.id}" value="${m.scoreB}" min="0" style="width:68px;" ${canEdit ? "" : "disabled"} /></td>
-                  <td>
-                    <select id="st-${m.id}" ${canEdit ? "" : "disabled"}>
-                      ${R.MATCH_STATUSES.map((s) => `<option ${s === m.status ? "selected" : ""}>${s}</option>`).join("")}
-                    </select>
-                  </td>
-                  <td>
-                    ${canEdit ? `
-                      <button class="btn btn-success btn-sm" onclick="window.Hub.saveScore('${sp.id}','${m.id}')">Lưu</button>
-                      <button class="btn btn-outline btn-sm" onclick="window.Hub.sendToLive('${sp.id}','${m.id}')">📺 Live</button>
-                      ${currentUser.role === "ADMIN" ? `<button class="btn btn-danger btn-sm" onclick="window.Hub.resetMatchScore('${sp.id}','${m.id}')">↺ Reset</button>` : ""}
-                    ` : "—"}
-                  </td>
-                </tr>
-              `).join("")}
+              st.matches.map((m, i) => {
+                const matchFormat = badminton && R.getSportFormat ? R.getSportFormat(sp.id, m.formatProfile || st.settings.format || sp.defaultFormat) : null;
+                const setSummary = Array.isArray(m.sets) && m.sets.length ? m.sets.map((s) => `${s.a}-${s.b}${s.sideChanged ? " · đổi sân" : ""}`).join(" / ") : "Chưa nhập set";
+                return `
+                  <tr>
+                    <td>#${i + 1}</td>
+                    <td><strong>${esc(m.teamAName)}</strong> vs <strong>${esc(m.teamBName)}</strong></td>
+                    <td>${badminton ? `<strong>${Number(m.scoreA || 0)}-${Number(m.scoreB || 0)} set</strong><br><small>${esc(matchFormat?.label || "Chưa gán format")}</small><br><small>${esc(setSummary)}</small>` : `<input type="number" id="sa-${m.id}" value="${m.scoreA}" min="0" style="width:68px;" ${canEdit ? "" : "disabled"} />`}</td>
+                    ${badminton ? "" : `<td><input type="number" id="sb-${m.id}" value="${m.scoreB}" min="0" style="width:68px;" ${canEdit ? "" : "disabled"} /></td>`}
+                    <td>${badminton ? `<span class="badge ${m.status === "LIVE" ? "b-red" : m.status === "FINISHED" ? "b-green" : "b-blue"}">${esc(m.status)}</span>` : `<select id="st-${m.id}" ${canEdit ? "" : "disabled"}>${R.MATCH_STATUSES.map((s) => `<option ${s === m.status ? "selected" : ""}>${s}</option>`).join("")}</select>`}</td>
+                    <td>
+                      ${canEdit ? `
+                        ${badminton ? `<button class="btn btn-success btn-sm" onclick="window.Hub.openResultModal('${sp.id}','${m.id}')">Nhập set</button>` : `<button class="btn btn-success btn-sm" onclick="window.Hub.saveScore('${sp.id}','${m.id}')">Lưu</button>`}
+                        <button class="btn btn-outline btn-sm" onclick="window.Hub.sendToLive('${sp.id}','${m.id}')">📺 Live</button>
+                        ${currentUser.role === "ADMIN" ? `<button class="btn btn-danger btn-sm" onclick="window.Hub.resetMatchScore('${sp.id}','${m.id}')">↺ Reset</button>` : ""}
+                      ` : "—"}
+                    </td>
+                  </tr>`;
+              }).join("")}
           </tbody>
-        </table>
-      </div></div>
+        </table></div>
+      </div>
     `;
   }
 
