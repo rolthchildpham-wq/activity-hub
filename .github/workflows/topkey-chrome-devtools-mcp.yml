@@ -1,12 +1,8 @@
-name: TOPKEY Chrome DevTools MCP backup QA
+name: TOPKEY Chrome DevTools MCP backup QA (manual and PR)
 
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main]
-  workflow_run:
-    workflows: ["TOPKEY backup 2026-11-23 restore deploy"]
-    types: [completed]
     branches: [main]
 
 permissions:

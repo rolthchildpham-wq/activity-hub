@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOPKEY Badminton H163 MCP Fixture</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;max-width:100%}
+  body{font:16px/1.45 system-ui,sans-serif;margin:0;padding:16px;background:#f4f6f8;color:#18212f}
+  main{width:100%;max-width:960px;margin:auto;background:white;border-radius:16px;padding:16px;min-width:0}
+  button,select{font:inherit;padding:10px 12px;margin:4px;border:1px solid #cbd5e1;border-radius:8px;min-width:0}
+  #umpire-controls{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+  #umpire-controls button{margin:0;flex:1 1 auto}
+  #umpire-board{min-width:0;overflow-wrap:anywhere}
+  .tk163-service-panel{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  .tk163-service-panel button,.tk163-service-panel select{max-width:100%;min-width:0}
+  #fixture-status{overflow-wrap:anywhere;max-width:100%}
+  button:disabled{opacity:.45}
+  .field{display:grid;gap:6px;margin:8px 0}
+  .muted{color:#526174}
+  .pill{display:inline-block;padding:4px 8px;background:#eef2f7;border-radius:999px}
+  #umpire-board{border:1px solid #d8e0ea;border-radius:12px;padding:12px;margin-top:12px}
+  #fixture-status{white-space:pre-wrap;background:#101827;color:#d7e4f3;padding:12px;border-radius:8px;margin-top:12px}
+  @media(max-width:600px){body{padding:6px}main{padding:10px}button{max-width:100%;font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kiểm thử trọng tài cầu lông · H163</h1>
+  <p class="muted">Fixture dùng mock Firebase in-memory; toàn bộ thao tác trình duyệt sẽ được gọi qua Chrome DevTools MCP.</p>
+  <form id="match-form">
+    <div class="field"><label for="match-category">Nội dung</label><select id="match-category" name="category"><option value="DOI_NAM">Đôi Nam</option></select></div>
+  </form>
+  <form id="rules-form">
+    <div class="field"><label for="rules-lock">Khóa luật</label><input id="rules-lock" name="rulesLocked" type="checkbox"></div>
+  </form>
+  <div id="umpire-controls">
+    <button id="umpire-load" type="button">Nạp trận</button>
+    <button id="umpire-start" type="button" disabled>Bắt đầu trận</button>
+    <button id="umpire-plus-a" type="button">A +1</button>
+    <button id="umpire-minus-a" type="button">A -1</button>
+    <button id="umpire-plus-b" type="button">B +1</button>
+    <button id="umpire-minus-b" type="button">B -1</button>
+    <button id="umpire-next-set" type="button" disabled>Set tiếp</button>
+    <button id="umpire-reset" type="button">Reset set</button>
+    <button id="umpire-undo" type="button">Undo</button>
+    <button id="umpire-end" type="button">Kết thúc</button>
+  </div>
+  <section id="ranking-fixture"><select id="ranking-category-filter" class="hidden"></select><table><thead id="ranking-head"></thead><tbody id="standings-list"></tbody></table><p id="ranking-tiebreaker-note" class="note hidden"></p></section>
+  <section id="umpire-board" aria-live="polite"></section>
+  <pre id="fixture-status">READY</pre>
+</main>
+<script>
+(() => {
+  window.prompt=(message,defaultValue)=>String(message||'').startsWith('Bên thắng?')?'A':(defaultValue||'');
+  const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
+  const db = {};
+  const events = [];
+  const toasts = [];
+  let idCounter = 0;
+  const teamA = {id:'A',name:'Alpha',category:'DOI_NAM',p1:'An',p2:'Bình'};
+  const teamB = {id:'B',name:'Beta',category:'DOI_NAM',p1:'Cường',p2:'Dũng'};
+  const match = {id:'M1',code:'BL-01',teamAId:'A',teamBId:'B',category:'DOI_NAM',stage:'GROUP',status:'SCHEDULED',courtId:'C1',date:'2026-12-20',time:'08:00',formatProfile:'BEST_OF_3_15_SWITCH_7',sets:[],createdAt:Date.now()};
+  const T = window.Topkey = {
+    SPORT:{key:'badminton',mode:'sets',categories:['DON_NAM','DON_NU','DOI_NAM','DOI_NU','DOI_NAM_NU'],title:'Cầu lông',name:'Cầu lông',participantLabel:'Đội'},
+    DEFAULT_RULES:{bestOf:3,points:21,decidingPoints:15,winBy:2,cap:30,estimatedMatchMinutes:35,minRestMinutes:30},
+    Auth:{user:{uid:'mcp-fixture-admin'},role:()=> 'ADMIN'},
+    Data:{
+      connected:true,db:{},
+      path:value=>value,
+      flushQueue:async()=>{},
+      read:async path=>clone(db[path]??null),
+      readPage:async()=>({items:[],hasMore:false,nextCursor:null}),
+      queueSet:async(path,value)=>{db[path]=clone(value);return true},
+      queueMulti:async updates=>{for(const [path,value] of Object.entries(updates))db[path]=clone(value);return true},
+      audit:async(...args)=>{events.push({kind:'audit',args});return true}
+    },
+    U:{
+      clone,
+      id:prefix=>prefix+'-'+(++idCounter),
+      toast:(message,type='info')=>{toasts.push({message,type});document.getElementById('fixture-status').textContent=message},
+      confirmDanger:async()=>true
+    },
+    App:null
+  };
+  const App = T.App = {
+    state:{
+      config:{title:'H163 fixture',location:'Test court',rules:{bestOf:3,points:21,decidingPoints:15,winBy:2,cap:30,estimatedMatchMinutes:35,minRestMinutes:30},rulesLocked:false,badmintonFormatProfile:'BEST_OF_3_15_SWITCH_7'},
+      teams:{A:teamA,B:teamB},matches:{M1:match},courts:{C1:{id:'C1',name:'Court 1',status:'AVAILABLE'}},activeMatches:{}
+    },
+    currentCourt:'C1',selectedMatch:'M1',
+    teamName(id){return this.state.teams[id]?.name||id},
+    matchLabel(m){return m.code},
+    initialActive(m,courtId){return {matchId:m.id,courtId,sets:[{a:0,b:0,finished:false}],setIndex:0,started:false,finished:false,history:[]}},
+    isSetWon(){return false},
+    async startOfficial(){
+      const m=this.state.matches[this.selectedMatch],s=this.state.activeMatches[this.currentCourt],court=this.state.courts[this.currentCourt],courtAfter={...court,status:'LIVE',activeMatchId:m.id};
+      s.started=true;s.startedAt=Date.now();m.status='LIVE';m.startedAt=s.startedAt;
+      await T.Data.queueMulti({'activeMatches/'+this.currentCourt:s,'matches/'+m.id:{...m,status:'LIVE',startedAt:m.startedAt},'courts/'+this.currentCourt:courtAfter});this.state.courts[this.currentCourt]=courtAfter;
+      this.renderOfficial();return true;
+    },
+    async score(){return true},
+    async nextSet(){return true},
+    async undo(){return true},
+    async resetScore(){return true},
+    async setMatchStatus(id,status){const m=this.state.matches[id];const after={...m,status,updatedAt:Date.now()};await T.Data.queueSet('matches/'+id,after);this.state.matches[id]=after;return after},
+    async endMatch(){
+      const s=this.state.activeMatches[this.currentCourt],m=this.state.matches[s.matchId];
+      const after={...m,status:'FINISHED',finishedAt:Date.now(),sets:clone(s.sets),winnerId:this.setWinnerId({...m,sets:s.sets})},court=this.state.courts[this.currentCourt],courtAfter={...court,status:'AVAILABLE',activeMatchId:''};
+      await T.Data.queueMulti({'matches/'+m.id:after,'activeMatches/'+this.currentCourt:null,'courts/'+this.currentCourt:courtAfter});
+      this.state.matches[m.id]=after;this.state.activeMatches[this.currentCourt]=null;this.state.courts[this.currentCourt]=courtAfter;this.renderOfficial();return after;
+    },
+    setWinnerId(m){let a=0,b=0;for(const x of m.sets||[]){if(x.a>x.b)a++;else if(x.b>x.a)b++}return a>b?m.teamAId:b>a?m.teamBId:''},
+    renderOfficial(){document.getElementById('umpire-board').replaceChildren();return true},
+    renderLiveScore(){return true},
+    logEvent:(type,payload)=>{events.push({kind:'event',type,payload});return Promise.resolve(true)},
+    commentaryForScore:()=> 'fixture score',
+    comment:()=>{},
+    renderTeams:()=>{},renderMatches:()=>{},renderScheduler:()=>{},renderStandings:()=>{},renderAll:()=>{}
+  };
+  window.__fixtureDb=db;
+  window.__fixtureEvents=events;
+  window.__fixtureToasts=toasts;
+  window.runBadmintonScenario=async()=>{
+    const assert=(condition,message)=>{if(!condition)throw new Error(message)};
+    assert(window.__TOPKEY_BADMINTON_PARITY_H163__===true,'H163 must signal ready only after all overrides are installed');
+    const m=App.state.matches.M1;
+    App.state.activeMatches.C1=App.initialActive(m,'C1');
+    App.renderOfficial();
+    assert(document.getElementById('umpire-start').disabled,'Start must be locked until opening server is selected');
+    await App.selectOpeningServer('A','p1');
+    assert(!document.getElementById('umpire-start').disabled,'Start must unlock after a valid opening server selection');
+    await App.startOfficial();
+    assert(document.getElementById('umpire-start').disabled,'Start must lock after the match starts');
+    await App.score('A',1);await App.undo();
+    assert(App.state.activeMatches.C1.sets[0].a===0&&App.state.activeMatches.C1.sets[0].b===0,'Undo must restore the score before the last rally');
+    assert(Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='UNDO'),'Undo must be written to the per-court event log');
+    const serviceBeforeCorrection=clone(App.state.activeMatches.C1);
+    await App.score('A',1);
+    assert(App.state.activeMatches.C1.positions.A.p1!==serviceBeforeCorrection.positions.A.p1,'A doubles rally win must rotate the serving pair positions');
+    await App.score('A',-1);
+    const afterMinus=App.state.activeMatches.C1;
+    assert(afterMinus.sets[0].a===0&&afterMinus.sets[0].b===0,'Minus must remove the last awarded point');
+    assert(afterMinus.serverSide===serviceBeforeCorrection.serverSide&&afterMinus.serverPlayer===serviceBeforeCorrection.serverPlayer,'Minus of the last rally must restore the previous server');
+    assert(JSON.stringify(afterMinus.positions)===JSON.stringify(serviceBeforeCorrection.positions)&&!!afterMinus.sideSwapped===!!serviceBeforeCorrection.sideSwapped,'Minus of the last rally must restore court positions and side-change state');
+
+    for(let i=0;i<7;i++)await App.score('A',1);
+    const atSeven=clone(App.state.activeMatches.C1);
+    assert(atSeven.sets[0].sideSwapped===true,'side change must trigger at 7 in the 15-point profile');
+    await App.resetScore();
+    assert(App.state.activeMatches.C1.sets[0].a===0&&App.state.activeMatches.C1.sets[0].b===0,'Reset set must return the active set to 0–0');
+    assert(Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='RESET_SET'),'Reset set must be written to the per-court event log');
+    for(let i=0;i<7;i++)await App.score('A',1);
+    for(let i=7;i<15;i++)await App.score('A',1);
+    const afterSet1=clone(App.state.activeMatches.C1);
+    assert(afterSet1.setIndex===1,'Set 1 win must automatically open Set 2');
+    assert(afterSet1.openingServers['0'].side==='A'&&afterSet1.openingServers['0'].player==='p1','Set 1 opening server must be recorded');
+    assert(afterSet1.openingServers['1'].side==='B'&&afterSet1.openingServers['1'].player==='p1','Set 2 opening server must alternate to B');
+    assert(afterSet1.sets[0].sideSwapped===true,'set history must retain the side-change marker');
+    for(let i=0;i<15;i++)await App.score('B',1);
+    const afterSet2=clone(App.state.activeMatches.C1);
+    assert(afterSet2.setIndex===2,'A 1-1 set score must automatically open Set 3');
+    assert(afterSet2.openingServers['2'].side==='A'&&afterSet2.openingServers['2'].player==='p2','Set 3 must return to A and choose the player now in the right service court');
+    for(let i=0;i<15;i++)await App.score('B',1);
+    const finalLive=clone(App.state.activeMatches.C1);
+    assert(finalLive.setIndex===2,'The engine must never create Set 4');
+    assert(finalLive.finished===true,'A side winning two sets must mark the match ready to finish');
+    const panelBeforeFinish=!!document.getElementById('tk163-service-panel'),historyBeforeFinish=!!document.querySelector('.tk163-set-history');
+    await App.endMatch();
+    const saved=App.state.matches.M1;
+    assert(saved.status==='FINISHED','The match must persist as FINISHED');
+    assert(saved.winnerId==='B','The match winner must be the side with two set wins');
+    assert(Object.keys(saved.openingServers||{}).length===3,'All three opening servers must remain in the immutable ledger');
+    assert(saved.sets.length===3,'The final match must persist exactly three sets');
+    const finishedSnapshot=clone(saved);
+    const resetResult=await App.setMatchStatus('M1','SCHEDULED');
+    const resetSaved=App.state.matches.M1;
+    assert(resetResult.status==='SCHEDULED'&&resetSaved.status==='SCHEDULED','ADMIN result reset must return the match to SCHEDULED');
+    assert(resetSaved.sets.length===0&&!resetSaved.winnerId&&!resetSaved.startedAt&&!resetSaved.finishedAt&&!resetSaved.openingServers&&!resetSaved.serviceRotation&&!resetSaved.setIndex,'ADMIN result reset must clear score and service-rotation evidence');
+    assert(resetSaved.date===finishedSnapshot.date&&resetSaved.time===finishedSnapshot.time&&resetSaved.courtId===finishedSnapshot.courtId&&resetSaved.formatProfile===finishedSnapshot.formatProfile,'ADMIN result reset must preserve the scheduled date, time, court and format');
+    const walkover=await App.setMatchStatus('M1','WALKOVER');
+    assert(walkover.status==='WALKOVER'&&walkover.winnerId==='A'&&walkover.walkoverTeamId==='A','WALKOVER must store an explicit winner');
+    assert(walkover.sets.length===2&&walkover.sets.every(x=>x.a===11&&x.b===0&&x.finished),'Badminton WO must be 2–0 sets, 11–0 in each set');
+    assert(!walkover.openingServers&&!walkover.serviceRotation,'WALKOVER must not inherit a played service ledger');
+    assert(Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='WALKOVER'),'Manual WO must write an event record atomically with the result');
+    assert(Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='OPENING_SERVER_SELECT'),'Opening server selection must be written to the per-court event log');
+    assert(walkover.date===finishedSnapshot.date&&walkover.time===finishedSnapshot.time&&walkover.courtId===finishedSnapshot.courtId,'WALKOVER must preserve the scheduled slot');
+    const resetWalkover=await App.setMatchStatus('M1','SCHEDULED');
+    assert(resetWalkover.status==='SCHEDULED'&&!resetWalkover.walkoverTeamId&&!resetWalkover.walkoverReason&&!resetWalkover.retiredAt&&!resetWalkover.disqualifiedAt,'ADMIN reset must clear all WO/RETIRED/DQ metadata');
+    App.state.matches.M2={id:'M2',code:'BL-02',teamAId:'A',teamBId:'B',category:'DOI_NAM',stage:'GROUP',status:'LIVE',courtId:'C1',startedAt:Date.now(),formatProfile:'BEST_OF_3_15_SWITCH_7',sets:[{a:10,b:8,finished:false}]};
+    App.state.activeMatches.C1={matchId:'M2',courtId:'C1',started:true,sets:[{a:10,b:8,finished:false}],setIndex:0,formatProfile:'BEST_OF_3_15_SWITCH_7',openingServers:{'0':{side:'A',player:'p1',locked:true}},serviceRotation:{lastServer:'p1'}};
+    App.state.courts.C1={id:'C1',name:'Court 1',status:'LIVE',activeMatchId:'M2'};
+    await T.Data.queueMulti({'matches/M2':App.state.matches.M2,'activeMatches/C1':App.state.activeMatches.C1,'courts/C1':App.state.courts.C1});
+    const retired=await App.setMatchStatus('M2','RETIRED');
+    assert(retired.status==='RETIRED'&&retired.winnerId==='A'&&retired.retiredTeamId==='B','RETIRED must explicitly record winner and retired side');
+    assert(retired.sets[0].a===10&&retired.sets[0].b===8,'RETIRED must preserve the live set score');
+    assert(retired.openingServers?.['0']?.player==='p1'&&retired.serviceRotation?.lastServer==='p1','RETIRED must preserve the service rotation ledger');
+    assert(App.state.activeMatches.C1===null&&App.state.courts.C1.status==='AVAILABLE','RETIRED must release the active court');
+    App.state.matches.M3={id:'M3',code:'BL-03',teamAId:'A',teamBId:'B',category:'DON_NAM',stage:'GROUP',status:'SCHEDULED',courtId:'C1',date:'2026-12-20',time:'09:00',sets:[]};
+    App.state.activeMatches.C1=App.initialActive(App.state.matches.M3,'C1');App.selectedMatch='M3';App.renderOfficial();
+    assert(App.state.config.badmintonFormatProfile==='BEST_OF_3_15_SWITCH_7'&&!App.state.matches.M3.formatProfile,'The global default must not be retroactively assigned to an existing legacy match');
+    assert(!!document.getElementById('tk163-format-assignment')&&document.getElementById('umpire-start').disabled,'Legacy match without a format must show explicit assignment and keep Start disabled');
+    await App.startOfficial();
+    assert(App.state.matches.M3.status==='SCHEDULED'&&!App.state.activeMatches.C1.started,'Starting a legacy match without a chosen format must be blocked');
+    await App.assignMatchFormat('SETS_21_21_15_SWITCH_7');
+    assert(App.state.matches.M3.formatProfile==='SETS_21_21_15_SWITCH_7'&&App.state.activeMatches.C1.formatProfile==='SETS_21_21_15_SWITCH_7','Format assignment must persist to match and active session');
+    await App.selectOpeningServer('A','p1');
+    assert(App.state.activeMatches.C1.openingServerSelected===true&&!document.getElementById('umpire-start').disabled,'A valid format and opening server must unlock Start');
+    const atomicScoreEvent=Object.keys(db).some(k=>k.startsWith('events/C1/'))&&Object.keys(db).some(k=>k.startsWith('commentary/C1/'));
+    assert(atomicScoreEvent,'Every score must atomically persist its event and commentary with the active score');
+    assert(panelBeforeFinish,'The referee screen must render the service/rotation panel');
+    assert(historyBeforeFinish,'The referee screen must render set history');
+    App.state.teams.B.withdrawn=true;App.state.teams.B.withdrawalPolicy={mode:'KEEP_PLAYED_WO'};App.renderStandings();
+    const rankingRows=[...document.querySelectorAll('#standings-list tr')].filter(row=>row.querySelector('td')),rankA=rankingRows.find(row=>row.cells[1]?.textContent==='Team A'),rankB=rankingRows.find(row=>row.cells[1]?.textContent==='Team B');
+    assert(document.getElementById('ranking-category-filter').options.length===6,'Badminton ranking must offer All plus each of five competition categories');
+    assert(!!rankA&&rankA.cells[0].textContent==='1'&&!!rankB&&rankB.cells[0].textContent==='—'&&rankB.cells[6].textContent.includes('không vào Top 3'),'Withdrawn team must remain visible in history but be excluded from podium ranks');
+    assert(!document.getElementById('ranking-tiebreaker-note').classList.contains('hidden'),'Badminton ranking must show its tie-break explanation');
+    App.state.teams.C={id:'C',name:'Team C',category:'DOI_NAM',p1:'C1',p2:''};App.renderStandings();
+    const teamCRow=[...document.querySelectorAll('#standings-list tr')].find(row=>row.cells[1]?.textContent==='Team C');
+    assert(!!teamCRow&&teamCRow.cells[0].textContent==='—'&&teamCRow.cells[6].textContent==='Chưa thi đấu','A team with no group result must remain visible but not receive a podium rank');
+    document.getElementById('ranking-category-filter').value='DOI_NAM';App.renderStandings();
+    assert([...document.querySelectorAll('#standings-list tr')].some(row=>row.cells[1]?.textContent==='Team C')&&![...document.querySelectorAll('#standings-list tr')].some(row=>row.cells[1]?.textContent==='Team A'),'Ranking category filter must isolate singles/doubles content');
+    assert(App.rankingEligible(App.ranking('DOI_NAM')).length===0,'A team without group results must not advance to the next round');
+    App.state.teams.D={id:'D',name:'Team D',category:'DOI_NAM',p1:'D1',p2:''};
+    await T.Data.queueMulti({'teams/A':App.state.teams.A,'teams/B':App.state.teams.B,'teams/C':App.state.teams.C,'teams/D':App.state.teams.D});
+    const beforeGenerated=Object.keys(db).filter(k=>k.startsWith('matches/')).length;await App.generateSchedule();
+    const afterGenerated=Object.fromEntries(Object.entries(db).filter(([k])=>k.startsWith('matches/')).map(([k,v])=>[k.slice('matches/'.length),v])),generated=Object.values(afterGenerated).filter(m=>m.category==='DOI_NAM'&&m.teamAId&&m.teamBId);
+    assert(generated.length===1&&generated[0].formatProfile==='BEST_OF_3_15_SWITCH_7'&&generated[0].status==='SCHEDULED','Round-robin generation must create one fixture per missing active pair with its selected format');
+    assert(Object.keys(afterGenerated).length===beforeGenerated+1&&!generated.some(m=>m.teamAId==='B'||m.teamBId==='B'),'Round-robin generation must add one match and exclude withdrawn teams');
+    await App.generateSchedule();const afterSecondCount=Object.keys(db).filter(k=>k.startsWith('matches/')).length;
+    assert(afterSecondCount===beforeGenerated+1,'Repeated round-robin generation must not duplicate existing fixtures');
+    App.state.teams.LegacyA={id:'LegacyA',name:'Legacy MEN A',category:'MEN',p1:'LA1',p2:'LA2'};App.state.teams.LegacyB={id:'LegacyB',name:'Legacy MEN B',category:'MEN',p1:'LB1',p2:'LB2'};
+    App.state.matches.LegacyM={id:'LegacyM',code:'MEN_G1',teamAId:'LegacyA',teamBId:'LegacyB',category:'MEN',stage:'GROUP',status:'FINISHED',sets:[{a:21,b:15,finished:true},{a:21,b:18,finished:true}],winnerId:'LegacyA'};
+    await T.Data.queueMulti({'teams/LegacyA':App.state.teams.LegacyA,'teams/LegacyB':App.state.teams.LegacyB,'matches/LegacyM':App.state.matches.LegacyM});
+    const legacyRows=App.ranking('DOI_NAM');
+    assert(legacyRows.some(r=>r.id==='LegacyA'&&r.points===1)&&legacyRows.some(r=>r.id==='LegacyB'),'Legacy MEN category records must be recognized as men doubles without rewriting the source category');
+    assert(App.ranking('DOI_NAM').countedMatches.some(m=>m.id==='LegacyM'),'Legacy MEN group match must count in the current men-doubles standings');
+    return {format:finishedSnapshot.formatProfile,resetStatus:resetSaved.status,resetPreservedSchedule:resetSaved.date===finishedSnapshot.date&&resetSaved.time===finishedSnapshot.time&&resetSaved.courtId===finishedSnapshot.courtId,walkoverStatus:walkover.status,walkoverSets:walkover.sets.length,resetAfterWalkover:resetWalkover.status,retiredStatus:retired.status,retiredScorePreserved:retired.sets[0].a===10&&retired.sets[0].b===8,legacyFormatAssigned:App.state.matches.M3.formatProfile,startGateEnabled:!document.getElementById('umpire-start').disabled,walkoverEvent:Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='WALKOVER'),sets:finishedSnapshot.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:finishedSnapshot.winnerId,status:finishedSnapshot.status,openingServers:finishedSnapshot.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,atomicScoreEvent,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:panelBeforeFinish,setHistory:historyBeforeFinish};
+  };
+})();
+</script>
+<script src="../../src/badminton-parity-h163.js?v=h163-mcp-fixture"></script>
+</body>
+</html>

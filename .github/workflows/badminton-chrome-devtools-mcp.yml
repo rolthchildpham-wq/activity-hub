@@ -1,0 +1,142 @@
+name: TOPKEY Badminton Chrome DevTools MCP acceptance
+on:
+  push:
+    branches:
+      - fix/badminton-rules-scheduler-audit-20261219
+    paths:
+      - 'topkey/sports/vnext/src/badminton-parity-h163.js'
+      - 'topkey/sports/vnext/src/app.js'
+      - 'topkey/sports/vnext/src/upgrade122-hotfix58.js'
+      - 'topkey/sports/schedule-format-h139.js'
+      - 'topkey/sports/vnext/index.html'
+      - 'topkey/sports/vnext/index.html'
+      - 'topkey/sports/schedule-format-h139.js'
+      - 'topkey/sports/vnext/src/upgrade122-hotfix58.js'
+      - 'topkey/sports/vnext/src/app.js'
+      - 'topkey/sports/vnext/tests/fixtures/badminton-rules.html'
+      - 'topkey/tests/chrome-devtools-mcp-client.mjs'
+      - '.github/workflows/badminton-chrome-devtools-mcp.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'topkey/sports/vnext/src/badminton-parity-h163.js'
+      - 'topkey/sports/vnext/tests/fixtures/badminton-rules.html'
+      - 'topkey/tests/chrome-devtools-mcp-client.mjs'
+      - '.github/workflows/badminton-chrome-devtools-mcp.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  badminton-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Serve repository source for browser
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/chrome-devtools
+          python3 -m http.server 4173 --directory topkey > /tmp/topkey-http.log 2>&1 &
+          echo $! > /tmp/topkey-http.pid
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/tests/fixtures/badminton-rules.html >/dev/null
+      - name: Checkout and build official Chrome DevTools MCP at pinned commit
+        run: |
+          set -euo pipefail
+          mkdir -p .tools
+          git clone https://github.com/ChromeDevTools/chrome-devtools-mcp.git .tools/chrome-devtools-mcp
+          git -C .tools/chrome-devtools-mcp checkout 8c43179464d368a6a3c7f8ce2ee024e1e736b795
+          npm ci --prefix .tools/chrome-devtools-mcp
+          git -C .tools/chrome-devtools-mcp submodule update --init
+          cd .tools/chrome-devtools-mcp
+          node scripts/gclient-sync.ts
+          npm run build
+          cd "$GITHUB_WORKSPACE"
+          test -f .tools/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js
+          git -C .tools/chrome-devtools-mcp rev-parse HEAD | tee artifacts/chrome-devtools/official-mcp-commit.txt
+      - name: Start MCP client and complete protocol handshake
+        env:
+          TOPKEY_MCP_START_URL: http://127.0.0.1:4173/sports/vnext/tests/fixtures/badminton-rules.html
+        run: |
+          set -euo pipefail
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-mcp-bridge.log 2>&1 &
+          echo $! > /tmp/topkey-mcp-bridge.pid
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:4174/health >/dev/null; then break; fi
+            if ! kill -0 "$(cat /tmp/topkey-mcp-bridge.pid)" 2>/dev/null; then
+              cat /tmp/topkey-mcp-bridge.log
+              exit 1
+            fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/chrome-devtools/mcp-health.json
+          node -e 'const h=require("./artifacts/chrome-devtools/mcp-health.json"); if(!Number.isInteger(h.pageId)) process.exit(1); process.stdout.write(String(h.pageId))' > /tmp/topkey-page-id
+          cat /tmp/topkey-mcp-bridge.log | tee artifacts/chrome-devtools/mcp-bootstrap.log
+      - name: Exercise real referee UI through official MCP tools
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          page_id="$(cat /tmp/topkey-page-id)"
+          mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools/badminton-referee-before.txt
+          mcp evaluate_script 'async () => JSON.stringify(await window.runBadmintonScenario())' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/badminton-scenario.json
+          mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools/badminton-referee-after.txt
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/badminton-referee-desktop.png
+      - name: Verify mobile referee layout and browser diagnostics through MCP
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          page_id="$(cat /tmp/topkey-page-id)"
+          mcp resize_page "$page_id" 390 844
+          mcp navigate_page "$page_id" --url "http://127.0.0.1:4173/sports/vnext/tests/fixtures/badminton-rules.html"
+          sleep 1
+          mcp evaluate_script 'async () => JSON.stringify(await window.runBadmintonScenario())' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/badminton-scenario-mobile.json
+          mcp evaluate_script '() => {
+            const overflow=[...document.querySelectorAll("*")].map(el=>{const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return {tag:el.tagName,id:el.id,className:String(el.className||""),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:el.scrollWidth,overflowX:cs.overflowX}}).filter(x=>x.right>innerWidth+2||x.left< -2||x.scrollWidth>x.width+2).slice(0,40);
+            const result={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,
+              boardVisible:!!document.getElementById("umpire-board")&&document.getElementById("umpire-board").getBoundingClientRect().width>0,
+              servicePanelVisible:!!document.getElementById("tk163-service-panel"),
+              historyVisible:!!document.querySelector(".tk163-set-history"),
+              formatLabel:document.getElementById("tk163-format-note")?.textContent||"",overflow};
+            window.__mobileAudit=result;return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/badminton-referee-mobile.json
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/badminton-referee-mobile.png
+          mcp list_console_messages "$page_id" | tee artifacts/chrome-devtools/console-messages.json
+          mcp list_network_requests "$page_id" | tee artifacts/chrome-devtools/network-requests.json
+          mcp evaluate_script '() => {const r=window.__mobileAudit;if(!r||r.viewport[0]!==390||r.viewport[1]!==844||r.documentWidth>innerWidth+2||!r.boardVisible||!r.servicePanelVisible)throw new Error("Mobile referee layout failed: "+JSON.stringify(r));return JSON.stringify(r)}' --pageId "$page_id" --output-format=json
+      - name: Verify actual VNext badminton public viewer route
+        if: always()
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          page_id="$(cat /tmp/topkey-page-id)"
+          mcp navigate_page "$page_id" --url "http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton&tid=main_2026#spectator"
+          sleep 3
+          mcp evaluate_script '() => {
+            const root=document.getElementById("public-spectator"),login=document.getElementById("login-screen");
+            const result={route:window.__TOPKEY_PUBLIC_ROUTE,sport:new URLSearchParams(location.search).get("sport"),
+              spectatorExists:!!root,spectatorVisible:!!root&&getComputedStyle(root).display!=="none",
+              loginHidden:!login||getComputedStyle(login).display==="none",
+              overflow:document.documentElement.scrollWidth>innerWidth+2};
+            if(result.route!=="spectator"||!result.spectatorExists||!result.spectatorVisible||!result.loginHidden||result.overflow)
+              throw new Error("VNext badminton public viewer failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/badminton-public-viewer.json
+          mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools/badminton-public-viewer.txt
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/badminton-public-viewer.png
+          mcp list_console_messages "$page_id" | tee artifacts/chrome-devtools/public-viewer-console.txt
+          mcp list_network_requests "$page_id" | tee artifacts/chrome-devtools/public-viewer-network.txt
+      - name: Upload Chrome DevTools MCP evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-badminton-chrome-devtools-mcp
+          path: artifacts/chrome-devtools/
+          if-no-files-found: warn
