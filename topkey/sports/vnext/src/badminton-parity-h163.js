@@ -237,11 +237,13 @@ if(baseScore)App.score=async function(side,delta){
  const changed=shouldSwitchEnds(updated.sets[idx],{a:num(set.a),b:num(set.b)},{a:num(updated.sets[idx].a),b:num(updated.sets[idx].b)},key,idx);if(changed){updated.sets[idx].sideSwapped=true;updated.sets[idx].sideSwappedAt=Date.now();updated.sideSwapped=!Boolean(updated.sideSwapped)}
  const wins=updated.sets.reduce((out,x)=>{if(x.finished){if(num(x.a)>num(x.b))out.a++;else if(num(x.b)>num(x.a))out.b++}return out},{a:0,b:0});
  if(wins.a>=2||wins.b>=2){updated.finished=true;updated.winnerSide=wins.a>=2?'A':'B'}
- updated.updatedAt=Date.now();
- await T.Data.queueSet('activeMatches/'+this.currentCourt,updated,{type:'SCORE'});this.state.activeMatches[this.currentCourt]=updated;
- await this.logEvent('SCORE',{side,delta,formatProfile:key,serverBefore:beforeService,serverAfter:{serverSide:updated.serverSide,serverPlayer:updated.serverPlayer},openingServer:updated.openingServers?.[String(idx)]||null,sideChange:changed});
- if(changed)await this.logEvent('SIDE_CHANGE',{setIndex:idx,threshold:profileFor(key).switchAt[idx]});
- this.comment(this.commentaryForScore(updated));this.renderOfficial();
+ const now=Date.now();updated.updatedAt=now;
+ const eventId=U.id('evt'),commentaryId=U.id('cmt'),court=this.currentCourt||'general';
+ const event={id:eventId,type:'SCORE',payload:{side,delta,formatProfile:key,setIndex:idx,score:{a:updated.sets[idx].a,b:updated.sets[idx].b},serverBefore:beforeService,serverAfter:{serverSide:updated.serverSide,serverPlayer:updated.serverPlayer,positions:clone(updated.positions)},openingServer:updated.openingServers?.[String(idx)]||null,sideChange:changed,sideChangeThreshold:changed?profileFor(key).switchAt[idx]:null},uid:T.Auth?.user?.uid||'',at:now,sport:S.key};
+ const commentary={id:commentaryId,text:this.commentaryForScore(updated),at:now,courtId:court,matchId:updated.matchId};
+ const updates={};updates[T.Data.path('activeMatches/'+court)]=updated;updates[T.Data.path('events/'+court+'/'+eventId)]=event;updates[T.Data.path('commentary/'+court+'/'+commentaryId)]=commentary;
+ await T.Data.queueMulti(updates,{type:'SCORE_ATOMIC_H163',eventId,commentaryId});this.state.activeMatches[this.currentCourt]=updated;
+ this.speakCommentary?.(commentary);this.renderCommentary?.();this.renderOfficial();
  if(delta>0&&updated.sets[idx].finished&&wins.a<2&&wins.b<2&&idx<2)await this.nextSet();
  else if(updated.sets[idx].finished&&(wins.a>=2||wins.b>=2))U.toast('Đã đủ 2 set thắng. Bấm “Kết thúc” để chốt kết quả và BXH.','ok');
 };
