@@ -116,6 +116,7 @@ assert.ok(paritySource.includes('if(started&&(lockWas||lockNow)&&(rulesChanged||
 assert.ok(paritySource.includes("const DEFAULT_PROFILE='';") && paritySource.includes('tk163-default-format'), 'no undocumented format is silently chosen; admin must set the tournament default');
 assert.ok(paritySource.includes('formatProfile:format'), 'new badminton matches must persist the selected format');
 assert.ok(paritySource.includes('BƯỚC 1: Chọn người phát đầu') && paritySource.includes('SET_COMMIT_NEXT_H163') && paritySource.includes('AUTO_SET_ROTATION'), 'new matches must gate start on opening server selection and commit/rotate sets');
+assert.ok(paritySource.includes('renderFormatAssignmentPanel') && paritySource.includes('BADMINTON_FORMAT_ASSIGN_H163'), 'legacy scheduled matches without a format must require an explicit, persisted format before start');
 assert.ok(paritySource.includes('openingServers') && paritySource.includes('serverAfter'), 'opening-server ledger and service rotation must be persisted and audited');
 assert.ok(paritySource.includes('rosterReady') && paritySource.includes("c.startsWith('DOI_')"), 'doubles matches must require two named players on each side');
 assert.ok(paritySource.includes('ADMIN_RESULT_RESET_H163') && paritySource.includes("T.Auth?.role?.()!=='ADMIN'"), 'only ADMIN may clear a full match result, with Firebase verification');
