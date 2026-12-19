@@ -358,7 +358,7 @@ const baseSetMatchStatus=App.setMatchStatus?.bind(App);
 async function setManualOutcome(app,id,status){
  if(!T.Data?.connected||!T.Data?.db)return U.toast('Xử kết quả WO/RETIRED cần Firebase CONNECTED để lưu an toàn.','err');
  const [latestMatch,latestActive,latestCourts]=await Promise.all([T.Data.read('matches/'+id),readAllPages('activeMatches'),T.Data.read('courts')]);
- const m=latestMatch||app.state.matches?.[id];if(!m)return U.toast('Không tìm thấy trận.','err');
+ const m=latestMatch||app.state.matches?.[id];if(!m)return U.toast('Không tìm thấy trận.','err');if(norm(m.status)==='CANCELLED')return U.toast('Trận đã hủy; không thể xử WO/RETIRED/DISQUALIFIED trực tiếp.','err');
  app.state.matches[id]=m;app.state.activeMatches={...(app.state.activeMatches||{}),...(latestActive||{})};app.state.courts={...(app.state.courts||{}),...(latestCourts||{})};
  const activeEntry=Object.entries(latestActive||{}).find(([,session])=>session?.matchId===id),session=activeEntry?.[1],activeCourtId=activeEntry?.[0]||m.courtId||'general',hasActiveCourt=!!activeEntry||latestCourts?.[activeCourtId]?.activeMatchId===id,started=!!(m.startedAt||session?.started||hasActiveCourt||['LIVE','SUSPENDED'].includes(norm(m.status)));
  if(status==='WALKOVER'&&started)return U.toast('Trận đã bắt đầu. Hãy dùng RETIRED để bảo toàn tỷ số hiện tại.','err');
