@@ -509,7 +509,17 @@ grep -q 'hub-ticket-mismatch' /tmp/topkey-hub-guard-core.js
             window.Hub.go("sport-badminton");
             const text=document.getElementById("view-container")?.innerText||document.body.innerText;
             if(!/Cầu lông|Badminton/i.test(text)) throw new Error("Badminton view did not render: "+text.slice(0,500));
-            return JSON.stringify({adminSelected:role?.value||null,badmintonVisible:/Cầu lông|Badminton/i.test(text),text:text.slice(0,900)});
+            window.Hub.switchTab("badminton","umpire");
+            const umpireText=document.getElementById("view-container")?.innerText||"";
+            if(!umpireText.includes("Nhập tỷ số từng set")) throw new Error("Badminton umpire per-set panel missing: "+umpireText.slice(0,500));
+            window.Hub.switchTab("badminton","audit");
+            const policy=document.getElementById("set-withdraw");
+            const policies=policy?[...policy.options].map(o=>o.value):[];
+            if(!["KEEP_PLAYED_WO","KEEP_PLAYED_CANCEL","CANCEL_ALL"].every(x=>policies.includes(x)))
+              throw new Error("Withdrawal policies missing: "+JSON.stringify(policies));
+            window.Hub.switchTab("badminton","schedule");
+            return JSON.stringify({adminSelected:role?.value||null,badmintonVisible:true,
+              umpirePerSetPanel:true,withdrawalPolicies:policies,text:text.slice(0,900)});
           }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-v10/badminton-view.json
           mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools-v10/badminton-view.txt
           mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools-v10/badminton-desktop.png
