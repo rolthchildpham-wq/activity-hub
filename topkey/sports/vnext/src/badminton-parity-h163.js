@@ -426,17 +426,19 @@ if(baseSetMatchStatus)App.setMatchStatus=async function(id,status){
 };
 const baseEndMatch=App.endMatch?.bind(App);
 if(baseEndMatch)App.endMatch=async function(...args){
- const session=this.state.activeMatches?.[this.currentCourt],match=this.state.matches?.[session?.matchId],key=session?.formatProfile||match?.formatProfile;
- if(match&&profileFor(key)&&session){
+ const session=this.state.activeMatches?.[this.currentCourt],match=this.state.matches?.[session?.matchId],key=session?.formatProfile||match?.formatProfile;let expectedWinner=null;
+ if(!match||!session)return baseEndMatch(...args);
+ if(profileFor(key)){
   const wins=session.sets.reduce((out,x)=>{if(x.finished){if(num(x.a)>num(x.b))out.a++;else if(num(x.b)>num(x.a))out.b++}return out},{a:0,b:0});
-  if(wins.a<2&&wins.b<2)return U.toast('Chưa có đội thắng đủ 2 set. Không thể chốt FINISHED; nếu bỏ cuộc hãy dùng chính sách bỏ cuộc.','err');
+  if(!((wins.a===2&&wins.b<2)||(wins.b===2&&wins.a<2)))return U.toast('Chưa có đúng một đội thắng đủ 2 set. Không thể chốt FINISHED; nếu bỏ cuộc hãy dùng chính sách bỏ cuộc.','err');
+  expectedWinner=this.setWinnerId({...match,sets:session.sets});if(!expectedWinner)return U.toast('Không xác định được đội thắng hợp lệ từ các set.','err');
   this.state.matches[match.id]={...match,formatProfile:key,setIndex:session.setIndex,openingServers:clone(session.openingServers||{}),openingServerSideSet1:session.openingServerSideSet1,openingServerPlayerSet1:session.openingServerPlayerSet1,serverSide:session.serverSide,serverPlayer:session.serverPlayer,positions:clone(session.positions),sideSwapped:session.sideSwapped};
  }
  let finishResult,finishError=null;try{finishResult=await baseEndMatch(...args)}catch(error){finishError=error}
  try{
   const [savedMatch,activeAfter,courtsAfter]=await Promise.all([T.Data.read('matches/'+match.id),T.Data.read('activeMatches/'+this.currentCourt),T.Data.read('courts/'+this.currentCourt)]);
   if(norm(savedMatch?.status)!=='FINISHED'&&!finishError)return null;
-  if(norm(savedMatch?.status)!=='FINISHED'||!savedMatch?.winnerId||!Array.isArray(savedMatch.sets)||savedMatch.sets.length<2||activeAfter?.matchId===match.id||courtsAfter?.activeMatchId===match.id||courtsAfter&&norm(courtsAfter.status)!=='AVAILABLE')throw new Error('Firebase chưa xác nhận kết quả FINISHED và giải phóng phiên trọng tài/sân.');
+  if(norm(savedMatch?.status)!=='FINISHED'||!savedMatch?.winnerId||savedMatch.winnerId!==expectedWinner||!Array.isArray(savedMatch.sets)||savedMatch.sets.length<2||activeAfter?.matchId===match.id||courtsAfter?.activeMatchId===match.id||courtsAfter&&norm(courtsAfter.status)!=='AVAILABLE')throw new Error('Firebase chưa xác nhận kết quả FINISHED và giải phóng phiên trọng tài/sân.');
   this.state.matches[match.id]=savedMatch;this.state.activeMatches[this.currentCourt]=activeAfter||null;if(courtsAfter)this.state.courts[this.currentCourt]=courtsAfter;this.renderOfficial();
   if(finishError)U.toast('Kết quả đã lưu FINISHED; Audit phụ gặp lỗi: '+(finishError.message||finishError),'warn');
   return finishResult;
