@@ -331,7 +331,7 @@ async function resetMatchResult(matchId,{source='ADMIN_RESULT_RESET_H163'}={}){
   if(sessionChecks.some(x=>x.session?.matchId===matchId||x.court?.activeMatchId===matchId||x.court&&String(x.court.status||'').toUpperCase()!=='AVAILABLE'))throw new Error('Firebase chưa xác nhận đã giải phóng phiên chấm và sân.');
   App.state.matches[matchId]=verified;for(const [courtId] of hits){delete App.state.activeMatches[courtId];const court=App.state.courts?.[courtId];if(court)App.state.courts[courtId]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
   const auditOk=await auditSafely('ADMIN_RESULT_RESET','match',matchId,before,{...verified,source});
-  App.renderAll?.();App.renderMatches?.();U.toast('Đã reset kết quả trên Firebase; lịch và sân được giữ nguyên.','ok');return verified;
+  App.renderAll?.();App.renderMatches?.();U.toast('Đã reset kết quả trên Firebase; lịch và sân được giữ nguyên.'+(auditOk?'':' · Audit phụ chưa ghi.'),auditOk?'ok':'warn');return verified;
  }catch(error){console.error('H163 admin reset failed',error);U.toast('Không reset được kết quả: '+(error?.message||error),'err');return null}
 }
 App.resetMatchResult=resetMatchResult;
@@ -417,7 +417,7 @@ App.saveRules=async function(e){
  const after={...oldConfig,title:f.get('title').trim()||S.title,location:f.get('location').trim(),rules:nextRules,rulesLocked:lockNow,badmintonFormatProfile:format,updatedAt:Date.now()};
  await T.Data.queueSet('config',after,{type:'CONFIG'});const auditOk=await auditSafely('UPDATE','config',S.key,oldConfig,after);this.state.config=after;if(!auditOk)U.toast('Cài đặt đã lưu nhưng Audit phụ chưa ghi được.','warn');
  const matchSelect=document.getElementById('tk163-match-format');if(matchSelect&&!matchSelect.disabled)matchSelect.value=format;
- U.toast('Đã lưu luật và format cầu lông mặc định.','ok');
+ U.toast('Đã lưu luật và format cầu lông mặc định.'+(auditOk?'':' · Audit phụ chưa ghi.'),auditOk?'ok':'warn');
 };
 const baseBuildPlan=App.buildSchedulePlan?.bind(App);
 if(baseBuildPlan)App.buildSchedulePlan=function(){
@@ -444,7 +444,7 @@ if(baseAutoSchedule)App.autoSchedule=async function(){
   if(failed.length)throw new Error('Firebase chưa xác nhận đủ lịch đã xếp: '+failed.map(x=>x.after.code).join(', '));
   committedMatches=saved;
   const auditOk=await auditSafely('SMART_SCHEDULE','schedule','bulk',null,{count:plan.plan.length,unplaced:plan.unplaced.length,input:plan.input,verified:true});if(!auditOk)U.toast('Lịch đã lưu và xác minh; Audit phụ chưa ghi được.','warn');
-  U.toast('Đã lưu và xác minh '+plan.plan.length+' lịch trên Firebase.','ok');
+  U.toast('Đã lưu và xác minh '+plan.plan.length+' lịch trên Firebase.'+(auditOk?'':' · Audit phụ chưa ghi.'),auditOk?'ok':'warn');
  }catch(e){U.toast(e?.message||String(e),'err')}
  finally{Object.assign(this.state,prior);if(Object.keys(committedMatches).length)this.state.matches={...(prior.matches||{}),...committedMatches};this.renderScheduler?.();this.renderMatches?.()}
 };
