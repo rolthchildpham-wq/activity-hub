@@ -474,7 +474,7 @@
                   <td><strong>${esc(t.name)}</strong></td>
                   <td>${esc(t.category)}</td>
                   <td>${esc(t.members || "")}</td>
-                  <td><span class="badge ${t.withdrawn ? "b-red" : t.status === "CHECK_IN" ? "b-green" : "b-blue"}">${t.withdrawn ? "WITHDRAWN" : esc(t.status)}</span></td>
+                  <td><span class="badge ${t.withdrawn || String(t.status || "").toUpperCase() === "WITHDRAWN" ? "b-red" : t.status === "CHECK_IN" ? "b-green" : "b-blue"}">${t.withdrawn || String(t.status || "").toUpperCase() === "WITHDRAWN" ? "WITHDRAWN" : esc(t.status)}</span></td>
                   <td>
                     ${canEdit ? `
                       ${t.status === "PENDING" ? `<button class="btn btn-success btn-sm" onclick="window.Hub.approveTeam('${sp.id}','${t.id}')">✓ Duyệt</button>` : `<button class="btn btn-outline btn-sm" onclick="window.Hub.toggleCheckIn('${sp.id}','${t.id}')">Check-in</button>`}
