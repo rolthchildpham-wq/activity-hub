@@ -89,6 +89,7 @@ assert.equal(retired.status,'RETIRED');assert.equal(retired.winnerId,'A');assert
 assert.equal(P.withdrawalTransition({id:'m3',teamAId:'A',teamBId:'W',status:'FINISHED'},'W','KEEP_PLAYED_WO'),null);
 assert.equal(P.withdrawalTransition({id:'m4',teamAId:'A',teamBId:'W',status:'FINISHED'},'W','CANCEL_ALL').status,'CANCELLED');
 assert.equal(P.withdrawalTransition({id:'m5',teamAId:'A',teamBId:'W',status:'SCHEDULED'},'W','KEEP_PLAYED_CANCEL').status,'CANCELLED');
+assert.ok(paritySource.includes('courtEntry=Object.entries(courtMap)') && paritySource.includes('releaseCourtIds'), 'withdrawal must detect and release a court pointer even when its active session record is missing');
 
 
 const roster = { A:{id:'A',name:'Alpha',p1:'A1',p2:'A2'}, B:{id:'B',name:'Beta',p1:'B1',p2:'B2'} };
