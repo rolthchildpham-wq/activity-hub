@@ -1570,13 +1570,13 @@
         const other = st.teams.find((x) => x.id === otherId);
         const bothWithdrawn = !!other?.withdrawn;
         const hasEvidence = Number(m.scoreA || 0) > 0 || Number(m.scoreB || 0) > 0 || !!m.winnerId || (Array.isArray(m.sets) && m.sets.some((s) => Number(s.a || 0) > 0 || Number(s.b || 0) > 0));
-        const isLive = ["LIVE","SUSPENDED"].includes(status) || (status === "SCHEDULED" && hasEvidence);
+        const isStarted = ["LIVE","SUSPENDED"].includes(status) || hasEvidence;
         if (!other || bothWithdrawn || ["CANCEL_ALL","VOID_ALL"].includes(policy)) {
           m.status = "CANCELLED"; m.winnerId = undefined; m.cancelledByWithdrawal = true; m.withdrawnTeamId = teamId;
-        } else if (isLive) {
-          m.status = "RETIRED"; m.winnerId = otherId; m.retiredTeamId = teamId; m.withdrawnTeamId = teamId;
         } else if (["FINISHED","WALKOVER","RETIRED","DISQUALIFIED","CANCELLED"].includes(status)) {
           // Preserve completed results under KEEP_PLAYED_WO / KEEP_PLAYED_CANCEL.
+        } else if (isStarted) {
+          m.status = "RETIRED"; m.winnerId = otherId; m.retiredTeamId = teamId; m.withdrawnTeamId = teamId;
         } else if (policy === "KEEP_PLAYED_WO") {
           m.status = "WALKOVER"; m.winnerId = otherId; m.walkoverTeamId = teamId; m.sets = [];
           m.scoreA = otherId === m.teamAId ? 2 : 0; m.scoreB = otherId === m.teamBId ? 2 : 0;
