@@ -1907,7 +1907,7 @@
         } else if (nextStatus === "CANCELLED") {
           m.sets = []; m.scoreA = 0; m.scoreB = 0;
         } else {
-          parseEnteredSets(false);
+          parseEnteredSets(nextStatus !== "FINISHED");
           if (warnings.length) { const warnEl = document.getElementById("kq-warn"); if (warnEl) warnEl.textContent = warnings.join(" · "); return; }
           if (nextStatus === "FINISHED" && setsA !== setsToWin && setsB !== setsToWin) {
             const warnEl = document.getElementById("kq-warn"); if (warnEl) warnEl.textContent = `Trận Best-of cần có một bên thắng đủ ${setsToWin} set hợp lệ.`;
