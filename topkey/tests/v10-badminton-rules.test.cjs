@@ -106,6 +106,8 @@ const cancelledBC = {
 assert.equal(Scheduler.isProtectedMatch({ status: "SCHEDULED", scoreA: 0, scoreB: 0, sets: [{ a: 21, b: 10, finished: true }] }), true);
 assert.equal(Scheduler.isProtectedMatch({ status: "SCHEDULED", scoreA: 0, scoreB: 0, sets: [] }), false);
 assert.equal(Scheduler.blocksSchedule({ status: "CANCELLED" }), false);
+assert.equal(Scheduler.isProtectedMatch({ status: "CANCELLED" }), true, "cancelled fixtures remain in history");
+assert.equal(Scheduler.isProtectedMatch({ status: "SCHEDULED", startedAt: "2026-12-20T08:00:00Z" }), true, "started fixtures must be protected even if status was not updated");
 
 const state = {
   teams: scheduledTeams,
@@ -162,5 +164,7 @@ assert.ok(appSource.includes("withdrawTeam(sportId, teamId)") && appSource.inclu
 assert.ok(appSource.includes("sideChanged") && appSource.includes("fmt.switchAt"), "set result must record the configured end-change threshold");
 assert.ok(appSource.includes("Nhập set") && !appSource.includes('id="kq-strict"'), "umpire UI must use per-set result entry and not allow bypassing rule validation");
 assert.ok(appSource.includes('P.canEdit(currentUser.role, "umpire")'), "result edits must respect umpire role permissions");
+assert.ok(appSource.includes("moveMatchOrder(sportId, date, matchId, dir)") && appSource.includes("trùng sân") && appSource.includes("thời gian nghỉ tối thiểu"), "manual reorder must reject court and rest conflicts");
+assert.ok(appSource.includes("KEEP_PLAYED_CANCEL") && appSource.includes("CANCEL_ALL"), "withdrawal policies must be selectable and applied");
 
 console.log("V10 badminton rules/scheduler tests: PASS");
