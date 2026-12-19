@@ -153,7 +153,8 @@ window.TopkeyScheduler = (function () {
   function previewSchedule(sport, state, opts) {
     const excludedTeamsSet = new Set(opts.excludedTeamIds || []);
     const selectedTeams = (state.teams || []).filter(
-      (t) => opts.selectedTeamIds.includes(t.id) && !t.withdrawn && !excludedTeamsSet.has(t.id)
+      (t) => opts.selectedTeamIds.includes(t.id) && !t.withdrawn && !excludedTeamsSet.has(t.id) &&
+        (!opts.category || opts.category === "ALL" || t.category === opts.category)
     );
     const lockedSet = new Set(parseDateList(opts.lockedDates));
     const excludedSet = new Set(parseDateList(opts.excludedDates));
@@ -169,7 +170,12 @@ window.TopkeyScheduler = (function () {
     const defaultTeamLimit = Math.max(1, Number(opts.defaultTeamMaxPerDay || 2));
     const startMin = toMinutes(opts.startTime || "08:00");
     const endMinLimit = toMinutes(opts.endTime || "18:00");
-    const pairings = buildPairings(selectedTeams, opts.format || "ROUND_ROBIN", opts.category, opts.round || "GROUP");
+    const categories = opts.category && opts.category !== "ALL"
+      ? [opts.category]
+      : Array.from(new Set(selectedTeams.map((t) => t.category || "MIXED")));
+    const pairings = categories.flatMap((category) =>
+      buildPairings(selectedTeams.filter((t) => (t.category || "MIXED") === category), opts.format || "ROUND_ROBIN", category, opts.round || "GROUP")
+    );
     const sourceMatches = (state.matches || []).map((m) => ({ ...m }));
     const workingMatches = (opts.keepExisting ? sourceMatches : sourceMatches.filter((m) => isProtectedMatch(m) && blocksSchedule(m))).filter(blocksSchedule);
     const scheduled = [], unscheduled = [];
