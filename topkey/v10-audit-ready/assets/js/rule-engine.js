@@ -176,7 +176,7 @@ window.TopkeyRules = (function () {
 
     const rows = {};
     list.forEach((t) => {
-      rows[t.id] = { ...t, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, diff: 0, pts: 0, setWon: 0, setLost: 0, setDiff: 0, miniPts: 0, miniSetDiff: 0, miniPointDiff: 0, explain: "" };
+      rows[t.id] = { ...t, withdrawn: !!t.withdrawn || String(t.status || "").toUpperCase() === "WITHDRAWN", played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, diff: 0, pts: 0, setWon: 0, setLost: 0, setDiff: 0, miniPts: 0, miniSetDiff: 0, miniPointDiff: 0, explain: "" };
     });
     const anomalies = [];
     const eligible = [];
