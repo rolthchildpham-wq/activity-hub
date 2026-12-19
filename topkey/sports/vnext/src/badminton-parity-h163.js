@@ -402,7 +402,6 @@ const baseExecuteDelete=App.executeDelete?.bind(App);
 if(baseExecuteDelete)App.executeDelete=async function(){
  if(!T.Data?.connected)return U.toast('Firebase chưa kết nối; không xóa lịch offline.','err');
  await T.Data.flushQueue?.();
- const prior={matches:this.state.matches,activeMatches:this.state.activeMatches,courts:this.state.courts};
  const [matches,activeMatches,courts]=await Promise.all([readAllPages('matches'),readAllPages('activeMatches'),T.Data.read('courts')]);
  this.state.matches=matches||{};this.state.activeMatches=activeMatches||{};this.state.courts={...(courts||{})};
  try{
