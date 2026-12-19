@@ -21,7 +21,7 @@ const groupMatch=m=>GROUP.has(norm(m?.stage||'GROUP'));
 function profileFor(key){return PROFILES[key]||null}
 function profileRules(key,base={}){const p=profileFor(key);if(!p)return {...base};return {...base,bestOf:3,points:p.points[0],decidingPoints:p.points[2],winBy:num(base.winBy)||2,cap:num(base.cap)||30,formatProfile:key}}
 function isSetWon(a,b,key,index,rules={}){const p=profileFor(key);if(!p)return false;const target=num(p.points[Math.min(2,Math.max(0,Number(index)||0))])||21,cap=num(rules.cap)||30,by=num(rules.winBy)||2;return (Math.max(a,b)>=target&&Math.abs(a-b)>=by)||a>=cap||b>=cap}
-function shouldSwitchEnds(set,before,after,key,index){const p=profileFor(key);if(!p||set?.sideSwapped)return false;const target=num(p.switchAt[Math.min(2,Math.max(0,Number(index)||0))]);if(!target)return false;return (num(before?.a)<target&&num(after?.a)>=target)||(num(before?.b)<target&&num(after?.b)>=target)}
+function shouldSwitchEnds(set,before,after,key,index){const p=profileFor(key);if(!p||set?.sideSwapped)return false;const target=num(p.switchAt[Math.min(2,Math.max(0,Number(index)||0))]);if(!target)return false;return num(after?.a)>=target||num(after?.b)>=target}
 function isGroupCounted(m){return !!m&&groupMatch(m)&&COUNTED.has(norm(m.status))}
 function completeSet(s,m,rules={}){if(!s)return false;const status=norm(m?.status);if(status==='FINISHED'||status==='WALKOVER')return num(s.a)!==num(s.b);if(s.finished===true)return true;const key=m?.formatProfile;return key?isSetWon(num(s.a),num(s.b),key,Number(m?.liveSetIndex??m?.setIndex)||0,rules):false}
 function winnerOf(m,rules={}){
@@ -122,6 +122,16 @@ if(baseScore)App.score=async function(side,delta){
  s.updatedAt=Date.now();this.state.activeMatches[this.currentCourt]=s;
  await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'SCORE'});await this.logEvent('SCORE',{side,delta,formatProfile:key,sideChange:changed});if(changed)await this.logEvent('SIDE_CHANGE',{setIndex:idx,threshold:profileFor(key).switchAt[idx]});
  this.comment(this.commentaryForScore(s));this.renderOfficial();
+};
+const baseNextSet=App.nextSet?.bind(App);
+if(baseNextSet)App.nextSet=async function(){
+ const s=clone(this.state.activeMatches?.[this.currentCourt]),m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile;
+ if(!profileFor(key))return baseNextSet();
+ const current=s?.sets?.[s?.setIndex];if(!s?.started||!current?.finished)return U.toast('Set hiện tại chưa kết thúc','err');
+ const wins=(s.sets||[]).reduce((out,set)=>{if(set.finished){if(num(set.a)>num(set.b))out.a++;else if(num(set.b)>num(set.a))out.b++}return out},{a:0,b:0});
+ if(wins.a>=2||wins.b>=2||Number(s.setIndex)>=2)return this.endMatch();
+ s.setIndex=Number(s.setIndex||0)+1;s.sets[s.setIndex]={a:0,b:0,finished:false};s.updatedAt=Date.now();this.state.activeMatches[this.currentCourt]=s;
+ await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'NEXT_SET'});await this.logEvent('NEXT_SET',{setIndex:s.setIndex,formatProfile:key});this.renderOfficial();
 };
 const baseRenderOfficial=App.renderOfficial?.bind(App);
 if(baseRenderOfficial)App.renderOfficial=function(...args){const out=baseRenderOfficial(...args);const s=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile,p=profileFor(key),box=document.getElementById('umpire-board');if(box&&p){let note=box.querySelector('#tk163-format-note');if(!note){note=document.createElement('p');note.id='tk163-format-note';note.className='muted';note.style.textAlign='center';box.appendChild(note)}const set=s?.sets?.[s?.setIndex];note.textContent=p.label+(set?.sideSwapped?' · ĐÃ ĐỔI SÂN — hai bên đổi vị trí, điểm giữ nguyên':' · Đổi sân khi một bên đạt '+p.switchAt[s?.setIndex||0]+' điểm')}return out};
