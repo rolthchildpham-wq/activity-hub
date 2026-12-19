@@ -248,7 +248,14 @@ if(baseStart)App.startOfficial=async function(...args){
   const snap=s.openingServers['0']||openingSnapshot(s,0,this.state.teams,'MATCH_START',true);s.openingServers['0']={...snap,locked:true,source:'MATCH_START'};s.openingServerSideSet1=s.serverSide;s.openingServerPlayerSet1=s.serverPlayer;s.formatProfile=format;s.ruleSnapshot={...T.DEFAULT_RULES,...this.state.config?.rules};
   m.formatProfile=format;m.openingServers=clone(s.openingServers);m.openingServerSideSet1=s.openingServerSideSet1;m.openingServerPlayerSet1=s.openingServerPlayerSet1;m.serverSide=s.serverSide;m.serverPlayer=s.serverPlayer;m.positions=clone(s.positions);this.state.matches[m.id]=m;this.state.activeMatches[this.currentCourt]=s;
  }
- return baseStart(...args);
+ let startResult,startError=null;try{startResult=await baseStart(...args)}catch(error){startError=error}
+ try{
+  const [savedMatch,savedSession]=await Promise.all([T.Data.read('matches/'+m.id),T.Data.read('activeMatches/'+this.currentCourt)]);
+  if(norm(savedMatch?.status)!=='LIVE'||savedMatch?.formatProfile!==format||!savedSession?.started||!savedSession?.openingServers?.['0']?.locked)throw new Error('Firebase chưa xác nhận trận LIVE cùng format và sổ người phát đầu.');
+  this.state.matches[m.id]=savedMatch;this.state.activeMatches[this.currentCourt]=savedSession;this.renderOfficial();
+  if(startError)U.toast('Trận đã được lưu LIVE; ghi Audit phụ gặp lỗi: '+(startError.message||startError),'warn');
+  return startResult;
+ }catch(error){U.toast('Không xác minh được phiên bắt đầu trên Firebase: '+(error.message||error),'err');if(startError)throw startError;return null}
 };
 const baseScore=App.score?.bind(App);
 if(baseScore)App.score=async function(side,delta){
