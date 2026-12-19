@@ -55,7 +55,8 @@ Trận LIVE cũ thiếu sổ người phát đầu: không tự đoán người 
 ## 5. WO, RETIRED, DISQUALIFIED và reset
 
 - WALKOVER thủ công: lưu winner rõ ràng, 2 set thắng, mỗi set 11–0; chỉ áp dụng khi trận chưa bắt đầu.
-- RETIRED: chỉ áp dụng khi trận đã bắt đầu; giữ nguyên set/tỷ số đang có, lưu đội bỏ cuộc và đội thắng.
+- RETIRED: chỉ áp dụng khi trận đã bắt đầu; giữ nguyên set/tỷ số đang có và sổ người phát/luân phiên phát, lưu đội bỏ cuộc và đội thắng.
+- WALKOVER: không kế thừa sổ người phát của một trận đã đấu; ghi riêng kết quả WO 2–0.
 - DISQUALIFIED: lưu đội bị xử thua và winner rõ ràng; giữ lại lịch sử set.
 - FINISHED không thể được đặt bằng dropdown nếu chưa có bên thắng đủ 2 set.
 - Reset set: khôi phục set hiện tại về 0–0 và người phát đầu của set.
