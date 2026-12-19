@@ -1,0 +1,71 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+
+const source = fs.readFileSync(path.join(__dirname, '../src/badminton-parity-h163.js'), 'utf8');
+const sandbox = {
+  window: { Topkey: { SPORT: { key: 'badminton' }, App: { state: { config: { rules: {} }, teams: {}, matches: {}, activeMatches: {} } }, U: { clone: v => JSON.parse(JSON.stringify(v)) } } },
+  document: { getElementById: () => null, createElement: () => ({}) },
+  console, setTimeout, clearTimeout, setInterval, clearInterval, Date, Map, Set, Object, Array, Number, String, Math
+};
+sandbox.window.window = sandbox.window;
+sandbox.window.addEventListener = () => {};
+vm.createContext(sandbox);
+vm.runInContext(source, sandbox);
+const P = sandbox.window.TopkeyBadmintonParity163;
+assert.ok(P, 'parity API must be installed');
+
+assert.deepEqual(P.profiles.BEST_OF_3_21_SWITCH_10.points, [21, 21, 21]);
+assert.deepEqual(P.profiles.SETS_21_21_15_SWITCH_7.points, [21, 21, 15]);
+assert.deepEqual(P.profiles.BEST_OF_3_15_SWITCH_7.points, [15, 15, 15]);
+assert.equal(P.isSetWon(20, 20, 'BEST_OF_3_21_SWITCH_10', 0, { winBy: 2, cap: 30 }), false);
+assert.equal(P.isSetWon(22, 20, 'BEST_OF_3_21_SWITCH_10', 0, { winBy: 2, cap: 30 }), true);
+assert.equal(P.isSetWon(15, 13, 'SETS_21_21_15_SWITCH_7', 2, { winBy: 2, cap: 30 }), true);
+assert.equal(P.isSetWon(15, 13, 'BEST_OF_3_15_SWITCH_7', 1, { winBy: 2, cap: 30 }), true);
+assert.equal(P.shouldSwitchEnds({ sideSwapped: false }, { a: 6, b: 4 }, { a: 7, b: 4 }, 'SETS_21_21_15_SWITCH_7', 0), true);
+assert.equal(P.shouldSwitchEnds({ sideSwapped: true }, { a: 6, b: 4 }, { a: 7, b: 4 }, 'SETS_21_21_15_SWITCH_7', 0), false);
+
+const teams = {
+  A: { id: 'A', name: 'A', category: 'DON_NAM' },
+  B: { id: 'B', name: 'B', category: 'DON_NAM' },
+  C: { id: 'C', name: 'C', category: 'DON_NAM' },
+  D: { id: 'D', name: 'D', category: 'DON_NAM' },
+  W: { id: 'W', name: 'Withdrawn', category: 'DON_NAM', withdrawn: true, withdrawalPolicy: { mode: 'KEEP_PLAYED_WO' } },
+  X: { id: 'X', name: 'X', category: 'DON_NU' }
+};
+const match = (id, a, b, winner, sets, extra = {}) => ({
+  id, teamAId: a, teamBId: b, winnerId: winner, stage: 'GROUP', category: teams[a]?.category,
+  status: 'FINISHED', sets: sets.map(([x,y]) => ({ a:x, b:y, finished:true })), ...extra
+});
+const matches = {
+  ab: match('ab','A','B','A',[[21,10],[21,11]]),
+  bc: match('bc','B','C','B',[[21,18],[17,21],[21,19]]),
+  ca: match('ca','C','A','C',[[21,8],[21,9]]),
+  ad: match('ad','A','D','A',[[21,19],[21,19]]),
+  bd: match('bd','B','D','B',[[21,5],[21,5]]),
+  cd: match('cd','C','D','C',[[21,15],[21,15]]),
+  ko: { ...match('ko','A','B','B',[[0,21],[0,21]]), stage: 'KNOCKOUT' },
+  cancelled: { ...match('cancelled','A','D','D',[[0,21],[0,21]]), status: 'CANCELLED' },
+  virtual: { ...match('virtual','A','B','B',[[0,11],[0,11]]), status:'WALKOVER', virtualStandingOnly:true, updatedAt:999999 },
+  ambiguous: { ...match('ambiguous','A','D','',[[10,10]]), status:'FINISHED' }
+};
+const ranking = P.canonicalRanking({ teams, matches, category:'DON_NAM', rules:{ tieBreakers:['points','headToHead','setDiff','pointDiff','setsFor','pointsFor','name'] } });
+const active = ranking.filter(x => !x.withdrawn && ['A','B','C'].includes(x.id));
+assert.deepEqual(active.map(x=>x.id), ['C','A','B'], '3+ tied teams must use mini-league, not pairwise comparator');
+assert.ok(active.every(x => x.points === x.w), 'TOPKEY badminton standings points must equal wins');
+assert.equal(ranking.find(x=>x.id==='D').played, 3, 'knockout, cancelled and ambiguous results must not count');
+assert.ok(ranking.anomalies.some(x=>x.type==='MISSING_WINNER'), 'ambiguous result must be audited');
+assert.equal(ranking.filter(x=>x.id==='X').length, 0, 'categories must remain independent');
+const eligible = P.rankingEligible(ranking);
+assert.ok(!eligible.some(x=>x.withdrawn), 'withdrawn teams cannot qualify');
+assert.ok(P.chooseAuthoritative([matches.ab, matches.virtual]) === matches.ab, 'real result must outrank virtual WO regardless of timestamp');
+
+const withdrawnTeams = {
+  W: teams.W,
+  A: teams.A
+};
+const virtualRanking = P.canonicalRanking({ teams: withdrawnTeams, matches: {}, category:'DON_NAM', rules:{} });
+assert.equal(virtualRanking.find(x=>x.id==='A').w, 1, 'KEEP_PLAYED_WO must supply a virtual WO for an unplayed pair');
+assert.equal(virtualRanking.find(x=>x.id==='A').points, 1, 'virtual WO awards exactly one point');
+console.log('PASS badminton parity H163 contracts');
