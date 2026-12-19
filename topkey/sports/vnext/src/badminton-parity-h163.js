@@ -378,7 +378,7 @@ const baseAutoSchedule=App.autoSchedule?.bind(App);
 if(baseAutoSchedule)App.autoSchedule=async function(){
  if(!T.Data?.connected)return U.toast('Firebase chưa kết nối; không áp dụng lịch offline.','err');
  await T.Data.flushQueue?.();
- const keys=['teams','matches','courts','activeMatches','config'],values=await Promise.all([readAllPages('teams'),readAllPages('matches'),T.Data.read('courts'),T.Data.read('activeMatches'),T.Data.read('config')]);
+ const keys=['teams','matches','courts','activeMatches','config'],values=await Promise.all([readAllPages('teams'),readAllPages('matches'),T.Data.read('courts'),readAllPages('activeMatches'),T.Data.read('config')]);
  const prior=Object.fromEntries(keys.map((k,i)=>[k,this.state[k]])),snapshot=Object.fromEntries(keys.map((k,i)=>[k,values[i]||prior[k]]));
  try{
   Object.assign(this.state,snapshot);
