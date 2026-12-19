@@ -322,9 +322,9 @@ async function setManualOutcome(app,id,status){
  let sets=clone(session?.sets||m.sets||[]);
  if(status==='WALKOVER')sets=[{a:side==='A'?11:0,b:side==='B'?11:0,finished:true,walkover:true},{a:side==='A'?11:0,b:side==='B'?11:0,finished:true,walkover:true}];
  const after={...m,status,winnerId,sets,finishedAt:now,updatedAt:now};
- if(status==='WALKOVER'){after.walkoverTeamId=winnerId;after.walkoverReason=String(window.prompt('Lý do WO (có thể để trống)','')||'').trim();delete after.retiredTeamId;delete after.disqualifiedTeamId}
- if(status==='RETIRED'){after.retiredTeamId=loserId;after.retiredAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId;delete after.disqualifiedTeamId;delete after.disqualifiedAt}
- if(status==='DISQUALIFIED'){after.disqualifiedTeamId=loserId;after.disqualifiedAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId;delete after.walkoverReason;delete after.retiredTeamId;delete after.retiredAt}
+ if(status==='WALKOVER'){after.walkoverTeamId=winnerId;after.walkoverAt=now;after.walkoverReason=String(window.prompt('Lý do WO (có thể để trống)','')||'').trim();delete after.retiredTeamId;delete after.retiredAt;delete after.disqualifiedTeamId;delete after.disqualifiedAt}
+ if(status==='RETIRED'){after.retiredTeamId=loserId;after.retiredAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId;delete after.walkoverReason;delete after.walkoverAt;delete after.disqualifiedTeamId;delete after.disqualifiedAt}
+ if(status==='DISQUALIFIED'){after.disqualifiedTeamId=loserId;after.disqualifiedAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId;delete after.walkoverReason;delete after.walkoverAt;delete after.retiredTeamId;delete after.retiredAt}
  const updates={},eventId=U.id('evt'),courtId=activeEntry?.[0]||m.courtId||'general';updates[T.Data.path('matches/'+id)]=after;updates[T.Data.path('events/'+courtId+'/'+eventId)]={id:eventId,type:status,payload:{matchId:id,winnerId,loserId,sets,formatProfile:m.formatProfile||app.state.config?.badmintonFormatProfile||''},uid:T.Auth?.user?.uid||'',at:now,sport:S.key};
  if(activeEntry){const [courtId]=activeEntry;updates[T.Data.path('activeMatches/'+courtId)]=null;const court=app.state.courts?.[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
  await T.Data.queueMulti(updates,{type:status+'_RESULT_H163'});app.state.matches[id]=after;
