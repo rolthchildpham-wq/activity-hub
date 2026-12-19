@@ -129,7 +129,7 @@ window.TopkeyScheduler = (function () {
   }
 
   function isProtectedMatch(m) {
-    return String(m?.status || "").toUpperCase() !== "SCHEDULED" || hasResultEvidence(m);
+    return String(m?.status || "").toUpperCase() !== "SCHEDULED" || hasResultEvidence(m) || m?.forced === true;
   }
 
   function blocksSchedule(m) {
