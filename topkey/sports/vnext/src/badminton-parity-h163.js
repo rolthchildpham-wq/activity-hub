@@ -31,9 +31,9 @@ function shouldSwitchEnds(set,before,after,key,index){const p=profileFor(key);if
 function ensurePositions(s){s.positions=s.positions||{};for(const side of ['A','B']){const p=s.positions[side]||(s.positions[side]={p1:'right',p2:'left'});if(!['right','left'].includes(p.p1)||!['right','left'].includes(p.p2)||p.p1===p.p2){p.p1='right';p.p2='left'}}return s.positions}
 function playerAt(s,side,pos='right',teams={}){ensurePositions(s);const id=side==='B'?s.teamBId:s.teamAId,team=teams[id]||{};if(!String(team.p2||'').trim())return 'p1';return s.positions[side].p1===pos?'p1':'p2'}
 function initialServiceState(match,side='A',player='p1',teams={}){const s={matchId:match.id,teamAId:match.teamAId,teamBId:match.teamBId,sets:[{a:0,b:0,finished:false}],setIndex:0,serverSide:side,serverPlayer:player,positions:{A:{p1:player==='p1'?'right':'left',p2:player==='p1'?'left':'right'},B:{p1:'right',p2:'left'}},openingServerSelected:true,openingServerSetIndex:0,openingServerSideSet1:side,openingServerPlayerSet1:player,openingServers:{},started:false,finished:false,history:[]};s.openingServers['0']=openingSnapshot(s,0,teams,'REFEREE_SELECTION',false);return s}
-function applyRallyService(state,side,delta,teams={}){const s=clone(state),set=s.sets?.[s.setIndex];if(!set)throw new Error('Missing active set');const before={serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions)};const key=side==='B'?'b':'a';set[key]=Math.max(0,num(set[key])+num(delta));if(num(delta)>0){if(s.serverSide===side){const team=teams[side==='B'?s.teamBId:s.teamAId]||{};if(String(team.p2||'').trim()){const p=s.positions[side];[p.p1,p.p2]=[p.p2,p.p1]}}else{s.serverSide=side;const score=num(set[key]),wanted=score%2===0?'right':'left';s.serverPlayer=playerAt(s,side,wanted,teams)}}return {state:s,before,after:{serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions)}}}
+function applyRallyService(state,side,delta,teams={}){const s=clone(state);ensurePositions(s);const set=s.sets?.[s.setIndex];if(!set)throw new Error('Missing active set');const before={serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions)};const key=side==='B'?'b':'a';set[key]=Math.max(0,num(set[key])+num(delta));if(num(delta)>0){if(s.serverSide===side){const team=teams[side==='B'?s.teamBId:s.teamAId]||{};if(String(team.p2||'').trim()){const p=s.positions[side];[p.p1,p.p2]=[p.p2,p.p1]}}else{s.serverSide=side;const score=num(set[key]),wanted=score%2===0?'right':'left';s.serverPlayer=playerAt(s,side,wanted,teams)}}return {state:s,before,after:{serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions)}}}
 function openingForSet(state,index,teams={}){const anchor=state.openingServerSideSet1||state.serverSide,side=Number(index)%2===0?anchor:(anchor==='A'?'B':'A');return {side,player:playerAt(state,side,'right',teams)}}
-function openingSnapshot(state,index,teams={},source='AUTO',locked=true){const side=state.serverSide,player=state.serverPlayer,id=side==='B'?state.teamBId:state.teamAId,team=teams[id]||{};return {setIndex:Number(index)||0,side,player,playerName:String(team[player]||''),teamId:id||'',teamName:String(team.name||''),positions:clone(state.positions),selectedAt:Date.now(),source,locked:!!locked}}
+function openingSnapshot(state,index,teams={},source='AUTO',locked=true){const side=state.serverSide,player=state.serverPlayer,id=side==='B'?state.teamBId:state.teamAId,team=teams[id]||{};return {setIndex:Number(index)||0,side,player,playerName:String(team[player]||''),teamId:id||'',teamName:String(team.name||''),positions:clone(state.positions),sideSwapped:!!state.sideSwapped,selectedAt:Date.now(),source,locked:!!locked}}
 
 function isGroupCounted(m){return !!m&&groupMatch(m)&&COUNTED.has(norm(m.status))}
 function completeSet(s,m,rules={}){if(!s)return false;const status=norm(m?.status);if(status==='FINISHED'||status==='WALKOVER')return num(s.a)!==num(s.b);if(s.finished===true)return true;const key=m?.formatProfile;return key?isSetWon(num(s.a),num(s.b),key,Number(m?.liveSetIndex??m?.setIndex)||0,rules):false}
@@ -185,7 +185,7 @@ function renderServicePanel(app,s,m,key,p){
  }
  const history=(s.sets||[]).slice(0,idx+(s.sets?.[idx]?.finished?1:0)).filter(x=>x?.finished);
  if(history.length){const strip=document.createElement('div');strip.className='tk163-set-history';strip.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';history.forEach((set,i)=>{const chip=document.createElement('span');chip.className='pill';chip.textContent='SET '+(i+1)+' · '+(set.a>set.b?app.teamName(m.teamAId):app.teamName(m.teamBId))+' '+set.a+'–'+set.b;strip.appendChild(chip)});panel.appendChild(strip)}
- const start=document.getElementById('umpire-start');if(start)start.disabled=!s.started&&!s.openingServerSelected;
+ const start=document.getElementById('umpire-start');if(start)start.disabled=!!s.started||!s.openingServerSelected;
  const current=s.sets?.[idx];for(const id of ['umpire-plus-a','umpire-minus-a','umpire-plus-b','umpire-minus-b']){const el=document.getElementById(id);if(el)el.disabled=!s.started||!!current?.finished}
  const next=document.getElementById('umpire-next-set');if(next)next.disabled=!s.started||!current?.finished||s.finished;
 }
@@ -196,8 +196,7 @@ App.selectOpeningServer=async function(side,player){
  const teamId=sideTeamId(m,side),team=this.state.teams?.[teamId],name=String(team?.[player]||'').trim();if(!['A','B'].includes(side)||!['p1','p2'].includes(player)||!name)return U.toast('Chọn đúng VĐV đã khai báo trong đội.','err');
  ensureServiceState(s,m);s.positions[side]=player==='p1'?{p1:'right',p2:'left'}:{p1:'left',p2:'right'};
  s.serverSide=side;s.serverPlayer=player;s.openingServerSelected=true;s.openingServerSetIndex=0;s.openingServerSideSet1=side;s.openingServerPlayerSet1=player;s.autoOpeningServer=false;
- s.openingServers['0']=openingSnapshot(s,0,this.state.teams,'REFEREE_SELECTION',false);s.updatedAt=Date.now();this.state.activeMatches[this.currentCourt]=s;
- await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'OPENING_SERVER_SELECT'});await this.logEvent('OPENING_SERVER_SELECT',{side,player,playerName:name,evenCourt:true});this.renderOfficial();
+ s.openingServers['0']=openingSnapshot(s,0,this.state.teams,'REFEREE_SELECTION',false);s.updatedAt=Date.now();await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'OPENING_SERVER_SELECT'});this.state.activeMatches[this.currentCourt]=s;await this.logEvent('OPENING_SERVER_SELECT',{side,player,playerName:name,evenCourt:true});this.renderOfficial();
 };
 const baseInitial=App.initialActive?.bind(App);
 if(baseInitial)App.initialActive=function(m,courtId){
@@ -221,18 +220,18 @@ if(baseStart)App.startOfficial=async function(...args){
 };
 const baseScore=App.score?.bind(App);
 if(baseScore)App.score=async function(side,delta){
- const current=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile;
- if(S.mode!=='sets'||!profileFor(key))return baseScore(side,delta);
- const s=clone(current),idx=Number(s.setIndex)||0,set=s.sets?.[idx];if(!s.started||s.finished||!set||set.finished)return U.toast('Set đã kết thúc hoặc phiên chưa bắt đầu. Hãy chuyển set trước khi chấm tiếp.','err');
+ const current=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile;
+ if(S.mode!=='sets'||!profileFor(key))return baseScore(side,delta);if(!current||!m)return U.toast('Chưa chọn trận để chấm điểm','err');
+ const s=ensureServiceState(clone(current),m),idx=Number(s.setIndex)||0,set=s.sets?.[idx];if(!s.started||s.finished||!set||set.finished)return U.toast('Set đã kết thúc hoặc phiên chưa bắt đầu. Hãy chuyển set trước khi chấm tiếp.','err');
  const beforeService={serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions)};s.history=s.history||[];s.history.push(scoreSnapshot(s));
  let result={state:s,before:beforeService,after:beforeService};if(s.openingServerSelected)result=applyRallyService(s,side,delta,this.state.teams);
  const updated=result.state,k=side==='A'?'a':'b',cap=num(updated.ruleSnapshot?.cap||this.state.config?.rules?.cap||T.DEFAULT_RULES.cap)||30;
  updated.sets[idx][k]=Math.max(0,Math.min(cap,num(updated.sets[idx][k])));updated.sets[idx].finished=isSetWon(updated.sets[idx].a,updated.sets[idx].b,key,idx,updated.ruleSnapshot||this.state.config?.rules||T.DEFAULT_RULES);
- const changed=shouldSwitchEnds(updated.sets[idx],{a:num(set.a),b:num(set.b)},{a:num(updated.sets[idx].a),b:num(updated.sets[idx].b)},key,idx);if(changed){updated.sets[idx].sideSwapped=true;updated.sets[idx].sideSwappedAt=Date.now()}
+ const changed=shouldSwitchEnds(updated.sets[idx],{a:num(set.a),b:num(set.b)},{a:num(updated.sets[idx].a),b:num(updated.sets[idx].b)},key,idx);if(changed){updated.sets[idx].sideSwapped=true;updated.sets[idx].sideSwappedAt=Date.now();updated.sideSwapped=!Boolean(updated.sideSwapped)}
  const wins=updated.sets.reduce((out,x)=>{if(x.finished){if(num(x.a)>num(x.b))out.a++;else if(num(x.b)>num(x.a))out.b++}return out},{a:0,b:0});
  if(wins.a>=2||wins.b>=2){updated.finished=true;updated.winnerSide=wins.a>=2?'A':'B'}
- updated.updatedAt=Date.now();this.state.activeMatches[this.currentCourt]=updated;
- await T.Data.queueSet('activeMatches/'+this.currentCourt,updated,{type:'SCORE'});
+ updated.updatedAt=Date.now();
+ await T.Data.queueSet('activeMatches/'+this.currentCourt,updated,{type:'SCORE'});this.state.activeMatches[this.currentCourt]=updated;
  await this.logEvent('SCORE',{side,delta,formatProfile:key,serverBefore:beforeService,serverAfter:{serverSide:updated.serverSide,serverPlayer:updated.serverPlayer},openingServer:updated.openingServers?.[String(idx)]||null,sideChange:changed});
  if(changed)await this.logEvent('SIDE_CHANGE',{setIndex:idx,threshold:profileFor(key).switchAt[idx]});
  this.comment(this.commentaryForScore(updated));this.renderOfficial();
@@ -242,7 +241,7 @@ if(baseScore)App.score=async function(side,delta){
 const baseNextSet=App.nextSet?.bind(App);
 if(baseNextSet)App.nextSet=async function(){
  const s=clone(this.state.activeMatches?.[this.currentCourt]),m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile;
- if(!profileFor(key)||!s?.openingServerSideSet1)return baseNextSet();
+ if(!profileFor(key)||!s?.openingServerSideSet1)return baseNextSet();if(!m)return U.toast('Không tìm thấy trận hiện tại.','err');
  const idx=Number(s.setIndex)||0,current=s?.sets?.[idx];if(!s?.started||!current?.finished)return U.toast('Set hiện tại chưa kết thúc','err');
  const wins=s.sets.reduce((out,x)=>{if(x.finished){if(num(x.a)>num(x.b))out.a++;else if(num(x.b)>num(x.a))out.b++}return out},{a:0,b:0});
  if(wins.a>=2||wins.b>=2||idx>=2)return U.toast('Đã đủ số set thắng hoặc đã kết thúc set 3. Bấm “Kết thúc” để chốt trận.','info');
@@ -250,10 +249,9 @@ if(baseNextSet)App.nextSet=async function(){
  s.setIndex=nextIndex;s.sets[nextIndex]={a:0,b:0,finished:false};s.sideSwapped=!Boolean(s.sideSwapped);s.serverSide=nextSide;s.serverPlayer=playerAt(s,nextSide,'right',this.state.teams);s.openingServerSelected=true;s.openingServerSetIndex=nextIndex;s.autoOpeningServer=true;s.history=[];
  s.openingServers=s.openingServers||{};s.openingServers[String(nextIndex)]=openingSnapshot(s,nextIndex,this.state.teams,'AUTO_SET_ROTATION',true);s.updatedAt=Date.now();s.version=(Number(s.version)||0)+1;
  const completed=s.sets.slice(0,nextIndex).map(x=>({...x})),after={...m,status:'LIVE',sets:completed,liveSetIndex:idx,formatProfile:key,openingServers:clone(s.openingServers),openingServerSideSet1:anchor,openingServerPlayerSet1:s.openingServerPlayerSet1,serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions),sideSwapped:s.sideSwapped,updatedAt:Date.now()};
- const eventId=U.id('evt'),event={id:eventId,type:'SET_COMMITTED_NEXT',matchId:m.id,courtId:this.currentCourt,completedSet:idx+1,score:{a:current.a,b:current.b},nextSet:nextIndex+1,nextOpeningSide:nextSide,nextOpeningPlayer:s.serverPlayer,sideSwapped:s.sideSwapped,actorUid:T.Auth.user?.uid||'local',clientAt:Date.now()};
+ const eventId=U.id('evt'),event={id:eventId,type:'SET_COMMITTED_NEXT',matchId:m.id,courtId:this.currentCourt,completedSet:idx+1,score:{a:current.a,b:current.b},nextSet:nextIndex+1,nextOpeningSide:nextSide,nextOpeningPlayer:s.serverPlayer,sideSwapped:s.sideSwapped,actorUid:T.Auth?.user?.uid||'local',clientAt:Date.now()};
  const updates={};updates[T.Data.path('activeMatches/'+this.currentCourt)]=s;updates[T.Data.path('matches/'+m.id)]=after;updates[T.Data.path('events/'+this.currentCourt+'/'+eventId)]=event;
- this.state.activeMatches[this.currentCourt]=s;this.state.matches[m.id]=after;
- await T.Data.queueMulti(updates,{type:'SET_COMMIT_NEXT_H163',eventId});await T.Data.audit('SET_COMMIT','match',m.id,m,after);this.renderOfficial();this.renderLiveScore?.();
+ await T.Data.queueMulti(updates,{type:'SET_COMMIT_NEXT_H163',eventId});this.state.activeMatches[this.currentCourt]=s;this.state.matches[m.id]=after;await T.Data.audit('SET_COMMIT','match',m.id,m,after);this.renderOfficial();this.renderLiveScore?.();
  U.toast('Đã lưu Set '+(idx+1)+': '+current.a+'–'+current.b+' · Set '+(nextIndex+1)+' bắt đầu 0–0 · '+(nextSide==='B'?this.teamName(m.teamBId):this.teamName(m.teamAId))+' phát đầu.','ok');
 };
 const baseUndo=App.undo?.bind(App);
@@ -261,15 +259,15 @@ if(baseUndo)App.undo=async function(){
  const current=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile;if(!profileFor(key))return baseUndo();
  const s=clone(current);if(!s.history?.length)return U.toast('Không có bước để Undo','info');const prev=s.history.pop();
  s.sets=clone(prev.sets);s.serverSide=prev.serverSide;s.serverPlayer=prev.serverPlayer;s.positions=clone(prev.positions);s.sideSwapped=!!prev.sideSwapped;s.finished=!!prev.finished;if(prev.winnerSide)s.winnerSide=prev.winnerSide;else delete s.winnerSide;
- s.updatedAt=Date.now();this.state.activeMatches[this.currentCourt]=s;await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'UNDO'});await this.logEvent('UNDO',{serverSide:s.serverSide,serverPlayer:s.serverPlayer});this.renderOfficial();
+ s.updatedAt=Date.now();await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'UNDO'});this.state.activeMatches[this.currentCourt]=s;await this.logEvent('UNDO',{serverSide:s.serverSide,serverPlayer:s.serverPlayer});this.renderOfficial();
 };
 const baseReset=App.resetScore?.bind(App);
 if(baseReset)App.resetScore=async function(){
  const current=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile;if(!profileFor(key))return baseReset();
  const s=clone(current),idx=Number(s.setIndex)||0,opening=s.openingServers?.[String(idx)];if(!opening)return U.toast('Không có mốc người phát đầu của set để reset an toàn.','err');
  if(!await U.confirmDanger('Reset set hiện tại','Đưa set '+(idx+1)+' về 0–0 và khôi phục đúng người phát đầu đã ghi sổ.','RESET SET'))return;
- s.sets[idx]={a:0,b:0,finished:false};s.serverSide=opening.side;s.serverPlayer=opening.player;s.positions=clone(opening.positions||s.positions);s.history=[];s.finished=false;delete s.winnerSide;s.updatedAt=Date.now();
- this.state.activeMatches[this.currentCourt]=s;await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'RESET_SET'});await this.logEvent('RESET_SET',{setIndex:idx,openingServer:opening});this.renderOfficial();
+ s.sets[idx]={a:0,b:0,finished:false};s.serverSide=opening.side;s.serverPlayer=opening.player;s.positions=clone(opening.positions||s.positions);s.sideSwapped=!!opening.sideSwapped;s.history=[];s.finished=false;delete s.winnerSide;s.updatedAt=Date.now();
+ await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'RESET_SET'});this.state.activeMatches[this.currentCourt]=s;await this.logEvent('RESET_SET',{setIndex:idx,openingServer:opening});this.renderOfficial();
 };
 const baseEndMatch=App.endMatch?.bind(App);
 if(baseEndMatch)App.endMatch=async function(...args){
@@ -284,7 +282,7 @@ if(baseEndMatch)App.endMatch=async function(...args){
 const baseRenderOfficial=App.renderOfficial?.bind(App);
 if(baseRenderOfficial)App.renderOfficial=function(...args){
  const out=baseRenderOfficial(...args),s=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile,p=profileFor(key);
- if(box=document.getElementById('umpire-board')){if(S.key==='badminton'&&!p){let warning=box.querySelector('#tk163-legacy-format-warning');if(!warning){warning=document.createElement('p');warning.id='tk163-legacy-format-warning';warning.className='muted';warning.style.textAlign='center';box.appendChild(warning)}warning.textContent='Trận cũ chưa lưu format riêng · đang dùng luật chung cũ của giải. Các trận mới cần gán một trong ba format.'}if(p&&s&&m){ensureServiceState(s,m);renderServicePanel(this,s,m,key,p);let note=box.querySelector('#tk163-format-note');if(!note){note=document.createElement('p');note.id='tk163-format-note';note.className='muted';note.style.textAlign='center';box.appendChild(note)}const set=s?.sets?.[s?.setIndex];note.textContent=p.label+(set?.sideSwapped?' · ĐÃ ĐỔI SÂN — hai bên đổi vị trí, điểm giữ nguyên':' · Đổi sân khi một bên đạt '+p.switchAt[s?.setIndex||0]+' điểm')}}
+ const box=document.getElementById('umpire-board');if(box){if(S.key==='badminton'&&!p){let warning=box.querySelector('#tk163-legacy-format-warning');if(!warning){warning=document.createElement('p');warning.id='tk163-legacy-format-warning';warning.className='muted';warning.style.textAlign='center';box.appendChild(warning)}warning.textContent='Trận cũ chưa lưu format riêng · đang dùng luật chung cũ của giải. Các trận mới cần gán một trong ba format.'}if(p&&s&&m){ensureServiceState(s,m);renderServicePanel(this,s,m,key,p);let note=box.querySelector('#tk163-format-note');if(!note){note=document.createElement('p');note.id='tk163-format-note';note.className='muted';note.style.textAlign='center';box.appendChild(note)}const set=s?.sets?.[s?.setIndex];note.textContent=p.label+(set?.sideSwapped?' · ĐÃ ĐỔI SÂN — hai bên đổi vị trí, điểm giữ nguyên':' · Đổi sân khi một bên đạt '+p.switchAt[s?.setIndex||0]+' điểm')}}
  return out;
 };
 App.saveRules=async function(e){
