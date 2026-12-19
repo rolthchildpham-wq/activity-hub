@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   chrome-devtools-backup:
-    if: github.event_name != 'workflow_run'
+    if: github.event_name != 'workflow_run' && !startsWith(github.head_ref, 'audit/badminton-v10-v2-')
     name: Chrome DevTools MCP – Nov 23 backup
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -366,12 +366,15 @@ grep -q 'hub-ticket-mismatch' /tmp/topkey-hub-guard-core.js
           unzip -t TOPKEY_Activity_Hub_v10_Audit_Ready_Full_v2.zip
           mkdir -p /tmp/v10
           unzip -q TOPKEY_Activity_Hub_v10_Audit_Ready_Full_v2.zip -d /tmp/v10
-          ROOT=/tmp/v10/topkey_activity_hub_v10_audit_ready
+          BASELINE=/tmp/v10/topkey_activity_hub_v10_audit_ready
+          ROOT=topkey/v10-audit-ready
+          test -s "$BASELINE/assets/js/app.js"
           test -s "$ROOT/assets/js/rule-engine.js"
           test -s "$ROOT/assets/js/smart-scheduler.js"
           test -s "$ROOT/assets/js/h139-extensions.js"
           test -s "$ROOT/assets/js/app.js"
           echo "ARCHIVE_ROOT=$ROOT" >> "$GITHUB_ENV"
+          echo "BASELINE archive and extracted patched source tree both present."
           find "$ROOT" -type f -printf '%P %s bytes\\n' | sort
       - name: Print badminton rule/scheduler source contracts
         shell: bash
@@ -406,3 +409,140 @@ grep -q 'hub-ticket-mismatch' /tmp/topkey-hub-guard-core.js
           ROOT="$ARCHIVE_ROOT"
           for f in "$ROOT"/assets/js/*.js; do node --check "$f"; done
           echo "PASS: all V10 JavaScript files parse."
+  v10-badminton-unit:
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'audit/badminton-v10-v2-')
+    name: V10 badminton syntax and rule regression
+    needs: [v10-badminton-source-audit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax check every patched V10 JavaScript asset
+        run: |
+          set -euo pipefail
+          find topkey/v10-audit-ready/assets/js -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Run V10 badminton rules and scheduler regression
+        run: node topkey/tests/v10-badminton-rules.test.cjs
+      - name: Check whitespace
+        run: git diff --check
+
+  v10-badminton-browser:
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'audit/badminton-v10-v2-')
+    name: V10 browser QA through official Chrome DevTools MCP
+    needs: [v10-badminton-unit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Serve extracted V10 package
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/chrome-devtools-v10
+          python3 -m http.server 4173 --directory topkey > /tmp/topkey-v10-http.log 2>&1 &
+          echo $! > /tmp/topkey-v10-http.pid
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/v10-audit-ready/index.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4173/v10-audit-ready/index.html >/dev/null
+      - name: Checkout and build official ChromeDevTools MCP pinned commit
+        run: |
+          set -euo pipefail
+          mkdir -p .tools
+          git clone https://github.com/ChromeDevTools/chrome-devtools-mcp.git .tools/chrome-devtools-mcp
+          git -C .tools/chrome-devtools-mcp checkout 8c43179464d368a6a3c7f8ce2ee024e1e736b795
+          npm ci --prefix .tools/chrome-devtools-mcp
+          cd .tools/chrome-devtools-mcp
+          git submodule update --init
+          node scripts/gclient-sync.ts
+          npm run build
+          cd "$GITHUB_WORKSPACE"
+          test -f .tools/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js
+      - name: Start official MCP client and create V10 browser page
+        env:
+          TOPKEY_MCP_START_URL: http://127.0.0.1:4173/v10-audit-ready/index.html
+        run: |
+          set -euo pipefail
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-v10-mcp.log 2>&1 &
+          echo $! > /tmp/topkey-v10-mcp.pid
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:4174/health >/dev/null; then break; fi
+            if ! kill -0 "$(cat /tmp/topkey-v10-mcp.pid)" 2>/dev/null; then cat /tmp/topkey-v10-mcp.log; exit 1; fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/chrome-devtools-v10/mcp-health.json
+          page_id="$(node -e 'const h=require("./artifacts/chrome-devtools-v10/mcp-health.json"); if(!Number.isInteger(h.pageId)) process.exit(1); process.stdout.write(String(h.pageId))')"
+          echo "page_id=${page_id}" >> "$GITHUB_ENV"
+      - name: Verify V10 runtime and badminton UI through MCP
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          sleep 2
+          mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools-v10/initial.txt
+          mcp evaluate_script '() => {
+            const r=window.TopkeyRules,s=window.TopkeyScheduler;
+            const f=r?.getSportFormat?.("badminton","SETS_21_21_15_SWITCH_7");
+            const v=r?.validateSetScore?.(30,29,21,2,30);
+            const result={title:document.title,ruleEngine:!!r,scheduler:!!s,hub:!!window.Hub,
+              format:f?.code,targets:f?.sets,switchAt:f?.switchAt,cap:f?.capPoints,capScoreValid:v?.valid};
+            if(!result.ruleEngine||!result.scheduler||!result.hub||result.format!=="SETS_21_21_15_SWITCH_7"||
+              JSON.stringify(result.targets)!=="[21,21,15]"||result.switchAt!==7||result.cap!==30||result.capScoreValid!==true)
+              throw new Error("V10 runtime contract failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-v10/runtime.json
+          mcp evaluate_script '() => {
+            const role=document.getElementById("role-selector");
+            if(role && [...role.options].some(o=>o.value==="ADMIN")) {
+              role.value="ADMIN"; role.dispatchEvent(new Event("change",{bubbles:true}));
+            }
+            if(!window.Hub?.go) throw new Error("Hub navigation handler is missing");
+            window.Hub.go("sport-badminton");
+            const text=document.getElementById("view-container")?.innerText||document.body.innerText;
+            if(!/Cầu lông|Badminton/i.test(text)) throw new Error("Badminton view did not render: "+text.slice(0,500));
+            return JSON.stringify({adminSelected:role?.value||null,badmintonVisible:/Cầu lông|Badminton/i.test(text),text:text.slice(0,900)});
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-v10/badminton-view.json
+          mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools-v10/badminton-view.txt
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools-v10/badminton-desktop.png
+      - name: Verify responsive layouts with MCP
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          for size in "1280 900" "820 1180" "390 844"; do
+            set -- $size; width="$1"; height="$2"
+            mcp resize_page "$page_id" "$width" "$height"
+            mcp evaluate_script '() => {
+              const result={viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,
+                bodyWidth:document.body.scrollWidth,bodyHeight:document.body.scrollHeight};
+              if(result.documentWidth>innerWidth+2||result.bodyWidth>innerWidth+2)
+                throw new Error("Horizontal overflow: "+JSON.stringify(result));
+              return JSON.stringify(result);
+            }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-v10/viewport-$width.json"
+            mcp take_screenshot "$page_id" --filePath "artifacts/chrome-devtools-v10/v10-$width.png"
+          done
+      - name: Capture Chrome console and network through MCP
+        if: always()
+        run: |
+          set +e
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp list_console_messages "$page_id" | tee artifacts/chrome-devtools-v10/console.json
+          mcp list_network_requests "$page_id" | tee artifacts/chrome-devtools-v10/network.json
+          mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools-v10/final.txt
+          cat /tmp/topkey-v10-http.log > artifacts/chrome-devtools-v10/http.log
+          cat /tmp/topkey-v10-mcp.log > artifacts/chrome-devtools-v10/mcp.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: topkey-v10-badminton-chrome-devtools-mcp
+          path: artifacts/chrome-devtools-v10/
+          if-no-files-found: warn
+          retention-days: 14
