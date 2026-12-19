@@ -87,6 +87,7 @@ const vnextHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8')
 const standingsSource = fs.readFileSync(path.join(__dirname, '../src/upgrade122-hotfix58.js'), 'utf8');
 assert.ok(appSource.includes('Math.min(...x.map(r=>Number(r.max)||1))'), 'overlapping daily limits must use the strictest limit');
 assert.ok(appSource.includes('!m.date||!m.time||!m.courtId'), 'incomplete fixtures must be eligible for scheduling');
+assert.ok(appSource.includes('candidateDates=m.date?[m.date]:dates') && appSource.includes('candidateCourts=m.courtId?[this.state.courts?.[m.courtId]].filter(Boolean):courts'), 'time optimization must preserve an existing match date and court');
 assert.ok(appSource.includes("String(m.status||'SCHEDULED').toUpperCase()!=='CANCELLED'"), 'cancelled fixtures must not suppress a replacement group fixture');
 assert.ok(appSource.includes("formatProfile:S.key==='badminton'?this.state.config?.badmintonFormatProfile:undefined"), 'generic badminton schedule generation must persist the tournament format');
 assert.ok(scheduleSource.includes('isActiveGroup'), 'H139 generator must dedupe only active group fixtures');
