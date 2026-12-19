@@ -1,0 +1,41 @@
+name: TOPKEY Badminton parity H163
+on:
+  push:
+    branches:
+      - fix/badminton-rules-scheduler-audit-20261219
+    paths:
+      - 'topkey/sports/vnext/src/badminton-parity-h163.js'
+      - 'topkey/sports/vnext/src/app.js'
+      - 'topkey/sports/vnext/src/upgrade122-hotfix58.js'
+      - 'topkey/sports/vnext/tests/badminton-parity-h163.test.cjs'
+      - 'topkey/sports/schedule-format-h139.js'
+      - 'topkey/sports/vnext/index.html'
+      - '.github/workflows/badminton-parity-h163.yml'
+  pull_request:
+    paths:
+      - 'topkey/sports/vnext/src/badminton-parity-h163.js'
+      - 'topkey/sports/vnext/src/app.js'
+      - 'topkey/sports/vnext/src/upgrade122-hotfix58.js'
+      - 'topkey/sports/vnext/tests/badminton-parity-h163.test.cjs'
+      - 'topkey/sports/schedule-format-h139.js'
+      - 'topkey/sports/vnext/index.html'
+      - '.github/workflows/badminton-parity-h163.yml'
+  workflow_dispatch:
+jobs:
+  badminton-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: JavaScript syntax
+        run: |
+          node --check topkey/sports/vnext/src/badminton-parity-h163.js
+          node --check topkey/sports/vnext/src/app.js
+          node --check topkey/sports/vnext/src/upgrade122-hotfix58.js
+          node --check topkey/sports/schedule-format-h139.js
+      - name: Badminton rules regression
+        run: node topkey/sports/vnext/tests/badminton-parity-h163.test.cjs
+      - name: Patch whitespace
+        run: git diff --check
