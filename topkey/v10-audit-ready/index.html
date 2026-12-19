@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOPKEY ACTIVITY HUB · Hệ thống Quản lý Thể thao & Hoạt động Xã đoàn</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="overlay" class="overlay" onclick="window.Hub.toggleSidebar()"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-brand">
+        <div class="brand-logo">TK</div>
+        <div class="brand-text">
+          <strong>TOPKEY HUB</strong>
+          <span>VNext-2026.12.18-v10-audit-ready</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-group">Điều hành</div>
+        <button class="nav-link" data-fixed="1" data-view="hub" onclick="window.Hub.go('hub')">
+          <span class="nav-icon">🏠</span><span>Tổng quan Hub</span>
+        </button>
+        <button class="nav-link" data-fixed="1" data-view="executive-dashboard" onclick="window.Hub.go('executive-dashboard')">
+          <span class="nav-icon">📊</span><span>Dashboard Lãnh đạo</span>
+        </button>
+
+        <div class="nav-group">7 Môn Thể thao & VLog</div>
+        <div id="sidebar-sports"></div>
+
+        <div class="nav-group">Quản trị & Kiểm thử</div>
+        <button class="nav-link" data-fixed="1" data-view="testlab-panel" onclick="window.Hub.go('testlab-panel')">
+          <span class="nav-icon">🧪</span><span>Test Lab</span>
+        </button>
+        <button class="nav-link" data-fixed="1" data-view="system-admin" onclick="window.Hub.go('system-admin')">
+          <span class="nav-icon">⚙️</span><span>Quản trị hệ thống</span>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" aria-label="Mở menu" onclick="window.Hub.toggleSidebar()">☰</button>
+          <div class="topbar-title">HỆ THỐNG QUẢN LÝ THỂ THAO & HOẠT ĐỘNG XÃ ĐOÀN</div>
+        </div>
+        <div class="topbar-right">
+          <span class="pill pill-local">● Lưu trữ cục bộ · Firebase-ready</span>
+          <select id="role-selector" aria-label="Chọn tài khoản / vai trò" style="border:1px solid var(--border); border-radius:8px; padding:0 10px; font-weight:600; background:#fff;"></select>
+        </div>
+      </header>
+      <main id="view-container" class="page"></main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/firebase-config.js"></script>
+  <script src="assets/js/rule-engine.js"></script>
+  <script src="assets/js/rbac.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/smart-scheduler.js"></script>
+  <script src="assets/js/test-data-builder.js"></script>
+  <script src="assets/js/h139-extensions.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
