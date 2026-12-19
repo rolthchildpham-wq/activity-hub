@@ -167,11 +167,20 @@
     assert(retired.status==='RETIRED'&&retired.winnerId==='A'&&retired.retiredTeamId==='B','RETIRED must explicitly record winner and retired side');
     assert(retired.sets[0].a===10&&retired.sets[0].b===8,'RETIRED must preserve the live set score');
     assert(App.state.activeMatches.C1===null&&App.state.courts.C1.status==='AVAILABLE','RETIRED must release the active court');
+    App.state.config.badmintonFormatProfile='';
+    App.state.matches.M3={id:'M3',code:'BL-03',teamAId:'A',teamBId:'B',category:'DON_NAM',stage:'GROUP',status:'SCHEDULED',courtId:'C1',date:'2026-12-20',time:'09:00',sets:[]};
+    App.state.activeMatches.C1=App.initialActive(App.state.matches.M3,'C1');App.selectedMatch='M3';App.renderOfficial();
+    assert(!!document.getElementById('tk163-format-assignment')&&document.getElementById('umpire-start').disabled,'Legacy match without a format must show explicit assignment and keep Start disabled');
+    await App.assignMatchFormat('SETS_21_21_15_SWITCH_7');
+    assert(App.state.matches.M3.formatProfile==='SETS_21_21_15_SWITCH_7'&&App.state.activeMatches.C1.formatProfile==='SETS_21_21_15_SWITCH_7','Format assignment must persist to match and active session');
+    await App.selectOpeningServer('A','p1');
+    assert(App.state.activeMatches.C1.openingServerSelected===true&&!document.getElementById('umpire-start').disabled,'A valid format and opening server must unlock Start');
+    App.state.config.badmintonFormatProfile='BEST_OF_3_15_SWITCH_7';
     const atomicScoreEvent=Object.keys(db).some(k=>k.startsWith('events/C1/'))&&Object.keys(db).some(k=>k.startsWith('commentary/C1/'));
     assert(atomicScoreEvent,'Every score must atomically persist its event and commentary with the active score');
     assert(panelBeforeFinish,'The referee screen must render the service/rotation panel');
     assert(historyBeforeFinish,'The referee screen must render set history');
-    return {format:finishedSnapshot.formatProfile,resetStatus:resetSaved.status,resetPreservedSchedule:resetSaved.date===finishedSnapshot.date&&resetSaved.time===finishedSnapshot.time&&resetSaved.courtId===finishedSnapshot.courtId,walkoverStatus:walkover.status,walkoverSets:walkover.sets.length,resetAfterWalkover:resetWalkover.status,retiredStatus:retired.status,retiredScorePreserved:retired.sets[0].a===10&&retired.sets[0].b===8,walkoverEvent:Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='WALKOVER'),sets:finishedSnapshot.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:finishedSnapshot.winnerId,status:finishedSnapshot.status,openingServers:finishedSnapshot.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,atomicScoreEvent,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:panelBeforeFinish,setHistory:historyBeforeFinish};
+    return {format:finishedSnapshot.formatProfile,resetStatus:resetSaved.status,resetPreservedSchedule:resetSaved.date===finishedSnapshot.date&&resetSaved.time===finishedSnapshot.time&&resetSaved.courtId===finishedSnapshot.courtId,walkoverStatus:walkover.status,walkoverSets:walkover.sets.length,resetAfterWalkover:resetWalkover.status,retiredStatus:retired.status,retiredScorePreserved:retired.sets[0].a===10&&retired.sets[0].b===8,legacyFormatAssigned:App.state.matches.M3.formatProfile,startGateEnabled:!document.getElementById('umpire-start').disabled,walkoverEvent:Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='WALKOVER'),sets:finishedSnapshot.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:finishedSnapshot.winnerId,status:finishedSnapshot.status,openingServers:finishedSnapshot.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,atomicScoreEvent,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:panelBeforeFinish,setHistory:historyBeforeFinish};
   };
 })();
 </script>
