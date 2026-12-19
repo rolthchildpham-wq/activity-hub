@@ -136,6 +136,8 @@ if(baseAddMatch)App.addMatch=async function(e){
  const id=U.id('match'),row={id,code:this.nextCode('M',this.state.matches),teamAId:a,teamBId:b,category:f.get('category'),stage:f.get('stage'),date:f.get('date'),time:f.get('time'),courtId:f.get('courtId'),status:'SCHEDULED',sets:[],formatProfile:format,createdAt:Date.now()};
  await T.Data.queueSet('matches/'+id,row,{type:'MATCH_CREATE'});await T.Data.audit('CREATE','event',id,null,row);e.target.reset();const picker=document.getElementById('tk163-match-format');if(picker)picker.value=this.state.config?.badmintonFormatProfile||DEFAULT_PROFILE;
 };
+const baseMatchLabel=App.matchLabel?.bind(App);
+if(baseMatchLabel)App.matchLabel=function(m){const label=baseMatchLabel(m),p=profileFor(m?.formatProfile||this.state.config?.badmintonFormatProfile);return p?label+' · '+p.label:label};
 const baseInitial=App.initialActive?.bind(App);
 if(baseInitial)App.initialActive=function(m,courtId){const s=baseInitial(m,courtId);const format=m?.formatProfile||this.state.config?.badmintonFormatProfile;if(format){s.formatProfile=format;s.ruleSnapshot={...T.DEFAULT_RULES,...this.state.config?.rules}}return s};
 const baseIsSetWon=App.isSetWon?.bind(App);
