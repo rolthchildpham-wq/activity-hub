@@ -270,7 +270,7 @@ if(baseUndo)App.undo=async function(){
  s.sets=clone(prev.sets);s.serverSide=prev.serverSide;s.serverPlayer=prev.serverPlayer;s.positions=clone(prev.positions);s.sideSwapped=!!prev.sideSwapped;s.finished=!!prev.finished;if(prev.winnerSide)s.winnerSide=prev.winnerSide;else delete s.winnerSide;
  s.updatedAt=Date.now();await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'UNDO'});this.state.activeMatches[this.currentCourt]=s;await this.logEvent('UNDO',{serverSide:s.serverSide,serverPlayer:s.serverPlayer});this.renderOfficial();
 };
-const RESULT_FIELDS=['winnerId','finishedAt','startedAt','liveSetIndex','manualResult','manualResultBy','actualFinishedAt','actualFinishedDate','actualFinishedTime','actualFinishedTimezoneOffset','actualFinishedBy','actualFinishSource','retiredTeamId','walkoverTeamId','walkoverReason','cancelReason','withdrawnTeamId','withdrawnTeamIds','disqualifiedTeamId'];
+const RESULT_FIELDS=['winnerId','finishedAt','startedAt','liveSetIndex','manualResult','manualResultBy','actualFinishedAt','actualFinishedDate','actualFinishedTime','actualFinishedTimezoneOffset','actualFinishedBy','actualFinishSource','retiredTeamId','retiredAt','walkoverTeamId','walkoverReason','walkoverAt','disqualifiedTeamId','disqualifiedAt','cancelReason','withdrawnTeamId','withdrawnTeamIds','withdrawalOriginalStatus','withdrawalAppliedAt','withdrawalPolicy','resultReason','resultBy'];
 function hasResultEvidence(m){return !!m&&((Array.isArray(m.sets)&&m.sets.length>0)||RESULT_FIELDS.some(k=>m[k]!==undefined&&m[k]!==null&&m[k]!=='')||['LIVE','SUSPENDED','FINISHED','WALKOVER','RETIRED','DISQUALIFIED'].includes(norm(m.status)))}
 async function resetMatchResult(matchId,{source='ADMIN_RESULT_RESET_H163'}={}){
  if(T.Auth?.role?.()!=='ADMIN')return U.toast('Chỉ ADMIN được xóa kết quả trận.','err');
@@ -323,8 +323,8 @@ async function setManualOutcome(app,id,status){
  if(status==='WALKOVER')sets=[{a:side==='A'?11:0,b:side==='B'?11:0,finished:true,walkover:true},{a:side==='A'?11:0,b:side==='B'?11:0,finished:true,walkover:true}];
  const after={...m,status,winnerId,sets,finishedAt:now,updatedAt:now};
  if(status==='WALKOVER'){after.walkoverTeamId=winnerId;after.walkoverReason=String(window.prompt('Lý do WO (có thể để trống)','')||'').trim();delete after.retiredTeamId;delete after.disqualifiedTeamId}
- if(status==='RETIRED'){after.retiredTeamId=loserId;after.retiredAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId}
- if(status==='DISQUALIFIED'){after.disqualifiedTeamId=loserId;after.disqualifiedAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex}
+ if(status==='RETIRED'){after.retiredTeamId=loserId;after.retiredAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId;delete after.disqualifiedTeamId;delete after.disqualifiedAt}
+ if(status==='DISQUALIFIED'){after.disqualifiedTeamId=loserId;after.disqualifiedAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId;delete after.walkoverReason;delete after.retiredTeamId;delete after.retiredAt}
  const updates={},eventId=U.id('evt'),courtId=activeEntry?.[0]||m.courtId||'general';updates[T.Data.path('matches/'+id)]=after;updates[T.Data.path('events/'+courtId+'/'+eventId)]={id:eventId,type:status,payload:{matchId:id,winnerId,loserId,sets,formatProfile:m.formatProfile||app.state.config?.badmintonFormatProfile||''},uid:T.Auth?.user?.uid||'',at:now,sport:S.key};
  if(activeEntry){const [courtId]=activeEntry;updates[T.Data.path('activeMatches/'+courtId)]=null;const court=app.state.courts?.[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
  await T.Data.queueMulti(updates,{type:status+'_RESULT_H163'});app.state.matches[id]=after;
