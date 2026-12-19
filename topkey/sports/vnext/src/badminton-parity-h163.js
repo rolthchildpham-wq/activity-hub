@@ -427,8 +427,8 @@ if(baseSetMatchStatus)App.setMatchStatus=async function(id,status){
 const baseEndMatch=App.endMatch?.bind(App);
 if(baseEndMatch)App.endMatch=async function(...args){
  const session=this.state.activeMatches?.[this.currentCourt],match=this.state.matches?.[session?.matchId],key=session?.formatProfile||match?.formatProfile;let expectedWinner=null;
- if(!match||!session)return baseEndMatch(...args);
- if(profileFor(key)){
+ if(!match||!session||!profileFor(key))return baseEndMatch(...args);
+ {
   const wins=session.sets.reduce((out,x)=>{if(x.finished){if(num(x.a)>num(x.b))out.a++;else if(num(x.b)>num(x.a))out.b++}return out},{a:0,b:0});
   if(!((wins.a===2&&wins.b<2)||(wins.b===2&&wins.a<2)))return U.toast('Chưa có đúng một đội thắng đủ 2 set. Không thể chốt FINISHED; nếu bỏ cuộc hãy dùng chính sách bỏ cuộc.','err');
   expectedWinner=this.setWinnerId({...match,sets:session.sets});if(!expectedWinner)return U.toast('Không xác định được đội thắng hợp lệ từ các set.','err');
