@@ -478,7 +478,7 @@
                   <td>
                     ${canEdit ? `
                       ${t.status === "PENDING" ? `<button class="btn btn-success btn-sm" onclick="window.Hub.approveTeam('${sp.id}','${t.id}')">✓ Duyệt</button>` : `<button class="btn btn-outline btn-sm" onclick="window.Hub.toggleCheckIn('${sp.id}','${t.id}')">Check-in</button>`}
-                      ${sp.id === "badminton" ? `<button class="btn btn-warning btn-sm" data-sport-id="${sp.id}" data-team-id="${t.id}" onclick="window.Hub.withdrawTeam(this.dataset.sportId,this.dataset.teamId)">${t.withdrawn ? "Khôi phục" : "Bỏ cuộc"}</button>` : ""}
+                      ${sp.id === "badminton" ? `<button class="btn btn-warning btn-sm" data-sport-id="${sp.id}" data-team-id="${t.id}" onclick="window.Hub.withdrawTeam(this.dataset.sportId,this.dataset.teamId)">${t.withdrawn || String(t.status || "").toUpperCase() === "WITHDRAWN" ? "Khôi phục" : "Bỏ cuộc"}</button>` : ""}
                       <button class="btn btn-danger btn-sm" onclick="window.Hub.deleteTeam('${sp.id}','${t.id}')">Xóa</button>
                     ` : "—"}
                   </td>
@@ -1548,7 +1548,7 @@
       if (!P.canEdit(currentUser.role, "teams")) { toast("Bạn không có quyền cập nhật trạng thái đội."); return; }
       const st = S.loadSport(sportId), team = st.teams.find((x) => x.id === teamId);
       if (!team) return;
-      if (team.withdrawn) {
+      if (team.withdrawn || String(team.status || "").toUpperCase() === "WITHDRAWN") {
         if (!confirm("Khôi phục " + team.name + "? Các trận đã xử lý WO/RETIRED/CANCELLED sẽ không tự động phục hồi.")) return;
         team.withdrawn = false; team.status = "READY"; delete team.withdrawnAt;
         S.saveSport(sportId, st); S.addAudit(sportId, currentUser.name, "REINSTATE_TEAM", team.name);
@@ -1637,7 +1637,7 @@
       if (!P.canEdit(currentUser.role, "schedule")) { toast("Bạn không có quyền xem trước lịch."); return; }
       const sp = R.SPORTS[sportId];
       const st = S.loadSport(sportId);
-      const activeTeamIds = new Set(st.teams.filter((t) => !t.withdrawn).map((t) => t.id));
+      const activeTeamIds = new Set(st.teams.filter((t) => !t.withdrawn && String(t.status || "").toUpperCase() !== "WITHDRAWN").map((t) => t.id));
       const selectedTeamIds = Array.from(document.querySelectorAll(".sch-team-cb:checked")).map((cb) => cb.value).filter((id) => activeTeamIds.has(id));
       if (selectedTeamIds.length < 2) { toast("Vui lòng chọn ít nhất 2 đội/VĐV chưa bỏ cuộc!"); return; }
       const cat = document.getElementById("sch-cat").value;
