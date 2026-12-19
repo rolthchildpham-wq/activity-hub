@@ -23,6 +23,7 @@ async function readAllPages(path){
  return rows;
 }
 const teamCategory=t=>String(t?.category||S.categories?.[0]||'OPEN');
+const categoryLabel=key=>({DON_NAM:'Đơn Nam',DON_NU:'Đơn Nữ',DOI_NAM:'Đôi Nam',DOI_NU:'Đôi Nữ',DOI_NAM_NU:'Đôi Nam – Nữ'})[key]||key;
 const groupMatch=m=>GROUP.has(norm(m?.stage||'GROUP'));
 function profileFor(key){return PROFILES[key]||null}
 function profileRules(key,base={}){const p=profileFor(key);if(!p)return {...base};return {...base,bestOf:3,points:p.points[0],decidingPoints:p.points[2],winBy:num(base.winBy)||2,cap:num(base.cap)||30,formatProfile:key}}
@@ -554,6 +555,29 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.addEventListener?.('topkey:admin-ready',install,{passive:true});window.addEventListener?.('topkey:core-ready',install,{passive:true});
 let attempts=0;const retry=setInterval(()=>{install();if(document.getElementById('tk163-match-format')||++attempts>=40)clearInterval(retry)},250);
 window.TopkeyBadmintonParity163={VERSION,profiles:PROFILES,profileFor,profileRules,isSetWon,shouldSwitchEnds,chooseAuthoritative,canonicalRanking,rankingEligible,isGroupCounted,withdrawalTransition,initialServiceState,applyRallyService,openingForSet,openingSnapshot};
-if(App){const baseRanking=App.ranking?.bind(App);App.ranking=function(arg){const category=typeof arg==='string'?arg:(arg?.category||null);return canonicalRanking({teams:this.state.teams,matches:this.state.matches,category,rules:this.state.config?.rules||T.DEFAULT_RULES})};App.rankingEligible=function(arg){const rows=this.ranking(arg);return rankingEligible(rows)};App.auditStandingTeam=function(id,category){const rows=this.ranking({category});return{team:rows.find(x=>x.id===id)||null,contributions:rows.contributions?.[id]||[],anomalies:rows.anomalies||[]}}}
+if(App){
+ const baseRanking=App.ranking?.bind(App);App.ranking=function(arg){const category=typeof arg==='string'?arg:(arg?.category||null);return canonicalRanking({teams:this.state.teams,matches:this.state.matches,category,rules:this.state.config?.rules||T.DEFAULT_RULES})};
+ App.rankingEligible=function(arg){const rows=this.ranking(arg);return rankingEligible(rows)};
+ App.auditStandingTeam=function(id,category){const rows=this.ranking({category});return{team:rows.find(x=>x.id===id)||null,contributions:rows.contributions?.[id]||[],anomalies:rows.anomalies||[]}};
+ const baseRenderStandings=App.renderStandings?.bind(App);
+ App.renderStandings=function(...args){
+  if(S.key!=='badminton'||!baseRenderStandings)return baseRenderStandings?.(...args);
+  const select=document.getElementById('ranking-category-filter'),head=document.getElementById('ranking-head'),box=document.getElementById('standings-list');
+  if(!head||!box)return baseRenderStandings(...args);
+  if(select&&!select.dataset.h163Ready){select.replaceChildren();const all=document.createElement('option');all.value='ALL';all.textContent='Tất cả nội dung';select.appendChild(all);for(const key of S.categories||[]){const option=document.createElement('option');option.value=key;option.textContent=categoryLabel(key);select.appendChild(option)}select.value='ALL';select.dataset.h163Ready='1';select.addEventListener('change',()=>this.renderStandings())}
+  if(select)select.classList.remove('hidden');
+  const chosen=select?.value||'ALL',categories=chosen==='ALL'?(S.categories||[]):[chosen];
+  head.innerHTML='<tr><th>#</th><th>Đội</th><th>Trận</th><th>W–L</th><th>Set +/-</th><th>Điểm +/-</th><th>Trạng thái</th></tr>';box.replaceChildren();
+  let count=0;
+  for(const category of categories){
+   const rows=this.ranking(category),eligible=rows.filter(r=>!r.withdrawn),withdrawn=rows.filter(r=>r.withdrawn);
+   if(!eligible.length&&!withdrawn.length)continue;
+   const group=document.createElement('tr'),cell=document.createElement('th');cell.colSpan=7;cell.textContent=categoryLabel(category);cell.style.cssText='text-align:left;background:var(--surface-2,#f1f5f9);padding:8px';group.appendChild(cell);box.appendChild(group);
+   eligible.forEach((r,index)=>{const tr=document.createElement('tr'),diffSet=num(r.setsFor)-num(r.setsAgainst),diffPoint=num(r.pointsFor)-num(r.pointsAgainst),cells=[index+1,r.name,r.played,`${r.w}-${r.l}`,diffSet>0?'+'+diffSet:String(diffSet),diffPoint>0?'+'+diffPoint:String(diffPoint),r.virtualWO?'Đủ điều kiện · có WO':'Đủ điều kiện'];cells.forEach(value=>{const td=document.createElement('td');td.textContent=String(value);tr.appendChild(td)});if(index<3){tr.style.fontWeight='700';tr.style.background=index===0?'rgba(250,204,21,.18)':index===1?'rgba(148,163,184,.14)':'rgba(180,83,9,.10)'}tr.title='Thứ hạng: số trận thắng; khi bằng nhau: đối đầu/mini-league → hiệu số set → hiệu số điểm → tên đội.';box.appendChild(tr);count++});
+   withdrawn.forEach(r=>{const tr=document.createElement('tr');tr.style.opacity='.68';[ '—',r.name,r.played,`${r.w}-${r.l}`,String(num(r.setsFor)-num(r.setsAgainst)),String(num(r.pointsFor)-num(r.pointsAgainst)),'Đã bỏ cuộc · không vào Top 3/vòng tiếp theo'].forEach(value=>{const td=document.createElement('td');td.textContent=String(value);tr.appendChild(td)});box.appendChild(tr);count++});
+  }
+  if(!count){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Chưa có kết quả vòng bảng cho nội dung này.';tr.appendChild(td);box.appendChild(tr)}
+ };
+}
 window.__TOPKEY_BADMINTON_PARITY_H163__=true;
 })();
