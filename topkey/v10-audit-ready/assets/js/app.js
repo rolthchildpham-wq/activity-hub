@@ -1497,7 +1497,7 @@
       const st = S.loadSport(sportId);
       const m = st.matches.find((x) => x.id === matchId);
       if (!m) return;
-      m.scoreA = 0; m.scoreB = 0; m.status = "SCHEDULED"; m.winnerId = undefined;
+      m.scoreA = 0; m.scoreB = 0; m.status = "SCHEDULED"; m.winnerId = undefined; m.sets = []; delete m.walkoverTeamId; delete m.retiredTeamId; delete m.disqualifiedTeamId; delete m.startedAt; delete m.finishedAt;
       S.saveSport(sportId, st);
       S.addAudit(sportId, currentUser.name, "RESET_SCORE", matchId);
       toast("Đã reset trận đấu!");
@@ -1585,6 +1585,7 @@
             round, category: cat,
             teamAId: teams[i].id, teamAName: teams[i].name,
             teamBId: teams[j].id, teamBName: teams[j].name,
+            formatProfile: sportId === "badminton" ? (st.settings.format || R.SPORTS.badminton.defaultFormat) : undefined,
             scoreA: 0, scoreB: 0, status: "SCHEDULED"
           });
           mm += sp.durationMin || 30;
@@ -1740,6 +1741,8 @@
       const idx = dayList.findIndex((m) => m.id === matchId);
       const swapIdx = idx + dir;
       if (idx === -1 || swapIdx < 0 || swapIdx >= dayList.length) return;
+      const protectedFn = window.TopkeyScheduler?.isProtectedMatch || ((m) => m.status !== "SCHEDULED" || Number(m.scoreA || 0) > 0 || Number(m.scoreB || 0) > 0 || !!m.winnerId || (Array.isArray(m.sets) && m.sets.some((s) => Number(s.a || 0) > 0 || Number(s.b || 0) > 0)));
+      if (protectedFn(dayList[idx]) || protectedFn(dayList[swapIdx])) { toast("Không thể đổi thứ tự trận đã bắt đầu hoặc có kết quả."); return; }
       const tmpTime = dayList[idx].time;
       dayList[idx].time = dayList[swapIdx].time;
       dayList[swapIdx].time = tmpTime;
@@ -1897,6 +1900,7 @@
       renderSport(document.getElementById("view-container"), sportId);
     },
     saveScore(sportId, matchId) {
+      if (sportId === "badminton") { this.openResultModal(sportId, matchId); return; }
       const st = S.loadSport(sportId);
       const m = st.matches.find((x) => x.id === matchId);
       if (!m) return;
