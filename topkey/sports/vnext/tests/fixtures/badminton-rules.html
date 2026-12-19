@@ -105,9 +105,9 @@
     async setMatchStatus(id,status){const m=this.state.matches[id];const after={...m,status,updatedAt:Date.now()};await T.Data.queueSet('matches/'+id,after);this.state.matches[id]=after;return after},
     async endMatch(){
       const s=this.state.activeMatches[this.currentCourt],m=this.state.matches[s.matchId];
-      const after={...m,status:'FINISHED',finishedAt:Date.now(),sets:clone(s.sets),winnerId:this.setWinnerId({...m,sets:s.sets})};
-      await T.Data.queueSet('matches/'+m.id,after);await T.Data.queueSet('activeMatches/'+this.currentCourt,null);
-      this.state.matches[m.id]=after;this.state.activeMatches[this.currentCourt]=null;this.renderOfficial();return after;
+      const after={...m,status:'FINISHED',finishedAt:Date.now(),sets:clone(s.sets),winnerId:this.setWinnerId({...m,sets:s.sets})},court=this.state.courts[this.currentCourt],courtAfter={...court,status:'AVAILABLE',activeMatchId:''};
+      await T.Data.queueMulti({'matches/'+m.id:after,'activeMatches/'+this.currentCourt:null,'courts/'+this.currentCourt:courtAfter});
+      this.state.matches[m.id]=after;this.state.activeMatches[this.currentCourt]=null;this.state.courts[this.currentCourt]=courtAfter;this.renderOfficial();return after;
     },
     setWinnerId(m){let a=0,b=0;for(const x of m.sets||[]){if(x.a>x.b)a++;else if(x.b>x.a)b++}return a>b?m.teamAId:b>a?m.teamBId:''},
     renderOfficial(){document.getElementById('umpire-board').replaceChildren();return true},
