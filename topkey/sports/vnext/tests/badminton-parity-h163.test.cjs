@@ -77,4 +77,21 @@ assert.equal(retired.status,'RETIRED');assert.equal(retired.winnerId,'A');assert
 assert.equal(P.withdrawalTransition({id:'m3',teamAId:'A',teamBId:'W',status:'FINISHED'},'W','KEEP_PLAYED_WO'),null);
 assert.equal(P.withdrawalTransition({id:'m4',teamAId:'A',teamBId:'W',status:'FINISHED'},'W','CANCEL_ALL').status,'CANCELLED');
 assert.equal(P.withdrawalTransition({id:'m5',teamAId:'A',teamBId:'W',status:'SCHEDULED'},'W','KEEP_PLAYED_CANCEL').status,'CANCELLED');
+
+const appSource = fs.readFileSync(path.join(__dirname, '../src/app.js'), 'utf8');
+const paritySource = source;
+const scheduleSource = fs.readFileSync(path.join(__dirname, '../../schedule-format-h139.js'), 'utf8');
+const vnextHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const standingsSource = fs.readFileSync(path.join(__dirname, '../src/upgrade122-hotfix58.js'), 'utf8');
+assert.ok(appSource.includes('Math.min(...x.map(r=>Number(r.max)||1))'), 'overlapping daily limits must use the strictest limit');
+assert.ok(appSource.includes('!m.date||!m.time||!m.courtId'), 'incomplete fixtures must be eligible for scheduling');
+assert.ok(appSource.includes("String(m.status||'SCHEDULED').toUpperCase()!=='CANCELLED'"), 'cancelled fixtures must not suppress a replacement group fixture');
+assert.ok(scheduleSource.includes('isActiveGroup'), 'H139 generator must dedupe only active group fixtures');
+assert.ok(scheduleSource.includes("const persisted=await T.Data.read('matches')"), 'H139 generated fixtures must be read back from Firebase');
+assert.ok(paritySource.includes('Firebase chưa xác nhận đủ lịch đã xếp'), 'Smart Scheduler must verify its Firebase write');
+assert.ok(paritySource.includes('if(started&&(lockWas||lockNow)&&changed)'), 'rule lock must block edits after a match starts');
+assert.ok(paritySource.includes('formatProfile:format'), 'new badminton matches must persist the selected format');
+assert.ok(vnextHtml.includes('src/badminton-parity-h163.js'), 'VNext must load the badminton parity runtime');
+assert.ok(standingsSource.includes('App.ranking({category:activeCategory})'), 'quick and public standings must use the canonical ranking API');
+
 console.log('PASS badminton parity H163 contracts');
