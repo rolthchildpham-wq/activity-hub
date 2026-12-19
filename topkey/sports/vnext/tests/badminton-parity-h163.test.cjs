@@ -116,6 +116,8 @@ assert.ok(paritySource.includes("const DEFAULT_PROFILE='';") && paritySource.inc
 assert.ok(paritySource.includes('formatProfile:format'), 'new badminton matches must persist the selected format');
 assert.ok(paritySource.includes('BƯỚC 1: Chọn người phát đầu') && paritySource.includes('SET_COMMIT_NEXT_H163') && paritySource.includes('AUTO_SET_ROTATION'), 'new matches must gate start on opening server selection and commit/rotate sets');
 assert.ok(paritySource.includes('openingServers') && paritySource.includes('serverAfter'), 'opening-server ledger and service rotation must be persisted and audited');
+assert.ok(paritySource.includes('wins.a<2&&wins.b<2&&idx<2'), 'set 2 must advance to set 3 only when the match is tied 1-1');
+assert.ok(paritySource.includes('SET_COMMIT_NEXT_H163'), 'completed set must be committed atomically before the next set is opened');
 assert.ok(paritySource.includes('||set.finished'), 'umpires must not keep scoring a set after it has ended');
 assert.ok(paritySource.includes('sets:session.sets||m.sets||[]'), 'live withdrawal must preserve the active set scores in the retired result');
 assert.ok(vnextHtml.includes('src/badminton-parity-h163.js'), 'VNext must load the badminton parity runtime');
