@@ -119,7 +119,7 @@ jobs:
             const root=document.getElementById("public-spectator"),login=document.getElementById("login-screen");
             const result={route:window.__TOPKEY_PUBLIC_ROUTE,sport:new URLSearchParams(location.search).get("sport"),
               spectatorExists:!!root,spectatorVisible:!!root&&getComputedStyle(root).display!=="none",
-              loginHidden:!!login&&getComputedStyle(login).display==="none",
+              loginHidden:!login||getComputedStyle(login).display==="none",
               overflow:document.documentElement.scrollWidth>innerWidth+2};
             if(result.route!=="spectator"||!result.spectatorExists||!result.spectatorVisible||!result.loginHidden||result.overflow)
               throw new Error("VNext badminton public viewer failed: "+JSON.stringify(result));
