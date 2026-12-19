@@ -1659,10 +1659,12 @@
       });
     },
     previewSmartSchedule(sportId) {
+      if (!P.canEdit(currentUser.role, "schedule")) { toast("Bạn không có quyền xem trước lịch."); return; }
       const sp = R.SPORTS[sportId];
       const st = S.loadSport(sportId);
-      const selectedTeamIds = Array.from(document.querySelectorAll(".sch-team-cb:checked")).map((cb) => cb.value);
-      if (selectedTeamIds.length < 2) { toast("Vui lòng chọn ít nhất 2 đội/VĐV!"); return; }
+      const activeTeamIds = new Set(st.teams.filter((t) => !t.withdrawn).map((t) => t.id));
+      const selectedTeamIds = Array.from(document.querySelectorAll(".sch-team-cb:checked")).map((cb) => cb.value).filter((id) => activeTeamIds.has(id));
+      if (selectedTeamIds.length < 2) { toast("Vui lòng chọn ít nhất 2 đội/VĐV chưa bỏ cuộc!"); return; }
       const cat = document.getElementById("sch-cat").value;
       const excludedTeamIds = Array.from(document.querySelectorAll(".sch-exclude-cb:checked")).map((cb) => cb.value);
       const excLimit = Number(document.getElementById("sch-exc-limit")?.value || 3);
@@ -1674,7 +1676,7 @@
         selectedTeamIds,
         excludedTeamIds,
         teamExceptionsMap,
-        category: cat === "ALL" ? (st.teams.find((t) => selectedTeamIds.includes(t.id))?.category || sp.categories[0]) : cat,
+        category: cat,
         format: document.getElementById("sch-format").value,
         round: document.getElementById("sch-round").value,
         startDate: document.getElementById("sch-start-date").value,
