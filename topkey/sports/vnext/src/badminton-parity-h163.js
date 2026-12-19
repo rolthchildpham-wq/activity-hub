@@ -379,7 +379,14 @@ if(baseEndMatch)App.endMatch=async function(...args){
   if(wins.a<2&&wins.b<2)return U.toast('Chưa có đội thắng đủ 2 set. Không thể chốt FINISHED; nếu bỏ cuộc hãy dùng chính sách bỏ cuộc.','err');
   this.state.matches[match.id]={...match,formatProfile:key,setIndex:session.setIndex,openingServers:clone(session.openingServers||{}),openingServerSideSet1:session.openingServerSideSet1,openingServerPlayerSet1:session.openingServerPlayerSet1,serverSide:session.serverSide,serverPlayer:session.serverPlayer,positions:clone(session.positions),sideSwapped:session.sideSwapped};
  }
- return baseEndMatch(...args);
+ let finishResult,finishError=null;try{finishResult=await baseEndMatch(...args)}catch(error){finishError=error}
+ try{
+  const [savedMatch,activeAfter,courtsAfter]=await Promise.all([T.Data.read('matches/'+match.id),T.Data.read('activeMatches/'+this.currentCourt),T.Data.read('courts/'+this.currentCourt)]);
+  if(norm(savedMatch?.status)!=='FINISHED'||!savedMatch?.winnerId||!Array.isArray(savedMatch.sets)||savedMatch.sets.length<2||activeAfter?.matchId===match.id)throw new Error('Firebase chưa xác nhận kết quả FINISHED và giải phóng phiên trọng tài.');
+  this.state.matches[match.id]=savedMatch;this.state.activeMatches[this.currentCourt]=activeAfter||null;if(courtsAfter)this.state.courts[this.currentCourt]=courtsAfter;this.renderOfficial();
+  if(finishError)U.toast('Kết quả đã lưu FINISHED; Audit phụ gặp lỗi: '+(finishError.message||finishError),'warn');
+  return finishResult;
+ }catch(error){U.toast('Không xác minh được kết quả sau khi kết thúc trận: '+(error.message||error),'err');if(finishError)throw finishError;return null}
 };
 const baseRenderOfficial=App.renderOfficial?.bind(App);
 if(baseRenderOfficial)App.renderOfficial=function(...args){
