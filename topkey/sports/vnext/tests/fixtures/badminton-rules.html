@@ -171,6 +171,7 @@
     App.state.matches.M2={id:'M2',code:'BL-02',teamAId:'A',teamBId:'B',category:'DOI_NAM',stage:'GROUP',status:'LIVE',courtId:'C1',startedAt:Date.now(),formatProfile:'BEST_OF_3_15_SWITCH_7',sets:[{a:10,b:8,finished:false}]};
     App.state.activeMatches.C1={matchId:'M2',courtId:'C1',started:true,sets:[{a:10,b:8,finished:false}],setIndex:0,formatProfile:'BEST_OF_3_15_SWITCH_7'};
     App.state.courts.C1={id:'C1',name:'Court 1',status:'LIVE',activeMatchId:'M2'};
+    await T.Data.queueMulti({'matches/M2':App.state.matches.M2,'activeMatches/C1':App.state.activeMatches.C1,'courts/C1':App.state.courts.C1});
     const retired=await App.setMatchStatus('M2','RETIRED');
     assert(retired.status==='RETIRED'&&retired.winnerId==='A'&&retired.retiredTeamId==='B','RETIRED must explicitly record winner and retired side');
     assert(retired.sets[0].a===10&&retired.sets[0].b===8,'RETIRED must preserve the live set score');
