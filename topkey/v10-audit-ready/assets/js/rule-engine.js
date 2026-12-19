@@ -191,13 +191,11 @@ window.TopkeyRules = (function () {
       const status = String(m.status || "").toUpperCase();
       if (!countedStatuses.has(status)) continue;
       if (m.id && seenIds.has(String(m.id))) continue;
-      if (m.id) seenIds.add(String(m.id));
       const a = rows[m.teamAId], b = rows[m.teamBId];
       if (!a || !b) continue;
       if (categoryFilter && categoryFilter !== "ALL" && m.category && m.category !== categoryFilter) continue;
       const pairKey = [m.category || a.category || "", m.groupId || "", round, [String(m.teamAId), String(m.teamBId)].sort().join("|")].join("::");
       if (seenPairs.has(pairKey)) { anomalies.push({ type: "DUPLICATE_GROUP_PAIR", matchId: m.id || "", pairKey }); continue; }
-      seenPairs.add(pairKey);
       let winnerId = m.winnerId || "";
       if (!winnerId && status === "WALKOVER" && m.walkoverTeamId) winnerId = m.walkoverTeamId === m.teamAId ? m.teamBId : m.teamAId;
       if (!winnerId && status === "RETIRED" && m.retiredTeamId) winnerId = m.retiredTeamId === m.teamAId ? m.teamBId : m.teamAId;
@@ -208,6 +206,8 @@ window.TopkeyRules = (function () {
         anomalies.push({ type: "MISSING_WINNER", matchId: m.id || "", status });
         continue;
       }
+      if (m.id) seenIds.add(String(m.id));
+      seenPairs.add(pairKey);
       eligible.push({ match: m, status, winnerId, a, b });
     }
 
