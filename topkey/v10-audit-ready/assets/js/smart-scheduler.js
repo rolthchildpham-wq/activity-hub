@@ -39,16 +39,34 @@ window.TopkeyScheduler = (function () {
   }
 
   function parseBusyMap(raw) {
-    // Format: TEAM_ID:2026-12-20,2026-12-21 (one per line)
-    const map = {};
+    // TEAM_ID:YYYY-MM-DD blocks the full day; TEAM_ID:YYYY-MM-DD@HH:MM-HH:MM blocks only that interval.
+    const map = { times: {} };
     (raw || "").split(/\r?\n/).forEach((line) => {
       const idx = line.indexOf(":");
       if (idx === -1) return;
       const key = line.slice(0, idx).trim();
-      const dates = parseDateList(line.slice(idx + 1));
-      if (key && dates.length) map[key] = new Set(dates);
+      if (!key) return;
+      if (!map[key]) map[key] = new Set();
+      line.slice(idx + 1).split(",").map((v) => v.trim()).filter(Boolean).forEach((token) => {
+        const at = token.indexOf("@");
+        if (at === -1) {
+          parseDateList(token).forEach((date) => map[key].add(date));
+          return;
+        }
+        const date = parseDateList(token.slice(0, at))[0];
+        const range = token.slice(at + 1).split("-");
+        if (!date || range.length !== 2) return;
+        const start = toMinutes(range[0]), end = toMinutes(range[1]);
+        if (end > start) (map.times[key] ||= []).push({ date, start, end });
+      });
     });
     return map;
+  }
+
+  function isBusyAtTime(map, key, date, startMin, durationMin) {
+    if (map?.[key]?.has(date)) return true;
+    const endMin = startMin + durationMin;
+    return (map?.times?.[key] || []).some((range) => range.date === date && startMin < range.end && endMin > range.start);
   }
 
   function buildPairings(teams, format, category, round) {
@@ -172,9 +190,9 @@ window.TopkeyScheduler = (function () {
       for (const day of days) {
         const dayCount = existingCountByDay[day] || 0;
         if (dayCount >= maxPerDay) continue;
-        if (busyMap[p.teamA.id]?.has(day) || busyMap[p.teamB.id]?.has(day) || busyMap[p.teamA.name]?.has(day) || busyMap[p.teamB.name]?.has(day)) continue;
         if (countTeamMatchesOnDay(day, p.teamA.id) >= limitA || countTeamMatchesOnDay(day, p.teamB.id) >= limitB) continue;
         for (let t = startMin; t + durationMin <= endMinLimit; t += 15) {
+          if (isBusyAtTime(busyMap, p.teamA.id, day, t, durationMin) || isBusyAtTime(busyMap, p.teamB.id, day, t, durationMin) || isBusyAtTime(busyMap, p.teamA.name, day, t, durationMin) || isBusyAtTime(busyMap, p.teamB.name, day, t, durationMin)) continue;
           if (isTeamBusy(workingMatches, day, p.teamA.id, t, durationMin, minRestMin) || isTeamBusy(workingMatches, day, p.teamB.id, t, durationMin, minRestMin)) continue;
           for (const court of (state.courts || [])) {
             if (!court?.id || court.activeMatchId || ["DISABLED", "MAINTENANCE", "CLOSED", "BUSY", "LIVE", "OCCUPIED"].includes(String(court.status || "").toUpperCase())) continue;
@@ -204,7 +222,7 @@ window.TopkeyScheduler = (function () {
     return { scheduled, unscheduled, days, durationMin, minRestMin, maxPerDay, protectedCount: sourceMatches.filter(isProtectedMatch).length };
   }
 
-  function optimizeDay(matches, date, startTime, durationMin, minRestMin, endTime, courts) {
+  function optimizeDay(matches, date, startTime, durationMin, minRestMin, endTime, courts, busyDatesText) {
     const dayMatches = (matches || []).filter((m) => m.date === date);
     const fixed = dayMatches.filter(isProtectedMatch);
     const movable = dayMatches.filter((m) => !isProtectedMatch(m));
@@ -213,12 +231,14 @@ window.TopkeyScheduler = (function () {
     const availableCourtIds = (courts || []).filter((c) => c?.id && !c.activeMatchId && !["DISABLED","MAINTENANCE","CLOSED","BUSY","LIVE","OCCUPIED"].includes(String(c.status || "").toUpperCase())).map((c) => c.id);
     const courtIds = courtInventoryProvided ? Array.from(new Set(availableCourtIds)) : Array.from(new Set(dayMatches.map((m) => m.courtId).filter(Boolean)));
     const baseStart = toMinutes(startTime || "08:00"), endLimit = toMinutes(endTime || "22:00");
+    const busyMap = parseBusyMap(busyDatesText || "");
     const working = [...(matches || []).filter((m) => m.date !== date && blocksSchedule(m)).map((m) => ({ ...m })), ...fixed.filter(blocksSchedule).map((m) => ({ ...m }))], updatedMovable = [], unscheduled = [];
     for (const m of pool) {
       const dur = Number(m.durationMin || durationMin || 35);
       const preferredCourts = [m.courtId, ...courtIds.filter((id) => id !== m.courtId)].filter(Boolean);
       let placed = null;
       for (let t = baseStart; t + dur <= endLimit && !placed; t += 15) {
+        if (isBusyAtTime(busyMap, m.teamAId, date, t, dur) || isBusyAtTime(busyMap, m.teamBId, date, t, dur) || isBusyAtTime(busyMap, m.teamAName, date, t, dur) || isBusyAtTime(busyMap, m.teamBName, date, t, dur)) continue;
         if (isTeamBusy(working, date, m.teamAId, t, dur, minRestMin) || isTeamBusy(working, date, m.teamBId, t, dur, minRestMin)) continue;
         for (const courtId of preferredCourts) {
           if (isCourtBusy(working, date, courtId, t, dur)) continue;
@@ -236,7 +256,7 @@ window.TopkeyScheduler = (function () {
     return { fixed: orderedFixed, updatedMovable: orderedMovable, unscheduled };
   }
 
-  return { previewSchedule, optimizeDay, parseDateList, toHHMM, toMinutes, hasResultEvidence, isProtectedMatch, isTeamBusy, blocksSchedule };
+  return { previewSchedule, optimizeDay, parseDateList, toHHMM, toMinutes, hasResultEvidence, isProtectedMatch, isTeamBusy, blocksSchedule, parseBusyMap, isBusyAtTime };
 })();
 
 
