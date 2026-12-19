@@ -190,7 +190,7 @@ function renderServicePanel(app,s,m,key,p){
  const next=document.getElementById('umpire-next-set');if(next)next.disabled=!s.started||!current?.finished||s.finished;
 }
 App.selectOpeningServer=async function(side,player){
- const s=clone(this.state.activeMatches?.[this.currentCourt]),m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile;
+ const current=this.state.activeMatches?.[this.currentCourt];if(!current)return U.toast('Chưa nạp trận để chọn người phát.','err');const s=clone(current),m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile;
  if(!s||!m||!profileFor(key))return U.toast('Trận chưa được gán format cầu lông.','err');
  if(s.started||Number(s.setIndex)!==0||num(s.sets?.[0]?.a)!==0||num(s.sets?.[0]?.b)!==0)return U.toast('Chỉ được chọn người phát đầu trước khi bắt đầu Set 1.','err');
  const teamId=sideTeamId(m,side),team=this.state.teams?.[teamId],name=String(team?.[player]||'').trim();if(!['A','B'].includes(side)||!['p1','p2'].includes(player)||!name)return U.toast('Chọn đúng VĐV đã khai báo trong đội.','err');
@@ -240,7 +240,7 @@ if(baseScore)App.score=async function(side,delta){
 };
 const baseNextSet=App.nextSet?.bind(App);
 if(baseNextSet)App.nextSet=async function(){
- const s=clone(this.state.activeMatches?.[this.currentCourt]),m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile;
+ const current=this.state.activeMatches?.[this.currentCourt];if(!current)return U.toast('Chưa nạp trận để chuyển set.','err');const s=clone(current),m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile;
  if(!profileFor(key)||!s?.openingServerSideSet1)return baseNextSet();if(!m)return U.toast('Không tìm thấy trận hiện tại.','err');
  const idx=Number(s.setIndex)||0,current=s?.sets?.[idx];if(!s?.started||!current?.finished)return U.toast('Set hiện tại chưa kết thúc','err');
  const wins=s.sets.reduce((out,x)=>{if(x.finished){if(num(x.a)>num(x.b))out.a++;else if(num(x.b)>num(x.a))out.b++}return out},{a:0,b:0});
@@ -256,14 +256,14 @@ if(baseNextSet)App.nextSet=async function(){
 };
 const baseUndo=App.undo?.bind(App);
 if(baseUndo)App.undo=async function(){
- const current=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile;if(!profileFor(key))return baseUndo();
+ const current=this.state.activeMatches?.[this.currentCourt];if(!current)return U.toast('Chưa nạp trận để Undo.','err');const m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile;if(!profileFor(key))return baseUndo();
  const s=clone(current);if(!s.history?.length)return U.toast('Không có bước để Undo','info');const prev=s.history.pop();
  s.sets=clone(prev.sets);s.serverSide=prev.serverSide;s.serverPlayer=prev.serverPlayer;s.positions=clone(prev.positions);s.sideSwapped=!!prev.sideSwapped;s.finished=!!prev.finished;if(prev.winnerSide)s.winnerSide=prev.winnerSide;else delete s.winnerSide;
  s.updatedAt=Date.now();await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'UNDO'});this.state.activeMatches[this.currentCourt]=s;await this.logEvent('UNDO',{serverSide:s.serverSide,serverPlayer:s.serverPlayer});this.renderOfficial();
 };
 const baseReset=App.resetScore?.bind(App);
 if(baseReset)App.resetScore=async function(){
- const current=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile;if(!profileFor(key))return baseReset();
+ const current=this.state.activeMatches?.[this.currentCourt];if(!current)return U.toast('Chưa nạp trận để reset.','err');const m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile;if(!profileFor(key))return baseReset();
  const s=clone(current),idx=Number(s.setIndex)||0,opening=s.openingServers?.[String(idx)];if(!opening)return U.toast('Không có mốc người phát đầu của set để reset an toàn.','err');
  if(!await U.confirmDanger('Reset set hiện tại','Đưa set '+(idx+1)+' về 0–0 và khôi phục đúng người phát đầu đã ghi sổ.','RESET SET'))return;
  s.sets[idx]={a:0,b:0,finished:false};s.serverSide=opening.side;s.serverPlayer=opening.player;s.positions=clone(opening.positions||s.positions);s.sideSwapped=!!opening.sideSwapped;s.history=[];s.finished=false;delete s.winnerSide;s.updatedAt=Date.now();
