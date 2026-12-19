@@ -412,7 +412,7 @@ if(baseExecuteDelete)App.executeDelete=async function(){
   const phrase=p.allow&&p.protectedMatches.length?'XÓA CẢ KẾT QUẢ':'XÓA LỊCH';
   if(!await U.confirmDanger('Xóa lịch an toàn',`Xóa ${p.deletable.length}; giữ ${p.skipped.length}. Backup JSON đã được tạo.`,phrase))return;
   const ids=p.deletable.map(m=>m.id),latestMatches=await readAllPages('matches'),latestActive=await readAllPages('activeMatches'),latestCourts=await T.Data.read('courts')||{};
-  const same=(a,b,fields)=>fields.every(k=>JSON.stringify(a?.[k]??null)===JSON.stringify(b?.[k]??null));
+  const same=(a,b,fields)=>fields.every(k=>JSON.stringify(a?.[k]??null)===JSON.stringify(b?.[k]??null)),sameMap=(a,b,fields)=>{const ak=Object.keys(a||{}).sort(),bk=Object.keys(b||{}).sort();return ak.join('|')===bk.join('|')&&ak.every(id=>same(a[id],b[id],fields))};
   for(const m of p.candidates){const fresh=latestMatches?.[m.id];if(!fresh||!same(m,fresh,['status','date','time','courtId','startedAt','sets','winnerId','updatedAt']))throw new Error('Trận '+(m.code||m.id)+' đã thay đổi sau preview. Không xóa; hãy tải lại và xem preview mới.')}
   if(!sameMap(activeMatches||{},latestActive||{},['matchId','started','updatedAt']))throw new Error('Có phiên trọng tài thay đổi sau preview. Không xóa lịch.');
   const updates={};ids.forEach(id=>updates[T.Data.path('matches/'+id)]=null);
@@ -424,7 +424,7 @@ if(baseExecuteDelete)App.executeDelete=async function(){
   this.state.matches={...latestMatches};ids.forEach(id=>delete this.state.matches[id]);this.state.activeMatches=activeAfter||{};this.state.courts={...this.state.courts,...courtsAfter};
   document.getElementById('schedule-delete-modal')?.classList.add('hidden');this.renderScheduler?.();this.renderMatches?.();U.toast('Đã xóa và xác minh '+ids.length+' lịch; backup JSON đã được tạo.','ok');
  }catch(error){U.toast(error?.message||String(error),'err')}
- finally{if(!this.state.matches)this.state.matches=prior.matches||{};if(!this.state.activeMatches)this.state.activeMatches=prior.activeMatches||{}}
+ finally{try{this.state.matches=await readAllPages('matches');this.state.activeMatches=await readAllPages('activeMatches');this.state.courts={...this.state.courts,...(await T.Data.read('courts')||{})}}catch(e){console.warn('Schedule delete readback refresh failed',e)}}
 };
 function withdrawalTransition(m,withdrawnId,mode,bothWithdrawn=false,isActive=false){
  const status=norm(m?.status),other=String(m?.teamAId)===String(withdrawnId)?m?.teamBId:m?.teamAId;
