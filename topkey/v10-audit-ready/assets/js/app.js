@@ -961,7 +961,8 @@
             <label>Chính sách bỏ cuộc</label>
             <select id="set-withdraw" ${canEdit ? "" : "disabled"}>
               <option value="KEEP_PLAYED_WO" ${st.settings.withdrawPolicy === "KEEP_PLAYED_WO" ? "selected" : ""}>KEEP_PLAYED_WO (Giữ trận đã đấu, xử thua phần còn lại)</option>
-              <option value="VOID_ALL" ${st.settings.withdrawPolicy === "VOID_ALL" ? "selected" : ""}>VOID_ALL (Hủy toàn bộ trận liên quan)</option>
+              <option value="KEEP_PLAYED_CANCEL" ${st.settings.withdrawPolicy === "KEEP_PLAYED_CANCEL" ? "selected" : ""}>KEEP_PLAYED_CANCEL (Giữ trận đã đấu, hủy trận chưa đấu)</option>
+              <option value="CANCEL_ALL" ${["CANCEL_ALL","VOID_ALL"].includes(st.settings.withdrawPolicy) ? "selected" : ""}>CANCEL_ALL (Hủy toàn bộ trận liên quan)</option>
             </select>
           </div>
         </div>
