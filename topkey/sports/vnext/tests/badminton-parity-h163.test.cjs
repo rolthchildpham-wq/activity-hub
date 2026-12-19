@@ -129,6 +129,7 @@ assert.ok(paritySource.includes('SET_COMMIT_NEXT_H163'), 'completed set must be 
 assert.ok(paritySource.includes('||set.finished'), 'umpires must not keep scoring a set after it has ended');
 assert.ok(paritySource.includes('sets:session.sets||m.sets||[]'), 'live withdrawal must preserve the active set scores in the retired result');
 assert.ok(vnextHtml.includes('src/badminton-parity-h163.js'), 'VNext must load the badminton parity runtime');
+assert.ok(vnextHtml.includes('waitForApp') && vnextHtml.includes('window.__TOPKEY_BADMINTON_PARITY_H163__') && vnextHtml.includes('stopImmediatePropagation'), 'badminton tabs must wait for the H163 runtime before invoking referee/scheduler logic');
 assert.ok(standingsSource.includes('App.ranking({category:activeCategory})'), 'quick and public standings must use the canonical ranking API');
 
 console.log('PASS badminton parity H163 contracts');
