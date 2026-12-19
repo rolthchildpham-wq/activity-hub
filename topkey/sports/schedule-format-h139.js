@@ -8,9 +8,9 @@
   const sig = (a,b,category) => [a,b].sort().join('|') + '|' + category;
   const isActiveGroup = m => ['GROUP','ROUND_ROBIN','LEAGUE','VONG_BANG','VÒNG BẢNG'].includes(String(m?.stage||'GROUP').trim().toUpperCase()) && String(m?.status||'SCHEDULED').toUpperCase() !== 'CANCELLED';
   async function readAllPages(path){
-    if(!T.Data?.readPage)throw new Error('Firebase runtime chưa hỗ trợ đọc lịch phân trang.');
+    const data=window.Topkey?.Data;if(!data?.readPage)throw new Error('Firebase runtime chưa hỗ trợ đọc lịch phân trang.');
     const rows={};let cursor=null,pages=0;
-    do{const page=await T.Data.readPage(path,{orderBy:'key',size:200,cursor});for(const item of (page?.items||[]))rows[item.key]=item.value;cursor=page?.nextCursor||null;if(++pages>1000)throw new Error('Dữ liệu lịch vượt giới hạn phân trang an toàn.')}while(cursor);
+    do{const page=await data.readPage(path,{orderBy:'key',size:200,cursor});for(const item of (page?.items||[]))rows[item.key]=item.value;cursor=page?.nextCursor||null;if(++pages>1000)throw new Error('Dữ liệu lịch vượt giới hạn phân trang an toàn.')}while(cursor);
     return rows;
   }
   const planPairs = (teams, entries, grouped) => {
