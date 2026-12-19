@@ -1980,6 +1980,7 @@
           }
           m.sets = sets; m.scoreA = setsA; m.scoreB = setsB;
         }
+        delete m.walkoverTeamId; delete m.retiredTeamId; delete m.disqualifiedTeamId;
         if (manualOutcome) {
           m.winnerId = winnerChoice;
           if (nextStatus === "WALKOVER") m.walkoverTeamId = winnerChoice === m.teamAId ? m.teamBId : m.teamAId;
@@ -1995,6 +1996,7 @@
       } else {
         m.scoreA = Number(document.getElementById("kq-sa")?.value || 0);
         m.scoreB = Number(document.getElementById("kq-sb")?.value || 0);
+        delete m.walkoverTeamId; delete m.retiredTeamId; delete m.disqualifiedTeamId;
         if (manualOutcome) m.winnerId = winnerChoice;
         else if (nextStatus === "FINISHED" && m.scoreA !== m.scoreB) m.winnerId = m.scoreA > m.scoreB ? m.teamAId : m.teamBId;
         else m.winnerId = undefined;
