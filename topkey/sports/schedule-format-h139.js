@@ -6,6 +6,7 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
   const ordered = teams => [...teams].sort((a,b) => String(a.code||a.name||'').localeCompare(String(b.code||b.name||''),'vi'));
   const sig = (a,b,category) => [a,b].sort().join('|') + '|' + category;
+  const isActiveGroup = m => ['GROUP','ROUND_ROBIN','LEAGUE','VONG_BANG','VÒNG BẢNG'].includes(String(m?.stage||'GROUP').trim().toUpperCase()) && String(m?.status||'SCHEDULED').toUpperCase() !== 'CANCELLED';
   const planPairs = (teams, entries, grouped) => {
     const mapped=new Map(entries.map(e=>[e.id,e.group]));
     const pairs=[];
@@ -66,7 +67,7 @@
     const previewPairs = entries => planPairs(activeTeams(), entries, mode.value==='groups');
     const summary = entries => {
       const pairs=previewPairs(entries);
-      const existing=new Set(Object.values(app.state.matches||{}).filter(m=>m.teamAId&&m.teamBId)
+      const existing=new Set(Object.values(app.state.matches||{}).filter(m=>m.teamAId&&m.teamBId&&isActiveGroup(m))
         .map(m=>sig(m.teamAId,m.teamBId,m.category)));
       return {pairs,missing:pairs.filter(p=>!existing.has(sig(p.a.id,p.b.id,category.value)))};
     };
@@ -138,7 +139,7 @@
         'Nội dung '+category.value+': thêm '+result.missing.length+' trận, không đụng tới lịch hiện tại.', 'TẠO LỊCH');
       if(!ok)return;
       const current=await T.Data.read('matches')||{};
-      const existing=new Set(Object.values(current).filter(m=>m.teamAId&&m.teamBId).map(m=>sig(m.teamAId,m.teamBId,m.category)));
+      const existing=new Set(Object.values(current).filter(m=>m.teamAId&&m.teamBId&&isActiveGroup(m)).map(m=>sig(m.teamAId,m.teamBId,m.category)));
       const fresh=result.missing.filter(p=>!existing.has(sig(p.a.id,p.b.id,category.value)));
       if(fresh.length!==result.missing.length){setStatus('Đã có thay đổi lịch từ thiết bị khác. Hãy xem lại trước khi tạo.');return}
       const updates={},created=[],base=Object.values(current).reduce((n,m)=>Math.max(n,Number(String(m.code||'').replace(/^M/,''))||0),0);
