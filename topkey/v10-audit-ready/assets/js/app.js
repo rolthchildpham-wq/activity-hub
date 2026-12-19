@@ -637,7 +637,7 @@
                           <td>${esc(m.courtName)}</td>
                           <td><span class="badge b-gray">${esc(m.round)}</span>${m.forced ? ' <span class="badge b-amber">Ép lịch</span>' : ""}</td>
                           <td><strong>${esc(m.teamAName)}</strong> vs <strong>${esc(m.teamBName)}</strong><br><small style="color:var(--text-muted)">${esc(m.category)}</small></td>
-                          <td><strong>${m.scoreA} - ${m.scoreB}</strong>${Array.isArray(m.sets) && m.sets.length ? `<br><small style="color:var(--text-muted);">${m.sets.map((s) => `${s.a}-${s.b}`).join(", ")}</small>` : ""} <button type="button" class="btn btn-primary btn-sm" style="min-height:28px;padding:0 8px;margin-left:6px;font-size:11px;" onclick="window.Hub.openResultModal('${sp.id}','${m.id}')">KQ</button></td>
+                          <td><strong>${m.scoreA} - ${m.scoreB}</strong>${Array.isArray(m.sets) && m.sets.length ? `<br><small style="color:var(--text-muted);">${m.sets.map((s) => `${s.a}-${s.b}`).join(", ")}</small>` : ""} ${P.canEdit(currentUser.role, "umpire") ? `<button type="button" class="btn btn-primary btn-sm" style="min-height:28px;padding:0 8px;margin-left:6px;font-size:11px;" onclick="window.Hub.openResultModal('${sp.id}','${m.id}')">KQ</button>` : ""}</td>
                           <td><span class="badge ${m.status === "LIVE" ? "b-red" : m.status === "FINISHED" ? "b-green" : "b-blue"}">${esc(m.status)}</span></td>
                           <td>
                             ${isAdmin && !prot ? `
@@ -742,7 +742,7 @@
         <div class="table-wrap"><table>
           <thead><tr><th>Trận</th><th>Cặp đấu</th><th>${badminton ? "Kết quả theo set" : "Điểm A"}</th>${badminton ? "" : "<th>Điểm B</th>"}<th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody>
-            ${st.matches.length === 0 ? `<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">Chưa có trận đấu để điều hành.</td></tr>` :
+            ${st.matches.length === 0 ? `<tr><td colspan="${badminton ? 5 : 6}" style="text-align:center;color:var(--text-muted)">Chưa có trận đấu để điều hành.</td></tr>` :
               st.matches.map((m, i) => {
                 const matchFormat = badminton && R.getSportFormat ? R.getSportFormat(sp.id, m.formatProfile || st.settings.format || sp.defaultFormat) : null;
                 const setSummary = Array.isArray(m.sets) && m.sets.length ? m.sets.map((s) => `${s.a}-${s.b}${s.sideChanged ? " · đổi sân" : ""}`).join(" / ") : "Chưa nhập set";
@@ -1350,7 +1350,7 @@
       const fmtEl = document.getElementById("set-sport-fmt");
       const wdEl = document.getElementById("set-withdraw");
       if (nameEl && nameEl.value.trim()) st.settings.tournamentName = nameEl.value.trim();
-      if (fmtEl) st.settings.format = fmtEl.value;
+      if (fmtEl) { if (R.getSportFormat && !R.getSportFormat(sportId, fmtEl.value)) { toast("Thể thức không hợp lệ; không lưu cài đặt."); return; } st.settings.format = fmtEl.value; }
       if (wdEl) st.settings.withdrawPolicy = wdEl.value;
       S.saveSport(sportId, st);
       S.addAudit(sportId, currentUser.name, "UPDATE_SPORT_SETTINGS", `${st.settings.tournamentName} | ${st.settings.format || "default"} | ${st.settings.withdrawPolicy}`);
@@ -1460,6 +1460,7 @@
     changeSportFormat(sportId, fmtCode) {
       if (!P.canEdit(currentUser.role, "settings") && currentUser.role !== "ADMIN") { toast("Bạn không có quyền đổi thể thức."); return; }
       const st = S.loadSport(sportId);
+      if (R.getSportFormat && !R.getSportFormat(sportId, fmtCode)) { toast("Thể thức không hợp lệ."); return; }
       st.settings.format = fmtCode;
       S.saveSport(sportId, st);
       S.addAudit(sportId, currentUser.name, "CHANGE_FORMAT", fmtCode);
@@ -1486,10 +1487,11 @@
     },
     resetMatchScore(sportId, matchId) {
       if (currentUser.role !== "ADMIN") return;
-      if (!confirm("Reset tỷ số trận này về 0-0 và trạng thái SCHEDULED?")) return;
+      if (!confirm("Reset toàn bộ tỷ số và dữ liệu từng set về 0-0? Bản ghi trước reset sẽ được backup cục bộ.")) return;
       const st = S.loadSport(sportId);
       const m = st.matches.find((x) => x.id === matchId);
       if (!m) return;
+      try { localStorage.setItem(`TOPKEY_RESET_BACKUP::${sportId}::${matchId}::${Date.now()}`, JSON.stringify(m)); } catch (_) { toast("Không tạo được backup; hủy reset để tránh mất kết quả."); return; }
       m.scoreA = 0; m.scoreB = 0; m.status = "SCHEDULED"; m.winnerId = undefined; m.sets = []; delete m.walkoverTeamId; delete m.retiredTeamId; delete m.disqualifiedTeamId; delete m.startedAt; delete m.finishedAt;
       S.saveSport(sportId, st);
       S.addAudit(sportId, currentUser.name, "RESET_SCORE", matchId);
@@ -1557,6 +1559,7 @@
       renderSport(document.getElementById("view-container"), sportId);
     },
     generateSchedule(sportId) {
+      if (!P.canEdit(currentUser.role, "schedule")) { toast("Bạn không có quyền tạo lịch."); return; }
       const st = S.loadSport(sportId);
       const cat = document.getElementById("sch-cat").value;
       const date = document.getElementById("sch-date").value;
