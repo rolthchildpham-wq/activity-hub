@@ -1774,21 +1774,43 @@
       renderSport(document.getElementById("view-container"), sportId);
     },
     moveMatchOrder(sportId, date, matchId, dir) {
-      if (currentUser.role !== "ADMIN") return;
-      const st = S.loadSport(sportId);
+      if (currentUser.role !== "ADMIN") { toast("Chỉ ADMIN được đổi thứ tự trận."); return; }
+      const st = S.loadSport(sportId), sp = R.SPORTS[sportId];
       const dayList = st.matches.filter((m) => m.date === date).sort((a, b) => (a.dayOrder || 0) - (b.dayOrder || 0) || a.time.localeCompare(b.time));
-      const idx = dayList.findIndex((m) => m.id === matchId);
-      const swapIdx = idx + dir;
+      const idx = dayList.findIndex((m) => m.id === matchId), swapIdx = idx + dir;
       if (idx === -1 || swapIdx < 0 || swapIdx >= dayList.length) return;
       const protectedFn = window.TopkeyScheduler?.isProtectedMatch || ((m) => m.status !== "SCHEDULED" || Number(m.scoreA || 0) > 0 || Number(m.scoreB || 0) > 0 || !!m.winnerId || (Array.isArray(m.sets) && m.sets.some((s) => Number(s.a || 0) > 0 || Number(s.b || 0) > 0)));
       if (protectedFn(dayList[idx]) || protectedFn(dayList[swapIdx])) { toast("Không thể đổi thứ tự trận đã bắt đầu hoặc có kết quả."); return; }
-      const tmpTime = dayList[idx].time;
-      dayList[idx].time = dayList[swapIdx].time;
-      dayList[swapIdx].time = tmpTime;
-      dayList[idx].dayOrder = swapIdx + 1;
-      dayList[swapIdx].dayOrder = idx + 1;
+      const candidateDay = dayList.map((m) => ({ ...m }));
+      const tmpTime = candidateDay[idx].time;
+      candidateDay[idx].time = candidateDay[swapIdx].time;
+      candidateDay[swapIdx].time = tmpTime;
+      candidateDay[idx].dayOrder = swapIdx + 1;
+      candidateDay[swapIdx].dayOrder = idx + 1;
+      const replacements = new Map(candidateDay.map((m) => [m.id, m]));
+      const candidateAll = st.matches.map((m) => replacements.get(m.id) || m);
+      const blockers = candidateAll.filter((m) => (window.TopkeyScheduler?.blocksSchedule ? window.TopkeyScheduler.blocksSchedule(m) : m.status !== "CANCELLED"));
+      const minRest = Number(st.settings.minRestMin ?? sp.restMin ?? 20);
+      for (const m of candidateDay) {
+        const start = window.TopkeyScheduler.toMinutes(m.time), duration = Number(m.durationMin || sp.durationMin || 35);
+        const others = blockers.filter((x) => x.id !== m.id);
+        if (window.TopkeyScheduler.isTeamBusy(others, date, m.teamAId, start, duration, minRest) ||
+            window.TopkeyScheduler.isTeamBusy(others, date, m.teamBId, start, duration, minRest)) {
+          toast("Đổi thứ tự bị từ chối: không đủ thời gian nghỉ tối thiểu giữa các trận của cùng đội.");
+          return;
+        }
+        if (m.courtId && others.some((x) => {
+          if (x.date !== date || x.courtId !== m.courtId) return false;
+          const otherStart = window.TopkeyScheduler.toMinutes(x.time), otherEnd = otherStart + Number(x.durationMin || sp.durationMin || 35);
+          return start < otherEnd && start + duration > otherStart;
+        })) {
+          toast("Đổi thứ tự bị từ chối: lịch mới sẽ trùng sân.");
+          return;
+        }
+      }
+      st.matches = candidateAll;
       S.saveSport(sportId, st);
-      S.addAudit(sportId, currentUser.name, "REORDER_MATCH", `${date}: đổi thứ tự ${matchId}`);
+      S.addAudit(sportId, currentUser.name, "REORDER_MATCH", date + ": đổi thứ tự " + matchId + " (đã kiểm tra trùng sân/nghỉ)");
       renderSport(document.getElementById("view-container"), sportId);
     },
     openSafeDelete(sportId) {
