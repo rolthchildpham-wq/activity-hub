@@ -206,7 +206,7 @@ window.TopkeyScheduler = (function () {
     const fixed = dayMatches.filter(isProtectedMatch);
     const movable = dayMatches.filter((m) => !isProtectedMatch(m));
     const pool = [...movable].sort((a, b) => (a.dayOrder || 0) - (b.dayOrder || 0) || toMinutes(a.time) - toMinutes(b.time));
-    const courtIds = Array.from(new Set([...(courts || []).filter((c) => c?.id && ![\"DISABLED\",\"MAINTENANCE\",\"CLOSED\"].includes(String(c.status || \"\").toUpperCase())).map((c) => c.id), ...dayMatches.map((m) => m.courtId).filter(Boolean)]));
+    const courtIds = Array.from(new Set([...(courts || []).filter((c) => c?.id && !["DISABLED","MAINTENANCE","CLOSED"].includes(String(c.status || "").toUpperCase())).map((c) => c.id), ...dayMatches.map((m) => m.courtId).filter(Boolean)]));
     const baseStart = toMinutes(startTime || "08:00"), endLimit = toMinutes(endTime || "22:00");
     const working = fixed.filter(blocksSchedule).map((m) => ({ ...m })), updatedMovable = [], unscheduled = [];
     for (const m of pool) {
