@@ -432,7 +432,7 @@ async function applyWithdrawals(app,ids,mode){
  }
  await T.Data.queueMulti(updates,{type:'WITHDRAW_APPLY',policy:mode});
  for(const {courtId,courtAfter} of affectedCourts){app.state.activeMatches[courtId]=null;if(courtAfter)app.state.courts[courtId]=courtAfter}
- app.state.teams={...app.state.teams,...Object.fromEntries(ids.filter(id=>updates[T.Data.path('teams/'+id)]).map(id=>[id,updates[T.Data.path('teams/'+id)]))};
+ app.state.teams={...app.state.teams,...Object.fromEntries(ids.filter(id=>updates[T.Data.path('teams/'+id)]).map(id=>[id,updates[T.Data.path('teams/'+id)]]))};
  for(const row of auditRows)app.state.matches[row.id]=row.after;
  for(const id of ids){const before=teamMap[id],after=updates[T.Data.path('teams/'+id)];if(after)try{await T.Data.audit('WITHDRAW','participant',id,before,after)}catch(e){console.warn('Withdrawal team audit write failed',e)}}
  for(const row of auditRows)try{await T.Data.audit('WITHDRAW_POLICY','match',row.id,row.before,row.after)}catch(e){console.warn('Withdrawal match audit write failed',e)}
