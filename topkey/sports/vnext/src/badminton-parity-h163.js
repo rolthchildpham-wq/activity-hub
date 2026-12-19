@@ -46,7 +46,7 @@ function canonicalRanking({teams={},matches={},category=null,rules={}}={}){
  for(const [id,t] of Object.entries(archived))if(!allTeams[id])allTeams[id]={...t,id:t.id||id,withdrawn:true};
  for(const m of Object.values(matches||{}))for(const side of ['A','B']){const id=side==='A'?m?.teamAId:m?.teamBId,snap=side==='A'?m?.teamASnapshot:m?.teamBSnapshot;if(id&&!allTeams[id]&&snap)allTeams[id]={...snap,id,withdrawn:true}}
  const cat=category&&norm(category)!=='ALL'?String(category):null;
- for(const [id,t] of Object.entries(allTeams)){const c=teamCategory(t);if(cat&&c!==cat)continue;rows[id]={id,name:t.name||t.code||id,category:c,withdrawn:!!t.withdrawn,withdrawalPolicy:policyMode(t),eligible:!t.withdrawn,played:0,w:0,l:0,points:0,setsFor:0,setsAgainst:0,pointsFor:0,pointsAgainst:0,virtualWO:0}}
+ for(const [id,t] of Object.entries(allTeams)){const c=teamCategory(t);if(cat&&c!==cat)continue;rows[id]={id,name:t.name||t.code||id,category:c,withdrawn:!!t.withdrawn,withdrawalPolicy:policyMode(t),eligible:!t.withdrawn,played:0,w:0,l:0,points:0,setsFor:0,setsAgainst:0,pointsFor:0,pointsAgainst:0,for:0,against:0,virtualWO:0}}
  for(const m of Object.values(matches||{})){if(!groupMatch(m)||!m?.teamAId||!m?.teamBId)continue;const k=pairKey(m.teamAId,m.teamBId),arr=pairGroups.get(k)||[];arr.push(m);pairGroups.set(k,arr);if(isGroupCounted(m)&&!winnerOf(m,rules))anomalies.push({type:'MISSING_WINNER',matchId:m.id,pair:k})}
  for(const [k,list] of pairGroups){const m=chooseAuthoritative(list,rules);if(m)selected.set(k,m)}
  const participants=Object.values(allTeams).filter(t=>!cat||teamCategory(t)===cat);
@@ -73,7 +73,7 @@ function canonicalRanking({teams={},matches={},category=null,rules={}}={}){
   if(m.virtualStandingOnly){A.virtualWO++;B.virtualWO++}
   counted.push(m);
  }
- for(const r of Object.values(rows)){r.points=r.w;if(r.played!==r.w+r.l)anomalies.push({type:'PLAYED_WL_MISMATCH',teamId:r.id,played:r.played,w:r.w,l:r.l})}
+ for(const r of Object.values(rows)){r.points=r.w;r.for=r.pointsFor;r.against=r.pointsAgainst;if(r.played!==r.w+r.l)anomalies.push({type:'PLAYED_WL_MISMATCH',teamId:r.id,played:r.played,w:r.w,l:r.l})}
  const teamStats=(group,source)=>{const ids=new Set(group.map(x=>x.id)),stats=Object.fromEntries(group.map(x=>[x.id,{points:0,setsFor:0,setsAgainst:0,pointsFor:0,pointsAgainst:0}]));for(const m of source){if(!ids.has(m.teamAId)||!ids.has(m.teamBId))continue;const w=winnerOf(m,rules),a=stats[m.teamAId],b=stats[m.teamBId];if(!a||!b)continue;if(w===m.teamAId)a.points++;else if(w===m.teamBId)b.points++;const sets=(m.sets?.length?m.sets:(m.virtualStandingOnly?[{a:11,b:0,finished:true},{a:11,b:0,finished:true}]:[]));for(const s of sets){const x=num(s.a),y=num(s.b);a.pointsFor+=x;a.pointsAgainst+=y;b.pointsFor+=y;b.pointsAgainst+=x;if(completeSet(s,m,rules)){if(x>y){a.setsFor++;b.setsAgainst++}else if(y>x){b.setsFor++;a.setsAgainst++}}}}return stats};
  const overall=(a,b)=>{for(const [x,y] of [[b.setsFor-b.setsAgainst,a.setsFor-a.setsAgainst],[b.pointsFor-b.pointsAgainst,a.pointsFor-a.pointsAgainst],[b.setsFor,a.setsFor],[b.pointsFor,a.pointsFor]])if(x!==y)return x-y;return String(a.name).localeCompare(String(b.name),'vi')};
  const byPoints=new Map();for(const r of Object.values(rows)){const arr=byPoints.get(r.points)||[];arr.push(r);byPoints.set(r.points,arr)}
