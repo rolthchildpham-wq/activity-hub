@@ -23,7 +23,7 @@ Kết luận: cần port nghiệp vụ vào API VNext; không nạp trực tiế
 | `BEST_OF_3_15_SWITCH_7` | 15 | 15 | 15 | 7 |
 
 Đã tích hợp trong H163:
-- Format lưu theo từng trận bằng `formatProfile`; có format mặc định của giải và lựa chọn riêng khi tạo trận.
+- Format lưu theo từng trận bằng `formatProfile`; có format mặc định của giải và lựa chọn riêng khi tạo trận. Trận cũ chưa có format phải được gán rõ trên màn trọng tài/Cài đặt trước khi bắt đầu; nút Start bị khóa cho tới khi lưu format thành công và đọc lại Firebase.
 - Set thắng theo cách biệt 2; có điểm trần; điểm trần không được biến tỷ số hòa thành set thắng.
 - Khi đã kết thúc set, khóa chấm thêm điểm.
 - Đổi sân một lần tại ngưỡng của format và lưu dấu mốc.
