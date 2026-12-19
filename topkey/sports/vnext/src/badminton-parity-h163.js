@@ -161,6 +161,7 @@ if(baseBuildPlan)App.buildSchedulePlan=function(){
 const baseAutoSchedule=App.autoSchedule?.bind(App);
 if(baseAutoSchedule)App.autoSchedule=async function(){
  if(!T.Data?.connected)return U.toast('Firebase chưa kết nối; không áp dụng lịch offline.','err');
+ await T.Data.flushQueue?.();
  const keys=['teams','matches','courts','activeMatches','config'],values=await Promise.all([readAllPages('teams'),readAllPages('matches'),T.Data.read('courts'),T.Data.read('activeMatches'),T.Data.read('config')]);
  const prior=Object.fromEntries(keys.map((k,i)=>[k,this.state[k]])),snapshot=Object.fromEntries(keys.map((k,i)=>[k,values[i]||prior[k]]));
  try{
@@ -193,6 +194,7 @@ function withdrawalTransition(m,withdrawnId,mode,bothWithdrawn=false,isActive=fa
 }
 async function applyWithdrawals(app,ids,mode){
  if(!T.Data?.connected)throw new Error('Firebase chưa kết nối; không thể áp dụng chính sách bỏ cuộc an toàn.');
+ await T.Data.flushQueue?.();
  const [teams,matches,activeMatches,courts]=await Promise.all([readAllPages('teams'),readAllPages('matches'),T.Data.read('activeMatches'),T.Data.read('courts')]);
  const teamMap=teams||app.state.teams||{},matchMap=matches||app.state.matches||{},activeMap=activeMatches||app.state.activeMatches||{},courtMap=courts||app.state.courts||{};
  const selected=new Set(ids),updates={},auditRows=[],now=Date.now();
