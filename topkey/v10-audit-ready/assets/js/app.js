@@ -1691,6 +1691,8 @@
       const st = S.loadSport(sportId);
       const u = lastPreview.unscheduled.splice(idx, 1)[0];
       const court = st.courts[0];
+      if (!court) { toast("Không có sân để ép lịch."); return; }
+      if (!confirm("ADMIN ép lịch thủ công? Thao tác này có thể vượt qua giới hạn nghỉ/trùng đội; sẽ ghi Audit Log.")) return;
       const forcedMatch = {
         id: "MF-" + Date.now().toString(36),
         date: lastPreview.opts.startDate || "2026-12-20",
