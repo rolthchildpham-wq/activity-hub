@@ -95,7 +95,7 @@
     async startOfficial(){
       const m=this.state.matches[this.selectedMatch],s=this.state.activeMatches[this.currentCourt];
       s.started=true;s.startedAt=Date.now();m.status='LIVE';m.startedAt=s.startedAt;
-      await T.Data.queueSet('matches/'+m.id,m);await T.Data.queueSet('activeMatches/'+this.currentCourt,s);
+      await T.Data.queueMulti({'activeMatches/'+this.currentCourt:s,'matches/'+m.id:{...m,status:'LIVE',startedAt:m.startedAt}});
       this.renderOfficial();return true;
     },
     async score(){return true},
