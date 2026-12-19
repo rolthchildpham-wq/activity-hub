@@ -103,7 +103,7 @@ function canonicalRanking({teams={},matches={},category=null,rules={}}={}){
  const final=[...rankRows(activeRows),...rankRows(withdrawnRows)];
  final.anomalies=anomalies;final.countedMatches=counted.length;final.contributions=Object.fromEntries(final.map(r=>[r.id,counted.filter(m=>m.teamAId===r.id||m.teamBId===r.id).map(m=>({matchId:m.id,status:m.status,winnerId:winnerOf(m,rules),virtual:!!m.virtualStandingOnly}))]));final.pairGroups=pairGroups;final.virtualFixtures=counted.filter(m=>m.virtualStandingOnly);return final;
 }
-function rankingEligible(rows){const filtered=(rows||[]).filter(r=>!r.withdrawn);for(const k of ['anomalies','countedMatches','contributions','pairGroups','virtualFixtures'])if(rows&&rows[k]!==undefined)filtered[k]=rows[k];return filtered}
+function rankingEligible(rows){const filtered=(rows||[]).filter(r=>!r.withdrawn&&num(r.played)>0);for(const k of ['anomalies','countedMatches','contributions','pairGroups','virtualFixtures'])if(rows&&rows[k]!==undefined)filtered[k]=rows[k];return filtered}
 function addFormatOptions(select,placeholderText){
  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=placeholderText;select.appendChild(placeholder);
  for(const [key,p] of Object.entries(PROFILES)){const option=document.createElement('option');option.value=key;option.textContent=p.label;select.appendChild(option)}
