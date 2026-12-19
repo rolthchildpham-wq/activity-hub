@@ -264,7 +264,7 @@ App.assignMatchFormat=async function(format){
  const now=Date.now(),after={...m,formatProfile:format,updatedAt:now},session=ensureServiceState(clone(current),after);session.formatProfile=format;session.updatedAt=now;
  const updates={};updates[T.Data.path('matches/'+m.id)]=after;updates[T.Data.path('activeMatches/'+this.currentCourt)]=session;
  await T.Data.queueMulti(updates,{type:'BADMINTON_FORMAT_ASSIGN_H163'});const [savedMatch,savedSession]=await Promise.all([T.Data.read('matches/'+m.id),T.Data.read('activeMatches/'+this.currentCourt)]);if(savedMatch?.formatProfile!==format||savedSession?.formatProfile!==format)throw new Error('Firebase chưa xác nhận format cho cả trận và phiên trọng tài.');this.state.matches[m.id]=savedMatch;this.state.activeMatches[this.currentCourt]=savedSession;
- const auditOk=await auditSafely('FORMAT_ASSIGN','match',m.id,m,savedMatch);this.renderOfficial();U.toast('Đã lưu format '+profileFor(format).label+' cho trận.'+(auditOk?'':' · Audit phụ chưa ghi.'),auditOk?'ok':'warn');return savedMatch;
+ const auditOk=await auditSafely('FORMAT_ASSIGN','match',m.id,m,savedMatch);document.getElementById('tk163-format-assignment')?.remove();this.renderOfficial();U.toast('Đã lưu format '+profileFor(format).label+' cho trận.'+(auditOk?'':' · Audit phụ chưa ghi.'),auditOk?'ok':'warn');return savedMatch;
 };
 const baseStart=App.startOfficial?.bind(App);
 if(baseStart)App.startOfficial=async function(...args){
