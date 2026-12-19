@@ -500,33 +500,36 @@ function withdrawalTransition(m,withdrawnId,mode,bothWithdrawn=false,isActive=fa
  return {...m,status:'CANCELLED',winnerId:'',withdrawalOriginalStatus:m.withdrawalOriginalStatus||status,withdrawalAppliedAt:Date.now(),withdrawalPolicy:mode,withdrawnTeamId:withdrawnId};
 }
 async function applyWithdrawals(app,ids,mode){
- if(!T.Data?.connected)throw new Error('Firebase chưa kết nối; không thể áp dụng chính sách bỏ cuộc an toàn.');
+ if(!T.Data?.connected||!T.Data?.db)throw new Error('Firebase chưa kết nối; không thể áp dụng chính sách bỏ cuộc an toàn.');
  await T.Data.flushQueue?.();
- const [teams,matches,activeMatches,courts]=await Promise.all([readAllPages('teams'),readAllPages('matches'),readAllPages('activeMatches'),T.Data.read('courts')]);
- const teamMap={...(app.state.teams||{}),...(teams||{})},matchMap={...(app.state.matches||{}),...(matches||{})},activeMap={...(app.state.activeMatches||{}),...(activeMatches||{})},courtMap={...(app.state.courts||{}),...(courts||{})};
+ const [teams,matches,activeMatches,courts]=await Promise.all([readAllPages('teams'),readAllPages('matches'),readAllPages('activeMatches'),T.Data.read('courts')||{}]);
+ const teamMap=teams||{},matchMap=matches||{},activeMap=activeMatches||{},courtMap=courts||{};
  const selected=new Set(ids),updates={},auditRows=[],affectedCourts=[],now=Date.now();
- for(const id of ids){const t=teamMap[id];if(t)updates[T.Data.path('teams/'+id)]={...t,withdrawn:true,checkedIn:false,withdrawalPolicy:{mode,updatedAt:now},updatedAt:now}}
+ for(const id of ids){const t=teamMap[id];if(!t)throw new Error('Không tìm thấy đội '+id+' trên Firebase.');updates[T.Data.path('teams/'+id)]={...t,withdrawn:true,checkedIn:false,withdrawalPolicy:{mode,updatedAt:now},updatedAt:now}}
  for(const m of Object.values(matchMap)){
   if(!m?.id||(!selected.has(m.teamAId)&&!selected.has(m.teamBId)))continue;
-  const a=teamMap[m.teamAId]||app.state.teams?.[m.teamAId],b=teamMap[m.teamBId]||app.state.teams?.[m.teamBId];
-  const both=!!(a?.withdrawn||selected.has(m.teamAId))&&!!(b?.withdrawn||selected.has(m.teamBId));
-  const withdrawnId=selected.has(m.teamAId)?m.teamAId:m.teamBId;
+  const a=teamMap[m.teamAId],b=teamMap[m.teamBId],both=!!(a?.withdrawn||selected.has(m.teamAId))&&!!(b?.withdrawn||selected.has(m.teamBId)),withdrawnId=selected.has(m.teamAId)?m.teamAId:m.teamBId;
   const activeEntry=Object.entries(activeMap).find(([,session])=>session?.matchId===m.id),isActive=!!activeEntry,session=activeEntry?.[1];
-  const source=session?{...m,sets:session.sets||m.sets||[],setIndex:session.setIndex,formatProfile:session.formatProfile||m.formatProfile,startedAt:session.startedAt||m.startedAt}:m;
+  const source=session?{...m,sets:session.sets||m.sets||[],setIndex:session.setIndex,formatProfile:session.formatProfile||m.formatProfile,startedAt:session.startedAt||m.startedAt,openingServers:session.openingServers||m.openingServers,serviceRotation:session.serviceRotation||m.serviceRotation}:m;
   const next=withdrawalTransition(source,withdrawnId,mode,both,isActive);if(!next)continue;
   updates[T.Data.path('matches/'+m.id)]=next;auditRows.push({id:m.id,before:m,after:next});
-  for(const [courtId,session] of Object.entries(activeMap)){if(session?.matchId!==m.id)continue;
+  for(const [courtId,live] of Object.entries(activeMap)){if(live?.matchId!==m.id)continue;
    updates[T.Data.path('activeMatches/'+courtId)]=null;
-   const court=courtMap[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:''};
+   const court=courtMap[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now};
    affectedCourts.push({courtId,courtAfter:court?{...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}:null});
   }
  }
+ const [teamsNow,matchesNow,activeNow,courtsNow]=await Promise.all([readAllPages('teams'),readAllPages('matches'),readAllPages('activeMatches'),T.Data.read('courts')||{}]);
+ const same=(a,b,fields)=>fields.every(k=>JSON.stringify(a?.[k]??null)===JSON.stringify(b?.[k]??null));
+ const sameMap=(a,b,fields)=>{const ak=Object.keys(a||{}).sort(),bk=Object.keys(b||{}).sort();return ak.join('|')===bk.join('|')&&ak.every(id=>same(a[id],b[id],fields))};
+ if(!sameMap(teamMap,teamsNow||{},['withdrawn','updatedAt','withdrawalPolicy'])||!sameMap(matchMap,matchesNow||{},['status','updatedAt','sets','winnerId','startedAt','courtId','teamAId','teamBId'])||!sameMap(activeMap,activeNow||{},['matchId','started','sets','setIndex','updatedAt'])||!sameMap(courtMap,courtsNow||{},['status','activeMatchId','updatedAt']))throw new Error('Dữ liệu đội/trận/phiên trọng tài/sân đã thay đổi. Hãy tải lại rồi áp dụng lại chính sách bỏ cuộc.');
  await T.Data.queueMulti(updates,{type:'WITHDRAW_APPLY',policy:mode});
- for(const {courtId,courtAfter} of affectedCourts){app.state.activeMatches[courtId]=null;if(courtAfter)app.state.courts[courtId]=courtAfter}
- app.state.teams={...app.state.teams,...Object.fromEntries(ids.filter(id=>updates[T.Data.path('teams/'+id)]).map(id=>[id,updates[T.Data.path('teams/'+id)]]))};
- for(const row of auditRows)app.state.matches[row.id]=row.after;
- for(const id of ids){const before=teamMap[id],after=updates[T.Data.path('teams/'+id)];if(after)try{await T.Data.audit('WITHDRAW','participant',id,before,after)}catch(e){console.warn('Withdrawal team audit write failed',e)}}
- for(const row of auditRows)try{await T.Data.audit('WITHDRAW_POLICY','match',row.id,row.before,row.after)}catch(e){console.warn('Withdrawal match audit write failed',e)}
+ const [teamsAfter,matchesAfter,activeAfter,courtsAfter]=await Promise.all([readAllPages('teams'),readAllPages('matches'),readAllPages('activeMatches'),T.Data.read('courts')||{}]);
+ const failedTeams=ids.filter(id=>!teamsAfter?.[id]?.withdrawn||teamsAfter[id]?.withdrawalPolicy?.mode!==mode),failedMatches=auditRows.filter(row=>{const saved=matchesAfter?.[row.id];return !saved||saved.status!==row.after.status||saved.winnerId!==row.after.winnerId||JSON.stringify(saved.sets||[])!==JSON.stringify(row.after.sets||[])}),affectedIds=new Set(auditRows.map(row=>row.id));
+ if(failedTeams.length||failedMatches.length||Object.values(activeAfter||{}).some(session=>session&&affectedIds.has(session.matchId))||Object.values(courtsAfter||{}).some(court=>court?.activeMatchId&&affectedIds.has(court.activeMatchId))||affectedCourts.some(x=>x.courtAfter&&((activeAfter||{})[x.courtId]||norm(courtsAfter?.[x.courtId]?.status)!=='AVAILABLE')))throw new Error('Firebase chưa xác minh đầy đủ chính sách bỏ cuộc, kết quả hoặc giải phóng sân.');
+ app.state.teams=teamsAfter||{};app.state.matches=matchesAfter||{};app.state.activeMatches=activeAfter||{};app.state.courts=courtsAfter||{};
+ for(const id of ids){const before=teamMap[id],after=teamsAfter[id];try{await T.Data.audit('WITHDRAW','participant',id,before,after)}catch(e){console.warn('Withdrawal team audit write failed',e)}}
+ for(const row of auditRows)try{await T.Data.audit('WITHDRAW_POLICY','match',row.id,row.before,matchesAfter[row.id])}catch(e){console.warn('Withdrawal match audit write failed',e)}
  app.renderTeams?.();app.renderMatches?.();app.renderScheduler?.();app.renderStandings?.();
  return {teams:ids.length,matches:auditRows.length,policy:mode};
 }
