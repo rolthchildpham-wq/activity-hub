@@ -217,7 +217,7 @@ function askWithdrawalPolicy(){
 }
 const baseToggleWithdraw=App.toggleWithdraw?.bind(App);
 if(baseToggleWithdraw)App.toggleWithdraw=async function(id){
- const t=this.state.teams?.[id];if(!t)return;if(t.withdrawn)return baseToggleWithdraw(id);
+ const t=this.state.teams?.[id];if(!t)return;if(t.withdrawn){if(!window.confirm('Khôi phục tư cách tham gia. Kết quả WALKOVER/RETIRED/CANCELLED đã áp dụng sẽ không tự đảo ngược; cần kiểm tra và điều chỉnh lịch riêng. Tiếp tục?'))return;return baseToggleWithdraw(id)}
  const mode=askWithdrawalPolicy();if(!mode)return;
  try{await applyWithdrawals(this,[id],mode)}catch(e){U.toast(e?.message||String(e),'err')}
 };
