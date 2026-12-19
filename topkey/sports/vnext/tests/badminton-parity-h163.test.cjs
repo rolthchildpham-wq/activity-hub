@@ -23,6 +23,8 @@ assert.equal(P.isSetWon(20, 20, 'BEST_OF_3_21_SWITCH_10', 0, { winBy: 2, cap: 30
 assert.equal(P.isSetWon(22, 20, 'BEST_OF_3_21_SWITCH_10', 0, { winBy: 2, cap: 30 }), true);
 assert.equal(P.isSetWon(15, 13, 'SETS_21_21_15_SWITCH_7', 2, { winBy: 2, cap: 30 }), true);
 assert.equal(P.isSetWon(15, 13, 'BEST_OF_3_15_SWITCH_7', 1, { winBy: 2, cap: 30 }), true);
+assert.equal(P.isSetWon(30, 29, 'BEST_OF_3_21_SWITCH_10', 0, { winBy: 2, cap: 30 }), true, 'configured cap awards the set to the side that reaches it first');
+assert.equal(P.isSetWon(30, 30, 'BEST_OF_3_21_SWITCH_10', 0, { winBy: 2, cap: 30 }), false, 'a tied cap score must not be declared a winner');
 assert.equal(P.shouldSwitchEnds({ sideSwapped: false }, { a: 6, b: 4 }, { a: 7, b: 4 }, 'SETS_21_21_15_SWITCH_7', 0), true);
 assert.equal(P.shouldSwitchEnds({ sideSwapped: true }, { a: 6, b: 4 }, { a: 7, b: 4 }, 'SETS_21_21_15_SWITCH_7', 0), false);
 assert.equal(P.shouldSwitchEnds({ sideSwapped: false }, { a: 8, b: 4 }, { a: 7, b: 4 }, 'SETS_21_21_15_SWITCH_7', 0), true, 'legacy score already past the threshold must still trigger the change-ends marker');
@@ -94,6 +96,8 @@ assert.ok(paritySource.includes('Firebase chưa xác nhận đủ lịch đã x�
 assert.ok(paritySource.includes('if(started&&(lockWas||lockNow)&&(rulesChanged||formatChanged))'), 'rule and format lock must block edits after a match starts');
 assert.ok(paritySource.includes("const DEFAULT_PROFILE='';") && paritySource.includes('tk163-default-format'), 'no undocumented format is silently chosen; admin must set the tournament default');
 assert.ok(paritySource.includes('formatProfile:format'), 'new badminton matches must persist the selected format');
+assert.ok(paritySource.includes('||set.finished'), 'umpires must not keep scoring a set after it has ended');
+assert.ok(paritySource.includes('sets:session.sets||m.sets||[]'), 'live withdrawal must preserve the active set scores in the retired result');
 assert.ok(vnextHtml.includes('src/badminton-parity-h163.js'), 'VNext must load the badminton parity runtime');
 assert.ok(standingsSource.includes('App.ranking({category:activeCategory})'), 'quick and public standings must use the canonical ranking API');
 
