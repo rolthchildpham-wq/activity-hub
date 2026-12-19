@@ -122,6 +122,7 @@ assert.ok(paritySource.includes('ADMIN_RESULT_RESET_H163') && paritySource.inclu
 assert.ok(paritySource.includes('ADMIN_STATUS_TO_UNPLAYED_H163') && paritySource.includes('resultResetAt'), 'status-to-SCHEDULED must clear old result evidence while preserving the schedule');
 assert.ok(paritySource.includes("if(status==='WALKOVER')sets=[{a:side==='A'?11:0,b:side==='B'?11:0,finished:true,walkover:true}"), 'manual badminton WO must be recorded as two 11-0 sets');
 assert.ok(paritySource.includes("if(status==='RETIRED'){after.retiredTeamId=loserId"), 'manual RETIRED must preserve the current score and identify the retired side');
+assert.ok(paritySource.includes("'walkoverReason'") && paritySource.includes("'retiredAt'") && paritySource.includes("'disqualifiedAt'"), 'ADMIN reset must remove all outcome metadata, not only the winner and sets');
 assert.ok(paritySource.includes('wins.a<2&&wins.b<2&&idx<2'), 'set 2 must advance to set 3 only when the match is tied 1-1');
 assert.ok(paritySource.includes('SET_COMMIT_NEXT_H163'), 'completed set must be committed atomically before the next set is opened');
 assert.ok(paritySource.includes('||set.finished'), 'umpires must not keep scoring a set after it has ended');
