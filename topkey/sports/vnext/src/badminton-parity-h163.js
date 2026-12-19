@@ -414,7 +414,7 @@ if(baseExecuteDelete)App.executeDelete=async function(){
   const ids=p.deletable.map(m=>m.id),latestMatches=await readAllPages('matches'),latestActive=await readAllPages('activeMatches'),latestCourts=await T.Data.read('courts')||{};
   const same=(a,b,fields)=>fields.every(k=>JSON.stringify(a?.[k]??null)===JSON.stringify(b?.[k]??null)),sameMap=(a,b,fields)=>{const ak=Object.keys(a||{}).sort(),bk=Object.keys(b||{}).sort();return ak.join('|')===bk.join('|')&&ak.every(id=>same(a[id],b[id],fields))};
   for(const m of p.candidates){const fresh=latestMatches?.[m.id];if(!fresh||!same(m,fresh,['status','date','time','courtId','startedAt','sets','winnerId','updatedAt']))throw new Error('Trận '+(m.code||m.id)+' đã thay đổi sau preview. Không xóa; hãy tải lại và xem preview mới.')}
-  if(!sameMap(activeMatches||{},latestActive||{},['matchId','started','updatedAt']))throw new Error('Có phiên trọng tài thay đổi sau preview. Không xóa lịch.');
+  if(!sameMap(activeMatches||{},latestActive||{},['matchId','started','updatedAt'])||!sameMap(courts||{},latestCourts||{},['status','activeMatchId','updatedAt']))throw new Error('Có phiên trọng tài hoặc trạng thái sân thay đổi sau preview. Không xóa lịch.');
   const updates={};ids.forEach(id=>updates[T.Data.path('matches/'+id)]=null);
   Object.entries(latestActive||{}).forEach(([courtId,session])=>{if(session&&ids.includes(session.matchId)){updates[T.Data.path('activeMatches/'+courtId)]=null;const court=latestCourts?.[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:Date.now()}}});
   await T.Data.queueMulti(updates,{type:'DELETE_SCHEDULE_H163'});
