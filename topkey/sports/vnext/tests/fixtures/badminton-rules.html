@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TOPKEY Badminton H163 MCP Fixture</title>
 <style>
-  body{font:16px/1.45 system-ui,sans-serif;margin:0;padding:16px;background:#f4f6f8;color:#18212f}
-  main{max-width:960px;margin:auto;background:white;border-radius:16px;padding:16px}
-  button,select{font:inherit;padding:10px 12px;margin:4px;border:1px solid #cbd5e1;border-radius:8px}
+  *,*::before,*::after{box-sizing:border-box;max-width:100%}
+  body{font:16px/1.45 system-ui,sans-serif;margin:0;padding:16px;background:#f4f6f8;color:#18212f;overflow-x:hidden}
+  main{width:100%;max-width:960px;margin:auto;background:white;border-radius:16px;padding:16px;min-width:0}
+  button,select{font:inherit;padding:10px 12px;margin:4px;border:1px solid #cbd5e1;border-radius:8px;min-width:0}
+  #umpire-controls{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+  #umpire-controls button{margin:0;flex:1 1 auto}
+  #umpire-board{min-width:0;overflow-wrap:anywhere}
+  .tk163-service-panel{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  .tk163-service-panel button,.tk163-service-panel select{max-width:100%;min-width:0}
+  #fixture-status{overflow-wrap:anywhere;max-width:100%}
   button:disabled{opacity:.45}
   .field{display:grid;gap:6px;margin:8px 0}
   .muted{color:#526174}
