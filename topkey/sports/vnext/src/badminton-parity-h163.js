@@ -146,6 +146,9 @@ if(baseAddMatch)App.addMatch=async function(e){
 const baseMatchLabel=App.matchLabel?.bind(App);
 if(baseMatchLabel)App.matchLabel=function(m){const label=baseMatchLabel(m),p=profileFor(m?.formatProfile||this.state.config?.badmintonFormatProfile);return p?label+' · '+p.label:label};
 function sideTeamId(m,side){return side==='B'?m?.teamBId:m?.teamAId}
+function isDoublesMatch(app,m){const c=String(m?.category||'').toUpperCase();return c.startsWith('DOI_')||c.includes('DOUBLES')}
+function rosterReady(app,m){const doubles=isDoublesMatch(app,m);return ['A','B'].every(side=>{const t=app.state.teams?.[sideTeamId(m,side)];return !!String(t?.p1||'').trim()&&(!doubles||!!String(t?.p2||'').trim())})}
+
 function sidePlayerName(app,s,side,player){const m=app.state.matches?.[s?.matchId],team=app.state.teams?.[sideTeamId(m,side)]||{};return String(team[player]||'').trim()}
 function ensureServiceState(s,m){
  s.teamAId=m?.teamAId||s.teamAId;s.teamBId=m?.teamBId||s.teamBId;
@@ -193,6 +196,7 @@ function renderServicePanel(app,s,m,key,p){
 App.selectOpeningServer=async function(side,player){
  const current=this.state.activeMatches?.[this.currentCourt];if(!current)return U.toast('Chưa nạp trận để chọn người phát.','err');const s=clone(current),m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile;
  if(!s||!m||!profileFor(key))return U.toast('Trận chưa được gán format cầu lông.','err');
+ if(!rosterReady(this,m))return U.toast(isDoublesMatch(this,m)?'Đội đôi phải khai báo đủ VĐV 1 và VĐV 2 ở cả hai đội.':'Mỗi đội phải khai báo VĐV 1 trước khi bắt đầu.','err');
  if(s.started||Number(s.setIndex)!==0||num(s.sets?.[0]?.a)!==0||num(s.sets?.[0]?.b)!==0)return U.toast('Chỉ được chọn người phát đầu trước khi bắt đầu Set 1.','err');
  const teamId=sideTeamId(m,side),team=this.state.teams?.[teamId],name=String(team?.[player]||'').trim();if(!['A','B'].includes(side)||!['p1','p2'].includes(player)||!name)return U.toast('Chọn đúng VĐV đã khai báo trong đội.','err');
  ensureServiceState(s,m);s.positions[side]=player==='p1'?{p1:'right',p2:'left'}:{p1:'left',p2:'right'};
@@ -213,6 +217,7 @@ const baseStart=App.startOfficial?.bind(App);
 if(baseStart)App.startOfficial=async function(...args){
  const m=this.state.matches?.[this.selectedMatch],s=this.state.activeMatches?.[this.currentCourt],format=m?.formatProfile||this.state.config?.badmintonFormatProfile;
  if(format&&profileFor(format)&&s){
+  if(!rosterReady(this,m))return U.toast(isDoublesMatch(this,m)?'Đội đôi phải khai báo đủ VĐV 1 và VĐV 2 ở cả hai đội.':'Mỗi đội phải khai báo VĐV 1 trước khi bắt đầu.','err');
   ensureServiceState(s,m);if(!s.openingServerSelected||!sidePlayerName(this,s,s.serverSide,s.serverPlayer))return U.toast('BƯỚC 1: Chọn người phát đầu ở ô số 2/chẵn. Sau đó mới bấm Bắt đầu trận.','err');
   const snap=s.openingServers['0']||openingSnapshot(s,0,this.state.teams,'MATCH_START',true);s.openingServers['0']={...snap,locked:true,source:'MATCH_START'};s.openingServerSideSet1=s.serverSide;s.openingServerPlayerSet1=s.serverPlayer;s.formatProfile=format;s.ruleSnapshot={...T.DEFAULT_RULES,...this.state.config?.rules};
   m.formatProfile=format;m.openingServers=clone(s.openingServers);m.openingServerSideSet1=s.openingServerSideSet1;m.openingServerPlayerSet1=s.openingServerPlayerSet1;m.serverSide=s.serverSide;m.serverPlayer=s.serverPlayer;m.positions=clone(s.positions);this.state.matches[m.id]=m;this.state.activeMatches[this.currentCourt]=s;
