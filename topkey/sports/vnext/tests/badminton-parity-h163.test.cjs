@@ -72,6 +72,16 @@ const withdrawnTeams = {
 const virtualRanking = P.canonicalRanking({ teams: withdrawnTeams, matches: {}, category:'DON_NAM', rules:{} });
 assert.equal(virtualRanking.find(x=>x.id==='A').w, 1, 'KEEP_PLAYED_WO must supply a virtual WO for an unplayed pair');
 assert.equal(virtualRanking.find(x=>x.id==='A').points, 1, 'virtual WO awards exactly one point');
+const configuredRanking = P.canonicalRanking({
+  teams: { A: teams.A, B: teams.B, W: teams.W },
+  matches: { regular: match('regular','A','B','A',[[21,10],[21,11]]) },
+  category: 'DON_NAM',
+  rules: { winPoints: 3, lossPoints: 0, walkoverWinPoints: 5 }
+});
+assert.equal(configuredRanking.find(x=>x.id==='A').points, 8, 'normal win + virtual WO must use configured 3 + 5 points');
+assert.equal(configuredRanking.find(x=>x.id==='B').points, 5, 'virtual WO winner must use walkoverWinPoints');
+assert.equal(configuredRanking.find(x=>x.id==='W').points, 0, 'lossPoints must be honored for withdrawn team');
+
 const wo = P.withdrawalTransition({id:'m1',teamAId:'A',teamBId:'W',status:'SCHEDULED'},'W','KEEP_PLAYED_WO');
 assert.equal(wo.status,'WALKOVER');assert.equal(wo.winnerId,'A');assert.deepEqual(Array.from(wo.sets, x=>[x.a,x.b]), [[11,0],[11,0]]);
 const retired = P.withdrawalTransition({id:'m2',teamAId:'A',teamBId:'W',status:'LIVE'},'W','KEEP_PLAYED_WO',false,true);
@@ -113,6 +123,9 @@ assert.ok(scheduleSource.includes('isActiveGroup'), 'H139 generator must dedupe 
 assert.ok(scheduleSource.includes("formatProfile:T.SPORT.key==='badminton'?formatProfile:undefined"), 'H139 generated badminton matches must inherit the selected format');
 assert.ok(scheduleSource.includes("await readAllPages('matches')") && scheduleSource.includes("T.Data.read('matches/'+id)"), 'H139 must use paginated reads and targeted Firebase readback');
 assert.ok(paritySource.includes('Firebase chưa xác nhận đủ lịch đã xếp') && paritySource.includes("readAllPages('matches')"), 'Smart Scheduler must use bounded reads and verify its Firebase write');
+assert.ok(paritySource.includes("!hasResultEvidence(m)") && paritySource.includes("!activeIds.has(String(m?.id||id))"), 'Smart Scheduler must never reschedule scored or active matches, even if their status is still SCHEDULED');
+assert.ok(paritySource.includes("JSON.stringify(a[id]?.[k]??null)===JSON.stringify(b[id]?.[k]??null)") && paritySource.includes("'winnerId','formatProfile','sets'"), 'Smart Scheduler stale-preview guard must compare nested score/result/format data, not only timestamps');
+
 assert.ok(paritySource.includes('if(started&&(lockWas||lockNow)&&(rulesChanged||formatChanged))'), 'rule and format lock must block edits after a match starts');
 assert.ok(paritySource.includes("const DEFAULT_PROFILE='';") && paritySource.includes('tk163-default-format'), 'no undocumented format is silently chosen; admin must set the tournament default');
 assert.ok(paritySource.includes('formatProfile:format'), 'new badminton matches must persist the selected format');
