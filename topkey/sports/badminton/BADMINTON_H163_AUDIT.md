@@ -136,3 +136,11 @@ Regression bổ sung:
 - Stale-preview guard phải phát hiện thay đổi nested scores, winner và format.
 
 **Trạng thái bằng chứng:** các thay đổi đã được commit vào nhánh PR #341; GitHub Actions unit, security và Chrome DevTools MCP đang Queued. Chưa tuyên bố PASS và chưa deploy Production cho tới khi các workflow cuối cùng có kết quả cùng artifacts.
+
+### Review pass 2 — UI trọng tài, sửa điểm và giải phóng sân
+
+4. **Format picker cho trận legacy:** panel gán format tham chiếu `profile.targets`, trong khi profile chỉ khai báo `points`; thao tác mở panel có thể phát sinh TypeError và không cho BTC gán format. Đã đổi sang `profile.points.join('/')` và thêm regression assertion.
+5. **Trừ điểm cuối cùng:** nút trừ điểm trước đây chỉ giảm điểm nhưng giữ nguyên người phát/vị trí/đổi sân của rally vừa bị sửa. Đã ghi nhận `lastScoringSide` trong snapshot; khi trừ đúng điểm cuối cùng của bên vừa ghi, khôi phục trạng thái người phát, vị trí và đổi sân trước rally; Undo/Reset/Next Set đồng bộ metadata này.
+6. **Đội bỏ cuộc khi sân còn con trỏ active:** xử lý bỏ cuộc trước đây chỉ giải phóng sân khi tìm thấy `activeMatches` session. Nếu session thiếu nhưng `courts.activeMatchId` vẫn trỏ vào trận, sân có thể bị khóa. Đã phát hiện cả session lẫn court pointer và giải phóng cả hai trong cùng batch Firebase; thêm regression assertion.
+
+Các thay đổi review pass 2 đã được commit vào cùng nhánh PR #341. CI vẫn phải chạy trên commit cuối và browser acceptance vẫn chưa được xác nhận.
