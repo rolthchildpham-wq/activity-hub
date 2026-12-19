@@ -260,7 +260,7 @@ App.assignMatchFormat=async function(format){
  const m=this.state.matches?.[current.matchId];if(!m)return U.toast('Không tìm thấy trận.','err');
  if(current.started||m.startedAt||norm(m.status)==='CANCELLED'||hasResultEvidence(m)||(m.sets||[]).length)return U.toast('Không thể đổi format cho trận đã hủy, đã bắt đầu hoặc có kết quả.','err');
  if(!T.Data?.connected||!T.Data?.db)return U.toast('Gán format cần Firebase CONNECTED để xác minh.','err');
- if(!profileFor(format))return U.toast('Format không hợp lệ.','err');
+ if(!profileFor(format))return U.toast('Format không hợp lệ.','err');const lockedFormat=m.formatProfile||this.state.config?.badmintonFormatProfile||'';if(this.state.config?.rulesLocked&&format!==lockedFormat)return U.toast('Luật giải đang khóa. Mở khóa trong Cài đặt trước khi đổi format của trận.','err');
  const now=Date.now(),after={...m,formatProfile:format,updatedAt:now},session=ensureServiceState(clone(current),after);session.formatProfile=format;session.updatedAt=now;
  const updates={};updates[T.Data.path('matches/'+m.id)]=after;updates[T.Data.path('activeMatches/'+this.currentCourt)]=session;
  await T.Data.queueMulti(updates,{type:'BADMINTON_FORMAT_ASSIGN_H163'});const [savedMatch,savedSession]=await Promise.all([T.Data.read('matches/'+m.id),T.Data.read('activeMatches/'+this.currentCourt)]);if(savedMatch?.formatProfile!==format||savedSession?.formatProfile!==format)throw new Error('Firebase chưa xác nhận format cho cả trận và phiên trọng tài.');this.state.matches[m.id]=savedMatch;this.state.activeMatches[this.currentCourt]=savedSession;
