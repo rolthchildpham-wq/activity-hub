@@ -1344,6 +1344,7 @@
       go("sport-" + sportId);
     },
     saveSportSettings(sportId) {
+      if (!P.canEdit(currentUser.role, "settings") && currentUser.role !== "ADMIN") { toast("Bạn không có quyền sửa cài đặt giải."); return; }
       const st = S.loadSport(sportId);
       const nameEl = document.getElementById("set-tour-name");
       const fmtEl = document.getElementById("set-sport-fmt");
@@ -1457,6 +1458,7 @@
       renderSport(document.getElementById("view-container"), sportId);
     },
     changeSportFormat(sportId, fmtCode) {
+      if (!P.canEdit(currentUser.role, "settings") && currentUser.role !== "ADMIN") { toast("Bạn không có quyền đổi thể thức."); return; }
       const st = S.loadSport(sportId);
       st.settings.format = fmtCode;
       S.saveSport(sportId, st);
@@ -1464,6 +1466,7 @@
       toast(`Đã chuyển định dạng sang ${fmtCode}`);
     },
     undoLastScore(sportId) {
+      if (!P.canEdit(currentUser.role, "umpire")) { toast("Bạn không có quyền Undo kết quả."); return; }
       const prev = window._scoreUndoStack;
       if (!prev || prev.sportId !== sportId) { toast("Chưa có thao tác chấm điểm nào để Undo!"); return; }
       const st = S.loadSport(sportId);
@@ -1472,6 +1475,10 @@
       m.scoreA = prev.scoreA;
       m.scoreB = prev.scoreB;
       m.status = prev.status;
+      m.sets = JSON.parse(JSON.stringify(prev.sets || []));
+      m.winnerId = prev.winnerId;
+      m.formatProfile = prev.formatProfile;
+      ["walkoverTeamId","retiredTeamId","disqualifiedTeamId"].forEach((key) => { if (prev[key] !== undefined) m[key] = prev[key]; else delete m[key]; });
       S.saveSport(sportId, st);
       window._scoreUndoStack = null;
       toast("Đã Undo thao tác chấm điểm gần nhất!");
@@ -1586,6 +1593,7 @@
       renderSport(document.getElementById("view-container"), sportId);
     },
     safeDeleteSchedule(sportId) {
+      if (!P.canEdit(currentUser.role, "schedule")) { toast("Bạn không có quyền xóa lịch."); return; }
       const st = S.loadSport(sportId);
       const protectedMatches = st.matches.filter((m) => window.TopkeyScheduler?.isProtectedMatch ? window.TopkeyScheduler.isProtectedMatch(m) : (m.status !== "SCHEDULED" || Number(m.scoreA || 0) > 0 || Number(m.scoreB || 0) > 0 || !!m.winnerId || (Array.isArray(m.sets) && m.sets.some((s) => Number(s.a || 0) > 0 || Number(s.b || 0) > 0)));
       if (!confirm(`Tự động backup JSON trước khi xóa ${st.matches.length - protectedMatches.length} trận SCHEDULED (giữ nguyên ${protectedMatches.length} trận đã bắt đầu/kết thúc)?`)) return;
@@ -1668,6 +1676,7 @@
       renderSport(document.getElementById("view-container"), sportId);
     },
     commitPreview(sportId) {
+      if (!P.canEdit(currentUser.role, "schedule")) { toast("Bạn không có quyền ghi lịch."); return; }
       if (!lastPreview || lastPreview.sportId !== sportId) return;
       const st = S.loadSport(sportId);
       if (JSON.stringify(st.matches) !== lastPreview.snapshotMatches || JSON.stringify(st.teams) !== lastPreview.snapshotTeams || JSON.stringify(st.courts) !== lastPreview.snapshotCourts || JSON.stringify(st.settings) !== lastPreview.snapshotSettings) {
@@ -1708,6 +1717,7 @@
       if (area) area.innerHTML = "";
     },
     optimizeDaySchedule(sportId, date) {
+      if (!P.canEdit(currentUser.role, "schedule")) { toast("Bạn không có quyền tối ưu lịch."); return; }
       const sp = R.SPORTS[sportId];
       const st = S.loadSport(sportId);
       const { fixed, updatedMovable, unscheduled = [] } = window.TopkeyScheduler.optimizeDay(
@@ -1742,6 +1752,7 @@
       this.safeDeleteSchedule(sportId);
     },
     openResultModal(sportId, matchId) {
+      if (!P.canEdit(currentUser.role, "umpire")) { toast("Bạn không có quyền nhập kết quả."); return; }
       const sp = R.SPORTS[sportId];
       const st = S.loadSport(sportId);
       const m = st.matches.find((x) => x.id === matchId);
@@ -1749,6 +1760,7 @@
       document.getElementById("kq-modal")?.remove();
 
       const isSetSport = sp.type === "sets";
+      if (isSetSport && !m.formatProfile) { m.formatProfile = st.settings.format || sp.defaultFormat || sp.formats?.[0]?.code || ""; S.saveSport(sportId, st); S.addAudit(sportId, currentUser.name, "PIN_LEGACY_MATCH_FORMAT", `${matchId}: ${m.formatProfile}`); }
       const fmt = isSetSport ? (R.getSportFormat ? R.getSportFormat(sportId, m.formatProfile || st.settings.format || sp.defaultFormat) : (sp.formats && sp.formats.find((f) => f.code === (m.formatProfile || st.settings.format)) || sp.formats?.[0])) : null;
       const setTargets = (fmt && Array.isArray(fmt.sets)) ? fmt.sets : [21, 21, 21];
       const existingSets = Array.isArray(m.sets) ? m.sets : [];
@@ -1828,6 +1840,7 @@
       statusEl?.addEventListener("change", syncWinner); syncWinner();
     },
     saveResultModal(sportId, matchId) {
+      if (!P.canEdit(currentUser.role, "umpire")) { toast("Bạn không có quyền lưu kết quả."); return; }
       const sp = R.SPORTS[sportId], st = S.loadSport(sportId);
       const m = st.matches.find((x) => x.id === matchId);
       if (!m) return;
@@ -1934,6 +1947,7 @@
       renderSport(document.getElementById("view-container"), sportId);
     },
     saveScore(sportId, matchId) {
+      if (!P.canEdit(currentUser.role, "umpire")) { toast("Bạn không có quyền chấm điểm."); return; }
       if (sportId === "badminton") { this.openResultModal(sportId, matchId); return; }
       const st = S.loadSport(sportId);
       const m = st.matches.find((x) => x.id === matchId);
