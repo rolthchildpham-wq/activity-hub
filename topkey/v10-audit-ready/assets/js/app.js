@@ -1608,40 +1608,26 @@
     },
     generateSchedule(sportId) {
       if (!P.canEdit(currentUser.role, "schedule")) { toast("Bạn không có quyền tạo lịch."); return; }
-      const st = S.loadSport(sportId);
-      const cat = document.getElementById("sch-cat").value;
-      const date = document.getElementById("sch-date").value;
-      const time = document.getElementById("sch-time").value;
-      const round = document.getElementById("sch-round").value;
+      const st = S.loadSport(sportId), sp = R.SPORTS[sportId];
+      const cat = document.getElementById("sch-cat")?.value;
+      const date = document.getElementById("sch-date")?.value;
+      const time = document.getElementById("sch-time")?.value || "08:00";
+      const round = document.getElementById("sch-round")?.value || "GROUP";
       const teams = st.teams.filter((t) => t.category === cat && !t.withdrawn);
       if (teams.length < 2) { toast("Cần ít nhất 2 đội cùng nội dung để xếp lịch!"); return; }
-
-      const sp = R.SPORTS[sportId];
-      let [hh, mm] = time.split(":").map(Number);
-      let count = 0;
-      for (let i = 0; i < teams.length; i++) {
-        for (let j = i + 1; j < teams.length; j++) {
-          const tStr = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
-          const court = st.courts[count % st.courts.length];
-          st.matches.push({
-            id: "M-" + Date.now().toString(36) + "-" + count,
-            date, time: tStr, courtId: court.id, courtName: court.name,
-            round, category: cat,
-            teamAId: teams[i].id, teamAName: teams[i].name,
-            teamBId: teams[j].id, teamBName: teams[j].name,
-            formatProfile: sportId === "badminton" ? (st.settings.format || R.SPORTS.badminton.defaultFormat) : undefined,
-            scoreA: 0, scoreB: 0, status: "SCHEDULED"
-          });
-          mm += sp.durationMin || 30;
-          hh += Math.floor(mm / 60);
-          mm %= 60;
-          count++;
-        }
-      }
-      S.saveSport(sportId, st);
-      S.addAudit(sportId, currentUser.name, "SMART_SCHEDULE", `Tạo ${count} trận (${cat})`);
-      toast(`Đã tạo ${count} trận tự động!`);
-      renderSport(document.getElementById("view-container"), sportId);
+      if (!st.courts?.length) { toast("Cần thêm ít nhất một sân trước khi xếp lịch."); return; }
+      if (!date) { toast("Vui lòng chọn ngày thi đấu."); return; }
+      const opts = {
+        selectedTeamIds: teams.map((t) => t.id), excludedTeamIds: [], teamExceptionsMap: {},
+        category: cat, format: "ROUND_ROBIN", round, startDate: date, endDate: date,
+        startTime: time, endTime: "18:00", durationMin: sp.durationMin || 35,
+        minRestMin: sp.restMin ?? 20, maxMatchesPerDay: 8, defaultTeamMaxPerDay: 2,
+        lockedDates: "", excludedDates: "", busyDatesText: "", keepExisting: true
+      };
+      const res = window.TopkeyScheduler.previewSchedule(sp, st, opts);
+      lastPreview = { sportId, opts, ...res, snapshotMatches: JSON.stringify(st.matches), snapshotTeams: JSON.stringify(st.teams), snapshotCourts: JSON.stringify(st.courts), snapshotSettings: JSON.stringify(st.settings) };
+      renderPreviewBox(sportId, lastPreview);
+      toast("Đã tạo bản xem trước. Chỉ ghi lịch sau khi kiểm tra và xác nhận.");
     },
     safeDeleteSchedule(sportId) {
       if (!P.canEdit(currentUser.role, "schedule")) { toast("Bạn không có quyền xóa lịch."); return; }
