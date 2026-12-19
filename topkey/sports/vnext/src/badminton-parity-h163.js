@@ -26,7 +26,7 @@ const teamCategory=t=>String(t?.category||S.categories?.[0]||'OPEN');
 const groupMatch=m=>GROUP.has(norm(m?.stage||'GROUP'));
 function profileFor(key){return PROFILES[key]||null}
 function profileRules(key,base={}){const p=profileFor(key);if(!p)return {...base};return {...base,bestOf:3,points:p.points[0],decidingPoints:p.points[2],winBy:num(base.winBy)||2,cap:num(base.cap)||30,formatProfile:key}}
-function isSetWon(a,b,key,index,rules={}){const p=profileFor(key);if(!p)return false;const target=num(p.points[Math.min(2,Math.max(0,Number(index)||0))])||21,cap=num(rules.cap)||30,by=num(rules.winBy)||2;return (Math.max(a,b)>=target&&Math.abs(a-b)>=by)||a>=cap||b>=cap}
+function isSetWon(a,b,key,index,rules={}){const p=profileFor(key);if(!p)return false;const target=num(p.points[Math.min(2,Math.max(0,Number(index)||0))])||21,cap=num(rules.cap)||30,by=num(rules.winBy)||2;return (Math.max(a,b)>=target&&Math.abs(a-b)>=by)||(Math.max(a,b)>=cap&&a!==b)}
 function shouldSwitchEnds(set,before,after,key,index){const p=profileFor(key);if(!p||set?.sideSwapped)return false;const target=num(p.switchAt[Math.min(2,Math.max(0,Number(index)||0))]);if(!target)return false;return num(after?.a)>=target||num(after?.b)>=target}
 function isGroupCounted(m){return !!m&&groupMatch(m)&&COUNTED.has(norm(m.status))}
 function completeSet(s,m,rules={}){if(!s)return false;const status=norm(m?.status);if(status==='FINISHED'||status==='WALKOVER')return num(s.a)!==num(s.b);if(s.finished===true)return true;const key=m?.formatProfile;return key?isSetWon(num(s.a),num(s.b),key,Number(m?.liveSetIndex??m?.setIndex)||0,rules):false}
@@ -148,7 +148,7 @@ const baseScore=App.score?.bind(App);
 if(baseScore)App.score=async function(side,delta){
  const current=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile;
  if(S.mode!=='sets'||!profileFor(key))return baseScore(side,delta);
- const s=clone(current),idx=Number(s.setIndex)||0,set=s.sets?.[idx];if(!s.started||s.finished||!set)return U.toast('Phiên chưa bắt đầu hoặc đã kết thúc','err');
+ const s=clone(current),idx=Number(s.setIndex)||0,set=s.sets?.[idx];if(!s.started||s.finished||!set||set.finished)return U.toast('Set đã kết thúc hoặc phiên chưa bắt đầu. Hãy chuyển set trước khi chấm tiếp.','err');
  s.history=s.history||[];s.history.push(clone(s.sets));const before={a:num(set.a),b:num(set.b)},k=side==='A'?'a':'b',cap=num(s.ruleSnapshot?.cap||this.state.config?.rules?.cap||T.DEFAULT_RULES.cap)||30;
  set[k]=Math.max(0,Math.min(cap,num(set[k])+num(delta)));set.finished=isSetWon(set.a,set.b,key,idx,s.ruleSnapshot||this.state.config?.rules||T.DEFAULT_RULES);
  const changed=shouldSwitchEnds(set,before,{a:num(set.a),b:num(set.b)},key,idx);if(changed){set.sideSwapped=true;set.sideSwappedAt=Date.now()}
