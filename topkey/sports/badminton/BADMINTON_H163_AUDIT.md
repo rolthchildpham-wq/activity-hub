@@ -59,7 +59,7 @@ Trận LIVE cũ thiếu sổ người phát đầu: không tự đoán người 
 - DISQUALIFIED: lưu đội bị xử thua và winner rõ ràng; giữ lại lịch sử set.
 - FINISHED không thể được đặt bằng dropdown nếu chưa có bên thắng đủ 2 set.
 - Reset set: khôi phục set hiện tại về 0–0 và người phát đầu của set.
-- Reset toàn trận: chỉ ADMIN; yêu cầu Firebase CONNECTED, xác nhận nguy hiểm, xóa kết quả/phiên active, xác minh đọc lại Firebase; giữ nguyên ngày, giờ, sân, đội và format.
+- Reset toàn trận: chỉ ADMIN; yêu cầu Firebase CONNECTED, xác nhận nguy hiểm, xóa toàn bộ set/winner/thời gian và sổ người phát/luân phiên phát, xóa phiên active, xác minh đọc lại Firebase; giữ nguyên ngày, giờ, sân, đội và format.
 - Đưa trận có kết quả về SCHEDULED sẽ đi qua reset có kiểm soát, không chỉ đổi status.
 
 ## 6. BXH và bỏ cuộc
