@@ -166,14 +166,19 @@ if(baseNextSet)App.nextSet=async function(){
 };
 const baseRenderOfficial=App.renderOfficial?.bind(App);
 if(baseRenderOfficial)App.renderOfficial=function(...args){const out=baseRenderOfficial(...args);const s=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile,p=profileFor(key),box=document.getElementById('umpire-board');if(box&&p){let note=box.querySelector('#tk163-format-note');if(!note){note=document.createElement('p');note.id='tk163-format-note';note.className='muted';note.style.textAlign='center';box.appendChild(note)}const set=s?.sets?.[s?.setIndex];note.textContent=p.label+(set?.sideSwapped?' · ĐÃ ĐỔI SÂN — hai bên đổi vị trí, điểm giữ nguyên':' · Đổi sân khi một bên đạt '+p.switchAt[s?.setIndex||0]+' điểm')}return out};
-const baseSaveRules=App.saveRules?.bind(App);
-if(baseSaveRules)App.saveRules=async function(e){
- const f=new FormData(e.target),old={...(this.state.config?.rules||{})},next={...old};for(const [k,v] of f.entries())if(!['title','location','rulesLocked'].includes(k)&&v!==''&&!Number.isNaN(Number(v)))next[k]=Number(v);
- const changed=Object.keys({...old,...next}).some(k=>num(old[k])!==num(next[k]));
+App.saveRules=async function(e){
+ e.preventDefault();const f=new FormData(e.target),oldConfig=this.state.config||{},oldRules={...(oldConfig.rules||{})},nextRules={...oldRules};
+ for(const [k,v] of f.entries())if(!['title','location','rulesLocked','badmintonFormatProfile'].includes(k)&&v!==''&&!Number.isNaN(Number(v)))nextRules[k]=Number(v);
+ const format=document.getElementById('tk163-default-format')?.value||oldConfig.badmintonFormatProfile||'';
+ if(!profileFor(format))return U.toast('Chọn một trong ba format cầu lông mặc định trước khi lưu cấu hình.','err');
+ const rulesChanged=JSON.stringify(oldRules)!==JSON.stringify(nextRules),formatChanged=format!==oldConfig.badmintonFormatProfile;
  const started=Object.values(this.state.matches||{}).some(m=>m?.startedAt||['LIVE','FINISHED','WALKOVER','RETIRED','DISQUALIFIED'].includes(norm(m?.status)))||Object.values(this.state.activeMatches||{}).some(Boolean);
- const lockWas=!!this.state.config?.rulesLocked,lockNow=!!document.getElementById('rules-lock')?.checked;
- if(started&&(lockWas||lockNow)&&changed)return U.toast('Luật giải đã khóa sau khi có trận bắt đầu. Không thể thay đổi điểm/set giữa giải.','err');
- return baseSaveRules(e);
+ const lockWas=!!oldConfig.rulesLocked,lockNow=!!document.getElementById('rules-lock')?.checked;
+ if(started&&(lockWas||lockNow)&&(rulesChanged||formatChanged))return U.toast('Luật và format đã khóa sau khi có trận bắt đầu. Muốn thay đổi phải mở khóa riêng trước; không đổi luật giữa giải.','err');
+ const after={...oldConfig,title:f.get('title').trim()||S.title,location:f.get('location').trim(),rules:nextRules,rulesLocked:lockNow,badmintonFormatProfile:format,updatedAt:Date.now()};
+ await T.Data.queueSet('config',after,{type:'CONFIG'});await T.Data.audit('UPDATE','config',S.key,oldConfig,after);this.state.config=after;
+ const matchSelect=document.getElementById('tk163-match-format');if(matchSelect&&!matchSelect.disabled)matchSelect.value=format;
+ U.toast('Đã lưu luật và format cầu lông mặc định.','ok');
 };
 const baseBuildPlan=App.buildSchedulePlan?.bind(App);
 if(baseBuildPlan)App.buildSchedulePlan=function(){
