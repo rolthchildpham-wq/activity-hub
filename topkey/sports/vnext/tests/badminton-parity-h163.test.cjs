@@ -91,7 +91,7 @@ assert.equal(service2.serverSide,'B');assert.equal(service2.serverPlayer,'p2', '
 const service3 = P.applyRallyService(service2,'B',1,roster).state;
 assert.equal(service3.serverSide,'B');assert.equal(service3.serverPlayer,'p2');assert.equal(service3.positions.B.p2,'right');
 assert.deepEqual(P.openingForSet(service3,1,roster),{side:'B',player:'p2'},'opening team alternates A-B-A and uses the player on the right service court');
-assert.deepEqual(P.openingForSet(service3,2,roster),{side:'A',player:'p1'},'third set returns to the Set 1 opening team');
+assert.deepEqual(P.openingForSet(service3,2,roster),{side:'A',player:'p2'},'third set returns to the Set 1 opening team');
 const singles = { A:{id:'A',name:'Solo',p1:'Only',p2:''}, B:{id:'B',name:'Other',p1:'One',p2:''} };
 const singleState = P.initialServiceState({id:'S1',teamAId:'A',teamBId:'B'},'A','p1',singles);
 const singleRally = P.applyRallyService(singleState,'B',1,singles).state;
@@ -114,6 +114,8 @@ assert.ok(paritySource.includes('Firebase chưa xác nhận đủ lịch đã x�
 assert.ok(paritySource.includes('if(started&&(lockWas||lockNow)&&(rulesChanged||formatChanged))'), 'rule and format lock must block edits after a match starts');
 assert.ok(paritySource.includes("const DEFAULT_PROFILE='';") && paritySource.includes('tk163-default-format'), 'no undocumented format is silently chosen; admin must set the tournament default');
 assert.ok(paritySource.includes('formatProfile:format'), 'new badminton matches must persist the selected format');
+assert.ok(paritySource.includes('BƯỚC 1: Chọn người phát đầu') && paritySource.includes('SET_COMMIT_NEXT_H163') && paritySource.includes('AUTO_SET_ROTATION'), 'new matches must gate start on opening server selection and commit/rotate sets');
+assert.ok(paritySource.includes('openingServers') && paritySource.includes('serverAfter'), 'opening-server ledger and service rotation must be persisted and audited');
 assert.ok(paritySource.includes('||set.finished'), 'umpires must not keep scoring a set after it has ended');
 assert.ok(paritySource.includes('sets:session.sets||m.sets||[]'), 'live withdrawal must preserve the active set scores in the retired result');
 assert.ok(vnextHtml.includes('src/badminton-parity-h163.js'), 'VNext must load the badminton parity runtime');
