@@ -372,6 +372,8 @@ async function setManualOutcome(app,id,status){
  let sets=clone(session?.sets||m.sets||[]);
  if(status==='WALKOVER')sets=[{a:side==='A'?11:0,b:side==='B'?11:0,finished:true,walkover:true},{a:side==='A'?11:0,b:side==='B'?11:0,finished:true,walkover:true}];
  const after={...m,status,winnerId,sets,finishedAt:now,updatedAt:now};
+ if(status==='WALKOVER'){for(const field of ['openingServers','serviceRotation','serviceLedger','serviceState','openingServerSelected','openingServerSetIndex','openingServerSideSet1','openingServerPlayerSet1','serverRotation','sideSwapped','setIndex','liveSetIndex'])delete after[field]}
+ if(['RETIRED','DISQUALIFIED'].includes(status)){const ledger=session?.openingServers||m.openingServers,rotation=session?.serviceRotation||m.serviceRotation;if(ledger)after.openingServers=clone(ledger);if(rotation)after.serviceRotation=clone(rotation)}
  if(status==='WALKOVER'){after.walkoverTeamId=winnerId;after.walkoverAt=now;after.walkoverReason=String(window.prompt('Lý do WO (có thể để trống)','')||'').trim();delete after.retiredTeamId;delete after.retiredAt;delete after.disqualifiedTeamId;delete after.disqualifiedAt}
  if(status==='RETIRED'){after.retiredTeamId=loserId;after.retiredAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId;delete after.walkoverReason;delete after.walkoverAt;delete after.disqualifiedTeamId;delete after.disqualifiedAt}
  if(status==='DISQUALIFIED'){after.disqualifiedTeamId=loserId;after.disqualifiedAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId;delete after.walkoverReason;delete after.walkoverAt;delete after.retiredTeamId;delete after.retiredAt}
