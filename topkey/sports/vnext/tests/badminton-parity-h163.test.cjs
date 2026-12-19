@@ -90,6 +90,8 @@ assert.equal(P.withdrawalTransition({id:'m3',teamAId:'A',teamBId:'W',status:'FIN
 assert.equal(P.withdrawalTransition({id:'m4',teamAId:'A',teamBId:'W',status:'FINISHED'},'W','CANCEL_ALL').status,'CANCELLED');
 assert.equal(P.withdrawalTransition({id:'m5',teamAId:'A',teamBId:'W',status:'SCHEDULED'},'W','KEEP_PLAYED_CANCEL').status,'CANCELLED');
 assert.ok(paritySource.includes('courtEntry=Object.entries(courtMap)') && paritySource.includes('releaseCourtIds'), 'withdrawal must detect and release a court pointer even when its active session record is missing');
+assert.ok(paritySource.includes('lastScoreSource=delta<0&&s.lastScoringSide===side') && paritySource.includes('updated.sets[idx].sideSwapped=!!lastScoreSource.sets?.[idx]?.sideSwapped'), 'subtracting the last awarded point must restore the prior server, positions and end-change state');
+assert.ok(paritySource.includes("lastScoringSide:s.lastScoringSide||''") && paritySource.includes("s.lastScoringSide=prev.lastScoringSide||''"), 'Undo must restore the last scoring side metadata used for service correction');
 
 
 const roster = { A:{id:'A',name:'Alpha',p1:'A1',p2:'A2'}, B:{id:'B',name:'Beta',p1:'B1',p2:'B2'} };
