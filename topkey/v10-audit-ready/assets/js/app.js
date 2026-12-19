@@ -1568,7 +1568,7 @@
         const status = String(m.status || "SCHEDULED").toUpperCase();
         const otherId = m.teamAId === teamId ? m.teamBId : m.teamAId;
         const other = st.teams.find((x) => x.id === otherId);
-        const bothWithdrawn = !!other?.withdrawn;
+        const bothWithdrawn = !!other && (!!other.withdrawn || String(other.status || "").toUpperCase() === "WITHDRAWN");
         const hasEvidence = Number(m.scoreA || 0) > 0 || Number(m.scoreB || 0) > 0 || !!m.winnerId || (Array.isArray(m.sets) && m.sets.some((s) => Number(s.a || 0) > 0 || Number(s.b || 0) > 0));
         const isStarted = ["LIVE","SUSPENDED"].includes(status) || hasEvidence;
         if (!other || bothWithdrawn || ["CANCEL_ALL","VOID_ALL"].includes(policy)) {
