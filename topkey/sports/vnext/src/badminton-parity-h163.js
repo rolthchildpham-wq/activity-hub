@@ -144,6 +144,35 @@ if(baseAddMatch)App.addMatch=async function(e){
  const id=U.id('match'),row={id,code:this.nextCode('M',this.state.matches),teamAId:a,teamBId:b,category:f.get('category'),stage:f.get('stage'),date:f.get('date'),time:f.get('time'),courtId:f.get('courtId'),status:'SCHEDULED',sets:[],formatProfile:format,createdAt:Date.now()};
  await T.Data.queueSet('matches/'+id,row,{type:'MATCH_CREATE'});const auditOk=await auditSafely('CREATE','event',id,null,row);e.target.reset();const picker=document.getElementById('tk163-match-format');if(picker)picker.value=this.state.config?.badmintonFormatProfile||'';if(!auditOk)U.toast('Trận đã lưu nhưng Audit chưa ghi được.','warn');
 };
+const baseGenerateSchedule=App.generateSchedule?.bind(App);
+App.generateSchedule=async function(...args){
+ if(S.key!=='badminton')return baseGenerateSchedule?.(...args);
+ if(T.Auth?.role?.()!=='ADMIN'&&T.Auth?.role?.()!=='BTC')return U.toast('Bạn không có quyền tạo lịch cầu lông.','err');
+ if(!T.Data?.connected||!T.Data?.db)return U.toast('Tạo lịch cầu lông cần Firebase CONNECTED.','err');
+ const format=this.state.config?.badmintonFormatProfile;if(!profileFor(format))return U.toast('Chọn format cầu lông mặc định trong Cài đặt trước khi tạo lịch.','err');
+ try{
+  await T.Data.flushQueue?.();
+  const [teams,matches]=await Promise.all([readAllPages('teams'),readAllPages('matches')]),teamRows=Object.values(teams||{}).filter(t=>t&&!t.withdrawn&&t.id&&t.category),matchRows=Object.values(matches||{}),tournamentId=this.state.config?.tournamentId||'';
+  if(teamRows.length<2)return U.toast('Cần ít nhất hai đội/VĐV còn hoạt động để tạo lịch.','info');
+  const signatures=new Set(matchRows.filter(m=>['GROUP','ROUND_ROBIN','LEAGUE'].includes(String(m.stage||'GROUP').toUpperCase())&&norm(m.status)!=='CANCELLED').map(m=>[m.teamAId,m.teamBId].filter(Boolean).sort().join('|')+'|'+m.category+'|'+(m.tournamentId||'')));
+  const existingCodes=new Set(matchRows.map(m=>m.code).filter(Boolean)),updates={},created=[],categoryCounts={};let sequence=matchRows.length+1;
+  for(let i=0;i<teamRows.length;i++)for(let j=i+1;j<teamRows.length;j++){
+   const a=teamRows[i],b=teamRows[j];if(a.category!==b.category)continue;
+   const sig=[a.id,b.id].sort().join('|')+'|'+a.category+'|'+tournamentId;if(signatures.has(sig))continue;
+   const id=U.id('match');let code;do{code='M'+String(sequence++).padStart(3,'0')}while(existingCodes.has(code));existingCodes.add(code);
+   const now=Date.now(),row={id,code,teamAId:a.id,teamBId:b.id,category:a.category,stage:'GROUP',date:'',time:'',courtId:'',status:'SCHEDULED',sets:[],formatProfile:format,tournamentId,createdAt:now,updatedAt:now,createdBy:T.Auth?.user?.uid||'',schemaVersion:S.schemaVersion||3};
+   updates[T.Data.path('matches/'+id)]=row;created.push(row);signatures.add(sig);categoryCounts[a.category]=(categoryCounts[a.category]||0)+1;
+  }
+  if(!created.length)return U.toast('Không có cặp vòng bảng còn thiếu; không tạo lịch trùng.','info');
+  const now=Date.now(),eventId=U.id('evt');updates[T.Data.path('events/general/'+eventId)]={id:eventId,type:'GENERATE_SCHEDULE',payload:{count:created.length,categoryCounts,formatProfile:format,tournamentId},uid:T.Auth?.user?.uid||'',at:now,sport:S.key};
+  await T.Data.queueMulti(updates,{type:'GENERATE_BADMINTON_GROUP_SCHEDULE_H163'});
+  const matchesAfter=await readAllPages('matches');
+  const failed=created.filter(row=>{const saved=matchesAfter?.[row.id];return !saved||saved.teamAId!==row.teamAId||saved.teamBId!==row.teamBId||saved.category!==row.category||saved.stage!=='GROUP'||saved.status!=='SCHEDULED'||saved.formatProfile!==format||(saved.tournamentId||'')!==tournamentId});
+  if(failed.length)throw new Error('Firebase chưa xác minh đầy đủ '+failed.length+' trận mới hoặc format per-match.');
+  this.state.matches=matchesAfter||{};const auditOk=await auditSafely('GENERATE','schedule','bulk',null,{added:created.length,categoryCounts,formatProfile:format,tournamentId,verified:true});
+  this.renderMatches?.();this.renderScheduler?.();U.toast('Đã tạo và xác minh '+created.length+' trận vòng bảng; mỗi trận đã lưu format riêng.'+(auditOk?'':' · Audit phụ chưa ghi.'),auditOk?'ok':'warn');return created;
+ }catch(error){console.error('Badminton round-robin generation failed',error);U.toast('Không tạo được lịch cầu lông: '+(error?.message||error),'err');return null}
+};
 const baseMatchLabel=App.matchLabel?.bind(App);
 if(baseMatchLabel)App.matchLabel=function(m){const label=baseMatchLabel(m),p=profileFor(m?.formatProfile);return p?label+' · '+p.label:label};
 function sideTeamId(m,side){return side==='B'?m?.teamBId:m?.teamAId}
