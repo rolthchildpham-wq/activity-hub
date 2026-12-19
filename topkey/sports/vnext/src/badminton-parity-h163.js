@@ -143,7 +143,7 @@ if(baseAddMatch)App.addMatch=async function(e){
  await T.Data.queueSet('matches/'+id,row,{type:'MATCH_CREATE'});await T.Data.audit('CREATE','event',id,null,row);e.target.reset();const picker=document.getElementById('tk163-match-format');if(picker)picker.value=this.state.config?.badmintonFormatProfile||DEFAULT_PROFILE;
 };
 const baseMatchLabel=App.matchLabel?.bind(App);
-if(baseMatchLabel)App.matchLabel=function(m){const label=baseMatchLabel(m),p=profileFor(m?.formatProfile||this.state.config?.badmintonFormatProfile);return p?label+' · '+p.label:label};
+if(baseMatchLabel)App.matchLabel=function(m){const label=baseMatchLabel(m),p=profileFor(m?.formatProfile);return p?label+' · '+p.label:label};
 function sideTeamId(m,side){return side==='B'?m?.teamBId:m?.teamAId}
 function isDoublesMatch(app,m){const c=String(m?.category||'').toUpperCase();return c.startsWith('DOI_')||c.includes('DOUBLES')}
 function rosterReady(app,m){const doubles=isDoublesMatch(app,m);return ['A','B'].every(side=>{const t=app.state.teams?.[sideTeamId(m,side)];return !!String(t?.p1||'').trim()&&(!doubles||!!String(t?.p2||'').trim())})}
@@ -205,7 +205,7 @@ function renderServicePanel(app,s,m,key,p){
  const next=document.getElementById('umpire-next-set');if(next)next.disabled=!s.started||!current?.finished||s.finished;
 }
 App.selectOpeningServer=async function(side,player){
- const current=this.state.activeMatches?.[this.currentCourt];if(!current)return U.toast('Chưa nạp trận để chọn người phát.','err');const s=clone(current),m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile;
+ const current=this.state.activeMatches?.[this.currentCourt];if(!current)return U.toast('Chưa nạp trận để chọn người phát.','err');const s=clone(current),m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||'';
  if(!s||!m||!profileFor(key))return U.toast('Trận chưa được gán format cầu lông.','err');
  if(!rosterReady(this,m))return U.toast(isDoublesMatch(this,m)?'Đội đôi phải khai báo đủ VĐV 1 và VĐV 2 ở cả hai đội.':'Mỗi đội phải khai báo VĐV 1 trước khi bắt đầu.','err');
  if(s.started||Number(s.setIndex)!==0||num(s.sets?.[0]?.a)!==0||num(s.sets?.[0]?.b)!==0)return U.toast('Chỉ được chọn người phát đầu trước khi bắt đầu Set 1.','err');
@@ -216,14 +216,14 @@ App.selectOpeningServer=async function(side,player){
 };
 const baseInitial=App.initialActive?.bind(App);
 if(baseInitial)App.initialActive=function(m,courtId){
- const s=baseInitial(m,courtId),format=m?.formatProfile||this.state.config?.badmintonFormatProfile;
+ const s=baseInitial(m,courtId),format=m?.formatProfile||'';
  if(format){s.formatProfile=format;s.ruleSnapshot={...T.DEFAULT_RULES,...this.state.config?.rules};ensureServiceState(s,m);
   if(m?.status==='LIVE'&&Array.isArray(m.sets)&&m.sets.length){s.sets=[...m.sets.map(x=>({...x})),{a:0,b:0,finished:false}];s.setIndex=m.sets.length;s.started=true;s.startedAt=m.startedAt||Date.now();s.serverSide=m.serverSide||s.serverSide;s.serverPlayer=m.serverPlayer||s.serverPlayer;s.positions=m.positions||s.positions;s.openingServers=m.openingServers||s.openingServers;s.sideSwapped=!!m.sideSwapped}
  }
  return s;
 };
 const baseIsSetWon=App.isSetWon?.bind(App);
-if(baseIsSetWon)App.isSetWon=function(a,b){const s=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile;if(!profileFor(key))return baseIsSetWon(a,b);return isSetWon(a,b,key,s?.setIndex,s?.ruleSnapshot||this.state.config?.rules||T.DEFAULT_RULES)};
+if(baseIsSetWon)App.isSetWon=function(a,b){const s=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||'';if(!profileFor(key))return baseIsSetWon(a,b);return isSetWon(a,b,key,s?.setIndex,s?.ruleSnapshot||this.state.config?.rules||T.DEFAULT_RULES)};
 App.assignMatchFormat=async function(format){
  const current=this.state.activeMatches?.[this.currentCourt];if(!current)return U.toast('Chưa nạp trận để gán format.','err');
  const m=this.state.matches?.[current.matchId];if(!m)return U.toast('Không tìm thấy trận.','err');
@@ -237,7 +237,7 @@ App.assignMatchFormat=async function(format){
 };
 const baseStart=App.startOfficial?.bind(App);
 if(baseStart)App.startOfficial=async function(...args){
- const m=this.state.matches?.[this.selectedMatch],s=this.state.activeMatches?.[this.currentCourt],format=m?.formatProfile||this.state.config?.badmintonFormatProfile;
+ const m=this.state.matches?.[this.selectedMatch],s=this.state.activeMatches?.[this.currentCourt],format=m?.formatProfile||'';
  if(!format)return U.toast('Trận chưa có format cầu lông. Hãy chọn format ở màn trọng tài hoặc Cài đặt giải trước khi bắt đầu.','err');
  if(!profileFor(format))return U.toast('Format cầu lông không hợp lệ. Hãy chọn lại format.','err');
  if(!s)return U.toast('Chưa nạp phiên trọng tài cho trận này. Hãy chọn lại trận và sân.','err');
@@ -252,7 +252,7 @@ if(baseStart)App.startOfficial=async function(...args){
 };
 const baseScore=App.score?.bind(App);
 if(baseScore)App.score=async function(side,delta){
- const current=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile;
+ const current=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile||'';
  if(S.mode!=='sets'||!profileFor(key))return baseScore(side,delta);if(!current||!m)return U.toast('Chưa chọn trận để chấm điểm','err');
  const s=ensureServiceState(clone(current),m),idx=Number(s.setIndex)||0,set=s.sets?.[idx];if(!s.started||s.finished||!set||set.finished)return U.toast('Set đã kết thúc hoặc phiên chưa bắt đầu. Hãy chuyển set trước khi chấm tiếp.','err');
  const beforeService={serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions)};s.history=s.history||[];s.history.push(scoreSnapshot(s));
@@ -350,7 +350,7 @@ async function setManualOutcome(app,id,status){
  if(status==='WALKOVER'){after.walkoverTeamId=winnerId;after.walkoverAt=now;after.walkoverReason=String(window.prompt('Lý do WO (có thể để trống)','')||'').trim();delete after.retiredTeamId;delete after.retiredAt;delete after.disqualifiedTeamId;delete after.disqualifiedAt}
  if(status==='RETIRED'){after.retiredTeamId=loserId;after.retiredAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId;delete after.walkoverReason;delete after.walkoverAt;delete after.disqualifiedTeamId;delete after.disqualifiedAt}
  if(status==='DISQUALIFIED'){after.disqualifiedTeamId=loserId;after.disqualifiedAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId;delete after.walkoverReason;delete after.walkoverAt;delete after.retiredTeamId;delete after.retiredAt}
- const updates={},eventId=U.id('evt'),courtId=activeEntry?.[0]||m.courtId||'general';updates[T.Data.path('matches/'+id)]=after;updates[T.Data.path('events/'+courtId+'/'+eventId)]={id:eventId,type:status,payload:{matchId:id,winnerId,loserId,sets,formatProfile:m.formatProfile||app.state.config?.badmintonFormatProfile||''},uid:T.Auth?.user?.uid||'',at:now,sport:S.key};
+ const updates={},eventId=U.id('evt'),courtId=activeEntry?.[0]||m.courtId||'general';updates[T.Data.path('matches/'+id)]=after;updates[T.Data.path('events/'+courtId+'/'+eventId)]={id:eventId,type:status,payload:{matchId:id,winnerId,loserId,sets,formatProfile:m.formatProfile||''},uid:T.Auth?.user?.uid||'',at:now,sport:S.key};
  if(activeEntry){const [courtId]=activeEntry;updates[T.Data.path('activeMatches/'+courtId)]=null;const court=app.state.courts?.[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
  await T.Data.queueMulti(updates,{type:status+'_RESULT_H163'});app.state.matches[id]=after;
  if(activeEntry){const [courtId]=activeEntry;app.state.activeMatches[courtId]=null;const court=app.state.courts?.[courtId];if(court)app.state.courts[courtId]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
@@ -376,7 +376,7 @@ if(baseEndMatch)App.endMatch=async function(...args){
 };
 const baseRenderOfficial=App.renderOfficial?.bind(App);
 if(baseRenderOfficial)App.renderOfficial=function(...args){
- const out=baseRenderOfficial(...args),s=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile,p=profileFor(key);
+ const out=baseRenderOfficial(...args),s=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||'',p=profileFor(key);
  const box=document.getElementById('umpire-board');if(box){if(S.key==='badminton'&&!p&&s&&m&&!s.started&&!m.startedAt&&!hasResultEvidence(m)&&norm(m.status)!=='CANCELLED'){renderFormatAssignmentPanel(this,s,m,box)}if(S.key==='badminton'&&!p&&(s?.started||m?.startedAt)){let warning=box.querySelector('#tk163-legacy-format-warning');if(!warning){warning=document.createElement('p');warning.id='tk163-legacy-format-warning';warning.className='muted';warning.style.textAlign='center';box.appendChild(warning)}warning.textContent='Trận cũ đang chạy nhưng chưa lưu format riêng · tiếp tục theo luật legacy; không thể tự đoán format hoặc người phát đầu.'}if(p&&s&&m){ensureServiceState(s,m);renderServicePanel(this,s,m,key,p);let note=box.querySelector('#tk163-format-note');if(!note){note=document.createElement('p');note.id='tk163-format-note';note.className='muted';note.style.textAlign='center';box.appendChild(note)}const set=s?.sets?.[s?.setIndex];note.textContent=p.label+(set?.sideSwapped?' · ĐÃ ĐỔI SÂN — hai bên đổi vị trí, điểm giữ nguyên':' · Đổi sân khi một bên đạt '+p.switchAt[s?.setIndex||0]+' điểm')}}
  return out;
 };
