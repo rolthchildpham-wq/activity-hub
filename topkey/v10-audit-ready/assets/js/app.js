@@ -1622,11 +1622,18 @@
       if (!st.courts?.length) { toast("Cần thêm ít nhất một sân trước khi xếp lịch."); return; }
       if (!date) { toast("Vui lòng chọn ngày thi đấu."); return; }
       const opts = {
-        selectedTeamIds: teams.map((t) => t.id), excludedTeamIds: [], teamExceptionsMap: {},
+        selectedTeamIds: teams.map((t) => t.id), excludedTeamIds: [],
+        teamExceptionsMap: {}, teamExceptionsText: document.getElementById("sch-exceptions")?.value || "",
         category: cat, format: "ROUND_ROBIN", round, startDate: date, endDate: date,
-        startTime: time, endTime: "18:00", durationMin: sp.durationMin || 35,
-        minRestMin: sp.restMin ?? 20, maxMatchesPerDay: 8, defaultTeamMaxPerDay: 2,
-        lockedDates: "", excludedDates: "", busyDatesText: "", keepExisting: true
+        startTime: time, endTime: document.getElementById("sch-end-time")?.value || "18:00",
+        durationMin: Number(document.getElementById("sch-duration")?.value || sp.durationMin || 35),
+        minRestMin: Number(document.getElementById("sch-rest")?.value ?? sp.restMin ?? 20),
+        maxMatchesPerDay: Number(document.getElementById("sch-max-day")?.value || 8),
+        defaultTeamMaxPerDay: Number(document.getElementById("sch-team-max")?.value || 2),
+        lockedDates: document.getElementById("sch-locked")?.value || "",
+        excludedDates: document.getElementById("sch-excluded")?.value || "",
+        busyDatesText: document.getElementById("sch-busy")?.value || "",
+        keepExisting: document.getElementById("sch-keep-existing")?.checked ?? true
       };
       const res = window.TopkeyScheduler.previewSchedule(sp, st, opts);
       lastPreview = { sportId, opts, ...res, snapshotMatches: JSON.stringify(st.matches), snapshotTeams: JSON.stringify(st.teams), snapshotCourts: JSON.stringify(st.courts), snapshotSettings: JSON.stringify(st.settings) };
