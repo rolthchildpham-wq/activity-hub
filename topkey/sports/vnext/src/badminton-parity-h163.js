@@ -47,7 +47,7 @@ function canonicalRanking({teams={},matches={},category=null,rules={}}={}){
  for(const m of Object.values(matches||{}))for(const side of ['A','B']){const id=side==='A'?m?.teamAId:m?.teamBId,snap=side==='A'?m?.teamASnapshot:m?.teamBSnapshot;if(id&&!allTeams[id]&&snap)allTeams[id]={...snap,id,withdrawn:true}}
  const cat=category&&norm(category)!=='ALL'?String(category):null;
  for(const [id,t] of Object.entries(allTeams)){const c=teamCategory(t);if(cat&&c!==cat)continue;rows[id]={id,name:t.name||t.code||id,category:c,withdrawn:!!t.withdrawn,withdrawalPolicy:policyMode(t),eligible:!t.withdrawn,played:0,w:0,l:0,points:0,setsFor:0,setsAgainst:0,pointsFor:0,pointsAgainst:0,virtualWO:0}}
- for(const m of Object.values(matches||{})){if(!groupMatch(m)||!m?.teamAId||!m?.teamBId)continue;const k=pairKey(m.teamAId,m.teamBId),arr=pairGroups.get(k)||[];arr.push(m);pairGroups.set(k,arr)}
+ for(const m of Object.values(matches||{})){if(!groupMatch(m)||!m?.teamAId||!m?.teamBId)continue;const k=pairKey(m.teamAId,m.teamBId),arr=pairGroups.get(k)||[];arr.push(m);pairGroups.set(k,arr);if(isGroupCounted(m)&&!winnerOf(m,rules))anomalies.push({type:'MISSING_WINNER',matchId:m.id,pair:k})}
  for(const [k,list] of pairGroups){const m=chooseAuthoritative(list,rules);if(m)selected.set(k,m)}
  const participants=Object.values(allTeams).filter(t=>!cat||teamCategory(t)===cat);
  for(let i=0;i<participants.length;i++)for(let j=i+1;j<participants.length;j++){
