@@ -1674,32 +1674,48 @@
       renderPreviewBox(sportId, lastPreview);
     },
     forceScheduleOne(sportId, idx) {
-      if (currentUser.role !== "ADMIN") return;
-      if (!lastPreview || !lastPreview.unscheduled[idx]) return;
+      if (currentUser.role !== "ADMIN") { toast("Chỉ ADMIN được ép lịch."); return; }
+      if (!lastPreview || lastPreview.sportId !== sportId || !lastPreview.unscheduled[idx]) return;
       const st = S.loadSport(sportId);
-      const u = lastPreview.unscheduled.splice(idx, 1)[0];
-      const court = st.courts[0];
-      if (!court) { toast("Không có sân để ép lịch."); return; }
-      if (!confirm("ADMIN ép lịch thủ công? Thao tác này có thể vượt qua giới hạn nghỉ/trùng đội; sẽ ghi Audit Log.")) return;
+      if (JSON.stringify(st.matches) !== lastPreview.snapshotMatches || JSON.stringify(st.teams) !== lastPreview.snapshotTeams || JSON.stringify(st.courts) !== lastPreview.snapshotCourts || JSON.stringify(st.settings) !== lastPreview.snapshotSettings) {
+        lastPreview = null; toast("Dữ liệu đã thay đổi sau Preview. Hãy xem trước lịch lại trước khi ép một trận."); renderSport(document.getElementById("view-container"), sportId); return;
+      }
+      const u = lastPreview.unscheduled[idx];
+      const teamA = st.teams.find((t) => t.id === u.teamA.id), teamB = st.teams.find((t) => t.id === u.teamB.id);
+      if (!teamA || !teamB || teamA.withdrawn || teamB.withdrawn) { toast("Một trong hai đội không còn đủ điều kiện; hãy Preview lại."); return; }
+      const court = (st.courts || []).find((c) => c?.id && !c.activeMatchId && !["DISABLED","MAINTENANCE","CLOSED","BUSY","LIVE","OCCUPIED"].includes(String(c.status || "").toUpperCase()));
+      if (!court) { toast("Không có sân khả dụng để ép lịch."); return; }
+      const date = lastPreview.days[0] || lastPreview.opts.startDate;
+      const time = lastPreview.opts.startTime || "08:00";
+      if (!confirm("ADMIN ép lịch thủ công cho " + teamA.name + " vs " + teamB.name + " vào " + date + " " + time + "? Có thể vượt giới hạn nghỉ hoặc trùng đội; thao tác sẽ được backup và ghi Audit Log.")) return;
+      const snapshot = window.TopkeyScheduler.createSnapshot?.(sportId, st);
+      const savedSnapshot = window.TopkeyScheduler.getSnapshot?.(sportId);
+      if (!snapshot || !savedSnapshot || savedSnapshot.matchCount !== st.matches.length) { toast("Không tạo được backup trước khi ép lịch; đã hủy thao tác."); return; }
       const forcedMatch = {
-        id: "MF-" + Date.now().toString(36),
-        date: lastPreview.opts.startDate || "2026-12-20",
-        time: lastPreview.opts.startTime || "08:00",
-        durationMin: Number(lastPreview.durationMin || 35),
-        dayOrder: 99,
-        courtId: court.id,
-        courtName: court.name,
+        id: "MF-" + Date.now().toString(36), date, time,
+        durationMin: Number(lastPreview.durationMin || 35), dayOrder: 99,
+        courtId: court.id, courtName: court.name,
         formatProfile: sportId === "badminton" ? (st.settings.format || R.SPORTS.badminton.defaultFormat) : undefined,
-        round: u.round,
-        category: u.category,
-        teamAId: u.teamA.id, teamAName: u.teamA.name,
-        teamBId: u.teamB.id, teamBName: u.teamB.name,
-        scoreA: 0, scoreB: 0, status: "SCHEDULED", forced: true
+        round: u.round, category: u.category,
+        teamAId: teamA.id, teamAName: teamA.name, teamBId: teamB.id, teamBName: teamB.name,
+        scoreA: 0, scoreB: 0, status: "SCHEDULED", forced: true, forcedBy: currentUser.name,
+        createdAt: new Date().toISOString()
       };
       st.matches.push(forcedMatch);
       S.saveSport(sportId, st);
-      S.addAudit(sportId, currentUser.name, "ADMIN_FORCE_SCHEDULE", `${u.teamA.name} vs ${u.teamB.name} (${forcedMatch.date} ${forcedMatch.time})`);
-      toast("ADMIN đã ép lịch và ghi Audit Log!");
+      const verified = S.loadSport(sportId);
+      if (!(verified.matches || []).some((m) => m.id === forcedMatch.id)) {
+        st.matches = savedSnapshot.matches; S.saveSport(sportId, st);
+        toast("Không xác minh được trận ép lịch; đã khôi phục snapshot.");
+        return;
+      }
+      lastPreview.unscheduled.splice(idx, 1);
+      lastPreview.snapshotMatches = JSON.stringify(verified.matches);
+      lastPreview.snapshotTeams = JSON.stringify(verified.teams);
+      lastPreview.snapshotCourts = JSON.stringify(verified.courts);
+      lastPreview.snapshotSettings = JSON.stringify(verified.settings);
+      S.addAudit(sportId, currentUser.name, "ADMIN_FORCE_SCHEDULE", teamA.name + " vs " + teamB.name + " (" + date + " " + time + ") | backup + verify");
+      toast("Đã ép lịch, backup và xác minh thành công. Các trận còn lại vẫn ở Preview.");
       renderSport(document.getElementById("view-container"), sportId);
     },
     commitPreview(sportId) {
