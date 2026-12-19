@@ -145,38 +145,148 @@ if(baseAddMatch)App.addMatch=async function(e){
 };
 const baseMatchLabel=App.matchLabel?.bind(App);
 if(baseMatchLabel)App.matchLabel=function(m){const label=baseMatchLabel(m),p=profileFor(m?.formatProfile||this.state.config?.badmintonFormatProfile);return p?label+' · '+p.label:label};
+function sideTeamId(m,side){return side==='B'?m?.teamBId:m?.teamAId}
+function sidePlayerName(app,s,side,player){const m=app.state.matches?.[s?.matchId],team=app.state.teams?.[sideTeamId(m,side)]||{};return String(team[player]||'').trim()}
+function ensureServiceState(s,m){
+ s.teamAId=m?.teamAId||s.teamAId;s.teamBId=m?.teamBId||s.teamBId;
+ ensurePositions(s);s.openingServers=s.openingServers||m?.openingServers||{};
+ s.serverSide=s.serverSide||m?.serverSide||'A';s.serverPlayer=s.serverPlayer||m?.serverPlayer||'p1';
+ s.openingServerSideSet1=s.openingServerSideSet1||m?.openingServerSideSet1||'';
+ s.openingServerPlayerSet1=s.openingServerPlayerSet1||m?.openingServerPlayerSet1||'';
+ if(!s.openingServerSelected)s.openingServerSelected=!!(s.openingServerSideSet1&&s.openingServerPlayerSet1);
+ return s;
+}
+function scoreSnapshot(s){return {sets:clone(s.sets),serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions),sideSwapped:!!s.sideSwapped,finished:!!s.finished,winnerSide:s.winnerSide||''}}
+function renderServicePanel(app,s,m,key,p){
+ const box=document.getElementById('umpire-board');if(!box||!p)return;
+ let panel=box.querySelector('#tk163-service-panel');if(!panel){panel=document.createElement('section');panel.id='tk163-service-panel';panel.className='tk163-service-panel';panel.style.cssText='padding:12px;margin:10px 0;border:1px solid var(--border,#ddd);border-radius:12px';box.prepend(panel)}
+ panel.replaceChildren();
+ const heading=document.createElement('strong');heading.textContent='🏸 Người phát cầu / Luân phiên phát';panel.appendChild(heading);
+ const info=document.createElement('p');info.className='muted';info.textContent='Người phát đầu đứng ô số 2 (ô chẵn / bên phải). Khi bên phát thắng rally, hai VĐV đôi đổi vị trí; khi bên nhận thắng, quyền phát chuyển sang bên đó.';panel.appendChild(info);
+ const idx=Number(s.setIndex)||0,opening=s.openingServers?.[String(idx)],currentName=sidePlayerName(app,s,s.serverSide,s.serverPlayer);
+ if(s.started){
+  const active=document.createElement('p');active.className='tk163-server-current';active.textContent='ĐANG PHÁT: '+(s.serverSide==='B'?app.teamName(m.teamBId):app.teamName(m.teamAId))+' · '+(currentName||'Chưa xác định')+' · Set '+(idx+1);panel.appendChild(active);
+  if(opening){const ledger=document.createElement('small');ledger.className='muted';ledger.textContent='Mốc phát đầu set (không thay đổi): '+opening.playerName+' · '+opening.teamName;panel.appendChild(ledger)}
+ }else if(idx>0&&s.autoOpeningServer){
+  const auto=document.createElement('p');auto.textContent='Set '+(idx+1)+' · Tự luân phiên phát đầu: '+(s.serverSide==='B'?app.teamName(m.teamBId):app.teamName(m.teamAId))+' · '+(currentName||'VĐV');panel.appendChild(auto);
+ }else{
+  const prompt=document.createElement('p');prompt.textContent='BƯỚC 1: Chọn đội và VĐV phát đầu Set 1. Có thể đổi lựa chọn trước khi bấm Bắt đầu trận.';panel.appendChild(prompt);
+  for(const side of ['A','B']){
+   const teamId=sideTeamId(m,side),team=app.state.teams?.[teamId]||{},row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0';
+   const label=document.createElement('span');label.textContent=(side==='A'?'A · ':'B · ')+(team.name||'Đội '+side)+': ';row.appendChild(label);
+   for(const player of ['p1','p2']){
+    const name=String(team[player]||'').trim();if(!name)continue;
+    const btn=document.createElement('button');btn.type='button';btn.className='btn mini'+(s.openingServerSelected&&s.serverSide===side&&s.serverPlayer===player?' ok':'');btn.textContent=name+' · ô 2/chẵn';
+    btn.disabled=!!s.started;btn.onclick=()=>app.selectOpeningServer(side,player);row.appendChild(btn);
+   }
+   panel.appendChild(row);
+  }
+  if(s.openingServerSelected){const selected=document.createElement('p');selected.className='muted';selected.textContent='Đã chọn: '+(s.serverSide==='B'?app.teamName(m.teamBId):app.teamName(m.teamAId))+' · '+(currentName||'VĐV')+'. Bấm Bắt đầu trận để mở quyền chấm điểm.';panel.appendChild(selected)}
+ }
+ const history=(s.sets||[]).slice(0,idx+(s.sets?.[idx]?.finished?1:0)).filter(x=>x?.finished);
+ if(history.length){const strip=document.createElement('div');strip.className='tk163-set-history';strip.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';history.forEach((set,i)=>{const chip=document.createElement('span');chip.className='pill';chip.textContent='SET '+(i+1)+' · '+(set.a>set.b?app.teamName(m.teamAId):app.teamName(m.teamBId))+' '+set.a+'–'+set.b;strip.appendChild(chip)});panel.appendChild(strip)}
+ const start=document.getElementById('umpire-start');if(start)start.disabled=!s.started&&!s.openingServerSelected;
+ const current=s.sets?.[idx];for(const id of ['umpire-plus-a','umpire-minus-a','umpire-plus-b','umpire-minus-b']){const el=document.getElementById(id);if(el)el.disabled=!s.started||!!current?.finished}
+ const next=document.getElementById('umpire-next-set');if(next)next.disabled=!s.started||!current?.finished||s.finished;
+}
+App.selectOpeningServer=async function(side,player){
+ const s=clone(this.state.activeMatches?.[this.currentCourt]),m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile;
+ if(!s||!m||!profileFor(key))return U.toast('Trận chưa được gán format cầu lông.','err');
+ if(s.started||Number(s.setIndex)!==0||num(s.sets?.[0]?.a)!==0||num(s.sets?.[0]?.b)!==0)return U.toast('Chỉ được chọn người phát đầu trước khi bắt đầu Set 1.','err');
+ const teamId=sideTeamId(m,side),team=this.state.teams?.[teamId],name=String(team?.[player]||'').trim();if(!['A','B'].includes(side)||!['p1','p2'].includes(player)||!name)return U.toast('Chọn đúng VĐV đã khai báo trong đội.','err');
+ ensureServiceState(s,m);s.positions[side]=player==='p1'?{p1:'right',p2:'left'}:{p1:'left',p2:'right'};
+ s.serverSide=side;s.serverPlayer=player;s.openingServerSelected=true;s.openingServerSetIndex=0;s.openingServerSideSet1=side;s.openingServerPlayerSet1=player;s.autoOpeningServer=false;
+ s.openingServers['0']=openingSnapshot(s,0,this.state.teams,'REFEREE_SELECTION',false);s.updatedAt=Date.now();this.state.activeMatches[this.currentCourt]=s;
+ await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'OPENING_SERVER_SELECT'});await this.logEvent('OPENING_SERVER_SELECT',{side,player,playerName:name,evenCourt:true});this.renderOfficial();
+};
 const baseInitial=App.initialActive?.bind(App);
-if(baseInitial)App.initialActive=function(m,courtId){const s=baseInitial(m,courtId);const format=m?.formatProfile||this.state.config?.badmintonFormatProfile;if(format){s.formatProfile=format;s.ruleSnapshot={...T.DEFAULT_RULES,...this.state.config?.rules}}return s};
+if(baseInitial)App.initialActive=function(m,courtId){
+ const s=baseInitial(m,courtId),format=m?.formatProfile||this.state.config?.badmintonFormatProfile;
+ if(format){s.formatProfile=format;s.ruleSnapshot={...T.DEFAULT_RULES,...this.state.config?.rules};ensureServiceState(s,m);
+  if(m?.status==='LIVE'&&Array.isArray(m.sets)&&m.sets.length){s.sets=[...m.sets.map(x=>({...x})),{a:0,b:0,finished:false}];s.setIndex=m.sets.length;s.started=true;s.startedAt=m.startedAt||Date.now();s.serverSide=m.serverSide||s.serverSide;s.serverPlayer=m.serverPlayer||s.serverPlayer;s.positions=m.positions||s.positions;s.openingServers=m.openingServers||s.openingServers;s.sideSwapped=!!m.sideSwapped}
+ }
+ return s;
+};
 const baseIsSetWon=App.isSetWon?.bind(App);
 if(baseIsSetWon)App.isSetWon=function(a,b){const s=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile;if(!profileFor(key))return baseIsSetWon(a,b);return isSetWon(a,b,key,s?.setIndex,s?.ruleSnapshot||this.state.config?.rules||T.DEFAULT_RULES)};
 const baseStart=App.startOfficial?.bind(App);
-if(baseStart)App.startOfficial=async function(...args){const m=this.state.matches?.[this.selectedMatch],s=this.state.activeMatches?.[this.currentCourt];const format=m?.formatProfile||this.state.config?.badmintonFormatProfile;if(format&&s){m.formatProfile=format;this.state.matches[m.id]=m;s.formatProfile=format;s.ruleSnapshot={...T.DEFAULT_RULES,...this.state.config?.rules};this.state.activeMatches[this.currentCourt]=s}return baseStart(...args)};
+if(baseStart)App.startOfficial=async function(...args){
+ const m=this.state.matches?.[this.selectedMatch],s=this.state.activeMatches?.[this.currentCourt],format=m?.formatProfile||this.state.config?.badmintonFormatProfile;
+ if(format&&profileFor(format)&&s){
+  ensureServiceState(s,m);if(!s.openingServerSelected||!sidePlayerName(this,s,s.serverSide,s.serverPlayer))return U.toast('BƯỚC 1: Chọn người phát đầu ở ô số 2/chẵn. Sau đó mới bấm Bắt đầu trận.','err');
+  const snap=s.openingServers['0']||openingSnapshot(s,0,this.state.teams,'MATCH_START',true);s.openingServers['0']={...snap,locked:true,source:'MATCH_START'};s.openingServerSideSet1=s.serverSide;s.openingServerPlayerSet1=s.serverPlayer;s.formatProfile=format;s.ruleSnapshot={...T.DEFAULT_RULES,...this.state.config?.rules};
+  m.formatProfile=format;m.openingServers=clone(s.openingServers);m.openingServerSideSet1=s.openingServerSideSet1;m.openingServerPlayerSet1=s.openingServerPlayerSet1;m.serverSide=s.serverSide;m.serverPlayer=s.serverPlayer;m.positions=clone(s.positions);this.state.matches[m.id]=m;this.state.activeMatches[this.currentCourt]=s;
+ }
+ return baseStart(...args);
+};
 const baseScore=App.score?.bind(App);
 if(baseScore)App.score=async function(side,delta){
  const current=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile;
  if(S.mode!=='sets'||!profileFor(key))return baseScore(side,delta);
  const s=clone(current),idx=Number(s.setIndex)||0,set=s.sets?.[idx];if(!s.started||s.finished||!set||set.finished)return U.toast('Set đã kết thúc hoặc phiên chưa bắt đầu. Hãy chuyển set trước khi chấm tiếp.','err');
- s.history=s.history||[];s.history.push(clone(s.sets));const before={a:num(set.a),b:num(set.b)},k=side==='A'?'a':'b',cap=num(s.ruleSnapshot?.cap||this.state.config?.rules?.cap||T.DEFAULT_RULES.cap)||30;
- set[k]=Math.max(0,Math.min(cap,num(set[k])+num(delta)));set.finished=isSetWon(set.a,set.b,key,idx,s.ruleSnapshot||this.state.config?.rules||T.DEFAULT_RULES);
- const changed=shouldSwitchEnds(set,before,{a:num(set.a),b:num(set.b)},key,idx);if(changed){set.sideSwapped=true;set.sideSwappedAt=Date.now()}
- s.updatedAt=Date.now();this.state.activeMatches[this.currentCourt]=s;
- await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'SCORE'});await this.logEvent('SCORE',{side,delta,formatProfile:key,sideChange:changed});if(changed)await this.logEvent('SIDE_CHANGE',{setIndex:idx,threshold:profileFor(key).switchAt[idx]});
- this.comment(this.commentaryForScore(s));this.renderOfficial();
+ const beforeService={serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions)};s.history=s.history||[];s.history.push(scoreSnapshot(s));
+ let result={state:s,before:beforeService,after:beforeService};if(s.openingServerSelected)result=applyRallyService(s,side,delta,this.state.teams);
+ const updated=result.state,k=side==='A'?'a':'b',cap=num(updated.ruleSnapshot?.cap||this.state.config?.rules?.cap||T.DEFAULT_RULES.cap)||30;
+ updated.sets[idx][k]=Math.max(0,Math.min(cap,num(updated.sets[idx][k])));updated.sets[idx].finished=isSetWon(updated.sets[idx].a,updated.sets[idx].b,key,idx,updated.ruleSnapshot||this.state.config?.rules||T.DEFAULT_RULES);
+ const changed=shouldSwitchEnds(updated.sets[idx],{a:num(set.a),b:num(set.b)},{a:num(updated.sets[idx].a),b:num(updated.sets[idx].b)},key,idx);if(changed){updated.sets[idx].sideSwapped=true;updated.sets[idx].sideSwappedAt=Date.now()}
+ const wins=updated.sets.reduce((out,x)=>{if(x.finished){if(num(x.a)>num(x.b))out.a++;else if(num(x.b)>num(x.a))out.b++}return out},{a:0,b:0});
+ if(wins.a>=2||wins.b>=2){updated.finished=true;updated.winnerSide=wins.a>=2?'A':'B'}
+ updated.updatedAt=Date.now();this.state.activeMatches[this.currentCourt]=updated;
+ await T.Data.queueSet('activeMatches/'+this.currentCourt,updated,{type:'SCORE'});
+ await this.logEvent('SCORE',{side,delta,formatProfile:key,serverBefore:beforeService,serverAfter:{serverSide:updated.serverSide,serverPlayer:updated.serverPlayer},openingServer:updated.openingServers?.[String(idx)]||null,sideChange:changed});
+ if(changed)await this.logEvent('SIDE_CHANGE',{setIndex:idx,threshold:profileFor(key).switchAt[idx]});
+ this.comment(this.commentaryForScore(updated));this.renderOfficial();
+ if(delta>0&&updated.sets[idx].finished&&wins.a+wins.b<2&&idx<2)await this.nextSet();
+ else if(updated.sets[idx].finished&&wins.a+wins.b>=2)U.toast('Đã đủ 2 set thắng. Bấm “Kết thúc” để chốt kết quả và BXH.','ok');
 };
 const baseNextSet=App.nextSet?.bind(App);
 if(baseNextSet)App.nextSet=async function(){
  const s=clone(this.state.activeMatches?.[this.currentCourt]),m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile;
- if(!profileFor(key))return baseNextSet();
- const current=s?.sets?.[s?.setIndex];if(!s?.started||!current?.finished)return U.toast('Set hiện tại chưa kết thúc','err');
- const wins=(s.sets||[]).reduce((out,set)=>{if(set.finished){if(num(set.a)>num(set.b))out.a++;else if(num(set.b)>num(set.a))out.b++}return out},{a:0,b:0});
- if(wins.a>=2||wins.b>=2||Number(s.setIndex)>=2)return this.endMatch();
- s.setIndex=Number(s.setIndex||0)+1;s.sets[s.setIndex]={a:0,b:0,finished:false};s.updatedAt=Date.now();this.state.activeMatches[this.currentCourt]=s;
- await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'NEXT_SET'});await this.logEvent('NEXT_SET',{setIndex:s.setIndex,formatProfile:key});this.renderOfficial();
+ if(!profileFor(key)||!s?.openingServerSideSet1)return baseNextSet();
+ const idx=Number(s.setIndex)||0,current=s?.sets?.[idx];if(!s?.started||!current?.finished)return U.toast('Set hiện tại chưa kết thúc','err');
+ const wins=s.sets.reduce((out,x)=>{if(x.finished){if(num(x.a)>num(x.b))out.a++;else if(num(x.b)>num(x.a))out.b++}return out},{a:0,b:0});
+ if(wins.a>=2||wins.b>=2||idx>=2)return U.toast('Đã đủ số set thắng hoặc đã kết thúc set 3. Bấm “Kết thúc” để chốt trận.','info');
+ const nextIndex=idx+1,anchor=s.openingServerSideSet1,nextSide=nextIndex%2===0?anchor:(anchor==='A'?'B':'A');
+ s.setIndex=nextIndex;s.sets[nextIndex]={a:0,b:0,finished:false};s.sideSwapped=!Boolean(s.sideSwapped);s.serverSide=nextSide;s.serverPlayer=playerAt(s,nextSide,'right',this.state.teams);s.openingServerSelected=true;s.openingServerSetIndex=nextIndex;s.autoOpeningServer=true;s.history=[];
+ s.openingServers=s.openingServers||{};s.openingServers[String(nextIndex)]=openingSnapshot(s,nextIndex,this.state.teams,'AUTO_SET_ROTATION',true);s.updatedAt=Date.now();s.version=(Number(s.version)||0)+1;
+ const completed=s.sets.slice(0,nextIndex).map(x=>({...x})),after={...m,status:'LIVE',sets:completed,liveSetIndex:idx,formatProfile:key,openingServers:clone(s.openingServers),openingServerSideSet1:anchor,openingServerPlayerSet1:s.openingServerPlayerSet1,serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions),sideSwapped:s.sideSwapped,updatedAt:Date.now()};
+ const eventId=U.id('evt'),event={id:eventId,type:'SET_COMMITTED_NEXT',matchId:m.id,courtId:this.currentCourt,completedSet:idx+1,score:{a:current.a,b:current.b},nextSet:nextIndex+1,nextOpeningSide:nextSide,nextOpeningPlayer:s.serverPlayer,sideSwapped:s.sideSwapped,actorUid:T.Auth.user?.uid||'local',clientAt:Date.now()};
+ const updates={};updates[T.Data.path('activeMatches/'+this.currentCourt)]=s;updates[T.Data.path('matches/'+m.id)]=after;updates[T.Data.path('events/'+this.currentCourt+'/'+eventId)]=event;
+ this.state.activeMatches[this.currentCourt]=s;this.state.matches[m.id]=after;
+ await T.Data.queueMulti(updates,{type:'SET_COMMIT_NEXT_H163',eventId});await T.Data.audit('SET_COMMIT','match',m.id,m,after);this.renderOfficial();this.renderLiveScore?.();
+ U.toast('Đã lưu Set '+(idx+1)+': '+current.a+'–'+current.b+' · Set '+(nextIndex+1)+' bắt đầu 0–0 · '+(nextSide==='B'?this.teamName(m.teamBId):this.teamName(m.teamAId))+' phát đầu.','ok');
+};
+const baseUndo=App.undo?.bind(App);
+if(baseUndo)App.undo=async function(){
+ const current=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile;if(!profileFor(key))return baseUndo();
+ const s=clone(current);if(!s.history?.length)return U.toast('Không có bước để Undo','info');const prev=s.history.pop();
+ s.sets=clone(prev.sets);s.serverSide=prev.serverSide;s.serverPlayer=prev.serverPlayer;s.positions=clone(prev.positions);s.sideSwapped=!!prev.sideSwapped;s.finished=!!prev.finished;if(prev.winnerSide)s.winnerSide=prev.winnerSide;else delete s.winnerSide;
+ s.updatedAt=Date.now();this.state.activeMatches[this.currentCourt]=s;await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'UNDO'});await this.logEvent('UNDO',{serverSide:s.serverSide,serverPlayer:s.serverPlayer});this.renderOfficial();
+};
+const baseReset=App.resetScore?.bind(App);
+if(baseReset)App.resetScore=async function(){
+ const current=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile;if(!profileFor(key))return baseReset();
+ const s=clone(current),idx=Number(s.setIndex)||0,opening=s.openingServers?.[String(idx)];if(!opening)return U.toast('Không có mốc người phát đầu của set để reset an toàn.','err');
+ if(!await U.confirmDanger('Reset set hiện tại','Đưa set '+(idx+1)+' về 0–0 và khôi phục đúng người phát đầu đã ghi sổ.','RESET SET'))return;
+ s.sets[idx]={a:0,b:0,finished:false};s.serverSide=opening.side;s.serverPlayer=opening.player;s.positions=clone(opening.positions||s.positions);s.history=[];s.finished=false;delete s.winnerSide;s.updatedAt=Date.now();
+ this.state.activeMatches[this.currentCourt]=s;await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'RESET_SET'});await this.logEvent('RESET_SET',{setIndex:idx,openingServer:opening});this.renderOfficial();
 };
 const baseEndMatch=App.endMatch?.bind(App);
-if(baseEndMatch)App.endMatch=async function(...args){const session=this.state.activeMatches?.[this.currentCourt],match=this.state.matches?.[session?.matchId];if(match&&session?.formatProfile){this.state.matches[match.id]={...match,formatProfile:session.formatProfile,setIndex:session.setIndex}}return baseEndMatch(...args)};
+if(baseEndMatch)App.endMatch=async function(...args){
+ const session=this.state.activeMatches?.[this.currentCourt],match=this.state.matches?.[session?.matchId],key=session?.formatProfile||match?.formatProfile;
+ if(match&&profileFor(key)&&session){
+  const wins=session.sets.reduce((out,x)=>{if(x.finished){if(num(x.a)>num(x.b))out.a++;else if(num(x.b)>num(x.a))out.b++}return out},{a:0,b:0});
+  if(wins.a<2&&wins.b<2)return U.toast('Chưa có đội thắng đủ 2 set. Không thể chốt FINISHED; nếu bỏ cuộc hãy dùng chính sách bỏ cuộc.','err');
+  this.state.matches[match.id]={...match,formatProfile:key,setIndex:session.setIndex,openingServers:clone(session.openingServers||{}),openingServerSideSet1:session.openingServerSideSet1,openingServerPlayerSet1:session.openingServerPlayerSet1,serverSide:session.serverSide,serverPlayer:session.serverPlayer,positions:clone(session.positions),sideSwapped:session.sideSwapped};
+ }
+ return baseEndMatch(...args);
+};
 const baseRenderOfficial=App.renderOfficial?.bind(App);
-if(baseRenderOfficial)App.renderOfficial=function(...args){const out=baseRenderOfficial(...args);const s=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile,p=profileFor(key),box=document.getElementById('umpire-board');if(box&&S.key==='badminton'&&!p){let warning=box.querySelector('#tk163-legacy-format-warning');if(!warning){warning=document.createElement('p');warning.id='tk163-legacy-format-warning';warning.className='muted';warning.style.textAlign='center';box.appendChild(warning)}warning.textContent='Trận cũ chưa lưu format riêng · đang dùng luật chung cũ của giải. Các trận mới cần gán một trong ba format.'}if(box&&p){let note=box.querySelector('#tk163-format-note');if(!note){note=document.createElement('p');note.id='tk163-format-note';note.className='muted';note.style.textAlign='center';box.appendChild(note)}const set=s?.sets?.[s?.setIndex];note.textContent=p.label+(set?.sideSwapped?' · ĐÃ ĐỔI SÂN — hai bên đổi vị trí, điểm giữ nguyên':' · Đổi sân khi một bên đạt '+p.switchAt[s?.setIndex||0]+' điểm')}return out};
+if(baseRenderOfficial)App.renderOfficial=function(...args){
+ const out=baseRenderOfficial(...args),s=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile||this.state.config?.badmintonFormatProfile,p=profileFor(key);
+ if(box=document.getElementById('umpire-board')){if(S.key==='badminton'&&!p){let warning=box.querySelector('#tk163-legacy-format-warning');if(!warning){warning=document.createElement('p');warning.id='tk163-legacy-format-warning';warning.className='muted';warning.style.textAlign='center';box.appendChild(warning)}warning.textContent='Trận cũ chưa lưu format riêng · đang dùng luật chung cũ của giải. Các trận mới cần gán một trong ba format.'}if(p&&s&&m){ensureServiceState(s,m);renderServicePanel(this,s,m,key,p);let note=box.querySelector('#tk163-format-note');if(!note){note=document.createElement('p');note.id='tk163-format-note';note.className='muted';note.style.textAlign='center';box.appendChild(note)}const set=s?.sets?.[s?.setIndex];note.textContent=p.label+(set?.sideSwapped?' · ĐÃ ĐỔI SÂN — hai bên đổi vị trí, điểm giữ nguyên':' · Đổi sân khi một bên đạt '+p.switchAt[s?.setIndex||0]+' điểm')}}
+ return out;
+};
 App.saveRules=async function(e){
  e.preventDefault();const f=new FormData(e.target),oldConfig=this.state.config||{},oldRules={...(oldConfig.rules||{})},nextRules={...oldRules};
  for(const [k,v] of f.entries())if(!['title','location','rulesLocked','badmintonFormatProfile'].includes(k)&&v!==''&&!Number.isNaN(Number(v)))nextRules[k]=Number(v);
