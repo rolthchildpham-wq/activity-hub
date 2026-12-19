@@ -16,6 +16,12 @@ const num=v=>Number.isFinite(Number(v))?Number(v):0;
 const norm=v=>String(v||'').trim().toUpperCase();
 const clone=v=>U.clone?U.clone(v):JSON.parse(JSON.stringify(v??null));
 const pairKey=(a,b)=>[String(a||''),String(b||'')].sort().join('|');
+async function readAllPages(path){
+ if(!T.Data?.readPage)throw new Error('Data runtime chưa hỗ trợ đọc phân trang an toàn.');
+ const rows={};let cursor=null,pages=0;
+ do{const page=await T.Data.readPage(path,{orderBy:'key',size:200,cursor});for(const item of (page?.items||[]))rows[item.key]=item.value;cursor=page?.nextCursor||null;if(++pages>1000)throw new Error('Dữ liệu '+path+' vượt giới hạn phân trang an toàn.')}while(cursor);
+ return rows;
+}
 const teamCategory=t=>String(t?.category||S.categories?.[0]||'OPEN');
 const groupMatch=m=>GROUP.has(norm(m?.stage||'GROUP'));
 function profileFor(key){return PROFILES[key]||null}
@@ -155,17 +161,17 @@ if(baseBuildPlan)App.buildSchedulePlan=function(){
 const baseAutoSchedule=App.autoSchedule?.bind(App);
 if(baseAutoSchedule)App.autoSchedule=async function(){
  if(!T.Data?.connected)return U.toast('Firebase chưa kết nối; không áp dụng lịch offline.','err');
- const keys=['teams','matches','courts','activeMatches','config'],values=await Promise.all(keys.map(k=>T.Data.read(k)));
+ const keys=['teams','matches','courts','activeMatches','config'],values=await Promise.all([readAllPages('teams'),readAllPages('matches'),T.Data.read('courts'),T.Data.read('activeMatches'),T.Data.read('config')]);
  const prior=Object.fromEntries(keys.map((k,i)=>[k,this.state[k]]));
  try{
   keys.forEach((k,i)=>{this.state[k]=values[i]||prior[k]});
   const plan=this.buildSchedulePlan();this.renderSchedulePreview(plan);if(!plan.plan.length)return U.toast('Không có lịch cần xếp.','info');
   if(!await U.confirmDanger('Áp dụng Smart Scheduler',`Cập nhật ${plan.plan.length} trận; ${plan.unplaced.length} chưa xếp. Trận đã hủy, đang thi đấu hoặc đã có kết quả được bảo vệ.`,'XẾP LỊCH'))return;
-  const latest=await T.Data.read('matches')||{};
+  const latestRows=await Promise.all(plan.plan.map(x=>T.Data.read('matches/'+x.before.id))),latest=Object.fromEntries(plan.plan.map((x,i)=>[x.before.id,latestRows[i]]));
   for(const item of plan.plan){const current=latest[item.before.id];if(!current||['CANCELLED','LIVE','FINISHED','WALKOVER','RETIRED','DISQUALIFIED','SUSPENDED'].includes(norm(current.status))||current.updatedAt!==item.before.updatedAt||current.date!==item.before.date||current.time!==item.before.time||current.courtId!==item.before.courtId)throw new Error('Lịch đã thay đổi trên thiết bị khác ('+item.before.code+'). Hãy tải lại và xem preview mới.')}
   const updates={};plan.plan.forEach(x=>updates[T.Data.path('matches/'+x.after.id)]=x.after);
   await T.Data.queueMulti(updates,{type:'SMART_SCHEDULE'});
-  const saved=await T.Data.read('matches')||{},failed=plan.plan.filter(x=>{const m=saved[x.after.id];return !m||m.date!==x.after.date||m.time!==x.after.time||m.courtId!==x.after.courtId||m.status!=='SCHEDULED'});
+  const savedRows=await Promise.all(plan.plan.map(x=>T.Data.read('matches/'+x.after.id))),saved=Object.fromEntries(plan.plan.map((x,i)=>[x.after.id,savedRows[i]])),failed=plan.plan.filter(x=>{const m=saved[x.after.id];return !m||m.date!==x.after.date||m.time!==x.after.time||m.courtId!==x.after.courtId||m.status!=='SCHEDULED'});
   if(failed.length)throw new Error('Firebase chưa xác nhận đủ lịch đã xếp: '+failed.map(x=>x.after.code).join(', '));
   await T.Data.audit('SMART_SCHEDULE','schedule','bulk',null,{count:plan.plan.length,unplaced:plan.unplaced.length,input:plan.input,verified:true});
   U.toast('Đã lưu và xác minh '+plan.plan.length+' lịch trên Firebase.','ok');
@@ -185,7 +191,7 @@ function withdrawalTransition(m,withdrawnId,mode,bothWithdrawn=false,isActive=fa
 }
 async function applyWithdrawals(app,ids,mode){
  if(!T.Data?.connected)throw new Error('Firebase chưa kết nối; không thể áp dụng chính sách bỏ cuộc an toàn.');
- const [teams,matches,activeMatches,courts]=await Promise.all([T.Data.read('teams'),T.Data.read('matches'),T.Data.read('activeMatches'),T.Data.read('courts')]);
+ const [teams,matches,activeMatches,courts]=await Promise.all([readAllPages('teams'),readAllPages('matches'),T.Data.read('activeMatches'),T.Data.read('courts')]);
  const teamMap=teams||app.state.teams||{},matchMap=matches||app.state.matches||{},activeMap=activeMatches||app.state.activeMatches||{},courtMap=courts||app.state.courts||{};
  const selected=new Set(ids),updates={},auditRows=[],now=Date.now();
  for(const id of ids){const t=teamMap[id];if(t)updates[T.Data.path('teams/'+id)]={...t,withdrawn:true,checkedIn:false,withdrawalPolicy:{mode,updatedAt:now},updatedAt:now}}
