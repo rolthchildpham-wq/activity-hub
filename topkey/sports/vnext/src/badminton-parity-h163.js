@@ -1,0 +1,158 @@
+(()=> {
+'use strict';
+const T=window.Topkey,App=T?.App,U=T?.U,S=T?.SPORT;
+if(!T||!App||!U||!S||S.key!=='badminton'||window.__TOPKEY_BADMINTON_PARITY_H163__)return;
+window.__TOPKEY_BADMINTON_PARITY_H163__=true;
+const VERSION='2026.12.19-badminton-rules-scheduler-parity-h163';
+const DEFAULT_PROFILE='SETS_21_21_15_SWITCH_7';
+const PROFILES=Object.freeze({
+ BEST_OF_3_21_SWITCH_10:Object.freeze({points:[21,21,21],switchAt:[10,10,10],label:'Cả 3 set 21 điểm · đổi sân ở 10'}),
+ SETS_21_21_15_SWITCH_7:Object.freeze({points:[21,21,15],switchAt:[7,7,7],label:'Set 1–2: 21 điểm · set 3: 15 điểm · đổi sân ở 7'}),
+ BEST_OF_3_15_SWITCH_7:Object.freeze({points:[15,15,15],switchAt:[7,7,7],label:'Cả 3 set 15 điểm · đổi sân ở 7'})
+});
+const COUNTED=new Set(['FINISHED','WALKOVER','RETIRED','DISQUALIFIED']);
+const GROUP=new Set(['GROUP','ROUND_ROBIN','LEAGUE','VONG_BANG','VÒNG BẢNG']);
+const num=v=>Number.isFinite(Number(v))?Number(v):0;
+const norm=v=>String(v||'').trim().toUpperCase();
+const clone=v=>U.clone?U.clone(v):JSON.parse(JSON.stringify(v??null));
+const pairKey=(a,b)=>[String(a||''),String(b||'')].sort().join('|');
+const teamCategory=t=>String(t?.category||S.categories?.[0]||'OPEN');
+const groupMatch=m=>GROUP.has(norm(m?.stage||'GROUP'));
+function profileFor(key){return PROFILES[key]||null}
+function profileRules(key,base={}){const p=profileFor(key);if(!p)return {...base};return {...base,bestOf:3,points:p.points[0],decidingPoints:p.points[2],winBy:num(base.winBy)||2,cap:num(base.cap)||30,formatProfile:key}}
+function isSetWon(a,b,key,index,rules={}){const p=profileFor(key);if(!p)return false;const target=num(p.points[Math.min(2,Math.max(0,Number(index)||0))])||21,cap=num(rules.cap)||30,by=num(rules.winBy)||2;return (Math.max(a,b)>=target&&Math.abs(a-b)>=by)||a>=cap||b>=cap}
+function shouldSwitchEnds(set,before,after,key,index){const p=profileFor(key);if(!p||set?.sideSwapped)return false;const target=num(p.switchAt[Math.min(2,Math.max(0,Number(index)||0))]);if(!target)return false;return (num(before?.a)<target&&num(after?.a)>=target)||(num(before?.b)<target&&num(after?.b)>=target)}
+function isGroupCounted(m){return !!m&&groupMatch(m)&&COUNTED.has(norm(m.status))}
+function completeSet(s,m,rules={}){if(!s)return false;const status=norm(m?.status);if(status==='FINISHED'||status==='WALKOVER')return num(s.a)!==num(s.b);if(s.finished===true)return true;const key=m?.formatProfile;return key?isSetWon(num(s.a),num(s.b),key,Number(m?.liveSetIndex??m?.setIndex)||0,rules):false}
+function winnerOf(m,rules={}){
+ const a=String(m?.teamAId||''),b=String(m?.teamBId||'');
+ if(m?.winnerId===a||m?.winnerId===b)return m.winnerId;
+ const st=norm(m?.status),retired=m?.retiredTeamId||m?.disqualifiedTeamId||m?.walkoverTeamId||m?.withdrawnTeamId;
+ if(retired===a)return b;if(retired===b)return a;
+ let wa=0,wb=0;
+ for(const set of (m?.sets||[])){if(!completeSet(set,m,rules))continue;if(num(set.a)>num(set.b))wa++;else if(num(set.b)>num(set.a))wb++}
+ if(wa!==wb)return wa>wb?a:b;
+ if(st==='RETIRED'||st==='DISQUALIFIED'||st==='WALKOVER')return '';
+ return '';
+}
+function statusPriority(m){if(m?.virtualStandingOnly)return 0;switch(norm(m?.status)){case'FINISHED':return 500;case'RETIRED':return 400;case'DISQUALIFIED':return 350;case'WALKOVER':return 300;default:return 0}}
+function timestamp(m){return num(m?.finishedAt||m?.updatedAt||m?.createdAt)}
+function chooseAuthoritative(list,rules={}){const valid=(list||[]).filter(m=>isGroupCounted(m)&&winnerOf(m,rules));valid.sort((a,b)=>statusPriority(b)-statusPriority(a)||timestamp(b)-timestamp(a));return valid[0]||null}
+function policyMode(t){const p=t?.withdrawalPolicy;return norm(typeof p==='string'?p:(p?.mode||''))||'KEEP_PLAYED_WO'}
+function makeVirtualWO(active,withdrawn){return {id:'__h163_virtual_wo__'+pairKey(active.id,withdrawn.id).replace(/[^a-zA-Z0-9_-]/g,'_'),code:'WO*',stage:'GROUP',category:active.category,teamAId:active.id,teamBId:withdrawn.id,status:'WALKOVER',winnerId:active.id,sets:[{a:11,b:0,finished:true},{a:11,b:0,finished:true}],walkoverTeamId:withdrawn.id,withdrawalPolicy:'KEEP_PLAYED_WO',virtualStandingOnly:true,teamASnapshot:{...active},teamBSnapshot:{...withdrawn}}}
+function canonicalRanking({teams={},matches={},category=null,rules={}}={}){
+ const allTeams={...teams},anomalies=[],pairGroups=new Map(),selected=new Map(),rows={};
+ const archived=rules.withdrawnTeamArchive||{};
+ for(const [id,t] of Object.entries(archived))if(!allTeams[id])allTeams[id]={...t,id:t.id||id,withdrawn:true};
+ for(const m of Object.values(matches||{}))for(const side of ['A','B']){const id=side==='A'?m?.teamAId:m?.teamBId,snap=side==='A'?m?.teamASnapshot:m?.teamBSnapshot;if(id&&!allTeams[id]&&snap)allTeams[id]={...snap,id,withdrawn:true}}
+ const cat=category&&norm(category)!=='ALL'?String(category):null;
+ for(const [id,t] of Object.entries(allTeams)){const c=teamCategory(t);if(cat&&c!==cat)continue;rows[id]={id,name:t.name||t.code||id,category:c,withdrawn:!!t.withdrawn,withdrawalPolicy:policyMode(t),eligible:!t.withdrawn,played:0,w:0,l:0,points:0,setsFor:0,setsAgainst:0,pointsFor:0,pointsAgainst:0,virtualWO:0}}
+ for(const m of Object.values(matches||{})){if(!groupMatch(m)||!m?.teamAId||!m?.teamBId)continue;const k=pairKey(m.teamAId,m.teamBId),arr=pairGroups.get(k)||[];arr.push(m);pairGroups.set(k,arr)}
+ for(const [k,list] of pairGroups){const m=chooseAuthoritative(list,rules);if(m)selected.set(k,m)}
+ const participants=Object.values(allTeams).filter(t=>!cat||teamCategory(t)===cat);
+ for(let i=0;i<participants.length;i++)for(let j=i+1;j<participants.length;j++){
+  const a=participants[i],b=participants[j];if(teamCategory(a)!==teamCategory(b))continue;
+  const k=pairKey(a.id,b.id);if(selected.has(k))continue;
+  const withdrawn=a.withdrawn?a:(b.withdrawn?b:null),active=!a.withdrawn?a:(!b.withdrawn?b:null);
+  if(!withdrawn||!active||policyMode(withdrawn)!=='KEEP_PLAYED_WO')continue;
+  const raw=pairGroups.get(k)||[];if(raw.some(x=>x.excludeFromStandings===true||x.manualNoStanding===true||norm(x.cancelReason)==='ADMIN_EXCLUDE_STANDINGS'))continue;
+  selected.set(k,makeVirtualWO(active,withdrawn));
+ }
+ const counted=[];
+ for(const [k,m] of selected){
+  const A=rows[m.teamAId],B=rows[m.teamBId];if(!A||!B)continue;
+  if(A.category!==B.category){anomalies.push({type:'CATEGORY_TEAM_MISMATCH',matchId:m.id,pair:k});continue}
+  if(m.category&&String(m.category)!==A.category)anomalies.push({type:'CATEGORY_MATCH_MISMATCH',matchId:m.id,matchCategory:m.category,teamCategory:A.category});
+  const winner=winnerOf(m,rules);if(winner!==m.teamAId&&winner!==m.teamBId){anomalies.push({type:'MISSING_WINNER',matchId:m.id,pair:k});continue}
+  const sets=(m.sets?.length?m.sets:(norm(m.status)==='WALKOVER'?[{a:11,b:0,finished:true},{a:11,b:0,finished:true}]:[]));
+  let pA=0,pB=0,sAf=0,sAa=0,sBf=0,sBa=0;
+  for(const set of sets){const a=num(set.a),b=num(set.b);pA+=a;pB+=b;if(completeSet(set,m,rules)){if(a>b){sAf++;sBa++}else if(b>a){sBf++;sAa++}}}
+  A.played++;B.played++;A.pointsFor+=pA;A.pointsAgainst+=pB;B.pointsFor+=pB;B.pointsAgainst+=pA;
+  A.setsFor+=sAf;A.setsAgainst+=sAa;B.setsFor+=sBf;B.setsAgainst+=sBa;
+  if(winner===m.teamAId){A.w++;B.l++}else{B.w++;A.l++}
+  if(m.virtualStandingOnly){A.virtualWO++;B.virtualWO++}
+  counted.push(m);
+ }
+ for(const r of Object.values(rows)){r.points=r.w;if(r.played!==r.w+r.l)anomalies.push({type:'PLAYED_WL_MISMATCH',teamId:r.id,played:r.played,w:r.w,l:r.l})}
+ const teamStats=(group,source)=>{const ids=new Set(group.map(x=>x.id)),stats=Object.fromEntries(group.map(x=>[x.id,{points:0,setsFor:0,setsAgainst:0,pointsFor:0,pointsAgainst:0}]));for(const m of source){if(!ids.has(m.teamAId)||!ids.has(m.teamBId))continue;const w=winnerOf(m,rules),a=stats[m.teamAId],b=stats[m.teamBId];if(!a||!b)continue;if(w===m.teamAId)a.points++;else if(w===m.teamBId)b.points++;const sets=(m.sets?.length?m.sets:(m.virtualStandingOnly?[{a:11,b:0,finished:true},{a:11,b:0,finished:true}]:[]));for(const s of sets){const x=num(s.a),y=num(s.b);a.pointsFor+=x;a.pointsAgainst+=y;b.pointsFor+=y;b.pointsAgainst+=x;if(completeSet(s,m,rules)){if(x>y){a.setsFor++;b.setsAgainst++}else if(y>x){b.setsFor++;a.setsAgainst++}}}}return stats};
+ const overall=(a,b)=>{for(const [x,y] of [[b.setsFor-b.setsAgainst,a.setsFor-a.setsAgainst],[b.pointsFor-b.pointsAgainst,a.pointsFor-a.pointsAgainst],[b.setsFor,a.setsFor],[b.pointsFor,a.pointsFor]])if(x!==y)return x-y;return String(a.name).localeCompare(String(b.name),'vi')};
+ const byPoints=new Map();for(const r of Object.values(rows)){const arr=byPoints.get(r.points)||[];arr.push(r);byPoints.set(r.points,arr)}
+ const ordered=[];for(const pts of [...byPoints.keys()].sort((a,b)=>b-a)){const group=byPoints.get(pts);if(group.length===1){ordered.push(...group);continue}
+  if(group.length===2){const a=group[0],b=group[1],direct=counted.filter(m=>pairKey(m.teamAId,m.teamBId)===pairKey(a.id,b.id)).sort((x,y)=>timestamp(y)-timestamp(x))[0],w=direct?winnerOf(direct,rules):'';if(w===a.id)ordered.push(a,b);else if(w===b.id)ordered.push(b,a);else ordered.push(...group.sort(overall));continue}
+  const mini=teamStats(group,counted),tuple=r=>{const x=mini[r.id]||{};return [num(x.points),num(x.setsFor)-num(x.setsAgainst),num(x.pointsFor)-num(x.pointsAgainst)]};
+  group.sort((a,b)=>{const x=tuple(a),y=tuple(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return y[i]-x[i];return overall(a,b)});ordered.push(...group);
+ }
+ const result=ordered.filter(r=>!(r.withdrawn&&r.withdrawalPolicy==='CANCEL_ALL'));
+ const withdrawn=result.filter(r=>r.withdrawn),active=result.filter(r=>!r.withdrawn);
+ const final=[...active,...withdrawn];final.anomalies=anomalies;final.countedMatches=counted.length;final.contributions=Object.fromEntries(final.map(r=>[r.id,counted.filter(m=>m.teamAId===r.id||m.teamBId===r.id).map(m=>({matchId:m.id,status:m.status,winnerId:winnerOf(m,rules),virtual:!!m.virtualStandingOnly}))]));final.pairGroups=pairGroups;final.virtualFixtures=counted.filter(m=>m.virtualStandingOnly);return final;
+}
+function rankingEligible(rows){const filtered=(rows||[]).filter(r=>!r.withdrawn);for(const k of ['anomalies','countedMatches','contributions','pairGroups','virtualFixtures'])if(rows&&rows[k]!==undefined)filtered[k]=rows[k];return filtered}
+function installFormatPicker(){
+ const form=document.getElementById('match-form');if(!form||document.getElementById('tk163-match-format'))return;
+ const anchor=document.getElementById('match-category')?.closest('.field')||form.firstElementChild;
+ const field=document.createElement('div');field.className='field';field.id='tk163-format-field';
+ const label=document.createElement('label');label.textContent='Định dạng trận cầu lông';
+ const select=document.createElement('select');select.id='tk163-match-format';select.name='formatProfile';select.required=true;
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Chọn định dạng trận';select.appendChild(placeholder);
+ for(const [key,p] of Object.entries(PROFILES)){const option=document.createElement('option');option.value=key;option.textContent=p.label;select.appendChild(option)}
+ select.value=DEFAULT_PROFILE;field.append(label,select);if(anchor?.parentElement)anchor.parentElement.insertBefore(field,anchor.nextSibling);else form.prepend(field);
+}
+const baseAddMatch=App.addMatch?.bind(App);
+if(baseAddMatch)App.addMatch=async function(e){
+ if(S.mode!=='sets')return baseAddMatch(e);
+ e.preventDefault();const f=new FormData(e.target),a=f.get('teamAId'),b=f.get('teamBId'),format=document.getElementById('tk163-match-format')?.value||DEFAULT_PROFILE;
+ if(!a)return U.toast('Chọn '+S.participantLabel,'err');if(!b||a===b)return U.toast('Chọn hai đối tượng khác nhau','err');if(!profileFor(format))return U.toast('Chọn định dạng trận cầu lông hợp lệ','err');
+ const id=U.id('match'),row={id,code:this.nextCode('M',this.state.matches),teamAId:a,teamBId:b,category:f.get('category'),stage:f.get('stage'),date:f.get('date'),time:f.get('time'),courtId:f.get('courtId'),status:'SCHEDULED',sets:[],formatProfile:format,createdAt:Date.now()};
+ await T.Data.queueSet('matches/'+id,row,{type:'MATCH_CREATE'});await T.Data.audit('CREATE','event',id,null,row);e.target.reset();const picker=document.getElementById('tk163-match-format');if(picker)picker.value=DEFAULT_PROFILE;
+};
+const baseInitial=App.initialActive?.bind(App);
+if(baseInitial)App.initialActive=function(m,courtId){const s=baseInitial(m,courtId);if(m?.formatProfile){s.formatProfile=m.formatProfile;s.ruleSnapshot={...T.DEFAULT_RULES,...this.state.config?.rules}}return s};
+const baseIsSetWon=App.isSetWon?.bind(App);
+if(baseIsSetWon)App.isSetWon=function(a,b){const s=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile;if(!profileFor(key))return baseIsSetWon(a,b);return isSetWon(a,b,key,s?.setIndex,s?.ruleSnapshot||this.state.config?.rules||T.DEFAULT_RULES)};
+const baseStart=App.startOfficial?.bind(App);
+if(baseStart)App.startOfficial=async function(...args){const m=this.state.matches?.[this.selectedMatch],s=this.state.activeMatches?.[this.currentCourt];if(m?.formatProfile&&s){s.formatProfile=m.formatProfile;s.ruleSnapshot={...T.DEFAULT_RULES,...this.state.config?.rules};this.state.activeMatches[this.currentCourt]=s}return baseStart(...args)};
+const baseScore=App.score?.bind(App);
+if(baseScore)App.score=async function(side,delta){
+ const current=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[current?.matchId],key=current?.formatProfile||m?.formatProfile;
+ if(S.mode!=='sets'||!profileFor(key))return baseScore(side,delta);
+ const s=clone(current),idx=Number(s.setIndex)||0,set=s.sets?.[idx];if(!s.started||s.finished||!set)return U.toast('Phiên chưa bắt đầu hoặc đã kết thúc','err');
+ s.history=s.history||[];s.history.push(clone(s.sets));const before={a:num(set.a),b:num(set.b)},k=side==='A'?'a':'b',cap=num(s.ruleSnapshot?.cap||this.state.config?.rules?.cap||T.DEFAULT_RULES.cap)||30;
+ set[k]=Math.max(0,Math.min(cap,num(set[k])+num(delta)));set.finished=isSetWon(set.a,set.b,key,idx,s.ruleSnapshot||this.state.config?.rules||T.DEFAULT_RULES);
+ const changed=shouldSwitchEnds(set,before,{a:num(set.a),b:num(set.b)},key,idx);if(changed){set.sideSwapped=true;set.sideSwappedAt=Date.now()}
+ s.updatedAt=Date.now();this.state.activeMatches[this.currentCourt]=s;
+ await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'SCORE'});await this.logEvent('SCORE',{side,delta,formatProfile:key,sideChange:changed});if(changed)await this.logEvent('SIDE_CHANGE',{setIndex:idx,threshold:profileFor(key).switchAt[idx]});
+ this.comment(this.commentaryForScore(s));this.renderOfficial();
+};
+const baseRenderOfficial=App.renderOfficial?.bind(App);
+if(baseRenderOfficial)App.renderOfficial=function(...args){const out=baseRenderOfficial(...args);const s=this.state.activeMatches?.[this.currentCourt],m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile,p=profileFor(key),box=document.getElementById('umpire-board');if(box&&p){let note=box.querySelector('#tk163-format-note');if(!note){note=document.createElement('p');note.id='tk163-format-note';note.className='muted';note.style.textAlign='center';box.appendChild(note)}const set=s?.sets?.[s?.setIndex];note.textContent=p.label+(set?.sideSwapped?' · ĐÃ ĐỔI SÂN — hai bên đổi vị trí, điểm giữ nguyên':' · Đổi sân khi một bên đạt '+p.switchAt[s?.setIndex||0]+' điểm')}return out};
+const baseSaveRules=App.saveRules?.bind(App);
+if(baseSaveRules)App.saveRules=async function(e){
+ const f=new FormData(e.target),old={...(this.state.config?.rules||{})},next={...old};for(const [k,v] of f.entries())if(!['title','location','rulesLocked'].includes(k)&&v!==''&&!Number.isNaN(Number(v)))next[k]=Number(v);
+ const changed=Object.keys({...old,...next}).some(k=>num(old[k])!==num(next[k]));
+ const started=Object.values(this.state.matches||{}).some(m=>m?.startedAt||['LIVE','FINISHED','WALKOVER','RETIRED','DISQUALIFIED'].includes(norm(m?.status)))||Object.values(this.state.activeMatches||{}).some(Boolean);
+ const lockWas=!!this.state.config?.rulesLocked,lockNow=!!document.getElementById('rules-lock')?.checked;
+ if(started&&(lockWas||lockNow)&&changed)return U.toast('Luật giải đã khóa sau khi có trận bắt đầu. Không thể thay đổi điểm/set giữa giải.','err');
+ return baseSaveRules(e);
+};
+const baseBuildPlan=App.buildSchedulePlan?.bind(App);
+if(baseBuildPlan)App.buildSchedulePlan=function(){
+ const original=this.state.matches||{},filtered=Object.fromEntries(Object.entries(original).filter(([,m])=>norm(m?.status)!=='CANCELLED'));
+ this.state.matches=filtered;try{return baseBuildPlan()}finally{this.state.matches=original}
+};
+const baseToggleWithdraw=App.toggleWithdraw?.bind(App);
+if(baseToggleWithdraw)App.toggleWithdraw=async function(id){
+ const t=this.state.teams?.[id];if(!t)return;
+ if(t.withdrawn)return baseToggleWithdraw(id);
+ const choice=window.prompt('Chính sách bỏ cuộc:\n1 = KEEP_PLAYED_WO (mặc định)\n2 = KEEP_PLAYED_CANCEL\n3 = CANCEL_ALL','1');
+ if(choice===null)return;
+ const mode=choice==='2'?'KEEP_PLAYED_CANCEL':choice==='3'?'CANCEL_ALL':'KEEP_PLAYED_WO';
+ const after={...t,withdrawn:true,checkedIn:false,withdrawalPolicy:{mode,updatedAt:Date.now()},updatedAt:Date.now()};
+ await T.Data.queueSet('teams/'+id,after,{type:'WITHDRAW',policy:mode});await T.Data.audit('WITHDRAW','participant',id,t,after);
+};
+function install(){installFormatPicker();if(!window.__TOPKEY_BADMINTON_PARITY_STAMPED__){window.__TOPKEY_BADMINTON_PARITY_STAMPED__=true;T.BADMINTON_PARITY_VERSION=VERSION;const badge=document.getElementById('tk-release-badge');if(badge)badge.dataset.badmintonParity=VERSION}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+window.addEventListener?.('topkey:admin-ready',install,{passive:true});window.addEventListener?.('topkey:core-ready',install,{passive:true});
+let attempts=0;const retry=setInterval(()=>{install();if(document.getElementById('tk163-match-format')||++attempts>=40)clearInterval(retry)},250);
+window.TopkeyBadmintonParity163={VERSION,profiles:PROFILES,profileFor,profileRules,isSetWon,shouldSwitchEnds,chooseAuthoritative,canonicalRanking,rankingEligible,isGroupCounted};
+if(App){const baseRanking=App.ranking?.bind(App);App.ranking=function(arg){const category=typeof arg==='string'?arg:(arg?.category||null);return canonicalRanking({teams:this.state.teams,matches:this.state.matches,category,rules:this.state.config?.rules||T.DEFAULT_RULES})};App.rankingEligible=function(arg){const rows=this.ranking(arg);return rankingEligible(rows)};App.auditStandingTeam=function(id,category){const rows=this.ranking({category});return{team:rows.find(x=>x.id===id)||null,contributions:rows.contributions?.[id]||[],anomalies:rows.anomalies||[]}}}
+})();
