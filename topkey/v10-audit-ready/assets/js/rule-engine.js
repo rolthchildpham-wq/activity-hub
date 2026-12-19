@@ -16,9 +16,9 @@ window.TopkeyRules = (function () {
       restMin: 20,
       categories: ["Đơn Nam", "Đơn Nữ", "Đôi Nam", "Đôi Nữ", "Đôi Nam-Nữ"],
       formats: [
-        { code: "BEST_OF_3_21_SWITCH_10", label: "3 set 21 điểm (đổi sân 10)", sets: [21, 21, 21], switchAt: 10 },
-        { code: "SETS_21_21_15_SWITCH_7", label: "21-21-15 (đổi sân 7)", sets: [21, 21, 15], switchAt: 7 },
-        { code: "BEST_OF_3_15_SWITCH_7", label: "3 set 15 điểm (đổi sân 7)", sets: [15, 15, 15], switchAt: 7 }
+        { code: "BEST_OF_3_21_SWITCH_10", label: "3 set 21 điểm (đổi sân 10)", sets: [21, 21, 21], switchAt: 10, winBy: 2, capPoints: 30, setsToWin: 2 },
+        { code: "SETS_21_21_15_SWITCH_7", label: "21-21-15 (đổi sân 7)", sets: [21, 21, 15], switchAt: 7, winBy: 2, capPoints: 30, setsToWin: 2 },
+        { code: "BEST_OF_3_15_SWITCH_7", label: "3 set 15 điểm (đổi sân 7)", sets: [15, 15, 15], switchAt: 7, winBy: 2, capPoints: 30, setsToWin: 2 }
       ],
       defaultFormat: "BEST_OF_3_21_SWITCH_10",
       winPts: 2, drawPts: 0, lossPts: 0,
@@ -126,93 +126,133 @@ window.TopkeyRules = (function () {
     }
   };
 
+  function getSportFormat(sportId, formatCode) {
+    const sport = SPORTS[sportId];
+    if (!sport || !Array.isArray(sport.formats)) return null;
+    const code = formatCode || sport.defaultFormat;
+    return sport.formats.find((format) => format.code === code) || null;
+  }
+
+  function validateSetScore(a, b, target, winBy = 2, capPoints = 30) {
+    const A = Number(a), B = Number(b), T = Number(target), W = Number(winBy || 2);
+    const cap = capPoints === null || capPoints === undefined ? null : Number(capPoints);
+    if (![A, B, T, W].every(Number.isFinite) || !Number.isInteger(A) || !Number.isInteger(B) || A < 0 || B < 0 || T < 1 || W < 1) {
+      return { valid: false, reason: "Điểm phải là số nguyên không âm và đúng thể thức." };
+    }
+    if (A === B) return { valid: false, reason: "Một set không thể hòa điểm." };
+    const high = Math.max(A, B), margin = Math.abs(A - B);
+    if (cap !== null && (!Number.isFinite(cap) || cap < T || high > cap)) {
+      return { valid: false, reason: "Điểm vượt quá giới hạn tối đa của set." };
+    }
+    if (high < T) return { valid: false, reason: "Chưa đạt điểm mục tiêu của set." };
+    if (cap !== null && high === cap) {
+      if (margin < 1) return { valid: false, reason: "Ở điểm trần phải có đội dẫn trước." };
+    } else if (margin < W) {
+      return { valid: false, reason: "Phải thắng cách biệt ít nhất " + W + " điểm." };
+    }
+    return { valid: true, winner: A > B ? "A" : "B", sideChanged: high >= 0 };
+  }
+
   function computeStandings(sportId, teams, matches, categoryFilter) {
     const sport = SPORTS[sportId];
     if (!sport) return [];
-    const list = teams.filter((t) => !categoryFilter || categoryFilter === "ALL" || t.category === categoryFilter);
+    const list = (teams || []).filter((t) => !categoryFilter || categoryFilter === "ALL" || t.category === categoryFilter);
 
     if (sport.type === "rubric") {
-      return list
-        .map((t) => ({
-          ...t,
-          totalScore: Number(t.rubricTotal || 0),
-          explain: "Điểm Rubric 100 từ giám khảo"
-        }))
+      return list.map((t) => ({ ...t, totalScore: Number(t.rubricTotal || 0), explain: "Điểm Rubric 100 từ giám khảo" }))
         .sort((a, b) => b.totalScore - a.totalScore);
     }
-
     if (sport.type === "time") {
-      return list
-        .map((t) => ({
-          ...t,
-          timeSec: t.timeSec != null ? Number(t.timeSec) : 999999,
-          explain: t.timeSec != null ? "Xếp theo thời gian thấp nhất" : "Chưa có thành tích"
-        }))
+      return list.map((t) => ({ ...t, timeSec: t.timeSec != null ? Number(t.timeSec) : 999999, explain: t.timeSec != null ? "Xếp theo thời gian thấp nhất" : "Chưa có thành tích" }))
         .sort((a, b) => a.timeSec - b.timeSec);
     }
-
     if (sport.type === "vlog") {
       const w = sport.weights;
-      return list
-        .map((t) => {
-          const score = (Number(t.views || 0) / 100) * w.views +
-                        Number(t.likes || 0) * w.likes +
-                        Number(t.shares || 0) * w.shares;
-          return { ...t, weightedScore: Number(score.toFixed(2)), explain: "Điểm trọng số Views/Likes/Shares" };
-        })
-        .sort((a, b) => b.weightedScore - a.weightedScore);
+      return list.map((t) => {
+        const score = (Number(t.views || 0) / 100) * w.views + Number(t.likes || 0) * w.likes + Number(t.shares || 0) * w.shares;
+        return { ...t, weightedScore: Number(score.toFixed(2)), explain: "Điểm trọng số Views/Likes/Shares" };
+      }).sort((a, b) => b.weightedScore - a.weightedScore);
     }
 
-    // Group/Round Robin matches ONLY (Hotfix38/39: exclude KNOCKOUT & CANCELLED)
-    const map = {};
+    const rows = {};
     list.forEach((t) => {
-      map[t.id] = {
-        ...t, played: 0, won: 0, drawn: 0, lost: 0,
-        gf: 0, ga: 0, diff: 0, pts: 0, explain: ""
-      };
+      rows[t.id] = { ...t, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, diff: 0, pts: 0, setWon: 0, setLost: 0, setDiff: 0, miniPts: 0, miniSetDiff: 0, miniPointDiff: 0, explain: "" };
     });
-
-    matches.forEach((m) => {
-      if (m.round !== "GROUP") return;
-      if (!["FINISHED", "WALKOVER", "RETIRED", "DISQUALIFIED"].includes(m.status)) return;
-      const a = map[m.teamAId];
-      const b = map[m.teamBId];
-      if (!a || !b) return;
-      if (categoryFilter && categoryFilter !== "ALL" && m.category !== categoryFilter) return;
-
-      const sa = Number(m.scoreA || 0);
-      const sb = Number(m.scoreB || 0);
-      a.played++; b.played++;
-      a.gf += sa; a.ga += sb;
-      b.gf += sb; b.ga += sa;
-
-      if (m.status === "WALKOVER" || m.status === "RETIRED" || m.status === "DISQUALIFIED") {
-        if (m.winnerId === a.id) { a.won++; b.lost++; a.pts += sport.winPts; }
-        else if (m.winnerId === b.id) { b.won++; a.lost++; b.pts += sport.winPts; }
-      } else if (sa > sb) {
-        a.won++; b.lost++; a.pts += sport.winPts;
-      } else if (sb > sa) {
-        b.won++; a.lost++; b.pts += sport.winPts;
-      } else {
-        a.drawn++; b.drawn++;
-        a.pts += sport.drawPts;
-        b.pts += sport.drawPts;
+    const anomalies = [];
+    const eligible = [];
+    const seenIds = new Set();
+    const countedStatuses = new Set(["FINISHED", "WALKOVER", "RETIRED", "DISQUALIFIED"]);
+    for (const m of (matches || [])) {
+      if (!m || String(m.round || m.stage || "").toUpperCase() !== "GROUP" && !m.groupId) continue;
+      const status = String(m.status || "").toUpperCase();
+      if (!countedStatuses.has(status)) continue;
+      if (m.id && seenIds.has(String(m.id))) continue;
+      if (m.id) seenIds.add(String(m.id));
+      const a = rows[m.teamAId], b = rows[m.teamBId];
+      if (!a || !b) continue;
+      if (categoryFilter && categoryFilter !== "ALL" && m.category && m.category !== categoryFilter) continue;
+      let winnerId = m.winnerId || "";
+      if (!winnerId && status === "WALKOVER" && m.walkoverTeamId) winnerId = m.walkoverTeamId === m.teamAId ? m.teamBId : m.teamAId;
+      if (!winnerId && status === "RETIRED" && m.retiredTeamId) winnerId = m.retiredTeamId === m.teamAId ? m.teamBId : m.teamAId;
+      if (!winnerId && status === "DISQUALIFIED" && m.disqualifiedTeamId) winnerId = m.disqualifiedTeamId === m.teamAId ? m.teamBId : m.teamAId;
+      if (!winnerId && status === "FINISHED" && Number(m.scoreA || 0) !== Number(m.scoreB || 0)) winnerId = Number(m.scoreA || 0) > Number(m.scoreB || 0) ? m.teamAId : m.teamBId;
+      if (status === "FINISHED" && sport.type !== "sets" && Number(m.scoreA || 0) === Number(m.scoreB || 0)) winnerId = "DRAW";
+      if (winnerId !== "DRAW" && winnerId !== m.teamAId && winnerId !== m.teamBId) {
+        anomalies.push({ type: "MISSING_WINNER", matchId: m.id || "", status });
+        continue;
       }
-    });
+      eligible.push({ match: m, status, winnerId, a, b });
+    }
 
-    return Object.values(map)
-      .map((r) => {
-        r.diff = r.gf - r.ga;
-        r.explain = r.withdrawn ? "Bỏ cuộc (không đủ điều kiện Top 3)" : `Điểm ${r.pts} · Hiệu số ${r.diff >= 0 ? "+" : ""}${r.diff}`;
-        return r;
-      })
-      .sort((a, b) => {
-        if (!!a.withdrawn !== !!b.withdrawn) return a.withdrawn ? 1 : -1;
-        if (b.pts !== a.pts) return b.pts - a.pts;
-        if (b.diff !== a.diff) return b.diff - a.diff;
-        return b.gf - a.gf;
-      });
+    const award = (status, isWinner) => {
+      if (!isWinner) return Number(sport.lossPts || 0);
+      return Number(status === "WALKOVER" ? (sport.walkoverWinPts ?? sport.winPts) : sport.winPts || 0);
+    };
+    const addResult = (entry, miniOnly = false, tiedIds = null) => {
+      const { match: m, status, winnerId, a, b } = entry;
+      const sets = Array.isArray(m.sets) ? m.sets : [];
+      const setA = Number(m.scoreA ?? sets.filter((s) => Number(s.a) > Number(s.b)).length ?? 0);
+      const setB = Number(m.scoreB ?? sets.filter((s) => Number(s.b) > Number(s.a)).length ?? 0);
+      const pointsA = sets.reduce((sum, s) => sum + Number(s.a || 0), 0);
+      const pointsB = sets.reduce((sum, s) => sum + Number(s.b || 0), 0);
+      const goalA = sport.type === "sets" ? pointsA : Number(m.scoreA || 0);
+      const goalB = sport.type === "sets" ? pointsB : Number(m.scoreB || 0);
+      const winA = winnerId === m.teamAId, winB = winnerId === m.teamBId;
+      if (!miniOnly) {
+        a.played++; b.played++;
+        a.gf += goalA; a.ga += goalB; b.gf += goalB; b.ga += goalA;
+        a.setWon += setA; a.setLost += setB; b.setWon += setB; b.setLost += setA;
+        if (winnerId === "DRAW") { a.drawn++; b.drawn++; a.pts += Number(sport.drawPts || 0); b.pts += Number(sport.drawPts || 0); }
+        else if (winA) { a.won++; b.lost++; a.pts += award(status, true); b.pts += award(status, false); }
+        else { b.won++; a.lost++; b.pts += award(status, true); a.pts += award(status, false); }
+      } else {
+        if (tiedIds.has(m.teamAId) && tiedIds.has(m.teamBId)) {
+          if (winnerId === "DRAW") { a.miniPts += Number(sport.drawPts || 0); b.miniPts += Number(sport.drawPts || 0); }
+          else if (winA) { a.miniPts += award(status, true); b.miniPts += award(status, false); }
+          else { b.miniPts += award(status, true); a.miniPts += award(status, false); }
+          a.miniSetDiff += setA - setB; b.miniSetDiff += setB - setA;
+          a.miniPointDiff += goalA - goalB; b.miniPointDiff += goalB - goalA;
+        }
+      }
+    };
+    eligible.forEach((entry) => addResult(entry, false));
+    Object.values(rows).forEach((r) => { r.diff = r.gf - r.ga; r.setDiff = r.setWon - r.setLost; });
+    const pointGroups = new Map();
+    Object.values(rows).forEach((r) => { const key = String(r.pts); if (!pointGroups.has(key)) pointGroups.set(key, []); pointGroups.get(key).push(r); });
+    for (const group of pointGroups.values()) {
+      if (group.length < 2) continue;
+      const tiedIds = new Set(group.map((r) => r.id));
+      group.forEach((r) => { r.miniPts = 0; r.miniSetDiff = 0; r.miniPointDiff = 0; });
+      eligible.forEach((entry) => addResult(entry, true, tiedIds));
+    }
+    const result = Object.values(rows).sort((a, b) => {
+      if (!!a.withdrawn !== !!b.withdrawn) return a.withdrawn ? 1 : -1;
+      return b.pts - a.pts || b.miniPts - a.miniPts || b.miniSetDiff - a.miniSetDiff || b.miniPointDiff - a.miniPointDiff ||
+        b.setDiff - a.setDiff || b.diff - a.diff || b.won - a.won || String(a.name).localeCompare(String(b.name), "vi");
+    }).map((r) => ({ ...r, rankingEligible: !r.withdrawn, explain: r.withdrawn ? "Bỏ cuộc · không đủ điều kiện xếp hạng" : `Điểm ${r.pts} · đối đầu ${r.miniPts} · hiệu số set ${r.setDiff >= 0 ? "+" : ""}${r.setDiff} · hiệu số điểm ${r.diff >= 0 ? "+" : ""}${r.diff}` }));
+    result.anomalies = anomalies;
+    return result;
   }
 
-  return { SPORTS, MATCH_STATUSES, computeStandings };
+  return { SPORTS, MATCH_STATUSES, getSportFormat, validateSetScore, computeStandings };
 })();
