@@ -311,7 +311,34 @@ if(baseReset)App.resetScore=async function(){
  await T.Data.queueSet('activeMatches/'+this.currentCourt,s,{type:'RESET_SET'});this.state.activeMatches[this.currentCourt]=s;await this.logEvent('RESET_SET',{setIndex:idx,openingServer:opening});this.renderOfficial();
 };
 const baseSetMatchStatus=App.setMatchStatus?.bind(App);
-if(baseSetMatchStatus)App.setMatchStatus=async function(id,status){const m=this.state.matches?.[id];if(m&&norm(status)==='SCHEDULED'&&hasResultEvidence(m))return resetMatchResult(id,{source:'ADMIN_STATUS_TO_UNPLAYED_H163'});if(m&&norm(status)==='FINISHED'&&!(Array.isArray(m.sets)&&m.sets.length))return U.toast('Muốn kết thúc trận phải có tỷ số set hợp lệ.','err');return baseSetMatchStatus(id,status)};
+async function setManualOutcome(app,id,status){
+ const m=app.state.matches?.[id];if(!m)return U.toast('Không tìm thấy trận.','err');
+ const activeEntry=Object.entries(app.state.activeMatches||{}).find(([,session])=>session?.matchId===id),session=activeEntry?.[1],started=!!(m.startedAt||session?.started||['LIVE','SUSPENDED'].includes(norm(m.status)));
+ if(status==='WALKOVER'&&started)return U.toast('Trận đã bắt đầu. Hãy dùng RETIRED để bảo toàn tỷ số hiện tại.','err');
+ if(status==='RETIRED'&&!started)return U.toast('Trận chưa bắt đầu. Hãy dùng WALKOVER hoặc chính sách bỏ cuộc.','err');
+ const side=String(window.prompt('Bên thắng? Nhập A hoặc B','A')||'').trim().toUpperCase();if(!['A','B'].includes(side))return app.renderMatches?.();
+ const winnerId=side==='B'?m.teamBId:m.teamAId,loserId=side==='B'?m.teamAId:m.teamBId,now=Date.now();
+ if(!await U.confirmDanger(status==='WALKOVER'?'Xác nhận xử thắng WO':status==='RETIRED'?'Xác nhận trận bỏ cuộc':'Xác nhận xử thua',m.code||id,'XÁC NHẬN'))return null;
+ let sets=clone(session?.sets||m.sets||[]);
+ if(status==='WALKOVER')sets=[{a:side==='A'?11:0,b:side==='B'?11:0,finished:true,walkover:true},{a:side==='A'?11:0,b:side==='B'?11:0,finished:true,walkover:true}];
+ const after={...m,status,winnerId,sets,finishedAt:now,updatedAt:now};
+ if(status==='WALKOVER'){after.walkoverTeamId=winnerId;after.walkoverReason=String(window.prompt('Lý do WO (có thể để trống)','')||'').trim();delete after.retiredTeamId;delete after.disqualifiedTeamId}
+ if(status==='RETIRED'){after.retiredTeamId=loserId;after.retiredAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId}
+ if(status==='DISQUALIFIED'){after.disqualifiedTeamId=loserId;after.disqualifiedAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex}
+ const updates={};updates[T.Data.path('matches/'+id)]=after;
+ if(activeEntry){const [courtId]=activeEntry;updates[T.Data.path('activeMatches/'+courtId)]=null;const court=app.state.courts?.[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
+ await T.Data.queueMulti(updates,{type:status+'_RESULT_H163'});app.state.matches[id]=after;
+ if(activeEntry){const [courtId]=activeEntry;app.state.activeMatches[courtId]=null;const court=app.state.courts?.[courtId];if(court)app.state.courts[courtId]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
+ await T.Data.audit(status+'_RESULT','match',id,m,after);app.renderAll?.();app.renderMatches?.();app.renderStandings?.();
+ U.toast(status==='WALKOVER'?'Đã lưu WO 2–0, mỗi set 11–0.':status==='RETIRED'?'Đã lưu RETIRED và giữ nguyên tỷ số các set.':'Đã lưu DISQUALIFIED với đội thắng được chỉ định.','ok');return after;
+}
+if(baseSetMatchStatus)App.setMatchStatus=async function(id,status){
+ const m=this.state.matches?.[id],key=norm(status);
+ if(m&&key==='SCHEDULED'&&hasResultEvidence(m))return resetMatchResult(id,{source:'ADMIN_STATUS_TO_UNPLAYED_H163'});
+ if(m&&key==='FINISHED'){const wins=(m.sets||[]).reduce((out,x)=>{if(x?.finished){if(num(x.a)>num(x.b))out.a++;else if(num(x.b)>num(x.a))out.b++}return out},{a:0,b:0});if(Math.max(wins.a,wins.b)<2)return U.toast('Chưa có đội thắng đủ 2 set. Nếu bỏ cuộc hãy chọn RETIRED; nếu không có mặt hãy chọn WALKOVER.','err')}
+ if(m&&['WALKOVER','RETIRED','DISQUALIFIED'].includes(key))return setManualOutcome(this,id,key);
+ return baseSetMatchStatus(id,status);
+};
 const baseEndMatch=App.endMatch?.bind(App);
 if(baseEndMatch)App.endMatch=async function(...args){
  const session=this.state.activeMatches?.[this.currentCourt],match=this.state.matches?.[session?.matchId],key=session?.formatProfile||match?.formatProfile;
