@@ -110,7 +110,7 @@ jobs:
           mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/badminton-referee-mobile.png
           mcp list_console_messages "$page_id" | tee artifacts/chrome-devtools/console-messages.json
           mcp list_network_requests "$page_id" | tee artifacts/chrome-devtools/network-requests.json
-          mcp evaluate_script '() => {const r=window.__mobileAudit;if(!r||r.documentWidth>innerWidth+2||!r.boardVisible||!r.servicePanelVisible)throw new Error("Mobile referee layout failed: "+JSON.stringify(r));return JSON.stringify(r)}' --pageId "$page_id" --output-format=json
+          mcp evaluate_script '() => {const r=window.__mobileAudit;if(!r||r.viewport[0]!==390||r.viewport[1]!==844||r.documentWidth>innerWidth+2||!r.boardVisible||!r.servicePanelVisible)throw new Error("Mobile referee layout failed: "+JSON.stringify(r));return JSON.stringify(r)}' --pageId "$page_id" --output-format=json
       - name: Verify actual VNext badminton public viewer route
         if: always()
         run: |
