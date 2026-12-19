@@ -2,7 +2,6 @@
 'use strict';
 const T=window.Topkey,App=T?.App,U=T?.U,S=T?.SPORT;
 if(!T||!App||!U||!S||S.key!=='badminton'||window.__TOPKEY_BADMINTON_PARITY_H163__)return;
-window.__TOPKEY_BADMINTON_PARITY_H163__=true;
 const VERSION='2026.12.19-badminton-rules-scheduler-parity-h163';
 const DEFAULT_PROFILE='';
 const PROFILES=Object.freeze({
@@ -514,4 +513,5 @@ window.addEventListener?.('topkey:admin-ready',install,{passive:true});window.ad
 let attempts=0;const retry=setInterval(()=>{install();if(document.getElementById('tk163-match-format')||++attempts>=40)clearInterval(retry)},250);
 window.TopkeyBadmintonParity163={VERSION,profiles:PROFILES,profileFor,profileRules,isSetWon,shouldSwitchEnds,chooseAuthoritative,canonicalRanking,rankingEligible,isGroupCounted,withdrawalTransition,initialServiceState,applyRallyService,openingForSet,openingSnapshot};
 if(App){const baseRanking=App.ranking?.bind(App);App.ranking=function(arg){const category=typeof arg==='string'?arg:(arg?.category||null);return canonicalRanking({teams:this.state.teams,matches:this.state.matches,category,rules:this.state.config?.rules||T.DEFAULT_RULES})};App.rankingEligible=function(arg){const rows=this.ranking(arg);return rankingEligible(rows)};App.auditStandingTeam=function(id,category){const rows=this.ranking({category});return{team:rows.find(x=>x.id===id)||null,contributions:rows.contributions?.[id]||[],anomalies:rows.anomalies||[]}}}
+window.__TOPKEY_BADMINTON_PARITY_H163__=true;
 })();
