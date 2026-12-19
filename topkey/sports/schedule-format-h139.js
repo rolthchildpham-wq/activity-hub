@@ -7,6 +7,12 @@
   const ordered = teams => [...teams].sort((a,b) => String(a.code||a.name||'').localeCompare(String(b.code||b.name||''),'vi'));
   const sig = (a,b,category) => [a,b].sort().join('|') + '|' + category;
   const isActiveGroup = m => ['GROUP','ROUND_ROBIN','LEAGUE','VONG_BANG','VÒNG BẢNG'].includes(String(m?.stage||'GROUP').trim().toUpperCase()) && String(m?.status||'SCHEDULED').toUpperCase() !== 'CANCELLED';
+  async function readAllPages(path){
+    if(!T.Data?.readPage)throw new Error('Firebase runtime chưa hỗ trợ đọc lịch phân trang.');
+    const rows={};let cursor=null,pages=0;
+    do{const page=await T.Data.readPage(path,{orderBy:'key',size:200,cursor});for(const item of (page?.items||[]))rows[item.key]=item.value;cursor=page?.nextCursor||null;if(++pages>1000)throw new Error('Dữ liệu lịch vượt giới hạn phân trang an toàn.')}while(cursor);
+    return rows;
+  }
   const planPairs = (teams, entries, grouped) => {
     const mapped=new Map(entries.map(e=>[e.id,e.group]));
     const pairs=[];
@@ -138,7 +144,7 @@
       const ok=await T.U.confirmDanger('Tạo lịch '+(mode.value==='groups'?'chia bảng':'vòng tròn'),
         'Nội dung '+category.value+': thêm '+result.missing.length+' trận, không đụng tới lịch hiện tại.', 'TẠO LỊCH');
       if(!ok)return;
-      const current=await T.Data.read('matches')||{};
+      const current=await readAllPages('matches');
       const existing=new Set(Object.values(current).filter(m=>m.teamAId&&m.teamBId&&isActiveGroup(m)).map(m=>sig(m.teamAId,m.teamBId,m.category)));
       const fresh=result.missing.filter(p=>!existing.has(sig(p.a.id,p.b.id,category.value)));
       if(fresh.length!==result.missing.length){setStatus('Đã có thay đổi lịch từ thiết bị khác. Hãy xem lại trước khi tạo.');return}
@@ -154,7 +160,7 @@
       $('tk139-generate').disabled=true;
       try{
         await T.Data.queueMulti(updates,{type:'SCHEDULE_FORMAT_CREATE',format:mode.value});
-        const persisted=await T.Data.read('matches')||{};
+        const persistedRows=await Promise.all(created.map(id=>T.Data.read('matches/'+id))),persisted=Object.fromEntries(created.map((id,i)=>[id,persistedRows[i]]));
         const missing=created.filter(id=>{const m=persisted[id];return !m||!m.teamAId||!m.teamBId||m.category!==category.value||m.status!=='SCHEDULED'});
         if(missing.length)throw new Error('Firebase chưa xác nhận đủ trận vừa tạo: '+missing.join(', '));
         await T.Data.audit('GENERATE','schedule',category.value,null,{format:mode.value,created,groups:mode.value==='groups'?prepared:null,verified:true});
