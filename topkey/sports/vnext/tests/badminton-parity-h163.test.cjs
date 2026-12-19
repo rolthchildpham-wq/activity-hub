@@ -87,8 +87,8 @@ assert.ok(appSource.includes('Math.min(...x.map(r=>Number(r.max)||1))'), 'overla
 assert.ok(appSource.includes('!m.date||!m.time||!m.courtId'), 'incomplete fixtures must be eligible for scheduling');
 assert.ok(appSource.includes("String(m.status||'SCHEDULED').toUpperCase()!=='CANCELLED'"), 'cancelled fixtures must not suppress a replacement group fixture');
 assert.ok(scheduleSource.includes('isActiveGroup'), 'H139 generator must dedupe only active group fixtures');
-assert.ok(scheduleSource.includes("const persisted=await T.Data.read('matches')"), 'H139 generated fixtures must be read back from Firebase');
-assert.ok(paritySource.includes('Firebase chưa xác nhận đủ lịch đã xếp'), 'Smart Scheduler must verify its Firebase write');
+assert.ok(scheduleSource.includes("await readAllPages('matches')") && scheduleSource.includes("T.Data.read('matches/'+id)"), 'H139 must use paginated reads and targeted Firebase readback');
+assert.ok(paritySource.includes('Firebase chưa xác nhận đủ lịch đã xếp') && paritySource.includes("readAllPages('matches')"), 'Smart Scheduler must use bounded reads and verify its Firebase write');
 assert.ok(paritySource.includes('if(started&&(lockWas||lockNow)&&changed)'), 'rule lock must block edits after a match starts');
 assert.ok(paritySource.includes('formatProfile:format'), 'new badminton matches must persist the selected format');
 assert.ok(vnextHtml.includes('src/badminton-parity-h163.js'), 'VNext must load the badminton parity runtime');
