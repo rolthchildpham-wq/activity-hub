@@ -294,6 +294,8 @@ async function resetMatchResult(matchId,{source='ADMIN_RESULT_RESET_H163'}={}){
   await T.Data.queueMulti(updates,{type:'ADMIN_RESULT_RESET_H163'});
   const verified=await T.Data.read('matches/'+matchId),badSets=Array.isArray(verified?.sets)?verified.sets.length>0:!!verified?.sets,badOutcome=RESULT_FIELDS.some(k=>verified?.[k]!==undefined&&verified?.[k]!==null&&verified?.[k]!=='');
   if(!verified||norm(verified.status)!=='SCHEDULED'||badSets||badOutcome)throw new Error('Firebase chưa xác nhận đã xóa sạch kết quả.');
+  const sessionChecks=await Promise.all(hits.map(async([courtId])=>({courtId,session:await T.Data.read('activeMatches/'+courtId),court:await T.Data.read('courts/'+courtId)})));
+  if(sessionChecks.some(x=>x.session?.matchId===matchId||x.court?.activeMatchId===matchId||x.court&&String(x.court.status||'').toUpperCase()!=='AVAILABLE'))throw new Error('Firebase chưa xác nhận đã giải phóng phiên chấm và sân.');
   App.state.matches[matchId]=verified;for(const [courtId] of hits){delete App.state.activeMatches[courtId];const court=App.state.courts?.[courtId];if(court)App.state.courts[courtId]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
   await T.Data.audit('ADMIN_RESULT_RESET','match',matchId,before,{...verified,source});
   App.renderAll?.();App.renderMatches?.();U.toast('Đã reset kết quả trên Firebase; lịch và sân được giữ nguyên.','ok');return verified;
