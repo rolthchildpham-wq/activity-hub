@@ -76,15 +76,18 @@ function canonicalRanking({teams={},matches={},category=null,rules={}}={}){
  for(const r of Object.values(rows)){r.points=r.w;r.for=r.pointsFor;r.against=r.pointsAgainst;if(r.played!==r.w+r.l)anomalies.push({type:'PLAYED_WL_MISMATCH',teamId:r.id,played:r.played,w:r.w,l:r.l})}
  const teamStats=(group,source)=>{const ids=new Set(group.map(x=>x.id)),stats=Object.fromEntries(group.map(x=>[x.id,{points:0,setsFor:0,setsAgainst:0,pointsFor:0,pointsAgainst:0}]));for(const m of source){if(!ids.has(m.teamAId)||!ids.has(m.teamBId))continue;const w=winnerOf(m,rules),a=stats[m.teamAId],b=stats[m.teamBId];if(!a||!b)continue;if(w===m.teamAId)a.points++;else if(w===m.teamBId)b.points++;const sets=(m.sets?.length?m.sets:(m.virtualStandingOnly?[{a:11,b:0,finished:true},{a:11,b:0,finished:true}]:[]));for(const s of sets){const x=num(s.a),y=num(s.b);a.pointsFor+=x;a.pointsAgainst+=y;b.pointsFor+=y;b.pointsAgainst+=x;if(completeSet(s,m,rules)){if(x>y){a.setsFor++;b.setsAgainst++}else if(y>x){b.setsFor++;a.setsAgainst++}}}}return stats};
  const overall=(a,b)=>{for(const [x,y] of [[b.setsFor-b.setsAgainst,a.setsFor-a.setsAgainst],[b.pointsFor-b.pointsAgainst,a.pointsFor-a.pointsAgainst],[b.setsFor,a.setsFor],[b.pointsFor,a.pointsFor]])if(x!==y)return x-y;return String(a.name).localeCompare(String(b.name),'vi')};
- const byPoints=new Map();for(const r of Object.values(rows)){const arr=byPoints.get(r.points)||[];arr.push(r);byPoints.set(r.points,arr)}
- const ordered=[];for(const pts of [...byPoints.keys()].sort((a,b)=>b-a)){const group=byPoints.get(pts);if(group.length===1){ordered.push(...group);continue}
-  if(group.length===2){const a=group[0],b=group[1],direct=counted.filter(m=>pairKey(m.teamAId,m.teamBId)===pairKey(a.id,b.id)).sort((x,y)=>timestamp(y)-timestamp(x))[0],w=direct?winnerOf(direct,rules):'';if(w===a.id)ordered.push(a,b);else if(w===b.id)ordered.push(b,a);else ordered.push(...group.sort(overall));continue}
-  const mini=teamStats(group,counted),tuple=r=>{const x=mini[r.id]||{};return [num(x.points),num(x.setsFor)-num(x.setsAgainst),num(x.pointsFor)-num(x.pointsAgainst)]};
-  group.sort((a,b)=>{const x=tuple(a),y=tuple(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return y[i]-x[i];return overall(a,b)});ordered.push(...group);
- }
- const result=ordered.filter(r=>!(r.withdrawn&&r.withdrawalPolicy==='CANCEL_ALL'));
- const withdrawn=result.filter(r=>r.withdrawn),active=result.filter(r=>!r.withdrawn);
- const final=[...active,...withdrawn];final.anomalies=anomalies;final.countedMatches=counted.length;final.contributions=Object.fromEntries(final.map(r=>[r.id,counted.filter(m=>m.teamAId===r.id||m.teamBId===r.id).map(m=>({matchId:m.id,status:m.status,winnerId:winnerOf(m,rules),virtual:!!m.virtualStandingOnly}))]));final.pairGroups=pairGroups;final.virtualFixtures=counted.filter(m=>m.virtualStandingOnly);return final;
+ const rankRows=list=>{
+  const byPoints=new Map();for(const r of list){const arr=byPoints.get(r.points)||[];arr.push(r);byPoints.set(r.points,arr)}
+  const ordered=[];for(const pts of [...byPoints.keys()].sort((a,b)=>b-a)){const group=byPoints.get(pts);if(group.length===1){ordered.push(...group);continue}
+   if(group.length===2){const a=group[0],b=group[1],direct=counted.filter(m=>pairKey(m.teamAId,m.teamBId)===pairKey(a.id,b.id)).sort((x,y)=>timestamp(y)-timestamp(x))[0],w=direct?winnerOf(direct,rules):'';if(w===a.id)ordered.push(a,b);else if(w===b.id)ordered.push(b,a);else ordered.push(...group.sort(overall));continue}
+   const mini=teamStats(group,counted),tuple=r=>{const x=mini[r.id]||{};return [num(x.points),num(x.setsFor)-num(x.setsAgainst),num(x.pointsFor)-num(x.pointsAgainst)]};
+   group.sort((a,b)=>{const x=tuple(a),y=tuple(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return y[i]-x[i];return overall(a,b)});ordered.push(...group);
+  }return ordered;
+ };
+ const activeRows=Object.values(rows).filter(r=>!r.withdrawn&&r.withdrawalPolicy!=='CANCEL_ALL');
+ const withdrawnRows=Object.values(rows).filter(r=>r.withdrawn&&r.withdrawalPolicy!=='CANCEL_ALL');
+ const final=[...rankRows(activeRows),...rankRows(withdrawnRows)];
+ final.anomalies=anomalies;final.countedMatches=counted.length;final.contributions=Object.fromEntries(final.map(r=>[r.id,counted.filter(m=>m.teamAId===r.id||m.teamBId===r.id).map(m=>({matchId:m.id,status:m.status,winnerId:winnerOf(m,rules),virtual:!!m.virtualStandingOnly}))]));final.pairGroups=pairGroups;final.virtualFixtures=counted.filter(m=>m.virtualStandingOnly);return final;
 }
 function rankingEligible(rows){const filtered=(rows||[]).filter(r=>!r.withdrawn);for(const k of ['anomalies','countedMatches','contributions','pairGroups','virtualFixtures'])if(rows&&rows[k]!==undefined)filtered[k]=rows[k];return filtered}
 function installFormatPicker(){
