@@ -144,6 +144,7 @@
       const ok=await T.U.confirmDanger('Tạo lịch '+(mode.value==='groups'?'chia bảng':'vòng tròn'),
         'Nội dung '+category.value+': thêm '+result.missing.length+' trận, không đụng tới lịch hiện tại.', 'TẠO LỊCH');
       if(!ok)return;
+      await T.Data.flushQueue?.();
       const current=await readAllPages('matches');
       const existing=new Set(Object.values(current).filter(m=>m.teamAId&&m.teamBId&&isActiveGroup(m)).map(m=>sig(m.teamAId,m.teamBId,m.category)));
       const fresh=result.missing.filter(p=>!existing.has(sig(p.a.id,p.b.id,category.value)));
