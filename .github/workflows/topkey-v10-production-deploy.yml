@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "TOPKEY_Activity_Hub_v10_Audit_Ready_Full.zip"
+      - "TOPKEY_Activity_Hub_v10_Audit_Ready_Full_v2.zip"
       - ".github/workflows/topkey-v10-production-deploy.yml"
   workflow_dispatch:
 
@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          archive="TOPKEY_Activity_Hub_v10_Audit_Ready_Full.zip"
+          archive="TOPKEY_Activity_Hub_v10_Audit_Ready_Full_v2.zip"
           test -s "$archive"
           unzip -t "$archive"
           rm -rf /tmp/topkey-v10-archive topkey/v10-production
@@ -38,7 +38,7 @@ jobs:
           python3 - <<'PY'
           import zipfile
           from pathlib import PurePosixPath
-          p="TOPKEY_Activity_Hub_v10_Audit_Ready_Full.zip"
+          p="TOPKEY_Activity_Hub_v10_Audit_Ready_Full_v2.zip"
           with zipfile.ZipFile(p) as z:
               files=[n for n in z.namelist() if not n.endswith("/")]
               unsafe=[n for n in files if PurePosixPath(n).is_absolute() or ".." in PurePosixPath(n).parts]
