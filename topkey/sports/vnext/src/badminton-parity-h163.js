@@ -4,7 +4,7 @@ const T=window.Topkey,App=T?.App,U=T?.U,S=T?.SPORT;
 if(!T||!App||!U||!S||S.key!=='badminton'||window.__TOPKEY_BADMINTON_PARITY_H163__)return;
 window.__TOPKEY_BADMINTON_PARITY_H163__=true;
 const VERSION='2026.12.19-badminton-rules-scheduler-parity-h163';
-const DEFAULT_PROFILE='SETS_21_21_15_SWITCH_7';
+const DEFAULT_PROFILE='';
 const PROFILES=Object.freeze({
  BEST_OF_3_21_SWITCH_10:Object.freeze({points:[21,21,21],switchAt:[10,10,10],label:'Cả 3 set 21 điểm · đổi sân ở 10'}),
  SETS_21_21_15_SWITCH_7:Object.freeze({points:[21,21,15],switchAt:[7,7,7],label:'Set 1–2: 21 điểm · set 3: 15 điểm · đổi sân ở 7'}),
@@ -96,23 +96,45 @@ function canonicalRanking({teams={},matches={},category=null,rules={}}={}){
  final.anomalies=anomalies;final.countedMatches=counted.length;final.contributions=Object.fromEntries(final.map(r=>[r.id,counted.filter(m=>m.teamAId===r.id||m.teamBId===r.id).map(m=>({matchId:m.id,status:m.status,winnerId:winnerOf(m,rules),virtual:!!m.virtualStandingOnly}))]));final.pairGroups=pairGroups;final.virtualFixtures=counted.filter(m=>m.virtualStandingOnly);return final;
 }
 function rankingEligible(rows){const filtered=(rows||[]).filter(r=>!r.withdrawn);for(const k of ['anomalies','countedMatches','contributions','pairGroups','virtualFixtures'])if(rows&&rows[k]!==undefined)filtered[k]=rows[k];return filtered}
-function installFormatPicker(){
- const form=document.getElementById('match-form');if(!form||document.getElementById('tk163-match-format'))return;
- const anchor=document.getElementById('match-category')?.closest('.field')||form.firstElementChild;
- const field=document.createElement('div');field.className='field';field.id='tk163-format-field';
- const label=document.createElement('label');label.textContent='Định dạng trận cầu lông';
- const select=document.createElement('select');select.id='tk163-match-format';select.name='formatProfile';select.required=true;
- const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Chọn định dạng trận';select.appendChild(placeholder);
+function addFormatOptions(select,placeholderText){
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=placeholderText;select.appendChild(placeholder);
  for(const [key,p] of Object.entries(PROFILES)){const option=document.createElement('option');option.value=key;option.textContent=p.label;select.appendChild(option)}
- select.value=DEFAULT_PROFILE;field.append(label,select);if(anchor?.parentElement)anchor.parentElement.insertBefore(field,anchor.nextSibling);else form.prepend(field);
+}
+function installFormatPicker(){
+ const config=App.state.config||{},started=Object.values(App.state.matches||{}).some(m=>m?.startedAt||['LIVE','FINISHED','WALKOVER','RETIRED','DISQUALIFIED'].includes(norm(m?.status)));
+ const locked=!!config.rulesLocked&&started;
+ const form=document.getElementById('match-form');
+ if(form&&!document.getElementById('tk163-match-format')){
+  const anchor=document.getElementById('match-category')?.closest('.field')||form.firstElementChild;
+  const field=document.createElement('div');field.className='field';field.id='tk163-format-field';
+  const label=document.createElement('label');label.textContent='Định dạng trận cầu lông';
+  const select=document.createElement('select');select.id='tk163-match-format';select.name='formatProfile';select.required=true;addFormatOptions(select,'Chọn định dạng trận');
+  select.value=config.badmintonFormatProfile||'';select.disabled=locked;field.append(label,select);
+  if(anchor?.parentElement)anchor.parentElement.insertBefore(field,anchor.nextSibling);else form.prepend(field);
+ }
+ const rulesForm=document.getElementById('rules-form');
+ if(rulesForm&&!document.getElementById('tk163-default-format')){
+  const field=document.createElement('div');field.className='field';field.id='tk163-default-format-field';
+  const label=document.createElement('label');label.textContent='Format cầu lông mặc định cho lịch mới';
+  const select=document.createElement('select');select.id='tk163-default-format';select.name='badmintonFormatProfile';select.required=true;addFormatOptions(select,'Chọn format mặc định');
+  select.value=config.badmintonFormatProfile||'';select.disabled=locked;field.append(label,select);
+  const lockLabel=document.getElementById('rules-lock')?.closest('label');
+  if(lockLabel?.parentElement)lockLabel.parentElement.insertBefore(field,lockLabel);else rulesForm.appendChild(field);
+  select.onchange=()=>{const matchSelect=document.getElementById('tk163-match-format');if(matchSelect&&!matchSelect.disabled)matchSelect.value=select.value};
+ }
+ const matchSelect=document.getElementById('tk163-match-format'),defaultSelect=document.getElementById('tk163-default-format');
+ if(defaultSelect&&!defaultSelect.value)defaultSelect.value=config.badmintonFormatProfile||'';
+ if(matchSelect&&!matchSelect.value)matchSelect.value=config.badmintonFormatProfile||'';
+ if(matchSelect)matchSelect.disabled=locked;
+ if(defaultSelect)defaultSelect.disabled=locked;
 }
 const baseAddMatch=App.addMatch?.bind(App);
 if(baseAddMatch)App.addMatch=async function(e){
  if(S.mode!=='sets')return baseAddMatch(e);
- e.preventDefault();const f=new FormData(e.target),a=f.get('teamAId'),b=f.get('teamBId'),format=document.getElementById('tk163-match-format')?.value||DEFAULT_PROFILE;
+ e.preventDefault();const f=new FormData(e.target),a=f.get('teamAId'),b=f.get('teamBId'),format=(this.state.config?.rulesLocked&&Object.values(this.state.matches||{}).some(m=>m?.startedAt||['LIVE','FINISHED','WALKOVER','RETIRED','DISQUALIFIED'].includes(norm(m?.status)))?this.state.config?.badmintonFormatProfile:document.getElementById('tk163-match-format')?.value)||this.state.config?.badmintonFormatProfile||DEFAULT_PROFILE;
  if(!a)return U.toast('Chọn '+S.participantLabel,'err');if(!b||a===b)return U.toast('Chọn hai đối tượng khác nhau','err');if(!profileFor(format))return U.toast('Chọn định dạng trận cầu lông hợp lệ','err');
  const id=U.id('match'),row={id,code:this.nextCode('M',this.state.matches),teamAId:a,teamBId:b,category:f.get('category'),stage:f.get('stage'),date:f.get('date'),time:f.get('time'),courtId:f.get('courtId'),status:'SCHEDULED',sets:[],formatProfile:format,createdAt:Date.now()};
- await T.Data.queueSet('matches/'+id,row,{type:'MATCH_CREATE'});await T.Data.audit('CREATE','event',id,null,row);e.target.reset();const picker=document.getElementById('tk163-match-format');if(picker)picker.value=DEFAULT_PROFILE;
+ await T.Data.queueSet('matches/'+id,row,{type:'MATCH_CREATE'});await T.Data.audit('CREATE','event',id,null,row);e.target.reset();const picker=document.getElementById('tk163-match-format');if(picker)picker.value=this.state.config?.badmintonFormatProfile||DEFAULT_PROFILE;
 };
 const baseInitial=App.initialActive?.bind(App);
 if(baseInitial)App.initialActive=function(m,courtId){const s=baseInitial(m,courtId);if(m?.formatProfile){s.formatProfile=m.formatProfile;s.ruleSnapshot={...T.DEFAULT_RULES,...this.state.config?.rules}}return s};
