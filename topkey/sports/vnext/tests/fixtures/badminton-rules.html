@@ -55,9 +55,9 @@
   const T = window.Topkey = {
     SPORT:{key:'badminton',mode:'sets',categories:['DON_NAM','DON_NU','DOI_NAM','DOI_NU','DOI_NAM_NU'],title:'Cầu lông',name:'Cầu lông',participantLabel:'Đội'},
     DEFAULT_RULES:{bestOf:3,points:21,decidingPoints:15,winBy:2,cap:30,estimatedMatchMinutes:35,minRestMinutes:30},
-    Auth:{user:{uid:'mcp-fixture-admin'}},
+    Auth:{user:{uid:'mcp-fixture-admin'},role:()=> 'ADMIN'},
     Data:{
-      connected:true,
+      connected:true,db:{},
       path:value=>value,
       flushQueue:async()=>{},
       read:async path=>clone(db[path]??null),
@@ -94,6 +94,7 @@
     async nextSet(){return true},
     async undo(){return true},
     async resetScore(){return true},
+    async setMatchStatus(id,status){const m=this.state.matches[id];const after={...m,status,updatedAt:Date.now()};await T.Data.queueSet('matches/'+id,after);this.state.matches[id]=after;return after},
     async endMatch(){
       const s=this.state.activeMatches[this.currentCourt],m=this.state.matches[s.matchId];
       const after={...m,status:'FINISHED',finishedAt:Date.now(),sets:clone(s.sets),winnerId:this.setWinnerId({...m,sets:s.sets})};
@@ -106,7 +107,7 @@
     logEvent:(type,payload)=>{events.push({kind:'event',type,payload});return Promise.resolve(true)},
     commentaryForScore:()=> 'fixture score',
     comment:()=>{},
-    renderTeams:()=>{},renderMatches:()=>{},renderScheduler:()=>{},renderStandings:()=>{}
+    renderTeams:()=>{},renderMatches:()=>{},renderScheduler:()=>{},renderStandings:()=>{},renderAll:()=>{}
   };
   window.__fixtureDb=db;
   window.__fixtureEvents=events;
@@ -145,11 +146,17 @@
     assert(saved.winnerId==='B','The match winner must be the side with two set wins');
     assert(Object.keys(saved.openingServers||{}).length===3,'All three opening servers must remain in the immutable ledger');
     assert(saved.sets.length===3,'The final match must persist exactly three sets');
+    const finishedSnapshot=clone(saved);
+    const resetResult=await App.setMatchStatus('M1','SCHEDULED');
+    const resetSaved=App.state.matches.M1;
+    assert(resetResult.status==='SCHEDULED'&&resetSaved.status==='SCHEDULED','ADMIN result reset must return the match to SCHEDULED');
+    assert(resetSaved.sets.length===0&&!resetSaved.winnerId&&!resetSaved.startedAt&&!resetSaved.finishedAt,'ADMIN result reset must clear all result evidence');
+    assert(resetSaved.date===finishedSnapshot.date&&resetSaved.time===finishedSnapshot.time&&resetSaved.courtId===finishedSnapshot.courtId&&resetSaved.formatProfile===finishedSnapshot.formatProfile,'ADMIN result reset must preserve the scheduled date, time, court and format');
     const atomicScoreEvent=Object.keys(db).some(k=>k.startsWith('events/C1/'))&&Object.keys(db).some(k=>k.startsWith('commentary/C1/'));
     assert(atomicScoreEvent,'Every score must atomically persist its event and commentary with the active score');
     assert(panelBeforeFinish,'The referee screen must render the service/rotation panel');
     assert(historyBeforeFinish,'The referee screen must render set history');
-    return {format:saved.formatProfile,sets:saved.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:saved.winnerId,status:saved.status,openingServers:saved.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,atomicScoreEvent,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:panelBeforeFinish,setHistory:historyBeforeFinish};
+    return {format:finishedSnapshot.formatProfile,resetStatus:resetSaved.status,resetPreservedSchedule:resetSaved.date===finishedSnapshot.date&&resetSaved.time===finishedSnapshot.time&&resetSaved.courtId===finishedSnapshot.courtId,sets:finishedSnapshot.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:finishedSnapshot.winnerId,status:finishedSnapshot.status,openingServers:finishedSnapshot.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,atomicScoreEvent,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:panelBeforeFinish,setHistory:historyBeforeFinish};
   };
 })();
 </script>
