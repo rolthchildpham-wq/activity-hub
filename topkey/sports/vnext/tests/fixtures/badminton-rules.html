@@ -46,6 +46,7 @@
     <button id="umpire-undo" type="button">Undo</button>
     <button id="umpire-end" type="button">Kết thúc</button>
   </div>
+  <section id="ranking-fixture"><select id="ranking-category-filter" class="hidden"></select><table><thead id="ranking-head"></thead><tbody id="standings-list"></tbody></table><p id="ranking-tiebreaker-note" class="note hidden"></p></section>
   <section id="umpire-board" aria-live="polite"></section>
   <pre id="fixture-status">READY</pre>
 </main>
@@ -200,6 +201,11 @@
     assert(atomicScoreEvent,'Every score must atomically persist its event and commentary with the active score');
     assert(panelBeforeFinish,'The referee screen must render the service/rotation panel');
     assert(historyBeforeFinish,'The referee screen must render set history');
+    App.state.teams.B.withdrawn=true;App.state.teams.B.withdrawalPolicy={mode:'KEEP_PLAYED_WO'};App.renderStandings();
+    const rankingRows=[...document.querySelectorAll('#standings-list tr')].filter(row=>row.querySelector('td')),rankA=rankingRows.find(row=>row.cells[1]?.textContent==='Team A'),rankB=rankingRows.find(row=>row.cells[1]?.textContent==='Team B');
+    assert(document.getElementById('ranking-category-filter').options.length===6,'Badminton ranking must offer All plus each of five competition categories');
+    assert(!!rankA&&rankA.cells[0].textContent==='1'&&!!rankB&&rankB.cells[0].textContent==='—'&&rankB.cells[6].textContent.includes('không vào Top 3'),'Withdrawn team must remain visible in history but be excluded from podium ranks');
+    assert(!document.getElementById('ranking-tiebreaker-note').classList.contains('hidden'),'Badminton ranking must show its tie-break explanation');
     return {format:finishedSnapshot.formatProfile,resetStatus:resetSaved.status,resetPreservedSchedule:resetSaved.date===finishedSnapshot.date&&resetSaved.time===finishedSnapshot.time&&resetSaved.courtId===finishedSnapshot.courtId,walkoverStatus:walkover.status,walkoverSets:walkover.sets.length,resetAfterWalkover:resetWalkover.status,retiredStatus:retired.status,retiredScorePreserved:retired.sets[0].a===10&&retired.sets[0].b===8,legacyFormatAssigned:App.state.matches.M3.formatProfile,startGateEnabled:!document.getElementById('umpire-start').disabled,walkoverEvent:Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='WALKOVER'),sets:finishedSnapshot.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:finishedSnapshot.winnerId,status:finishedSnapshot.status,openingServers:finishedSnapshot.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,atomicScoreEvent,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:panelBeforeFinish,setHistory:historyBeforeFinish};
   };
 })();
