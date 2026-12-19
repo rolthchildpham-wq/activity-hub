@@ -171,6 +171,8 @@
     App.state.matches.M3={id:'M3',code:'BL-03',teamAId:'A',teamBId:'B',category:'DON_NAM',stage:'GROUP',status:'SCHEDULED',courtId:'C1',date:'2026-12-20',time:'09:00',sets:[]};
     App.state.activeMatches.C1=App.initialActive(App.state.matches.M3,'C1');App.selectedMatch='M3';App.renderOfficial();
     assert(!!document.getElementById('tk163-format-assignment')&&document.getElementById('umpire-start').disabled,'Legacy match without a format must show explicit assignment and keep Start disabled');
+    await App.startOfficial();
+    assert(App.state.matches.M3.status==='SCHEDULED'&&!App.state.activeMatches.C1.started,'Starting a legacy match without a chosen format must be blocked');
     await App.assignMatchFormat('SETS_21_21_15_SWITCH_7');
     assert(App.state.matches.M3.formatProfile==='SETS_21_21_15_SWITCH_7'&&App.state.activeMatches.C1.formatProfile==='SETS_21_21_15_SWITCH_7','Format assignment must persist to match and active session');
     await App.selectOpeningServer('A','p1');
