@@ -5,6 +5,10 @@ on:
       - fix/badminton-rules-scheduler-audit-20261219
     paths:
       - 'topkey/sports/vnext/src/badminton-parity-h163.js'
+      - 'topkey/sports/vnext/index.html'
+      - 'topkey/sports/schedule-format-h139.js'
+      - 'topkey/sports/vnext/src/upgrade122-hotfix58.js'
+      - 'topkey/sports/vnext/src/app.js'
       - 'topkey/sports/vnext/tests/fixtures/badminton-rules.html'
       - 'topkey/tests/chrome-devtools-mcp-client.mjs'
       - '.github/workflows/badminton-chrome-devtools-mcp.yml'
@@ -101,6 +105,27 @@ jobs:
           mcp list_console_messages "$page_id" --output-format=json | tee artifacts/chrome-devtools/console-messages.json
           mcp list_network_requests "$page_id" --output-format=json | tee artifacts/chrome-devtools/network-requests.json
           node -e 'const fs=require("fs"); const p="artifacts/chrome-devtools/console-messages.json"; const s=fs.readFileSync(p,"utf8"); if(/\b(error|exception)\b/i.test(s)) { console.error(s); process.exit(1) }'
+      - name: Verify actual VNext badminton public viewer route
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          page_id="$(cat /tmp/topkey-page-id)"
+          mcp navigate_page "$page_id" --url "http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton&tid=main_2026#spectator"
+          sleep 3
+          mcp evaluate_script '() => {
+            const root=document.getElementById("public-spectator"),login=document.getElementById("login-screen");
+            const result={route:window.__TOPKEY_PUBLIC_ROUTE,sport:new URLSearchParams(location.search).get("sport"),
+              spectatorExists:!!root,spectatorVisible:!!root&&getComputedStyle(root).display!=="none",
+              loginHidden:!!login&&getComputedStyle(login).display==="none",
+              overflow:document.documentElement.scrollWidth>innerWidth+2};
+            if(result.route!=="spectator"||!result.spectatorExists||!result.spectatorVisible||!result.loginHidden||result.overflow)
+              throw new Error("VNext badminton public viewer failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/badminton-public-viewer.json
+          mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools/badminton-public-viewer.txt
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/badminton-public-viewer.png
+          mcp list_console_messages "$page_id" | tee artifacts/chrome-devtools/public-viewer-console.txt
+          mcp list_network_requests "$page_id" | tee artifacts/chrome-devtools/public-viewer-network.txt
       - name: Upload Chrome DevTools MCP evidence
         if: always()
         uses: actions/upload-artifact@v4
