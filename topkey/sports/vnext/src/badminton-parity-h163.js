@@ -160,7 +160,7 @@ App.generateSchedule=async function(...args){
    const a=teamRows[i],b=teamRows[j];if(a.category!==b.category)continue;
    const sig=[a.id,b.id].sort().join('|')+'|'+a.category+'|'+tournamentId;if(signatures.has(sig))continue;
    const id=U.id('match');let code;do{code='M'+String(sequence++).padStart(3,'0')}while(existingCodes.has(code));existingCodes.add(code);
-   const now=Date.now(),row={id,code,teamAId:a.id,teamBId:b.id,category:a.category,stage:'GROUP',date:'',time:'',courtId:'',status:'SCHEDULED',sets:[],formatProfile:format,tournamentId,createdAt:now,updatedAt:now,createdBy:T.Auth?.user?.uid||'',schemaVersion:S.schemaVersion||3};
+   const now=Date.now(),row={id,code,teamAId:a.id,teamBId:b.id,category:a.category,stage:'GROUP',date:'',time:'',courtId:'',status:'SCHEDULED',sets:[],formatProfile:format,tournamentId,createdAt:now,updatedAt:now,createdBy:T.Auth?.user?.uid||''};
    updates[T.Data.path('matches/'+id)]=row;created.push(row);signatures.add(sig);categoryCounts[a.category]=(categoryCounts[a.category]||0)+1;
   }
   if(!created.length)return U.toast('Không có cặp vòng bảng còn thiếu; không tạo lịch trùng.','info');
