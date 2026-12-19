@@ -1450,6 +1450,7 @@
       renderSport(document.getElementById("view-container"), sportId);
     },
     approveTeam(sportId, teamId) {
+      if (!P.canEdit(currentUser.role, "teams")) { toast("Bạn không có quyền duyệt đội."); return; }
       const st = S.loadSport(sportId);
       const t = st.teams.find((x) => x.id === teamId);
       if (!t) return;
@@ -1526,6 +1527,7 @@
       document.body.appendChild(div);
     },
     addTeam(e, sportId) {
+      if (!P.canEdit(currentUser.role, "teams")) { toast("Bạn không có quyền thêm đội."); return; }
       e.preventDefault();
       const st = S.loadSport(sportId);
       const id = sportId.slice(0, 2).toUpperCase() + "-" + Date.now().toString().slice(-5);
@@ -1589,6 +1591,7 @@
       renderSport(document.getElementById("view-container"), sportId);
     },
     toggleCheckIn(sportId, teamId) {
+      if (!P.canEdit(currentUser.role, "teams")) { toast("Bạn không có quyền cập nhật check-in."); return; }
       const st = S.loadSport(sportId);
       const t = st.teams.find((x) => x.id === teamId);
       if (t) {
