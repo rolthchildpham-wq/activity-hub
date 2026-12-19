@@ -153,7 +153,7 @@ window.TopkeyScheduler = (function () {
   function previewSchedule(sport, state, opts) {
     const excludedTeamsSet = new Set(opts.excludedTeamIds || []);
     const selectedTeams = (state.teams || []).filter(
-      (t) => opts.selectedTeamIds.includes(t.id) && !t.withdrawn && !excludedTeamsSet.has(t.id) &&
+      (t) => opts.selectedTeamIds.includes(t.id) && !t.withdrawn && String(t.status || "").toUpperCase() !== "WITHDRAWN" && !excludedTeamsSet.has(t.id) &&
         (!opts.category || opts.category === "ALL" || t.category === opts.category)
     );
     const lockedSet = new Set(parseDateList(opts.lockedDates));
