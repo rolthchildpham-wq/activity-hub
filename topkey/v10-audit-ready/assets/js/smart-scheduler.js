@@ -177,7 +177,7 @@ window.TopkeyScheduler = (function () {
         for (let t = startMin; t + durationMin <= endMinLimit; t += 15) {
           if (isTeamBusy(workingMatches, day, p.teamA.id, t, durationMin, minRestMin) || isTeamBusy(workingMatches, day, p.teamB.id, t, durationMin, minRestMin)) continue;
           for (const court of (state.courts || [])) {
-            if (!court?.id || ["DISABLED", "MAINTENANCE", "CLOSED"].includes(String(court.status || "").toUpperCase())) continue;
+            if (!court?.id || court.activeMatchId || ["DISABLED", "MAINTENANCE", "CLOSED", "BUSY", "LIVE", "OCCUPIED"].includes(String(court.status || "").toUpperCase())) continue;
             if (isCourtBusy(workingMatches, day, court.id, t, durationMin)) continue;
             placed = {
               id: "M-" + Date.now().toString(36) + "-" + idx,
@@ -209,7 +209,9 @@ window.TopkeyScheduler = (function () {
     const fixed = dayMatches.filter(isProtectedMatch);
     const movable = dayMatches.filter((m) => !isProtectedMatch(m));
     const pool = [...movable].sort((a, b) => (a.dayOrder || 0) - (b.dayOrder || 0) || toMinutes(a.time) - toMinutes(b.time));
-    const courtIds = Array.from(new Set([...(courts || []).filter((c) => c?.id && !["DISABLED","MAINTENANCE","CLOSED"].includes(String(c.status || "").toUpperCase())).map((c) => c.id), ...dayMatches.map((m) => m.courtId).filter(Boolean)]));
+    const courtInventoryProvided = Array.isArray(courts) && courts.length > 0;
+    const availableCourtIds = (courts || []).filter((c) => c?.id && !c.activeMatchId && !["DISABLED","MAINTENANCE","CLOSED","BUSY","LIVE","OCCUPIED"].includes(String(c.status || "").toUpperCase())).map((c) => c.id);
+    const courtIds = courtInventoryProvided ? Array.from(new Set(availableCourtIds)) : Array.from(new Set(dayMatches.map((m) => m.courtId).filter(Boolean)));
     const baseStart = toMinutes(startTime || "08:00"), endLimit = toMinutes(endTime || "22:00");
     const working = [...(matches || []).filter((m) => m.date !== date && blocksSchedule(m)).map((m) => ({ ...m })), ...fixed.filter(blocksSchedule).map((m) => ({ ...m }))], updatedMovable = [], unscheduled = [];
     for (const m of pool) {
