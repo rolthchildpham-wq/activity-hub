@@ -379,7 +379,7 @@ if(baseAutoSchedule)App.autoSchedule=async function(){
  if(!T.Data?.connected)return U.toast('Firebase chưa kết nối; không áp dụng lịch offline.','err');
  await T.Data.flushQueue?.();
  const keys=['teams','matches','courts','activeMatches','config'],values=await Promise.all([readAllPages('teams'),readAllPages('matches'),T.Data.read('courts'),readAllPages('activeMatches'),T.Data.read('config')]);
- const prior=Object.fromEntries(keys.map((k,i)=>[k,this.state[k]])),snapshot=Object.fromEntries(keys.map((k,i)=>[k,values[i]||prior[k]]));
+ const prior=Object.fromEntries(keys.map((k,i)=>[k,this.state[k]])),snapshot=Object.fromEntries(keys.map((k,i)=>[k,values[i]||prior[k]]));let committedMatches={};
  try{
   Object.assign(this.state,snapshot);
   const plan=this.buildSchedulePlan();this.renderSchedulePreview(plan);if(!plan.plan.length)return U.toast('Không có lịch cần xếp.','info');
@@ -392,10 +392,11 @@ if(baseAutoSchedule)App.autoSchedule=async function(){
   await T.Data.queueMulti(updates,{type:'SMART_SCHEDULE'});
   const savedRows=await Promise.all(plan.plan.map(x=>T.Data.read('matches/'+x.after.id))),saved=Object.fromEntries(plan.plan.map((x,i)=>[x.after.id,savedRows[i]])),failed=plan.plan.filter(x=>{const m=saved[x.after.id];return !m||m.date!==x.after.date||m.time!==x.after.time||m.courtId!==x.after.courtId||m.status!=='SCHEDULED'});
   if(failed.length)throw new Error('Firebase chưa xác nhận đủ lịch đã xếp: '+failed.map(x=>x.after.code).join(', '));
+  committedMatches=saved;
   await T.Data.audit('SMART_SCHEDULE','schedule','bulk',null,{count:plan.plan.length,unplaced:plan.unplaced.length,input:plan.input,verified:true});
   U.toast('Đã lưu và xác minh '+plan.plan.length+' lịch trên Firebase.','ok');
  }catch(e){U.toast(e?.message||String(e),'err')}
- finally{Object.assign(this.state,prior);this.renderScheduler?.();this.renderMatches?.()}
+ finally{Object.assign(this.state,prior);if(Object.keys(committedMatches).length)this.state.matches={...(prior.matches||{}),...committedMatches};this.renderScheduler?.();this.renderMatches?.()}
 };
 function withdrawalTransition(m,withdrawnId,mode,bothWithdrawn=false,isActive=false){
  const status=norm(m?.status),other=String(m?.teamAId)===String(withdrawnId)?m?.teamBId:m?.teamAId;
