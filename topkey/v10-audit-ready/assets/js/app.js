@@ -1602,6 +1602,7 @@
       }
     },
     deleteTeam(sportId, teamId) {
+      if (!P.canEdit(currentUser.role, "teams")) { toast("Bạn không có quyền xóa đội."); return; }
       if (!confirm("Xóa đội/VĐV này?")) return;
       const st = S.loadSport(sportId);
       st.teams = st.teams.filter((x) => x.id !== teamId);
