@@ -44,8 +44,8 @@ assert.equal(R.validateSetScore(31, 29, 21, 2, 30).valid, false, "scores above c
 assert.equal(R.validateSetScore(15, 13, 15, 2, 30).valid, true, "15-13 is valid for the third-set profile");
 assert.equal(R.validateSetScore(35, 33, 25, 2, null).valid, true, "other set sports without a cap must not inherit badminton cap 30");
 
-const teams = ["A", "B", "C", "D", "E", "W"].map((id) => ({
-  id, name: "Team " + id, category: "MEN", withdrawn: id === "W"
+const teams = ["A", "B", "C", "D", "E", "W", "L"].map((id) => ({
+  id, name: "Team " + id, category: "MEN", withdrawn: id === "W", status: id === "L" ? "WITHDRAWN" : "READY"
 }));
 function result(id, a, b, winner, status = "FINISHED", round = "GROUP") {
   const aWins = winner === a;
@@ -83,6 +83,7 @@ assert.equal(standings.find((row) => row.id === "D").pts, 5, "walkover winner mu
 assert.equal(standings.find((row) => row.id === "E").pts, 0, "lossPoints must be applied");
 assert.equal(standings.at(-1).id, "W", "withdrawn teams must be placed after eligible teams");
 assert.equal(standings.find((row) => row.id === "W").rankingEligible, false);
+assert.equal(standings.find((row) => row.id === "L").rankingEligible, false, "legacy status-only WITHDRAWN teams must also be ineligible");
 assert.ok(standings.anomalies.some((item) => item.type === "DUPLICATE_GROUP_PAIR"), "duplicate group pair must be surfaced for audit");
 assert.equal(standings.find((row) => row.id === "W").played, 0, "CANCELLED and KNOCKOUT results must not count in group standings");
 
