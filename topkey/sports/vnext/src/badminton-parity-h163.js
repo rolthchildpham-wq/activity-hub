@@ -431,7 +431,7 @@ if(baseExecuteDelete)App.executeDelete=async function(){
  this.state.matches=matches||{};this.state.activeMatches=activeMatches||{};this.state.courts={...(courts||{})};
  try{
   const p=this.previewDelete(false);if(!p?.deletable?.length)return U.toast('Không có lịch phù hợp để xóa.','info');
-  const backup={type:'TOPKEY_SCHEDULE_DELETE_BACKUP',sport:S.key,version:T.VERSION,exportedAt:new Date().toISOString(),scope:p,matches:p.deletable};
+  const deleteIds=new Set(p.deletable.map(m=>m.id)),backup={type:'TOPKEY_SCHEDULE_DELETE_BACKUP',sport:S.key,version:T.VERSION,exportedAt:new Date().toISOString(),scope:p,matches:p.deletable,activeMatches:Object.fromEntries(Object.entries(this.state.activeMatches||{}).filter(([,session])=>session&&deleteIds.has(session.matchId))),courts:Object.fromEntries(Object.entries(this.state.courts||{}).filter(([id])=>Object.keys(this.state.activeMatches||{}).some(courtId=>courtId===id&&deleteIds.has(this.state.activeMatches[courtId]?.matchId))))};
   U.download(`Topkey_${S.key}_Backup_Lich_${this.localDate()}.json`,new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
   const phrase=p.allow&&p.protectedMatches.length?'XÓA CẢ KẾT QUẢ':'XÓA LỊCH';
   if(!await U.confirmDanger('Xóa lịch an toàn',`Xóa ${p.deletable.length}; giữ ${p.skipped.length}. Backup JSON đã được tạo.`,phrase))return;
