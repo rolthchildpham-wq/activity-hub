@@ -312,7 +312,7 @@ if(baseReset)App.resetScore=async function(){
 };
 const baseSetMatchStatus=App.setMatchStatus?.bind(App);
 async function setManualOutcome(app,id,status){
- const m=app.state.matches?.[id];if(!m)return U.toast('Không tìm thấy trận.','err');
+ const m=app.state.matches?.[id];if(!m)return U.toast('Không tìm thấy trận.','err');if(!T.Data?.connected||!T.Data?.db)return U.toast('Xử kết quả WO/RETIRED cần Firebase CONNECTED để lưu an toàn.','err');
  const activeEntry=Object.entries(app.state.activeMatches||{}).find(([,session])=>session?.matchId===id),session=activeEntry?.[1],started=!!(m.startedAt||session?.started||['LIVE','SUSPENDED'].includes(norm(m.status)));
  if(status==='WALKOVER'&&started)return U.toast('Trận đã bắt đầu. Hãy dùng RETIRED để bảo toàn tỷ số hiện tại.','err');
  if(status==='RETIRED'&&!started)return U.toast('Trận chưa bắt đầu. Hãy dùng WALKOVER hoặc chính sách bỏ cuộc.','err');
@@ -325,7 +325,7 @@ async function setManualOutcome(app,id,status){
  if(status==='WALKOVER'){after.walkoverTeamId=winnerId;after.walkoverReason=String(window.prompt('Lý do WO (có thể để trống)','')||'').trim();delete after.retiredTeamId;delete after.disqualifiedTeamId}
  if(status==='RETIRED'){after.retiredTeamId=loserId;after.retiredAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId}
  if(status==='DISQUALIFIED'){after.disqualifiedTeamId=loserId;after.disqualifiedAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex}
- const updates={};updates[T.Data.path('matches/'+id)]=after;
+ const updates={},eventId=U.id('evt'),courtId=activeEntry?.[0]||m.courtId||'general';updates[T.Data.path('matches/'+id)]=after;updates[T.Data.path('events/'+courtId+'/'+eventId)]={id:eventId,type:status,payload:{matchId:id,winnerId,loserId,sets,formatProfile:m.formatProfile||this.state.config?.badmintonFormatProfile||''},uid:T.Auth?.user?.uid||'',at:now,sport:S.key};
  if(activeEntry){const [courtId]=activeEntry;updates[T.Data.path('activeMatches/'+courtId)]=null;const court=app.state.courts?.[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
  await T.Data.queueMulti(updates,{type:status+'_RESULT_H163'});app.state.matches[id]=after;
  if(activeEntry){const [courtId]=activeEntry;app.state.activeMatches[courtId]=null;const court=app.state.courts?.[courtId];if(court)app.state.courts[courtId]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
