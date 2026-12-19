@@ -150,7 +150,7 @@ window.TopkeyRules = (function () {
     } else if (margin < W) {
       return { valid: false, reason: "Phải thắng cách biệt ít nhất " + W + " điểm." };
     }
-    return { valid: true, winner: A > B ? "A" : "B", sideChanged: high >= 0 };
+    return { valid: true, winner: A > B ? "A" : "B" };
   }
 
   function computeStandings(sportId, teams, matches, categoryFilter) {
@@ -183,7 +183,9 @@ window.TopkeyRules = (function () {
     const seenIds = new Set();
     const countedStatuses = new Set(["FINISHED", "WALKOVER", "RETIRED", "DISQUALIFIED"]);
     for (const m of (matches || [])) {
-      if (!m || String(m.round || m.stage || "").toUpperCase() !== "GROUP" && !m.groupId) continue;
+      const round = String(m?.round || m?.stage || "").toUpperCase();
+      const isGroup = ["GROUP", "ROUND_ROBIN", "GROUP_STAGE", "GROUP_ROUND"].includes(round) || (!round && !!m?.groupId);
+      if (!m || !isGroup) continue;
       const status = String(m.status || "").toUpperCase();
       if (!countedStatuses.has(status)) continue;
       if (m.id && seenIds.has(String(m.id))) continue;
