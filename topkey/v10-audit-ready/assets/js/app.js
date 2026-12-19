@@ -1812,7 +1812,7 @@
       if (isSetSport) {
         scoreInputsHtml = `
           <div style="font-size:12px;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 10px;margin-bottom:10px;">
-            Thể thức: <strong>${esc(fmt ? fmt.label : "Chưa cấu hình")}</strong> · Thắng cách biệt ${fmt?.winBy || 2}, trần ${fmt?.capPoints || 30} · đổi sân khi bên dẫn đạt ${fmt?.switchAt || "—"} điểm. Mỗi trận giữ thể thức riêng.
+            Thể thức: <strong>${esc(fmt ? fmt.label : "Chưa cấu hình")}</strong> · Thắng cách biệt ${fmt?.winBy || 2}, ${fmt?.capPoints ? "trần " + fmt.capPoints : "không trần"} · đổi sân khi bên dẫn đạt ${fmt?.switchAt || "—"} điểm. Mỗi trận giữ thể thức riêng.
           </div>
           <div style="display:grid;grid-template-columns:64px 1fr 16px 1fr;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;text-align:center;">
             <span>Set</span><span>${esc(m.teamAName)}</span><span></span><span>${esc(m.teamBName)}</span>
