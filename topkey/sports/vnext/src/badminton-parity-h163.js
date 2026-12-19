@@ -168,7 +168,7 @@ function renderFormatAssignmentPanel(app,s,m,box){
  const select=document.createElement('select');select.id='tk163-format-assign';select.setAttribute('aria-label','Format cầu lông');
  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='— Chọn format —';select.appendChild(placeholder);
  for(const [key,profile] of Object.entries(PROFILES)){const option=document.createElement('option');option.value=key;option.textContent=profile.label+' · Set '+profile.targets.join('/');select.appendChild(option)}
- const save=document.createElement('button');save.type='button';save.textContent='Lưu format cho trận';save.addEventListener('click',()=>app.assignMatchFormat(select.value));
+ const save=document.createElement('button');save.type='button';save.textContent='Lưu format cho trận';const start=document.getElementById('umpire-start');if(start)start.disabled=true;save.addEventListener('click',()=>app.assignMatchFormat(select.value));
  panel.append(select,save);box.prepend(panel);
 }
 function renderServicePanel(app,s,m,key,p){
@@ -228,12 +228,13 @@ if(baseIsSetWon)App.isSetWon=function(a,b){const s=this.state.activeMatches?.[th
 App.assignMatchFormat=async function(format){
  const current=this.state.activeMatches?.[this.currentCourt];if(!current)return U.toast('Chưa nạp trận để gán format.','err');
  const m=this.state.matches?.[current.matchId];if(!m)return U.toast('Không tìm thấy trận.','err');
- if(current.started||m.startedAt||['LIVE','FINISHED','WALKOVER','RETIRED','DISQUALIFIED'].includes(norm(m.status))||(m.sets||[]).length)return U.toast('Không thể đổi format sau khi trận đã bắt đầu hoặc có kết quả.','err');
+ if(current.started||m.startedAt||hasResultEvidence(m)||(m.sets||[]).length)return U.toast('Không thể đổi format sau khi trận đã bắt đầu hoặc có kết quả.','err');
+ if(!T.Data?.connected||!T.Data?.db)return U.toast('Gán format cần Firebase CONNECTED để xác minh.','err');
  if(!profileFor(format))return U.toast('Format không hợp lệ.','err');
  const now=Date.now(),after={...m,formatProfile:format,updatedAt:now},session=ensureServiceState(clone(current),after);session.formatProfile=format;session.updatedAt=now;
  const updates={};updates[T.Data.path('matches/'+m.id)]=after;updates[T.Data.path('activeMatches/'+this.currentCourt)]=session;
- await T.Data.queueMulti(updates,{type:'BADMINTON_FORMAT_ASSIGN_H163'});this.state.matches[m.id]=after;this.state.activeMatches[this.currentCourt]=session;
- await T.Data.audit('FORMAT_ASSIGN','match',m.id,m,after);this.renderOfficial();U.toast('Đã lưu format '+profileFor(format).label+' cho trận.','ok');return after;
+ await T.Data.queueMulti(updates,{type:'BADMINTON_FORMAT_ASSIGN_H163'});const [savedMatch,savedSession]=await Promise.all([T.Data.read('matches/'+m.id),T.Data.read('activeMatches/'+this.currentCourt)]);if(savedMatch?.formatProfile!==format||savedSession?.formatProfile!==format)throw new Error('Firebase chưa xác nhận format cho cả trận và phiên trọng tài.');this.state.matches[m.id]=savedMatch;this.state.activeMatches[this.currentCourt]=savedSession;
+ await T.Data.audit('FORMAT_ASSIGN','match',m.id,m,savedMatch);this.renderOfficial();U.toast('Đã lưu format '+profileFor(format).label+' cho trận.','ok');return after;
 };
 const baseStart=App.startOfficial?.bind(App);
 if(baseStart)App.startOfficial=async function(...args){
