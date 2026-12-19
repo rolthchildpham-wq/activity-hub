@@ -193,6 +193,7 @@ function ensureServiceState(s,m){
 function scoreSnapshot(s){return {sets:clone(s.sets),serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions),sideSwapped:!!s.sideSwapped,finished:!!s.finished,winnerSide:s.winnerSide||''}}
 function renderFormatAssignmentPanel(app,s,m,box){
  let panel=box.querySelector('#tk163-format-assignment');if(panel)return;
+ const legacyCount=Object.values(app.state.matches||{}).filter(x=>['SCHEDULED','CHECK_IN','READY','CALLED','CALLED_TO_COURT','WARM_UP'].includes(norm(x?.status))&&!profileFor(x?.formatProfile)).length;
  panel=document.createElement('section');panel.className='tk163-service-panel';panel.id='tk163-format-assignment';
  const title=document.createElement('h3');title.textContent='Chọn luật chấm điểm cho trận';panel.appendChild(title);
  const note=document.createElement('p');note.textContent=m.formatProfile?'Format hiện tại đã lưu cho trận. Có thể đổi khi trận chưa bắt đầu; sau khi bắt đầu sẽ khóa format.':'Trận chưa lưu format riêng. Chọn một trong ba format trước khi bắt đầu; hệ thống không tự đoán luật.';panel.appendChild(note);
