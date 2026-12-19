@@ -52,6 +52,7 @@ function winnerOf(m,rules={}){
 }
 function statusPriority(m){if(m?.virtualStandingOnly)return 0;switch(norm(m?.status)){case'FINISHED':return 500;case'RETIRED':return 400;case'DISQUALIFIED':return 350;case'WALKOVER':return 300;default:return 0}}
 function timestamp(m){return num(m?.finishedAt||m?.updatedAt||m?.createdAt)}
+function awardPoints(m,winner,rules={}){const configured=(key,fallback)=>rules?.[key]!==undefined&&rules?.[key]!==null&&Number.isFinite(Number(rules[key]))?Number(rules[key]):fallback;const win=configured('winPoints',1),loss=configured('lossPoints',0),walkover=configured('walkoverWinPoints',win),award=(norm(m?.status)==='WALKOVER'||!!m?.virtualStandingOnly)?walkover:win;return {a:winner===m?.teamAId?award:loss,b:winner===m?.teamBId?award:loss}}
 function chooseAuthoritative(list,rules={}){const valid=(list||[]).filter(m=>isGroupCounted(m)&&winnerOf(m,rules));valid.sort((a,b)=>statusPriority(b)-statusPriority(a)||timestamp(b)-timestamp(a));return valid[0]||null}
 function policyMode(t){const p=t?.withdrawalPolicy;return norm(typeof p==='string'?p:(p?.mode||''))||'KEEP_PLAYED_WO'}
 function makeVirtualWO(active,withdrawn){return {id:'__h163_virtual_wo__'+pairKey(active.id,withdrawn.id).replace(/[^a-zA-Z0-9_-]/g,'_'),code:'WO*',stage:'GROUP',category:active.category,teamAId:active.id,teamBId:withdrawn.id,status:'WALKOVER',winnerId:active.id,sets:[{a:11,b:0,finished:true},{a:11,b:0,finished:true}],walkoverTeamId:withdrawn.id,withdrawalPolicy:'KEEP_PLAYED_WO',virtualStandingOnly:true,teamASnapshot:{...active},teamBSnapshot:{...withdrawn}}}
@@ -85,11 +86,12 @@ function canonicalRanking({teams={},matches={},category=null,rules={}}={}){
   A.played++;B.played++;A.pointsFor+=pA;A.pointsAgainst+=pB;B.pointsFor+=pB;B.pointsAgainst+=pA;
   A.setsFor+=sAf;A.setsAgainst+=sAa;B.setsFor+=sBf;B.setsAgainst+=sBa;
   if(winner===m.teamAId){A.w++;B.l++}else{B.w++;A.l++}
+  const awarded=awardPoints(m,winner,rules);A.points+=awarded.a;B.points+=awarded.b;
   if(m.virtualStandingOnly){A.virtualWO++;B.virtualWO++}
   counted.push(m);
  }
- for(const r of Object.values(rows)){r.points=r.w;r.for=r.pointsFor;r.against=r.pointsAgainst;if(r.played!==r.w+r.l)anomalies.push({type:'PLAYED_WL_MISMATCH',teamId:r.id,played:r.played,w:r.w,l:r.l})}
- const teamStats=(group,source)=>{const ids=new Set(group.map(x=>x.id)),stats=Object.fromEntries(group.map(x=>[x.id,{points:0,setsFor:0,setsAgainst:0,pointsFor:0,pointsAgainst:0}]));for(const m of source){if(!ids.has(m.teamAId)||!ids.has(m.teamBId))continue;const w=winnerOf(m,rules),a=stats[m.teamAId],b=stats[m.teamBId];if(!a||!b)continue;if(w===m.teamAId)a.points++;else if(w===m.teamBId)b.points++;const sets=(m.sets?.length?m.sets:(m.virtualStandingOnly?[{a:11,b:0,finished:true},{a:11,b:0,finished:true}]:[]));for(const s of sets){const x=num(s.a),y=num(s.b);a.pointsFor+=x;a.pointsAgainst+=y;b.pointsFor+=y;b.pointsAgainst+=x;if(completeSet(s,m,rules)){if(x>y){a.setsFor++;b.setsAgainst++}else if(y>x){b.setsFor++;a.setsAgainst++}}}}return stats};
+ for(const r of Object.values(rows)){r.for=r.pointsFor;r.against=r.pointsAgainst;if(r.played!==r.w+r.l)anomalies.push({type:'PLAYED_WL_MISMATCH',teamId:r.id,played:r.played,w:r.w,l:r.l})}
+ const teamStats=(group,source)=>{const ids=new Set(group.map(x=>x.id)),stats=Object.fromEntries(group.map(x=>[x.id,{points:0,setsFor:0,setsAgainst:0,pointsFor:0,pointsAgainst:0}]));for(const m of source){if(!ids.has(m.teamAId)||!ids.has(m.teamBId))continue;const w=winnerOf(m,rules),a=stats[m.teamAId],b=stats[m.teamBId];if(!a||!b)continue;const awarded=awardPoints(m,w,rules);a.points+=awarded.a;b.points+=awarded.b;const sets=(m.sets?.length?m.sets:(m.virtualStandingOnly?[{a:11,b:0,finished:true},{a:11,b:0,finished:true}]:[]));for(const s of sets){const x=num(s.a),y=num(s.b);a.pointsFor+=x;a.pointsAgainst+=y;b.pointsFor+=y;b.pointsAgainst+=x;if(completeSet(s,m,rules)){if(x>y){a.setsFor++;b.setsAgainst++}else if(y>x){b.setsFor++;a.setsAgainst++}}}}return stats};
  const overall=(a,b)=>{for(const [x,y] of [[b.setsFor-b.setsAgainst,a.setsFor-a.setsAgainst],[b.pointsFor-b.pointsAgainst,a.pointsFor-a.pointsAgainst],[b.setsFor,a.setsFor],[b.pointsFor,a.pointsFor]])if(x!==y)return x-y;return String(a.name).localeCompare(String(b.name),'vi')};
  const rankRows=list=>{
   const byPoints=new Map();for(const r of list){const arr=byPoints.get(r.points)||[];arr.push(r);byPoints.set(r.points,arr)}
@@ -469,7 +471,8 @@ App.saveRules=async function(e){
 };
 const baseBuildPlan=App.buildSchedulePlan?.bind(App);
 if(baseBuildPlan)App.buildSchedulePlan=function(){
- const original=this.state.matches||{},filtered=Object.fromEntries(Object.entries(original).filter(([,m])=>norm(m?.status)!=='CANCELLED'));
+ const original=this.state.matches||{},activeIds=new Set(Object.values(this.state.activeMatches||{}).filter(Boolean).map(session=>String(session.matchId||'')));
+ const filtered=Object.fromEntries(Object.entries(original).filter(([id,m])=>norm(m?.status)!=='CANCELLED'&&!hasResultEvidence(m)&&!activeIds.has(String(m?.id||id))));
  this.state.matches=filtered;try{return baseBuildPlan()}finally{this.state.matches=original}
 };
 const baseAutoSchedule=App.autoSchedule?.bind(App);
@@ -483,9 +486,9 @@ if(baseAutoSchedule)App.autoSchedule=async function(){
   const plan=this.buildSchedulePlan();this.renderSchedulePreview(plan);if(!plan.plan.length)return U.toast('Không có lịch cần xếp.','info');
   if(!await U.confirmDanger('Áp dụng Smart Scheduler',`Cập nhật ${plan.plan.length} trận; ${plan.unplaced.length} chưa xếp. Trận đã hủy, đang thi đấu hoặc đã có kết quả được bảo vệ.`,'XẾP LỊCH'))return;
   const [latestMatches,latestTeams,latestCourts,latestActive,latestConfig]=await Promise.all([readAllPages('matches'),readAllPages('teams'),T.Data.read('courts'),T.Data.read('activeMatches'),T.Data.read('config')]);
-  const sameMap=(a,b,fields)=>{const ak=Object.keys(a||{}).sort(),bk=Object.keys(b||{}).sort();if(ak.join('|')!==bk.join('|'))return false;return ak.every(id=>fields.every(k=>(a[id]?.[k]??null)===(b[id]?.[k]??null)))};
+  const sameMap=(a,b,fields)=>{const ak=Object.keys(a||{}).sort(),bk=Object.keys(b||{}).sort();if(ak.join('|')!==bk.join('|'))return false;return ak.every(id=>fields.every(k=>JSON.stringify(a[id]?.[k]??null)===JSON.stringify(b[id]?.[k]??null)))};
   const originalMatches=snapshot.matches||{},originalTeams=snapshot.teams||{},originalCourts=snapshot.courts||{},originalActive=snapshot.activeMatches||{};
-  if(!sameMap(originalMatches,latestMatches,['status','date','time','courtId','teamAId','teamBId','category','stage','updatedAt'])||!sameMap(originalTeams,latestTeams,['category','withdrawn','updatedAt'])||!sameMap(originalCourts,latestCourts||{},['status','activeMatchId','updatedAt'])||!sameMap(originalActive,latestActive||{},['matchId','started','updatedAt'])||JSON.stringify({scheduler:snapshot.config?.scheduler||{},rules:snapshot.config?.rules||{}})!==JSON.stringify({scheduler:latestConfig?.scheduler||{},rules:latestConfig?.rules||{}}))throw new Error('Dữ liệu lịch, đội, sân hoặc cấu hình đã thay đổi sau preview. Hãy tải lại và tạo preview mới.');
+  if(!sameMap(originalMatches,latestMatches,['status','date','time','courtId','teamAId','teamBId','category','stage','updatedAt','startedAt','finishedAt','winnerId','formatProfile','sets'])||!sameMap(originalTeams,latestTeams,['name','p1','p2','category','withdrawn','updatedAt'])||!sameMap(originalCourts,latestCourts||{},['name','status','activeMatchId','updatedAt'])||!sameMap(originalActive,latestActive||{},['matchId','started','updatedAt','setIndex','sets','finished','winnerSide','serverSide','serverPlayer'])||JSON.stringify({scheduler:snapshot.config?.scheduler||{},rules:snapshot.config?.rules||{},badmintonFormatProfile:snapshot.config?.badmintonFormatProfile||'',rulesLocked:!!snapshot.config?.rulesLocked})!==JSON.stringify({scheduler:latestConfig?.scheduler||{},rules:latestConfig?.rules||{},badmintonFormatProfile:latestConfig?.badmintonFormatProfile||'',rulesLocked:!!latestConfig?.rulesLocked}))throw new Error('Dữ liệu lịch, đội, sân hoặc cấu hình đã thay đổi sau preview. Hãy tải lại và tạo preview mới.');
   const updates={};plan.plan.forEach(x=>updates[T.Data.path('matches/'+x.after.id)]=x.after);
   await T.Data.queueMulti(updates,{type:'SMART_SCHEDULE'});
   const savedRows=await Promise.all(plan.plan.map(x=>T.Data.read('matches/'+x.after.id))),saved=Object.fromEntries(plan.plan.map((x,i)=>[x.after.id,savedRows[i]])),failed=plan.plan.filter(x=>{const m=saved[x.after.id];return !m||m.date!==x.after.date||m.time!==x.after.time||m.courtId!==x.after.courtId||m.status!=='SCHEDULED'});
