@@ -1842,63 +1842,104 @@
       statusEl?.addEventListener("change", syncWinner); syncWinner();
     },
     saveResultModal(sportId, matchId) {
-      const sp = R.SPORTS[sportId];
-      const st = S.loadSport(sportId);
+      const sp = R.SPORTS[sportId], st = S.loadSport(sportId);
       const m = st.matches.find((x) => x.id === matchId);
       if (!m) return;
-      window._scoreUndoStack = { sportId, matchId, scoreA: m.scoreA, scoreB: m.scoreB, sets: m.sets ? JSON.parse(JSON.stringify(m.sets)) : undefined, status: m.status };
-
       const nextStatus = document.getElementById("kq-st")?.value || "FINISHED";
+      const winnerChoice = document.getElementById("kq-winner")?.value || "";
+      const manualOutcome = ["WALKOVER", "RETIRED", "DISQUALIFIED"].includes(nextStatus);
+      const hasPriorResult = !!m.winnerId || Number(m.scoreA || 0) > 0 || Number(m.scoreB || 0) > 0 || (Array.isArray(m.sets) && m.sets.some((s) => Number(s.a || 0) > 0 || Number(s.b || 0) > 0));
+      if (nextStatus === "CANCELLED" && hasPriorResult) {
+        toast("Trận đã có kết quả không thể chuyển sang CANCELLED. Hãy dùng RETIRED/DISQUALIFIED hoặc quy trình hủy toàn bộ giải có backup.");
+        return;
+      }
+      if (manualOutcome && ![m.teamAId, m.teamBId].includes(winnerChoice)) {
+        toast("Vui lòng chọn bên thắng cho WALKOVER / RETIRED / DISQUALIFIED.");
+        return;
+      }
+      window._scoreUndoStack = {
+        sportId, matchId, scoreA: m.scoreA, scoreB: m.scoreB,
+        sets: m.sets ? JSON.parse(JSON.stringify(m.sets)) : [],
+        status: m.status, winnerId: m.winnerId, formatProfile: m.formatProfile,
+        walkoverTeamId: m.walkoverTeamId, retiredTeamId: m.retiredTeamId, disqualifiedTeamId: m.disqualifiedTeamId
+      };
+
       if (sp.type === "sets") {
-        const fmt = R.getSportFormat ? R.getSportFormat(sportId, st.settings.format) : (sp.formats && sp.formats[0]);
-        const strict = Boolean(document.getElementById("kq-strict")?.checked);
+        const formatCode = m.formatProfile || st.settings.format || sp.defaultFormat;
+        const fmt = R.getSportFormat ? R.getSportFormat(sportId, formatCode) : (sp.formats || []).find((f) => f.code === formatCode);
+        if (!fmt) { toast("Không tìm thấy thể thức của trận. Không lưu kết quả để tránh áp sai luật."); return; }
+        m.formatProfile = formatCode;
         const aInputs = Array.from(document.querySelectorAll(".kq-set-a"));
         const bInputs = Array.from(document.querySelectorAll(".kq-set-b"));
-        const sets = [];
-        const warnings = [];
+        const sets = [], warnings = [];
         let setsA = 0, setsB = 0;
-        const setsToWin = fmt?.setsToWin || Math.ceil((aInputs.length || 3) / 2);
-
-        for (let i = 0; i < aInputs.length; i++) {
-          const rawA = aInputs[i].value.trim();
-          const rawB = bInputs[i].value.trim();
-          if (rawA === "" && rawB === "") continue;
-          if (rawA === "" || rawB === "") {
-            warnings.push(`Set ${i + 1}: cần nhập đủ điểm cả hai bên.`);
-            continue;
+        const setsToWin = Number(fmt.setsToWin || 2);
+        const parseEnteredSets = (allowPartial) => {
+          for (let i = 0; i < aInputs.length; i++) {
+            const rawA = aInputs[i].value.trim(), rawB = bInputs[i].value.trim();
+            if (rawA === "" && rawB === "") continue;
+            if (rawA === "" || rawB === "") { warnings.push(`Set ${i + 1}: cần nhập đủ điểm cả hai bên.`); continue; }
+            const scoreA = Number(rawA), scoreB = Number(rawB), target = Number(aInputs[i].dataset.target || fmt.sets[i] || 21);
+            if (!Number.isInteger(scoreA) || !Number.isInteger(scoreB) || scoreA < 0 || scoreB < 0) {
+              warnings.push(`Set ${i + 1}: điểm phải là số nguyên không âm.`); continue;
+            }
+            const validation = R.validateSetScore ? R.validateSetScore(scoreA, scoreB, target, fmt.winBy || 2, fmt.capPoints ?? 30) : { valid: Math.max(scoreA, scoreB) >= target && scoreA !== scoreB };
+            if (!validation.valid && !allowPartial) { warnings.push(`Set ${i + 1}: ${validation.reason || "Tỷ số chưa đạt điều kiện kết thúc set."}`); continue; }
+            const finished = !!validation.valid;
+            sets.push({
+              set: i + 1, a: scoreA, b: scoreB, target,
+              switchAt: Number(fmt.switchAt || 0),
+              sideChanged: Number(fmt.switchAt || 0) > 0 && Math.max(scoreA, scoreB) >= Number(fmt.switchAt),
+              finished
+            });
+            if (finished) { if (scoreA > scoreB) setsA++; else setsB++; }
+            if (setsA >= setsToWin || setsB >= setsToWin) break;
           }
-          const a = Number(rawA);
-          const b = Number(rawB);
-          const tgt = Number(aInputs[i].dataset.target || 21);
-          if (strict && R.validateSetScore) {
-            const chk = R.validateSetScore(a, b, tgt, fmt?.winBy || 2, fmt?.capPoints ?? null);
-            if (!chk.valid) warnings.push(`Set ${i + 1}: ${chk.reason}`);
+        };
+
+        if (nextStatus === "WALKOVER") {
+          m.sets = [];
+          m.scoreA = winnerChoice === m.teamAId ? setsToWin : 0;
+          m.scoreB = winnerChoice === m.teamBId ? setsToWin : 0;
+        } else if (nextStatus === "RETIRED" || nextStatus === "DISQUALIFIED") {
+          parseEnteredSets(true);
+          if (warnings.length) { const warnEl = document.getElementById("kq-warn"); if (warnEl) warnEl.textContent = warnings.join(" · "); return; }
+          m.sets = sets; m.scoreA = setsA; m.scoreB = setsB;
+        } else if (nextStatus === "CANCELLED") {
+          m.sets = []; m.scoreA = 0; m.scoreB = 0;
+        } else {
+          parseEnteredSets(false);
+          if (warnings.length) { const warnEl = document.getElementById("kq-warn"); if (warnEl) warnEl.textContent = warnings.join(" · "); return; }
+          if (nextStatus === "FINISHED" && setsA !== setsToWin && setsB !== setsToWin) {
+            const warnEl = document.getElementById("kq-warn"); if (warnEl) warnEl.textContent = `Trận Best-of cần có một bên thắng đủ ${setsToWin} set hợp lệ.`;
+            return;
           }
-          sets.push({ set: i + 1, a, b });
-          if (a > b) setsA++;
-          else if (b > a) setsB++;
-          if (setsA === setsToWin || setsB === setsToWin) break;
+          m.sets = sets; m.scoreA = setsA; m.scoreB = setsB;
         }
-
-        const warnEl = document.getElementById("kq-warn");
-        if (strict && warnings.length) {
-          if (warnEl) warnEl.textContent = warnings.join(" · ");
-          if (nextStatus === "FINISHED") return;
+        if (manualOutcome) {
+          m.winnerId = winnerChoice;
+          if (nextStatus === "WALKOVER") m.walkoverTeamId = winnerChoice === m.teamAId ? m.teamBId : m.teamAId;
+          if (nextStatus === "RETIRED") m.retiredTeamId = winnerChoice === m.teamAId ? m.teamBId : m.teamAId;
+          if (nextStatus === "DISQUALIFIED") m.disqualifiedTeamId = winnerChoice === m.teamAId ? m.teamBId : m.teamAId;
+        } else if (nextStatus === "FINISHED") {
+          m.winnerId = setsA > setsB ? m.teamAId : m.teamBId;
+          delete m.walkoverTeamId; delete m.retiredTeamId; delete m.disqualifiedTeamId;
+        } else {
+          m.winnerId = undefined;
+          delete m.walkoverTeamId; delete m.retiredTeamId; delete m.disqualifiedTeamId;
         }
-
-        m.sets = sets;
-        m.scoreA = setsA;
-        m.scoreB = setsB;
       } else {
         m.scoreA = Number(document.getElementById("kq-sa")?.value || 0);
         m.scoreB = Number(document.getElementById("kq-sb")?.value || 0);
+        if (manualOutcome) m.winnerId = winnerChoice;
+        else if (nextStatus === "FINISHED" && m.scoreA !== m.scoreB) m.winnerId = m.scoreA > m.scoreB ? m.teamAId : m.teamBId;
+        else m.winnerId = undefined;
+        if (nextStatus === "WALKOVER") m.walkoverTeamId = winnerChoice === m.teamAId ? m.teamBId : m.teamAId;
+        if (nextStatus === "RETIRED") m.retiredTeamId = winnerChoice === m.teamAId ? m.teamBId : m.teamAId;
+        if (nextStatus === "DISQUALIFIED") m.disqualifiedTeamId = winnerChoice === m.teamAId ? m.teamBId : m.teamAId;
       }
-
       m.status = nextStatus;
-      if (m.scoreA > m.scoreB) m.winnerId = m.teamAId;
-      else if (m.scoreB > m.scoreA) m.winnerId = m.teamBId;
-      else m.winnerId = undefined;
-
+      m.updatedAt = new Date().toISOString();
       S.saveSport(sportId, st);
       const detail = Array.isArray(m.sets) && m.sets.length ? ` (${m.sets.map((s) => `${s.a}-${s.b}`).join(", ")})` : "";
       S.addAudit(sportId, currentUser.name, "UPDATE_SCORE_MODAL", `${m.teamAName} ${m.scoreA}-${m.scoreB}${detail} ${m.teamBName} (${m.status})`);
