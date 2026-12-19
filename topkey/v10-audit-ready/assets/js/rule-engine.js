@@ -180,9 +180,11 @@ window.TopkeyRules = (function () {
     });
     const anomalies = [];
     const eligible = [];
-    const seenIds = new Set();
+    const seenIds = new Set(), seenPairs = new Set();
     const countedStatuses = new Set(["FINISHED", "WALKOVER", "RETIRED", "DISQUALIFIED"]);
-    for (const m of (matches || [])) {
+    const statusPriority = { FINISHED: 4, WALKOVER: 3, RETIRED: 2, DISQUALIFIED: 1 };
+    const orderedMatches = (matches || []).slice().sort((a, b) => (statusPriority[String(b?.status || "").toUpperCase()] || 0) - (statusPriority[String(a?.status || "").toUpperCase()] || 0) || Date.parse(b?.finishedAt || b?.updatedAt || b?.createdAt || 0) - Date.parse(a?.finishedAt || a?.updatedAt || a?.createdAt || 0));
+    for (const m of orderedMatches) {
       const round = String(m?.round || m?.stage || "").toUpperCase();
       const isGroup = ["GROUP", "ROUND_ROBIN", "GROUP_STAGE", "GROUP_ROUND"].includes(round) || (!round && !!m?.groupId);
       if (!m || !isGroup) continue;
@@ -193,6 +195,9 @@ window.TopkeyRules = (function () {
       const a = rows[m.teamAId], b = rows[m.teamBId];
       if (!a || !b) continue;
       if (categoryFilter && categoryFilter !== "ALL" && m.category && m.category !== categoryFilter) continue;
+      const pairKey = [m.category || a.category || "", m.groupId || "", round, [String(m.teamAId), String(m.teamBId)].sort().join("|")].join("::");
+      if (seenPairs.has(pairKey)) { anomalies.push({ type: "DUPLICATE_GROUP_PAIR", matchId: m.id || "", pairKey }); continue; }
+      seenPairs.add(pairKey);
       let winnerId = m.winnerId || "";
       if (!winnerId && status === "WALKOVER" && m.walkoverTeamId) winnerId = m.walkoverTeamId === m.teamAId ? m.teamBId : m.teamAId;
       if (!winnerId && status === "RETIRED" && m.retiredTeamId) winnerId = m.retiredTeamId === m.teamAId ? m.teamBId : m.teamAId;
