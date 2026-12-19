@@ -144,6 +144,8 @@
       const ok=await T.U.confirmDanger('Tạo lịch '+(mode.value==='groups'?'chia bảng':'vòng tròn'),
         'Nội dung '+category.value+': thêm '+result.missing.length+' trận, không đụng tới lịch hiện tại.', 'TẠO LỊCH');
       if(!ok)return;
+      const formatProfile=app.state.config?.badmintonFormatProfile||'';
+      if(T.SPORT.key==='badminton'&&!['BEST_OF_3_21_SWITCH_10','SETS_21_21_15_SWITCH_7','BEST_OF_3_15_SWITCH_7'].includes(formatProfile)){setStatus('Chọn format cầu lông mặc định trong Cài đặt trước khi tạo lịch.');return}
       await T.Data.flushQueue?.();
       const current=await readAllPages('matches');
       const existing=new Set(Object.values(current).filter(m=>m.teamAId&&m.teamBId&&isActiveGroup(m)).map(m=>sig(m.teamAId,m.teamBId,m.category)));
@@ -154,7 +156,7 @@
         const id=T.U.id('match'),m={id,code:'M'+String(base+i+1).padStart(3,'0'),
           teamAId:p.a.id,teamBId:p.b.id,category:category.value,stage:'GROUP',
           group:mode.value==='groups'?p.group:'',format:mode.value==='groups'?'GROUP':'ROUND_ROBIN',
-          date:'',time:'',courtId:'',status:'SCHEDULED',sets:[],createdAt:Date.now(),
+          date:'',time:'',courtId:'',status:'SCHEDULED',sets:[],formatProfile:T.SPORT.key==='badminton'?formatProfile:undefined,createdAt:Date.now(),
           generated:mode.value==='groups'?'GROUP_ROUND_ROBIN':'ROUND_ROBIN'};
         updates[T.Data.path('matches/'+id)]=m;created.push(id);
       });
