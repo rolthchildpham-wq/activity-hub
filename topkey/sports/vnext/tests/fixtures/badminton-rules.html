@@ -145,9 +145,11 @@
     assert(saved.winnerId==='B','The match winner must be the side with two set wins');
     assert(Object.keys(saved.openingServers||{}).length===3,'All three opening servers must remain in the immutable ledger');
     assert(saved.sets.length===3,'The final match must persist exactly three sets');
+    const atomicScoreEvent=Object.keys(db).some(k=>k.startsWith('events/C1/'))&&Object.keys(db).some(k=>k.startsWith('commentary/C1/'));
+    assert(atomicScoreEvent,'Every score must atomically persist its event and commentary with the active score');
     assert(panelBeforeFinish,'The referee screen must render the service/rotation panel');
     assert(historyBeforeFinish,'The referee screen must render set history');
-    return {format:saved.formatProfile,sets:saved.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:saved.winnerId,status:saved.status,openingServers:saved.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:panelBeforeFinish,setHistory:historyBeforeFinish};
+    return {format:saved.formatProfile,sets:saved.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:saved.winnerId,status:saved.status,openingServers:saved.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,atomicScoreEvent,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:panelBeforeFinish,setHistory:historyBeforeFinish};
   };
 })();
 </script>
