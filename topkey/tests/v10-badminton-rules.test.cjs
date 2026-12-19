@@ -151,6 +151,6 @@ const overnight = Scheduler.optimizeDay([
   { id: "prev", date: "2026-12-19", time: "22:00", durationMin: 60, courtId: "C1", teamAId: "A", teamBId: "B", status: "FINISHED", scoreA: 2, scoreB: 0 },
   { id: "next", date: "2026-12-20", time: "08:00", durationMin: 60, courtId: "C1", teamAId: "A", teamBId: "C", status: "SCHEDULED", scoreA: 0, scoreB: 0 }
 ], "2026-12-20", "08:00", 60, 600, "18:00", [{ id: "C1" }]);
-assert.ok(Scheduler.toMinutes(overnight.updatedMovable[0].time) >= 600, "minimum rest must also be enforced across midnight");
+assert.ok(Scheduler.toMinutes(overnight.updatedMovable[0].time) >= 540, "minimum rest must also be enforced across midnight (23:00 to 09:00 = 10 hours)");
 
 console.log("V10 badminton rules/scheduler tests: PASS");
