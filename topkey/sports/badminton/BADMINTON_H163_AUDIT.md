@@ -83,6 +83,7 @@ Trận LIVE cũ thiếu sổ người phát đầu: không tự đoán người 
 - Ngày khóa không được xếp; trận có status bảo vệ không bị tự thay đổi.
 - Giới hạn số trận/đội/ngày lấy theo giới hạn chặt nhất nếu nhiều rule cùng áp dụng.
 - Có preview, kiểm tra dữ liệu thay đổi trước commit và đọc lại sau khi lưu.
+- Xóa lịch tạo backup JSON trước xác nhận; mặc định bảo vệ trận đã bắt đầu/đã có kết quả; kiểm tra lại match, phiên active và trạng thái sân trước commit; đọc lại Firebase sau xóa.
 - H139 schedule generator đọc dữ liệu theo trang, bỏ CANCELLED và tránh tạo trùng fixture.
 
 ## 8. Kiểm thử và giới hạn
