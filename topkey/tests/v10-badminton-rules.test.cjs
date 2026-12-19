@@ -42,6 +42,7 @@ assert.equal(R.validateSetScore(30, 29, 21, 2, 30).valid, true, "30-29 is valid 
 assert.equal(R.validateSetScore(30, 30, 21, 2, 30).valid, false, "30-30 cannot be a completed set");
 assert.equal(R.validateSetScore(31, 29, 21, 2, 30).valid, false, "scores above cap must be rejected");
 assert.equal(R.validateSetScore(15, 13, 15, 2, 30).valid, true, "15-13 is valid for the third-set profile");
+assert.equal(R.validateSetScore(35, 33, 25, 2, null).valid, true, "other set sports without a cap must not inherit badminton cap 30");
 
 const teams = ["A", "B", "C", "D", "E", "W"].map((id) => ({
   id, name: "Team " + id, category: "MEN", withdrawn: id === "W"
