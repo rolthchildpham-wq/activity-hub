@@ -86,10 +86,13 @@ const standingsSource = fs.readFileSync(path.join(__dirname, '../src/upgrade122-
 assert.ok(appSource.includes('Math.min(...x.map(r=>Number(r.max)||1))'), 'overlapping daily limits must use the strictest limit');
 assert.ok(appSource.includes('!m.date||!m.time||!m.courtId'), 'incomplete fixtures must be eligible for scheduling');
 assert.ok(appSource.includes("String(m.status||'SCHEDULED').toUpperCase()!=='CANCELLED'"), 'cancelled fixtures must not suppress a replacement group fixture');
+assert.ok(appSource.includes("formatProfile:S.key==='badminton'?this.state.config?.badmintonFormatProfile:undefined"), 'generic badminton schedule generation must persist the tournament format');
 assert.ok(scheduleSource.includes('isActiveGroup'), 'H139 generator must dedupe only active group fixtures');
+assert.ok(scheduleSource.includes("formatProfile:T.SPORT.key==='badminton'?formatProfile:undefined"), 'H139 generated badminton matches must inherit the selected format');
 assert.ok(scheduleSource.includes("await readAllPages('matches')") && scheduleSource.includes("T.Data.read('matches/'+id)"), 'H139 must use paginated reads and targeted Firebase readback');
 assert.ok(paritySource.includes('Firebase chưa xác nhận đủ lịch đã xếp') && paritySource.includes("readAllPages('matches')"), 'Smart Scheduler must use bounded reads and verify its Firebase write');
-assert.ok(paritySource.includes('if(started&&(lockWas||lockNow)&&changed)'), 'rule lock must block edits after a match starts');
+assert.ok(paritySource.includes('if(started&&(lockWas||lockNow)&&(rulesChanged||formatChanged))'), 'rule and format lock must block edits after a match starts');
+assert.ok(paritySource.includes("const DEFAULT_PROFILE='';") && paritySource.includes('tk163-default-format'), 'no undocumented format is silently chosen; admin must set the tournament default');
 assert.ok(paritySource.includes('formatProfile:format'), 'new badminton matches must persist the selected format');
 assert.ok(vnextHtml.includes('src/badminton-parity-h163.js'), 'VNext must load the badminton parity runtime');
 assert.ok(standingsSource.includes('App.ranking({category:activeCategory})'), 'quick and public standings must use the canonical ranking API');
