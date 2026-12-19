@@ -139,15 +139,60 @@ if(baseBuildPlan)App.buildSchedulePlan=function(){
  const original=this.state.matches||{},filtered=Object.fromEntries(Object.entries(original).filter(([,m])=>norm(m?.status)!=='CANCELLED'));
  this.state.matches=filtered;try{return baseBuildPlan()}finally{this.state.matches=original}
 };
+function withdrawalTransition(m,withdrawnId,mode,bothWithdrawn=false,isActive=false){
+ const status=norm(m?.status),other=String(m?.teamAId)===String(withdrawnId)?m?.teamBId:m?.teamAId;
+ if(mode==='CANCEL_ALL'||bothWithdrawn)return {...m,status:'CANCELLED',winnerId:'',withdrawalOriginalStatus:m.withdrawalOriginalStatus||status,withdrawalAppliedAt:Date.now(),withdrawalPolicy:mode,withdrawnTeamId:withdrawnId};
+ if(['FINISHED','WALKOVER','RETIRED','DISQUALIFIED','CANCELLED'].includes(status))return null;
+ if(isActive||['LIVE','SUSPENDED','INTERVAL','WARM_UP'].includes(status))return {...m,status:'RETIRED',winnerId:other||'',retiredTeamId:withdrawnId,withdrawalOriginalStatus:m.withdrawalOriginalStatus||status,withdrawalAppliedAt:Date.now(),withdrawalPolicy:mode,withdrawnTeamId:withdrawnId};
+ if(mode==='KEEP_PLAYED_WO'){
+  const withdrawnIsA=String(m.teamAId)===String(withdrawnId),sets=withdrawnIsA?[{a:0,b:11,finished:true},{a:0,b:11,finished:true}]:[{a:11,b:0,finished:true},{a:11,b:0,finished:true}];
+  return {...m,status:'WALKOVER',winnerId:other||'',walkoverTeamId:withdrawnId,sets,finishedAt:Date.now(),withdrawalOriginalStatus:m.withdrawalOriginalStatus||status,withdrawalAppliedAt:Date.now(),withdrawalPolicy:mode,withdrawnTeamId:withdrawnId};
+ }
+ return {...m,status:'CANCELLED',winnerId:'',withdrawalOriginalStatus:m.withdrawalOriginalStatus||status,withdrawalAppliedAt:Date.now(),withdrawalPolicy:mode,withdrawnTeamId:withdrawnId};
+}
+async function applyWithdrawals(app,ids,mode){
+ if(!T.Data?.connected)throw new Error('Firebase chưa kết nối; không thể áp dụng chính sách bỏ cuộc an toàn.');
+ const [teams,matches,activeMatches,courts]=await Promise.all([T.Data.read('teams'),T.Data.read('matches'),T.Data.read('activeMatches'),T.Data.read('courts')]);
+ const teamMap=teams||app.state.teams||{},matchMap=matches||app.state.matches||{},activeMap=activeMatches||app.state.activeMatches||{},courtMap=courts||app.state.courts||{};
+ const selected=new Set(ids),updates={},auditRows=[],now=Date.now();
+ for(const id of ids){const t=teamMap[id];if(t)updates[T.Data.path('teams/'+id)]={...t,withdrawn:true,checkedIn:false,withdrawalPolicy:{mode,updatedAt:now},updatedAt:now}}
+ for(const m of Object.values(matchMap)){
+  if(!m?.id||(!selected.has(m.teamAId)&&!selected.has(m.teamBId)))continue;
+  const a=teamMap[m.teamAId]||app.state.teams?.[m.teamAId],b=teamMap[m.teamBId]||app.state.teams?.[m.teamBId];
+  const both=!!(a?.withdrawn||selected.has(m.teamAId))&&!!(b?.withdrawn||selected.has(m.teamBId));
+  const withdrawnId=selected.has(m.teamAId)?m.teamAId:m.teamBId;
+  const isActive=Object.values(activeMap).some(session=>session?.matchId===m.id);
+  const next=withdrawalTransition(m,withdrawnId,mode,both,isActive);if(!next)continue;
+  updates[T.Data.path('matches/'+m.id)]=next;auditRows.push({id:m.id,before:m,after:next});
+  for(const [courtId,session] of Object.entries(activeMap)){if(session?.matchId!==m.id)continue;
+   updates[T.Data.path('activeMatches/'+courtId)]=null;
+   const court=courtMap[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:''};
+   app.state.activeMatches[courtId]=null;if(court)app.state.courts[courtId]={...court,status:'AVAILABLE',activeMatchId:''};
+  }
+ }
+ await T.Data.queueMulti(updates,{type:'WITHDRAW_APPLY',policy:mode});
+ for(const id of ids){const before=teamMap[id],after=updates[T.Data.path('teams/'+id)];if(after)await T.Data.audit('WITHDRAW','participant',id,before,after)}
+ for(const row of auditRows)await T.Data.audit('WITHDRAW_POLICY','match',row.id,row.before,row.after);
+ app.state.teams={...app.state.teams,...Object.fromEntries(ids.filter(id=>updates[T.Data.path('teams/'+id)]).map(id=>[id,updates[T.Data.path('teams/'+id)]]))};
+ for(const row of auditRows)app.state.matches[row.id]=row.after;
+ app.renderTeams?.();app.renderMatches?.();app.renderScheduler?.();app.renderStandings?.();
+ return {teams:ids.length,matches:auditRows.length,policy:mode};
+}
+function askWithdrawalPolicy(){
+ const choice=window.prompt('Chính sách bỏ cuộc:\\n1 = KEEP_PLAYED_WO (mặc định)\\n2 = KEEP_PLAYED_CANCEL\\n3 = CANCEL_ALL','1');
+ if(choice===null)return null;return choice==='2'?'KEEP_PLAYED_CANCEL':choice==='3'?'CANCEL_ALL':'KEEP_PLAYED_WO';
+}
 const baseToggleWithdraw=App.toggleWithdraw?.bind(App);
 if(baseToggleWithdraw)App.toggleWithdraw=async function(id){
- const t=this.state.teams?.[id];if(!t)return;
- if(t.withdrawn)return baseToggleWithdraw(id);
- const choice=window.prompt('Chính sách bỏ cuộc:\n1 = KEEP_PLAYED_WO (mặc định)\n2 = KEEP_PLAYED_CANCEL\n3 = CANCEL_ALL','1');
- if(choice===null)return;
- const mode=choice==='2'?'KEEP_PLAYED_CANCEL':choice==='3'?'CANCEL_ALL':'KEEP_PLAYED_WO';
- const after={...t,withdrawn:true,checkedIn:false,withdrawalPolicy:{mode,updatedAt:Date.now()},updatedAt:Date.now()};
- await T.Data.queueSet('teams/'+id,after,{type:'WITHDRAW',policy:mode});await T.Data.audit('WITHDRAW','participant',id,t,after);
+ const t=this.state.teams?.[id];if(!t)return;if(t.withdrawn)return baseToggleWithdraw(id);
+ const mode=askWithdrawalPolicy();if(!mode)return;
+ try{await applyWithdrawals(this,[id],mode)}catch(e){U.toast(e?.message||String(e),'err')}
+};
+const baseBulkWithdraw=App.bulkWithdraw?.bind(App);
+if(baseBulkWithdraw)App.bulkWithdraw=async function(){
+ const ids=this.pickerIds('withdraw-team-grid').filter(id=>this.state.teams?.[id]&&!this.state.teams[id].withdrawn);if(!ids.length)return U.toast('Chưa chọn đội hợp lệ','err');
+ const mode=askWithdrawalPolicy();if(!mode)return;
+ try{const result=await applyWithdrawals(this,ids,mode);U.toast('Đã áp dụng '+result.policy+' cho '+result.teams+' đội và '+result.matches+' trận','ok')}catch(e){U.toast(e?.message||String(e),'err')}
 };
 function install(){installFormatPicker();if(!window.__TOPKEY_BADMINTON_PARITY_STAMPED__){window.__TOPKEY_BADMINTON_PARITY_STAMPED__=true;T.BADMINTON_PARITY_VERSION=VERSION;const badge=document.getElementById('tk-release-badge');if(badge)badge.dataset.badmintonParity=VERSION}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
