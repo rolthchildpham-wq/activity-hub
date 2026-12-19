@@ -153,7 +153,7 @@ App.generateSchedule=async function(...args){
  const format=this.state.config?.badmintonFormatProfile;if(!profileFor(format))return U.toast('Chọn format cầu lông mặc định trong Cài đặt trước khi tạo lịch.','err');
  try{
   await T.Data.flushQueue?.();
-  const [teams,matches]=await Promise.all([readAllPages('teams'),readAllPages('matches')]),teamRows=Object.values(teams||{}).filter(t=>t&&!t.withdrawn&&t.id&&teamCategory(t)),matchRows=Object.values(matches||{}),tournamentId=this.state.config?.tournamentId||'';
+  const [teams,matches]=await Promise.all([readAllPages('teams'),readAllPages('matches')]),teamRows=Object.values(teams||{}).filter(t=>t&&!t.withdrawn&&t.id&&(t.category||t.gender||t.division)),matchRows=Object.values(matches||{}),tournamentId=this.state.config?.tournamentId||'';
   if(teamRows.length<2)return U.toast('Cần ít nhất hai đội/VĐV còn hoạt động để tạo lịch.','info');
   const signatures=new Set(matchRows.filter(m=>['GROUP','ROUND_ROBIN','LEAGUE'].includes(String(m.stage||'GROUP').toUpperCase())&&norm(m.status)!=='CANCELLED').map(m=>[m.teamAId,m.teamBId].filter(Boolean).sort().join('|')+'|'+canonicalCategory(m.category)+'|'+(m.tournamentId||'')));
   const existingCodes=new Set(matchRows.map(m=>m.code).filter(Boolean)),updates={},created=[],categoryCounts={};let sequence=matchRows.length+1;
