@@ -166,6 +166,7 @@ function renderServicePanel(app,s,m,key,p){
  const idx=Number(s.setIndex)||0,opening=s.openingServers?.[String(idx)],currentName=sidePlayerName(app,s,s.serverSide,s.serverPlayer);
  if(s.started){
   const active=document.createElement('p');active.className='tk163-server-current';active.textContent='ĐANG PHÁT: '+(s.serverSide==='B'?app.teamName(m.teamBId):app.teamName(m.teamAId))+' · '+(currentName||'Chưa xác định')+' · Set '+(idx+1);panel.appendChild(active);
+  if(!s.openingServerSelected){const warning=document.createElement('p');warning.className='muted';warning.textContent='Cảnh báo: trận đang chạy nhưng chưa có sổ người phát đầu. Điểm vẫn được lưu, nhưng không thể khôi phục chính xác luân phiên phát của trận cũ.';panel.appendChild(warning)}
   if(opening){const ledger=document.createElement('small');ledger.className='muted';ledger.textContent='Mốc phát đầu set (không thay đổi): '+opening.playerName+' · '+opening.teamName;panel.appendChild(ledger)}
  }else if(idx>0&&s.autoOpeningServer){
   const auto=document.createElement('p');auto.textContent='Set '+(idx+1)+' · Tự luân phiên phát đầu: '+(s.serverSide==='B'?app.teamName(m.teamBId):app.teamName(m.teamAId))+' · '+(currentName||'VĐV');panel.appendChild(auto);
@@ -235,8 +236,8 @@ if(baseScore)App.score=async function(side,delta){
  await this.logEvent('SCORE',{side,delta,formatProfile:key,serverBefore:beforeService,serverAfter:{serverSide:updated.serverSide,serverPlayer:updated.serverPlayer},openingServer:updated.openingServers?.[String(idx)]||null,sideChange:changed});
  if(changed)await this.logEvent('SIDE_CHANGE',{setIndex:idx,threshold:profileFor(key).switchAt[idx]});
  this.comment(this.commentaryForScore(updated));this.renderOfficial();
- if(delta>0&&updated.sets[idx].finished&&wins.a+wins.b<2&&idx<2)await this.nextSet();
- else if(updated.sets[idx].finished&&wins.a+wins.b>=2)U.toast('Đã đủ 2 set thắng. Bấm “Kết thúc” để chốt kết quả và BXH.','ok');
+ if(delta>0&&updated.sets[idx].finished&&wins.a<2&&wins.b<2&&idx<2)await this.nextSet();
+ else if(updated.sets[idx].finished&&(wins.a>=2||wins.b>=2))U.toast('Đã đủ 2 set thắng. Bấm “Kết thúc” để chốt kết quả và BXH.','ok');
 };
 const baseNextSet=App.nextSet?.bind(App);
 if(baseNextSet)App.nextSet=async function(){
