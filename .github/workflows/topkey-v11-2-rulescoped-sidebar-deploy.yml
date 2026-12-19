@@ -116,7 +116,7 @@ jobs:
           const rc=JSON.parse(fs.readFileSync("topkey/.firebaserc","utf8"));
           if(rc.projects?.default!=="topkey-activity-management") throw new Error("Unexpected Firebase project");
           c.hosting=c.hosting||{};
-          c.hosting.public="v11-production";
+          c.hosting.public="v11-2-production";
           fs.writeFileSync(p,JSON.stringify(c,null,2)+"\n");
           console.log("Hosting target:",rc.projects.default,"public:",c.hosting.public);
           NODE
