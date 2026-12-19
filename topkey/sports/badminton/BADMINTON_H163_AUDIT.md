@@ -121,3 +121,18 @@ Chưa nghiệm thu trong đợt này:
 3. Review diff xác nhận không đổi Firebase roots/schema/Auth.
 4. Chạy browser test trên preview của đúng commit.
 5. Chỉ sau đó mới merge/deploy; post-deploy kiểm tra Production URL và dữ liệu thật.
+
+## 11. Follow-up audit H164 — các lỗi phát hiện sau review
+
+Review lại chính H163 đã phát hiện thêm ba điểm cần chặn trước merge:
+
+1. **Điểm BXH theo cấu hình giải:** H163 trước follow-up gán `points = wins`, khiến `winPoints`, `lossPoints`, `walkoverWinPoints` trong cấu hình không có tác dụng. Đã sửa `canonicalRanking` và mini-league để dùng điểm thắng/thua/WO đã cấu hình; nếu dữ liệu cấu hình cũ không có các trường này thì fallback tương thích là 1 điểm thắng, 0 điểm thua.
+2. **Smart Scheduler bảo vệ kết quả:** wrapper cũ chỉ loại `CANCELLED`. Một bản ghi còn `SCHEDULED` nhưng đã có set/điểm/winner hoặc có phiên trọng tài vẫn có thể lọt vào danh sách lập lịch. Đã loại mọi trận có result evidence và mọi match đang gắn với active session khỏi tập có thể xếp lại.
+3. **Kiểm tra thay đổi sau Preview:** so sánh trước commit cũ chưa so sánh sâu mảng/object như `sets` và thiếu `winnerId`, `formatProfile`, `startedAt`, `setIndex`, cùng các trường đội/sân liên quan. Đã chuyển sang so sánh JSON cho các trường này và thêm format/rules lock vào snapshot cấu hình.
+
+Regression bổ sung:
+- Cấu hình `winPoints=3`, `lossPoints=0`, `walkoverWinPoints=5` phải cho điểm tổng hợp 8 (một trận thắng + một WO) và 5 (một WO).
+- Scheduler phải loại trận có kết quả/phiên active dù status chưa đổi khỏi `SCHEDULED`.
+- Stale-preview guard phải phát hiện thay đổi nested scores, winner và format.
+
+**Trạng thái bằng chứng:** các thay đổi đã được commit vào nhánh PR #341; GitHub Actions unit, security và Chrome DevTools MCP đang Queued. Chưa tuyên bố PASS và chưa deploy Production cho tới khi các workflow cuối cùng có kết quả cùng artifacts.
