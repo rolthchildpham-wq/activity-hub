@@ -166,7 +166,7 @@
     const resetResult=await App.setMatchStatus('M1','SCHEDULED');
     const resetSaved=App.state.matches.M1;
     assert(resetResult.status==='SCHEDULED'&&resetSaved.status==='SCHEDULED','ADMIN result reset must return the match to SCHEDULED');
-    assert(resetSaved.sets.length===0&&!resetSaved.winnerId&&!resetSaved.startedAt&&!resetSaved.finishedAt,'ADMIN result reset must clear all result evidence');
+    assert(resetSaved.sets.length===0&&!resetSaved.winnerId&&!resetSaved.startedAt&&!resetSaved.finishedAt&&!resetSaved.openingServers&&!resetSaved.serviceRotation&&!resetSaved.setIndex,'ADMIN result reset must clear score and service-rotation evidence');
     assert(resetSaved.date===finishedSnapshot.date&&resetSaved.time===finishedSnapshot.time&&resetSaved.courtId===finishedSnapshot.courtId&&resetSaved.formatProfile===finishedSnapshot.formatProfile,'ADMIN result reset must preserve the scheduled date, time, court and format');
     const walkover=await App.setMatchStatus('M1','WALKOVER');
     assert(walkover.status==='WALKOVER'&&walkover.winnerId==='A'&&walkover.walkoverTeamId==='A','WALKOVER must store an explicit winner');
