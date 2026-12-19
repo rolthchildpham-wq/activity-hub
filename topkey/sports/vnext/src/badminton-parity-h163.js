@@ -562,7 +562,7 @@ if(App){
  const baseRenderStandings=App.renderStandings?.bind(App);
  App.renderStandings=function(...args){
   if(S.key!=='badminton'||!baseRenderStandings)return baseRenderStandings?.(...args);
-  const select=document.getElementById('ranking-category-filter'),head=document.getElementById('ranking-head'),box=document.getElementById('standings-list');
+  const select=document.getElementById('ranking-category-filter'),head=document.getElementById('ranking-head'),box=document.getElementById('standings-list'),note=document.getElementById('ranking-tiebreaker-note');if(note)note.classList.remove('hidden');
   if(!head||!box)return baseRenderStandings(...args);
   if(select&&!select.dataset.h163Ready){select.replaceChildren();const all=document.createElement('option');all.value='ALL';all.textContent='Tất cả nội dung';select.appendChild(all);for(const key of S.categories||[]){const option=document.createElement('option');option.value=key;option.textContent=categoryLabel(key);select.appendChild(option)}select.value='ALL';select.dataset.h163Ready='1';select.addEventListener('change',()=>this.renderStandings())}
   if(select)select.classList.remove('hidden');
