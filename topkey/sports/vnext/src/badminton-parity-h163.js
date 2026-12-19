@@ -357,7 +357,7 @@ async function setManualOutcome(app,id,status){
  if(!await U.confirmDanger(status==='WALKOVER'?'Xác nhận xử thắng WO':status==='RETIRED'?'Xác nhận trận bỏ cuộc':'Xác nhận xử thua',m.code||id,'XÁC NHẬN'))return null;
  const courtKey=activeCourtId,[matchNow,activeNow,courtNow]=await Promise.all([T.Data.read('matches/'+id),T.Data.read('activeMatches/'+courtKey),T.Data.read('courts/'+courtKey)]);
  const same=(a,b,fields)=>fields.every(k=>JSON.stringify(a?.[k]??null)===JSON.stringify(b?.[k]??null));
- if(!same(m,matchNow,['status','updatedAt','sets','startedAt','winnerId'])||(activeEntry&&!same(session,activeNow,['matchId','started','sets','setIndex','updatedAt']))||(!activeEntry&&activeNow?.matchId===id)||(activeEntry&&!same(latestCourts?.[activeEntry[0]],courtNow,['status','activeMatchId','updatedAt'])))throw new Error('Trận hoặc phiên trọng tài đã thay đổi trong lúc xác nhận. Không ghi đè kết quả mới.');
+ if(!same(m,matchNow,['status','updatedAt','sets','startedAt','winnerId'])||(activeEntry&&!same(session,activeNow,['matchId','started','sets','setIndex','updatedAt']))||(!activeEntry&&activeNow?.matchId===id)||(hasActiveCourt&&!same(latestCourts?.[activeCourtId],courtNow,['status','activeMatchId','updatedAt'])))throw new Error('Trận hoặc phiên trọng tài đã thay đổi trong lúc xác nhận. Không ghi đè kết quả mới.');
  let sets=clone(session?.sets||m.sets||[]);
  if(status==='WALKOVER')sets=[{a:side==='A'?11:0,b:side==='B'?11:0,finished:true,walkover:true},{a:side==='A'?11:0,b:side==='B'?11:0,finished:true,walkover:true}];
  const after={...m,status,winnerId,sets,finishedAt:now,updatedAt:now};
