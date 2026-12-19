@@ -108,6 +108,7 @@ assert.equal(Scheduler.isProtectedMatch({ status: "SCHEDULED", scoreA: 0, scoreB
 assert.equal(Scheduler.blocksSchedule({ status: "CANCELLED" }), false);
 assert.equal(Scheduler.isProtectedMatch({ status: "CANCELLED" }), true, "cancelled fixtures remain in history");
 assert.equal(Scheduler.isProtectedMatch({ status: "SCHEDULED", startedAt: "2026-12-20T08:00:00Z" }), true, "started fixtures must be protected even if status was not updated");
+assert.equal(Scheduler.isProtectedMatch({ status: "SCHEDULED", forced: true }), true, "explicit admin-forced fixtures must survive a replace-preview commit");
 
 const state = {
   teams: scheduledTeams,
@@ -186,6 +187,7 @@ const appSource = fs.readFileSync(path.join(root, "app.js"), "utf8");
 assert.ok(appSource.includes("m.formatProfile || st.settings.format"), "result modal must use each match's pinned format");
 assert.ok(appSource.includes("winnerChoice") && appSource.includes("m.walkoverTeamId") && appSource.includes("m.retiredTeamId") && appSource.includes("m.disqualifiedTeamId"), "WO/RETIRED/DQ must persist an explicit winner and losing team");
 assert.ok(appSource.includes("snapshotMatches") && appSource.includes("savedSnapshot?.matches"), "schedule commit must detect stale previews and have a rollback snapshot");
+assert.ok(appSource.includes("ADMIN_FORCE_SCHEDULE") && appSource.includes("forcedBy"), "admin forced schedule must be audited and recorded");
 assert.ok(appSource.includes("withdrawTeam(sportId, teamId)") && appSource.includes("TOPKEY_WITHDRAW_BACKUP"), "withdrawal must use a backed-up policy transition");
 assert.ok(appSource.includes("sideChanged") && appSource.includes("fmt.switchAt"), "set result must record the configured end-change threshold");
 assert.ok(appSource.includes("Nhập set") && !appSource.includes('id="kq-strict"'), "umpire UI must use per-set result entry and not allow bypassing rule validation");
