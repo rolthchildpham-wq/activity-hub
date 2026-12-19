@@ -115,6 +115,7 @@
   window.__fixtureToasts=toasts;
   window.runBadmintonScenario=async()=>{
     const assert=(condition,message)=>{if(!condition)throw new Error(message)};
+    assert(window.__TOPKEY_BADMINTON_PARITY_H163__===true,'H163 must signal ready only after all overrides are installed');
     const m=App.state.matches.M1;
     App.state.activeMatches.C1=App.initialActive(m,'C1');
     App.renderOfficial();
