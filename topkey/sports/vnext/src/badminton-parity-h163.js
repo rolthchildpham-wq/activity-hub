@@ -308,28 +308,39 @@ function hasResultEvidence(m){return !!m&&((Array.isArray(m.sets)&&m.sets.length
 async function resetMatchResult(matchId,{source='ADMIN_RESULT_RESET_H163'}={}){
  if(T.Auth?.role?.()!=='ADMIN')return U.toast('Chỉ ADMIN được xóa kết quả trận.','err');
  const cached=App.state.matches?.[matchId];if(!cached)return U.toast('Không tìm thấy trận.','err');
- if(App.state.teams?.[cached.teamAId]?.withdrawn||App.state.teams?.[cached.teamBId]?.withdrawn)return U.toast('Trận có đội đã bỏ cuộc: hãy dùng chính sách bỏ cuộc, không reset kết quả trực tiếp.','err');
  if(!T.Data?.connected||!T.Data?.db)return U.toast('Reset kết quả cần Firebase CONNECTED để ghi và xác minh.','err');
- if(!await U.confirmDanger('Xóa tỷ số & kết quả trận',`${cached.code||matchId}: xóa toàn bộ set, đội thắng, thời gian bắt đầu/kết thúc và phiên chấm điểm treo. Ngày/giờ/sân đã xếp và format vẫn được giữ. Trận về CHƯA THI ĐẤU.`,'XÓA TỶ SỐ'))return null;
- await T.Data.flushQueue?.();
- const m=await T.Data.read('matches/'+matchId)||cached,before=clone(m),[activeDb,courtsDb]=await Promise.all([readAllPages('activeMatches'),T.Data.read('courts')||{}]);
- const activeMap={...(App.state.activeMatches||{}),...(activeDb||{})},hits=Object.entries(activeMap).filter(([,session])=>session?.matchId===matchId),matchCourtId=m.courtId;if(matchCourtId&&courtsDb?.[matchCourtId]?.activeMatchId===matchId&&!hits.some(([courtId])=>courtId===matchCourtId))hits.push([matchCourtId,{matchId,started:true}]);const now=Date.now();
- const after={...clone(m),status:'SCHEDULED',sets:[],updatedAt:now,resultResetAt:now,resultResetBy:T.Auth?.user?.uid||'local',resultResetVersion:VERSION};
- RESULT_FIELDS.forEach(k=>delete after[k]);
- const updates={};updates[T.Data.path('matches/'+matchId)]=after;
- for(const [courtId] of hits){updates[T.Data.path('activeMatches/'+courtId)]=null;const court=courtsDb?.[courtId]||App.state.courts?.[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now};}
- if(T.idb?.all&&T.idb?.del){
-  const matchPath=T.Data.path('matches/'+matchId),activePrefix=T.Data.path('activeMatches').replace(/\/?$/,'/');
-  const queued=await T.idb.all('queue');
-  for(const item of queued){const touches=Object.entries(item?.updates||{}).some(([path,value])=>path===matchPath||(path.startsWith(activePrefix)&&value?.matchId===matchId));if(touches)await T.idb.del('queue',item.id)}
- }
  try{
+  await T.Data.flushQueue?.();
+  const [m,activeDb,courtsDb,teamsDb]=await Promise.all([T.Data.read('matches/'+matchId),readAllPages('activeMatches'),T.Data.read('courts'),readAllPages('teams')]);
+  const match=m||cached;if(!match)return U.toast('Không tìm thấy trận trên Firebase.','err');
+  if(teamsDb?.[match.teamAId]?.withdrawn||teamsDb?.[match.teamBId]?.withdrawn)return U.toast('Trận có đội đã bỏ cuộc: hãy dùng chính sách bỏ cuộc, không reset kết quả trực tiếp.','err');
+  const before=clone(match),hits=Object.entries(activeDb||{}).filter(([,session])=>session?.matchId===matchId),matchCourtId=match.courtId;
+  if(matchCourtId&&courtsDb?.[matchCourtId]?.activeMatchId===matchId&&!hits.some(([courtId])=>courtId===matchCourtId))hits.push([matchCourtId,{matchId,started:true}]);
+  if(!await U.confirmDanger('Xóa tỷ số & kết quả trận',`${match.code||matchId}: xóa toàn bộ set, đội thắng, thời gian bắt đầu/kết thúc và phiên chấm điểm treo. Ngày/giờ/sân đã xếp và format vẫn được giữ. Trận về CHƯA THI ĐẤU.`,'XÓA TỶ SỐ'))return null;
+  const [matchNow,activeNow,courtsNow,teamsNow]=await Promise.all([T.Data.read('matches/'+matchId),readAllPages('activeMatches'),T.Data.read('courts'),readAllPages('teams')]);
+  const same=(x,y,fields)=>fields.every(k=>JSON.stringify(x?.[k]??null)===JSON.stringify(y?.[k]??null));
+  const sameMap=(x,y,fields)=>{const xk=Object.keys(x||{}).sort(),yk=Object.keys(y||{}).sort();return xk.join('|')===yk.join('|')&&xk.every(k=>same(x[k],y[k],fields))};
+  const teamIds=[match.teamAId,match.teamBId].filter(Boolean);
+  if(!same(match,matchNow,['status','updatedAt','sets','winnerId','startedAt','finishedAt','formatProfile','date','time','courtId'])||!sameMap(activeDb||{},activeNow||{},['matchId','started','updatedAt','sets','setIndex'])||!sameMap(courtsDb||{},courtsNow||{},['status','activeMatchId','updatedAt'])||teamIds.some(teamId=>!same(teamsDb?.[teamId],teamsNow?.[teamId],['withdrawn','updatedAt'])))throw new Error('Trận, phiên trọng tài, sân hoặc trạng thái đội đã thay đổi trong lúc xác nhận. Không reset để tránh ghi đè dữ liệu mới.');
+  const now=Date.now(),after={...clone(match),status:'SCHEDULED',sets:[],updatedAt:now,resultResetAt:now,resultResetBy:T.Auth?.user?.uid||'local',resultResetVersion:VERSION};
+  RESULT_FIELDS.forEach(k=>delete after[k]);
+  const updates={},courtKey=matchCourtId||'general',eventId=U.id('evt');
+  updates[T.Data.path('matches/'+matchId)]=after;
+  updates[T.Data.path('events/'+courtKey+'/'+eventId)]={id:eventId,type:'ADMIN_RESULT_RESET',payload:{matchId,source,before:{status:match.status,winnerId:match.winnerId,sets:match.sets||[]},afterStatus:'SCHEDULED',preserved:{date:match.date||'',time:match.time||'',courtId:match.courtId||'',formatProfile:match.formatProfile||''}},uid:T.Auth?.user?.uid||'',at:now,sport:S.key};
+  for(const [courtId] of hits){updates[T.Data.path('activeMatches/'+courtId)]=null;const court=courtsDb?.[courtId]||App.state.courts?.[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now};}
+  if(T.idb?.all&&T.idb?.del){
+   const matchPath=T.Data.path('matches/'+matchId),activePrefix=T.Data.path('activeMatches').replace(/\/?$/,'/'),courtPrefix=T.Data.path('courts').replace(/\/?$/,'/');
+   const queued=await T.idb.all('queue');
+   for(const item of queued){const touches=Object.entries(item?.updates||{}).some(([path,value])=>path===matchPath||(path.startsWith(activePrefix)&&value?.matchId===matchId)||(path.startsWith(courtPrefix)&&value?.activeMatchId===matchId));if(touches)await T.idb.del('queue',item.id)}
+  }
   await T.Data.queueMulti(updates,{type:'ADMIN_RESULT_RESET_H163'});
-  const verified=await T.Data.read('matches/'+matchId),badSets=Array.isArray(verified?.sets)?verified.sets.length>0:!!verified?.sets,badOutcome=RESULT_FIELDS.some(k=>verified?.[k]!==undefined&&verified?.[k]!==null&&verified?.[k]!=='');
+  const [verified,activeAfter,courtsAfter]=await Promise.all([T.Data.read('matches/'+matchId),readAllPages('activeMatches'),T.Data.read('courts')]);
+  const badSets=Array.isArray(verified?.sets)?verified.sets.length>0:!!verified?.sets,badOutcome=RESULT_FIELDS.some(k=>verified?.[k]!==undefined&&verified?.[k]!==null&&verified?.[k]!=='');
   if(!verified||norm(verified.status)!=='SCHEDULED'||badSets||badOutcome)throw new Error('Firebase chưa xác nhận đã xóa sạch kết quả.');
+  if(Object.values(activeAfter||{}).some(session=>session?.matchId===matchId)||Object.values(courtsAfter||{}).some(court=>court?.activeMatchId===matchId))throw new Error('Firebase chưa xác nhận đã giải phóng toàn bộ phiên chấm và sân.');
   const sessionChecks=await Promise.all(hits.map(async([courtId])=>({courtId,session:await T.Data.read('activeMatches/'+courtId),court:await T.Data.read('courts/'+courtId)})));
   if(sessionChecks.some(x=>x.session?.matchId===matchId||x.court?.activeMatchId===matchId||x.court&&String(x.court.status||'').toUpperCase()!=='AVAILABLE'))throw new Error('Firebase chưa xác nhận đã giải phóng phiên chấm và sân.');
-  App.state.matches[matchId]=verified;for(const [courtId] of hits){delete App.state.activeMatches[courtId];const court=App.state.courts?.[courtId];if(court)App.state.courts[courtId]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
+  App.state.matches[matchId]=verified;App.state.activeMatches=activeAfter||{};App.state.courts={...(courtsAfter||{})};
   const auditOk=await auditSafely('ADMIN_RESULT_RESET','match',matchId,before,{...verified,source});
   App.renderAll?.();App.renderMatches?.();U.toast('Đã reset kết quả trên Firebase; lịch và sân được giữ nguyên.'+(auditOk?'':' · Audit phụ chưa ghi.'),auditOk?'ok':'warn');return verified;
  }catch(error){console.error('H163 admin reset failed',error);U.toast('Không reset được kết quả: '+(error?.message||error),'err');return null}
