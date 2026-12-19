@@ -1,0 +1,44 @@
+name: TOPKEY V10 badminton rules and scheduler tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "topkey/v10-audit-ready/**"
+      - "topkey/tests/v10-badminton-rules.test.cjs"
+      - ".github/workflows/topkey-v10-badminton-tests.yml"
+  push:
+    branches:
+      - "audit/badminton-v10-v2-*"
+    paths:
+      - "topkey/v10-audit-ready/**"
+      - "topkey/tests/v10-badminton-rules.test.cjs"
+      - ".github/workflows/topkey-v10-badminton-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-v10-badminton-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  v10-badminton-unit:
+    name: V10 source syntax + badminton rules regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check all V10 JavaScript syntax
+        run: |
+          set -euo pipefail
+          find topkey/v10-audit-ready/assets/js -type f -name "*.js" -print0 | xargs -0 -n1 node --check
+      - name: Run V10 badminton format, scoring, standings and scheduler tests
+        run: node topkey/tests/v10-badminton-rules.test.cjs
+      - name: Check patch whitespace
+        run: git diff --check
