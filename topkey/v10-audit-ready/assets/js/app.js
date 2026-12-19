@@ -593,8 +593,8 @@
               </div>
             </div>
             <div class="field" style="margin-bottom:6px;">
-              <label>Ngày bận của đội/VĐV (mỗi dòng: <code>MÃ_HOẶC_TÊN:YYYY-MM-DD,YYYY-MM-DD</code>)</label>
-              <textarea id="sch-busy" placeholder="VD: BD-01:2026-12-20"></textarea>
+              <label>Ngày/khung giờ bận của đội/VĐV (mỗi dòng: <code>MÃ:YYYY-MM-DD</code> hoặc <code>MÃ:YYYY-MM-DD@09:00-11:00</code>)</label>
+              <textarea id="sch-busy" placeholder="VD: BD-01:2026-12-20 hoặc BD-01:2026-12-20@09:00-11:00"></textarea>
             </div>
           </div>
 
@@ -1761,16 +1761,29 @@
     },
     optimizeDaySchedule(sportId, date) {
       if (!P.canEdit(currentUser.role, "schedule")) { toast("Bạn không có quyền tối ưu lịch."); return; }
-      const sp = R.SPORTS[sportId];
-      const st = S.loadSport(sportId);
+      const sp = R.SPORTS[sportId], st = S.loadSport(sportId);
+      const busyText = document.getElementById("sch-busy")?.value || "";
       const { fixed, updatedMovable, unscheduled = [] } = window.TopkeyScheduler.optimizeDay(
-        st.matches, date, "08:00", sp.durationMin || 35, sp.restMin ?? 20, "18:00", st.courts
+        st.matches, date, "08:00", sp.durationMin || 35, sp.restMin ?? 20, "18:00", st.courts, busyText
       );
+      if (!updatedMovable.length) { toast(unscheduled.length ? (unscheduled.length + " trận không có slot hợp lệ; không có trận nào được di chuyển.") : "Lịch ngày này không cần thay đổi."); return; }
       const others = st.matches.filter((m) => m.date !== date);
-      st.matches = [...others, ...fixed, ...updatedMovable, ...unscheduled];
+      const nextMatches = [...others, ...fixed, ...updatedMovable, ...unscheduled];
+      const snapshot = window.TopkeyScheduler.createSnapshot?.(sportId, st);
+      const savedSnapshot = window.TopkeyScheduler.getSnapshot?.(sportId);
+      if (!snapshot || !savedSnapshot || savedSnapshot.matchCount !== st.matches.length) { toast("Không tạo được backup trước khi tối ưu; đã hủy thao tác."); return; }
+      const diff = window.TopkeyScheduler.diffMatches(st.matches, nextMatches);
+      if (!confirm("Xác nhận tối ưu " + date + "? Di chuyển " + updatedMovable.length + " trận; giữ nguyên " + fixed.length + " trận đã bảo vệ; " + unscheduled.length + " trận không đủ slot sẽ giữ nguyên lịch cũ.")) return;
+      st.matches = nextMatches;
       S.saveSport(sportId, st);
-      S.addAudit(sportId, currentUser.name, "OPTIMIZE_DAY", `${date}: đổi ${updatedMovable.length} trận, giữ ${fixed.length} trận bảo vệ, không tìm được slot cho ${unscheduled.length} trận`);
-      toast(`Đã tối ưu ${updatedMovable.length} trận; giữ nguyên ${fixed.length} trận bảo vệ; ${unscheduled.length} trận không đủ slot nên không bị di chuyển.`);
+      const verified = S.loadSport(sportId);
+      if (JSON.stringify(verified.matches) !== JSON.stringify(nextMatches)) {
+        st.matches = savedSnapshot.matches; S.saveSport(sportId, st);
+        toast("Không xác minh được lịch sau tối ưu; đã khôi phục snapshot.");
+        return;
+      }
+      S.addAudit(sportId, currentUser.name, "OPTIMIZE_DAY", date + ": di chuyển " + updatedMovable.length + ", bảo vệ " + fixed.length + ", chưa xếp " + unscheduled.length + ", diff=" + JSON.stringify(diff));
+      toast("Đã tối ưu " + updatedMovable.length + " trận; giữ " + fixed.length + " trận bảo vệ; " + unscheduled.length + " trận không đủ slot được giữ nguyên.");
       renderSport(document.getElementById("view-container"), sportId);
     },
     moveMatchOrder(sportId, date, matchId, dir) {
