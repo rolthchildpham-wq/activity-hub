@@ -398,6 +398,34 @@ if(baseAutoSchedule)App.autoSchedule=async function(){
  }catch(e){U.toast(e?.message||String(e),'err')}
  finally{Object.assign(this.state,prior);if(Object.keys(committedMatches).length)this.state.matches={...(prior.matches||{}),...committedMatches};this.renderScheduler?.();this.renderMatches?.()}
 };
+const baseExecuteDelete=App.executeDelete?.bind(App);
+if(baseExecuteDelete)App.executeDelete=async function(){
+ if(!T.Data?.connected)return U.toast('Firebase chưa kết nối; không xóa lịch offline.','err');
+ await T.Data.flushQueue?.();
+ const prior={matches:this.state.matches,activeMatches:this.state.activeMatches,courts:this.state.courts};
+ const [matches,activeMatches,courts]=await Promise.all([readAllPages('matches'),readAllPages('activeMatches'),T.Data.read('courts')]);
+ this.state.matches=matches||{};this.state.activeMatches=activeMatches||{};this.state.courts={...(courts||{})};
+ try{
+  const p=this.previewDelete(false);if(!p?.deletable?.length)return U.toast('Không có lịch phù hợp để xóa.','info');
+  const backup={type:'TOPKEY_SCHEDULE_DELETE_BACKUP',sport:S.key,version:T.VERSION,exportedAt:new Date().toISOString(),scope:p,matches:p.deletable};
+  U.download(`Topkey_${S.key}_Backup_Lich_${this.localDate()}.json`,new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
+  const phrase=p.allow&&p.protectedMatches.length?'XÓA CẢ KẾT QUẢ':'XÓA LỊCH';
+  if(!await U.confirmDanger('Xóa lịch an toàn',`Xóa ${p.deletable.length}; giữ ${p.skipped.length}. Backup JSON đã được tạo.`,phrase))return;
+  const ids=p.deletable.map(m=>m.id),latestMatches=await readAllPages('matches'),latestActive=await readAllPages('activeMatches'),latestCourts=await T.Data.read('courts')||{};
+  const same=(a,b,fields)=>fields.every(k=>JSON.stringify(a?.[k]??null)===JSON.stringify(b?.[k]??null));
+  for(const m of p.candidates){const fresh=latestMatches?.[m.id];if(!fresh||!same(m,fresh,['status','date','time','courtId','startedAt','sets','winnerId','updatedAt']))throw new Error('Trận '+(m.code||m.id)+' đã thay đổi sau preview. Không xóa; hãy tải lại và xem preview mới.')}
+  if(!sameMap(activeMatches||{},latestActive||{},['matchId','started','updatedAt']))throw new Error('Có phiên trọng tài thay đổi sau preview. Không xóa lịch.');
+  const updates={};ids.forEach(id=>updates[T.Data.path('matches/'+id)]=null);
+  Object.entries(latestActive||{}).forEach(([courtId,session])=>{if(session&&ids.includes(session.matchId)){updates[T.Data.path('activeMatches/'+courtId)]=null;const court=latestCourts?.[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:Date.now()}}});
+  await T.Data.queueMulti(updates,{type:'DELETE_SCHEDULE_H163'});
+  const removed=await Promise.all(ids.map(id=>T.Data.read('matches/'+id))),activeAfter=await readAllPages('activeMatches'),courtsAfter=await T.Data.read('courts')||{};
+  if(removed.some(Boolean)||Object.values(activeAfter||{}).some(x=>x&&ids.includes(x.matchId))||Object.values(courtsAfter).some(c=>c?.activeMatchId&&ids.includes(c.activeMatchId)))throw new Error('Firebase chưa xác nhận xóa sạch lịch/phiên trọng tài.');
+  await T.Data.audit('DELETE_SCHEDULE','schedule','bulk',null,{ids,verified:true,backupCreated:true});
+  this.state.matches={...latestMatches};ids.forEach(id=>delete this.state.matches[id]);this.state.activeMatches=activeAfter||{};this.state.courts={...this.state.courts,...courtsAfter};
+  document.getElementById('schedule-delete-modal')?.classList.add('hidden');this.renderScheduler?.();this.renderMatches?.();U.toast('Đã xóa và xác minh '+ids.length+' lịch; backup JSON đã được tạo.','ok');
+ }catch(error){U.toast(error?.message||String(error),'err')}
+ finally{if(!this.state.matches)this.state.matches=prior.matches||{};if(!this.state.activeMatches)this.state.activeMatches=prior.activeMatches||{}}
+};
 function withdrawalTransition(m,withdrawnId,mode,bothWithdrawn=false,isActive=false){
  const status=norm(m?.status),other=String(m?.teamAId)===String(withdrawnId)?m?.teamBId:m?.teamAId;
  if(mode==='CANCEL_ALL'||bothWithdrawn)return {...m,status:'CANCELLED',winnerId:'',withdrawalOriginalStatus:m.withdrawalOriginalStatus||status,withdrawalAppliedAt:Date.now(),withdrawalPolicy:mode,withdrawnTeamId:withdrawnId};
