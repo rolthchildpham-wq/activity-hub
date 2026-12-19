@@ -160,11 +160,18 @@
     assert(walkover.date===finishedSnapshot.date&&walkover.time===finishedSnapshot.time&&walkover.courtId===finishedSnapshot.courtId,'WALKOVER must preserve the scheduled slot');
     const resetWalkover=await App.setMatchStatus('M1','SCHEDULED');
     assert(resetWalkover.status==='SCHEDULED'&&!resetWalkover.walkoverTeamId&&!resetWalkover.walkoverReason&&!resetWalkover.retiredAt&&!resetWalkover.disqualifiedAt,'ADMIN reset must clear all WO/RETIRED/DQ metadata');
+    App.state.matches.M2={id:'M2',code:'BL-02',teamAId:'A',teamBId:'B',category:'DOI_NAM',stage:'GROUP',status:'LIVE',courtId:'C1',startedAt:Date.now(),formatProfile:'BEST_OF_3_15_SWITCH_7',sets:[{a:10,b:8,finished:false}]};
+    App.state.activeMatches.C1={matchId:'M2',courtId:'C1',started:true,sets:[{a:10,b:8,finished:false}],setIndex:0,formatProfile:'BEST_OF_3_15_SWITCH_7'};
+    App.state.courts.C1={id:'C1',name:'Court 1',status:'LIVE',activeMatchId:'M2'};
+    const retired=await App.setMatchStatus('M2','RETIRED');
+    assert(retired.status==='RETIRED'&&retired.winnerId==='A'&&retired.retiredTeamId==='B','RETIRED must explicitly record winner and retired side');
+    assert(retired.sets[0].a===10&&retired.sets[0].b===8,'RETIRED must preserve the live set score');
+    assert(App.state.activeMatches.C1===null&&App.state.courts.C1.status==='AVAILABLE','RETIRED must release the active court');
     const atomicScoreEvent=Object.keys(db).some(k=>k.startsWith('events/C1/'))&&Object.keys(db).some(k=>k.startsWith('commentary/C1/'));
     assert(atomicScoreEvent,'Every score must atomically persist its event and commentary with the active score');
     assert(panelBeforeFinish,'The referee screen must render the service/rotation panel');
     assert(historyBeforeFinish,'The referee screen must render set history');
-    return {format:finishedSnapshot.formatProfile,resetStatus:resetSaved.status,resetPreservedSchedule:resetSaved.date===finishedSnapshot.date&&resetSaved.time===finishedSnapshot.time&&resetSaved.courtId===finishedSnapshot.courtId,walkoverStatus:walkover.status,walkoverSets:walkover.sets.length,resetAfterWalkover:resetWalkover.status,walkoverEvent:Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='WALKOVER'),sets:finishedSnapshot.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:finishedSnapshot.winnerId,status:finishedSnapshot.status,openingServers:finishedSnapshot.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,atomicScoreEvent,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:panelBeforeFinish,setHistory:historyBeforeFinish};
+    return {format:finishedSnapshot.formatProfile,resetStatus:resetSaved.status,resetPreservedSchedule:resetSaved.date===finishedSnapshot.date&&resetSaved.time===finishedSnapshot.time&&resetSaved.courtId===finishedSnapshot.courtId,walkoverStatus:walkover.status,walkoverSets:walkover.sets.length,resetAfterWalkover:resetWalkover.status,retiredStatus:retired.status,retiredScorePreserved:retired.sets[0].a===10&&retired.sets[0].b===8,walkoverEvent:Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='WALKOVER'),sets:finishedSnapshot.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:finishedSnapshot.winnerId,status:finishedSnapshot.status,openingServers:finishedSnapshot.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,atomicScoreEvent,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:panelBeforeFinish,setHistory:historyBeforeFinish};
   };
 })();
 </script>
