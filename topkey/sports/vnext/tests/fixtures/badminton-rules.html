@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOPKEY Badminton H163 MCP Fixture</title>
+<style>
+  body{font:16px/1.45 system-ui,sans-serif;margin:0;padding:16px;background:#f4f6f8;color:#18212f}
+  main{max-width:960px;margin:auto;background:white;border-radius:16px;padding:16px}
+  button,select{font:inherit;padding:10px 12px;margin:4px;border:1px solid #cbd5e1;border-radius:8px}
+  button:disabled{opacity:.45}
+  .field{display:grid;gap:6px;margin:8px 0}
+  .muted{color:#526174}
+  .pill{display:inline-block;padding:4px 8px;background:#eef2f7;border-radius:999px}
+  #umpire-board{border:1px solid #d8e0ea;border-radius:12px;padding:12px;margin-top:12px}
+  #fixture-status{white-space:pre-wrap;background:#101827;color:#d7e4f3;padding:12px;border-radius:8px;margin-top:12px}
+  @media(max-width:600px){body{padding:6px}main{padding:10px}button{max-width:100%;font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kiểm thử trọng tài cầu lông · H163</h1>
+  <p class="muted">Fixture dùng mock Firebase in-memory; toàn bộ thao tác trình duyệt sẽ được gọi qua Chrome DevTools MCP.</p>
+  <form id="match-form">
+    <div class="field"><label for="match-category">Nội dung</label><select id="match-category" name="category"><option value="DOI_NAM">Đôi Nam</option></select></div>
+  </form>
+  <form id="rules-form">
+    <div class="field"><label for="rules-lock">Khóa luật</label><input id="rules-lock" name="rulesLocked" type="checkbox"></div>
+  </form>
+  <div id="umpire-controls">
+    <button id="umpire-load" type="button">Nạp trận</button>
+    <button id="umpire-start" type="button" disabled>Bắt đầu trận</button>
+    <button id="umpire-plus-a" type="button">A +1</button>
+    <button id="umpire-minus-a" type="button">A -1</button>
+    <button id="umpire-plus-b" type="button">B +1</button>
+    <button id="umpire-minus-b" type="button">B -1</button>
+    <button id="umpire-next-set" type="button" disabled>Set tiếp</button>
+    <button id="umpire-reset" type="button">Reset set</button>
+    <button id="umpire-undo" type="button">Undo</button>
+    <button id="umpire-end" type="button">Kết thúc</button>
+  </div>
+  <section id="umpire-board" aria-live="polite"></section>
+  <pre id="fixture-status">READY</pre>
+</main>
+<script>
+(() => {
+  const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
+  const db = {};
+  const events = [];
+  const toasts = [];
+  let idCounter = 0;
+  const teamA = {id:'A',name:'Alpha',category:'DOI_NAM',p1:'An',p2:'Bình'};
+  const teamB = {id:'B',name:'Beta',category:'DOI_NAM',p1:'Cường',p2:'Dũng'};
+  const match = {id:'M1',code:'BL-01',teamAId:'A',teamBId:'B',category:'DOI_NAM',stage:'GROUP',status:'SCHEDULED',courtId:'C1',date:'2026-12-20',time:'08:00',formatProfile:'BEST_OF_3_15_SWITCH_7',sets:[],createdAt:Date.now()};
+  const T = window.Topkey = {
+    SPORT:{key:'badminton',mode:'sets',categories:['DON_NAM','DON_NU','DOI_NAM','DOI_NU','DOI_NAM_NU'],title:'Cầu lông',name:'Cầu lông',participantLabel:'Đội'},
+    DEFAULT_RULES:{bestOf:3,points:21,decidingPoints:15,winBy:2,cap:30,estimatedMatchMinutes:35,minRestMinutes:30},
+    Auth:{user:{uid:'mcp-fixture-admin'}},
+    Data:{
+      connected:true,
+      path:value=>value,
+      flushQueue:async()=>{},
+      read:async path=>clone(db[path]??null),
+      readPage:async()=>({items:[],hasMore:false,nextCursor:null}),
+      queueSet:async(path,value)=>{db[path]=clone(value);return true},
+      queueMulti:async updates=>{for(const [path,value] of Object.entries(updates))db[path]=clone(value);return true},
+      audit:async(...args)=>{events.push({kind:'audit',args});return true}
+    },
+    U:{
+      clone,
+      id:prefix=>prefix+'-'+(++idCounter),
+      toast:(message,type='info')=>{toasts.push({message,type});document.getElementById('fixture-status').textContent=message},
+      confirmDanger:async()=>true
+    },
+    App:null
+  };
+  const App = T.App = {
+    state:{
+      config:{title:'H163 fixture',location:'Test court',rules:{bestOf:3,points:21,decidingPoints:15,winBy:2,cap:30,estimatedMatchMinutes:35,minRestMinutes:30},rulesLocked:false,badmintonFormatProfile:'BEST_OF_3_15_SWITCH_7'},
+      teams:{A:teamA,B:teamB},matches:{M1:match},courts:{C1:{id:'C1',name:'Court 1',status:'AVAILABLE'}},activeMatches:{}
+    },
+    currentCourt:'C1',selectedMatch:'M1',
+    teamName(id){return this.state.teams[id]?.name||id},
+    matchLabel(m){return m.code},
+    initialActive(m,courtId){return {matchId:m.id,courtId,sets:[{a:0,b:0,finished:false}],setIndex:0,started:false,finished:false,history:[]}},
+    isSetWon(){return false},
+    async startOfficial(){
+      const m=this.state.matches[this.selectedMatch],s=this.state.activeMatches[this.currentCourt];
+      s.started=true;s.startedAt=Date.now();m.status='LIVE';m.startedAt=s.startedAt;
+      await T.Data.queueSet('matches/'+m.id,m);await T.Data.queueSet('activeMatches/'+this.currentCourt,s);
+      this.renderOfficial();return true;
+    },
+    async score(){return true},
+    async nextSet(){return true},
+    async undo(){return true},
+    async resetScore(){return true},
+    async endMatch(){
+      const s=this.state.activeMatches[this.currentCourt],m=this.state.matches[s.matchId];
+      const after={...m,status:'FINISHED',finishedAt:Date.now(),sets:clone(s.sets),winnerId:this.setWinnerId({...m,sets:s.sets})};
+      await T.Data.queueSet('matches/'+m.id,after);await T.Data.queueSet('activeMatches/'+this.currentCourt,null);
+      this.state.matches[m.id]=after;this.state.activeMatches[this.currentCourt]=null;this.renderOfficial();return after;
+    },
+    setWinnerId(m){let a=0,b=0;for(const x of m.sets||[]){if(x.a>x.b)a++;else if(x.b>x.a)b++}return a>b?m.teamAId:b>a?m.teamBId:''},
+    renderOfficial(){document.getElementById('umpire-board').replaceChildren();return true},
+    renderLiveScore(){return true},
+    logEvent:(type,payload)=>{events.push({kind:'event',type,payload});return Promise.resolve(true)},
+    commentaryForScore:()=> 'fixture score',
+    comment:()=>{},
+    renderTeams:()=>{},renderMatches:()=>{},renderScheduler:()=>{},renderStandings:()=>{}
+  };
+  window.__fixtureDb=db;
+  window.__fixtureEvents=events;
+  window.__fixtureToasts=toasts;
+  window.runBadmintonScenario=async()=>{
+    const assert=(condition,message)=>{if(!condition)throw new Error(message)};
+    const m=App.state.matches.M1;
+    App.state.activeMatches.C1=App.initialActive(m,'C1');
+    App.renderOfficial();
+    assert(document.getElementById('umpire-start').disabled,'Start must be locked until opening server is selected');
+    await App.selectOpeningServer('A','p1');
+    assert(!document.getElementById('umpire-start').disabled,'Start must unlock after a valid opening server selection');
+    await App.startOfficial();
+    assert(document.getElementById('umpire-start').disabled,'Start must lock after the match starts');
+    for(let i=0;i<7;i++)await App.score('A',1);
+    const atSeven=clone(App.state.activeMatches.C1);
+    assert(atSeven.sets[0].sideSwapped===true,'side change must trigger at 7 in the 15-point profile');
+    for(let i=7;i<15;i++)await App.score('A',1);
+    const afterSet1=clone(App.state.activeMatches.C1);
+    assert(afterSet1.setIndex===1,'Set 1 win must automatically open Set 2');
+    assert(afterSet1.openingServers['0'].side==='A'&&afterSet1.openingServers['0'].player==='p1','Set 1 opening server must be recorded');
+    assert(afterSet1.openingServers['1'].side==='B'&&afterSet1.openingServers['1'].player==='p1','Set 2 opening server must alternate to B');
+    assert(afterSet1.sets[0].sideSwapped===true,'set history must retain the side-change marker');
+    for(let i=0;i<15;i++)await App.score('B',1);
+    const afterSet2=clone(App.state.activeMatches.C1);
+    assert(afterSet2.setIndex===2,'A 1-1 set score must automatically open Set 3');
+    assert(afterSet2.openingServers['2'].side==='A'&&afterSet2.openingServers['2'].player==='p2','Set 3 must return to A and choose the player now in the right service court');
+    for(let i=0;i<15;i++)await App.score('B',1);
+    const finalLive=clone(App.state.activeMatches.C1);
+    assert(finalLive.setIndex===2,'The engine must never create Set 4');
+    assert(finalLive.finished===true,'A side winning two sets must mark the match ready to finish');
+    await App.endMatch();
+    const saved=App.state.matches.M1;
+    assert(saved.status==='FINISHED','The match must persist as FINISHED');
+    assert(saved.winnerId==='B','The match winner must be the side with two set wins');
+    assert(Object.keys(saved.openingServers||{}).length===3,'All three opening servers must remain in the immutable ledger');
+    assert(saved.sets.length===3,'The final match must persist exactly three sets');
+    const panel=document.getElementById('tk163-service-panel');
+    assert(!!panel,'The referee screen must render the service/rotation panel');
+    assert(!!document.querySelector('.tk163-set-history'),'The referee screen must render set history');
+    return {format:saved.formatProfile,sets:saved.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:saved.winnerId,status:saved.status,openingServers:saved.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:!!panel,setHistory:!!document.querySelector('.tk163-set-history')};
+  };
+})();
+</script>
+<script src="../../src/badminton-parity-h163.js?v=h163-mcp-fixture"></script>
+</body>
+</html>
