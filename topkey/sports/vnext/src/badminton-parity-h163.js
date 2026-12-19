@@ -423,7 +423,7 @@ App.saveRules=async function(e){
  for(const [k,v] of f.entries())if(!['title','location','rulesLocked','badmintonFormatProfile'].includes(k)&&v!==''&&!Number.isNaN(Number(v)))nextRules[k]=Number(v);
  const format=document.getElementById('tk163-default-format')?.value||oldConfig.badmintonFormatProfile||'';
  const rulesChanged=JSON.stringify(oldRules)!==JSON.stringify(nextRules),formatChanged=format!==oldConfig.badmintonFormatProfile;
- const started=Object.values(this.state.matches||{}).some(m=>m?.startedAt||['LIVE','FINISHED','WALKOVER','RETIRED','DISQUALIFIED'].includes(norm(m?.status)))||Object.values(this.state.activeMatches||{}).some(Boolean);
+ const started=Object.values(this.state.matches||{}).some(m=>m?.startedAt||['LIVE','FINISHED','WALKOVER','RETIRED','DISQUALIFIED'].includes(norm(m?.status)))||Object.values(this.state.activeMatches||{}).some(session=>session?.started||session?.startedAt||session?.finished||(session?.sets||[]).some(set=>set?.finished||num(set?.a)>0||num(set?.b)>0));
  const lockWas=!!oldConfig.rulesLocked,lockNow=!!document.getElementById('rules-lock')?.checked;
  if(!profileFor(format)&&!(started&&lockWas&&!oldConfig.badmintonFormatProfile))return U.toast('Chọn một trong ba format cầu lông mặc định trước khi lưu cấu hình.','err');
  if(started&&(lockWas||lockNow)&&(rulesChanged||formatChanged))return U.toast('Luật và format đã khóa sau khi có trận bắt đầu. Muốn thay đổi phải mở khóa riêng trước; không đổi luật giữa giải.','err');
