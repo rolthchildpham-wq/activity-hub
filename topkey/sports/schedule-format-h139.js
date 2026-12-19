@@ -154,8 +154,11 @@
       $('tk139-generate').disabled=true;
       try{
         await T.Data.queueMulti(updates,{type:'SCHEDULE_FORMAT_CREATE',format:mode.value});
-        await T.Data.audit('GENERATE','schedule',category.value,null,{format:mode.value,created,groups:mode.value==='groups'?prepared:null});
-        setStatus('Đã gửi tạo '+created.length+' trận. Kiểm tra lịch và trạng thái đồng bộ Firebase.');
+        const persisted=await T.Data.read('matches')||{};
+        const missing=created.filter(id=>{const m=persisted[id];return !m||!m.teamAId||!m.teamBId||m.category!==category.value||m.status!=='SCHEDULED'});
+        if(missing.length)throw new Error('Firebase chưa xác nhận đủ trận vừa tạo: '+missing.join(', '));
+        await T.Data.audit('GENERATE','schedule',category.value,null,{format:mode.value,created,groups:mode.value==='groups'?prepared:null,verified:true});
+        setStatus('Đã tạo và xác minh '+created.length+' trận trên Firebase.');
       }catch(e){setStatus('Tạo lịch thất bại: '+e.message)}
     };
     mode.onchange=applyMode;category.onchange=applyMode;count.onchange=applyMode;
