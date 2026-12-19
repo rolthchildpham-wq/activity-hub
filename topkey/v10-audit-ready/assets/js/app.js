@@ -1925,7 +1925,7 @@
             if (!Number.isInteger(scoreA) || !Number.isInteger(scoreB) || scoreA < 0 || scoreB < 0) {
               warnings.push(`Set ${i + 1}: điểm phải là số nguyên không âm.`); continue;
             }
-            const validation = R.validateSetScore ? R.validateSetScore(scoreA, scoreB, target, fmt.winBy || 2, fmt.capPoints ?? 30) : { valid: Math.max(scoreA, scoreB) >= target && scoreA !== scoreB };
+            const validation = R.validateSetScore ? R.validateSetScore(scoreA, scoreB, target, fmt.winBy || 2, fmt.capPoints ?? (sportId === "badminton" ? 30 : null)) : { valid: Math.max(scoreA, scoreB) >= target && scoreA !== scoreB };
             if (!validation.valid && !allowPartial) { warnings.push(`Set ${i + 1}: ${validation.reason || "Tỷ số chưa đạt điều kiện kết thúc set."}`); continue; }
             const finished = !!validation.valid;
             sets.push({
