@@ -93,9 +93,9 @@
     initialActive(m,courtId){return {matchId:m.id,courtId,sets:[{a:0,b:0,finished:false}],setIndex:0,started:false,finished:false,history:[]}},
     isSetWon(){return false},
     async startOfficial(){
-      const m=this.state.matches[this.selectedMatch],s=this.state.activeMatches[this.currentCourt];
+      const m=this.state.matches[this.selectedMatch],s=this.state.activeMatches[this.currentCourt],court=this.state.courts[this.currentCourt],courtAfter={...court,status:'LIVE',activeMatchId:m.id};
       s.started=true;s.startedAt=Date.now();m.status='LIVE';m.startedAt=s.startedAt;
-      await T.Data.queueMulti({'activeMatches/'+this.currentCourt:s,'matches/'+m.id:{...m,status:'LIVE',startedAt:m.startedAt}});
+      await T.Data.queueMulti({'activeMatches/'+this.currentCourt:s,'matches/'+m.id:{...m,status:'LIVE',startedAt:m.startedAt},'courts/'+this.currentCourt:courtAfter});this.state.courts[this.currentCourt]=courtAfter;
       this.renderOfficial();return true;
     },
     async score(){return true},
