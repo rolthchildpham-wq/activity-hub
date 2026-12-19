@@ -175,6 +175,7 @@ function renderServicePanel(app,s,m,key,p){
   const auto=document.createElement('p');auto.textContent='Set '+(idx+1)+' · Tự luân phiên phát đầu: '+(s.serverSide==='B'?app.teamName(m.teamBId):app.teamName(m.teamAId))+' · '+(currentName||'VĐV');panel.appendChild(auto);
  }else{
   const prompt=document.createElement('p');prompt.textContent='BƯỚC 1: Chọn đội và VĐV phát đầu Set 1. Có thể đổi lựa chọn trước khi bấm Bắt đầu trận.';panel.appendChild(prompt);
+  if(!rosterReady(app,m)){const missing=document.createElement('p');missing.className='muted';missing.textContent=isDoublesMatch(app,m)?'Thiếu danh sách VĐV: mỗi đội đôi phải có đủ VĐV 1 và VĐV 2.':'Thiếu VĐV 1 của một trong hai đội. Vào Đội/VĐV để bổ sung.';panel.appendChild(missing)}
   for(const side of ['A','B']){
    const teamId=sideTeamId(m,side),team=app.state.teams?.[teamId]||{},row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0';
    const label=document.createElement('span');label.textContent=(side==='A'?'A · ':'B · ')+(team.name||'Đội '+side)+': ';row.appendChild(label);
