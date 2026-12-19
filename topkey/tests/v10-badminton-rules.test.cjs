@@ -126,6 +126,32 @@ const opts = {
 const preview = Scheduler.previewSchedule(R.SPORTS.badminton, state, opts);
 assert.equal(preview.scheduled.length, 2, "the two remaining group pairings should be scheduled");
 assert.ok(preview.scheduled.every((m) => m.formatProfile === "BEST_OF_3_21_SWITCH_10"), "new matches must pin their format");
+
+const mixedCategoryState = {
+  teams: [
+    { id: "M1", name: "Men 1", category: "MEN" }, { id: "M2", name: "Men 2", category: "MEN" },
+    { id: "W1", name: "Women 1", category: "WOMEN" }, { id: "W2", name: "Women 2", category: "WOMEN" }
+  ],
+  courts: [{ id: "C1" }, { id: "C2" }], matches: [], settings: { format: "BEST_OF_3_21_SWITCH_10" }
+};
+const mixedPreview = Scheduler.previewSchedule(R.SPORTS.badminton, mixedCategoryState, {
+  ...opts, selectedTeamIds: ["M1","M2","W1","W2"], category: "ALL", startTime: "08:00",
+  endTime: "12:00", durationMin: 60, minRestMin: 20, keepExisting: false
+});
+assert.equal(mixedPreview.scheduled.length, 2, "ALL category mode should schedule each category separately");
+assert.deepEqual([...new Set(mixedPreview.scheduled.map((m) => m.category))].sort(), ["MEN","WOMEN"]);
+assert.ok(mixedPreview.scheduled.every((m) => (m.teamAId.startsWith("M") && m.teamBId.startsWith("M")) || (m.teamAId.startsWith("W") && m.teamBId.startsWith("W"))), "men and women must never be paired together");
+
+const busyWindowPreview = Scheduler.previewSchedule(R.SPORTS.badminton, {
+  teams: [{ id: "A", name: "A", category: "MEN" }, { id: "B", name: "B", category: "MEN" }],
+  courts: [{ id: "C1" }], matches: [], settings: { format: "BEST_OF_3_21_SWITCH_10" }
+}, {
+  ...opts, selectedTeamIds: ["A","B"], category: "MEN", startTime: "08:00", endTime: "12:00",
+  durationMin: 60, minRestMin: 30, busyDatesText: "A:2026-12-20@08:00-09:30", keepExisting: false
+});
+assert.equal(busyWindowPreview.scheduled.length, 1);
+assert.equal(busyWindowPreview.scheduled[0].time, "09:30", "participant busy-time range must block only the configured interval");
+
 assert.ok(!preview.scheduled.some((m) => m.teamAId === "A" && m.teamBId === "B" || m.teamAId === "B" && m.teamBId === "A"), "finished pair must not be generated again");
 for (let i = 0; i < preview.scheduled.length; i++) {
   for (let j = i + 1; j < preview.scheduled.length; j++) {
