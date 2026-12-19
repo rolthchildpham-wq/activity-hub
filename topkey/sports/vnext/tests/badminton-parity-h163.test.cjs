@@ -25,6 +25,7 @@ assert.equal(P.isSetWon(15, 13, 'SETS_21_21_15_SWITCH_7', 2, { winBy: 2, cap: 30
 assert.equal(P.isSetWon(15, 13, 'BEST_OF_3_15_SWITCH_7', 1, { winBy: 2, cap: 30 }), true);
 assert.equal(P.shouldSwitchEnds({ sideSwapped: false }, { a: 6, b: 4 }, { a: 7, b: 4 }, 'SETS_21_21_15_SWITCH_7', 0), true);
 assert.equal(P.shouldSwitchEnds({ sideSwapped: true }, { a: 6, b: 4 }, { a: 7, b: 4 }, 'SETS_21_21_15_SWITCH_7', 0), false);
+assert.equal(P.shouldSwitchEnds({ sideSwapped: false }, { a: 8, b: 4 }, { a: 7, b: 4 }, 'SETS_21_21_15_SWITCH_7', 0), true, 'legacy score already past the threshold must still trigger the change-ends marker');
 
 const teams = {
   A: { id: 'A', name: 'A', category: 'DON_NAM' },
@@ -54,8 +55,8 @@ const ranking = P.canonicalRanking({ teams, matches, category:'DON_NAM', rules:{
 const active = ranking.filter(x => !x.withdrawn && ['A','B','C'].includes(x.id));
 assert.deepEqual(Array.from(active, x=>x.id), ['C','A','B'], '3+ tied teams must use mini-league, not pairwise comparator');
 assert.ok(active.every(x => x.points === x.w), 'TOPKEY badminton standings points must equal wins');
-console.log('DEBUG ranking', Array.from(ranking, x=>[x.id,x.played,x.w,x.l]), 'counted', ranking.countedMatches, 'virtual', ranking.virtualFixtures?.map(x=>x.id));
-assert.equal(ranking.find(x=>x.id==='D').played, 3, 'knockout, cancelled and ambiguous results must not count');
+assert.equal(ranking.find(x=>x.id==='D').played, 4, 'three group results plus one KEEP_PLAYED_WO virtual fixture; knockout, cancelled and ambiguous results must not count');
+assert.equal(ranking.find(x=>x.id==='D').virtualWO, 1, 'withdrawal policy supplies a virtual WO for each missing group fixture');
 assert.ok(ranking.anomalies.some(x=>x.type==='MISSING_WINNER'), 'ambiguous result must be audited');
 assert.equal(ranking.filter(x=>x.id==='X').length, 0, 'categories must remain independent');
 const eligible = P.rankingEligible(ranking);
