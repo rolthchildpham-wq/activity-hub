@@ -249,17 +249,17 @@ const baseNextSet=App.nextSet?.bind(App);
 if(baseNextSet)App.nextSet=async function(){
  const current=this.state.activeMatches?.[this.currentCourt];if(!current)return U.toast('Chưa nạp trận để chuyển set.','err');const s=clone(current),m=this.state.matches?.[s?.matchId],key=s?.formatProfile||m?.formatProfile;
  if(!profileFor(key)||!s?.openingServerSideSet1)return baseNextSet();if(!m)return U.toast('Không tìm thấy trận hiện tại.','err');
- const idx=Number(s.setIndex)||0,current=s?.sets?.[idx];if(!s?.started||!current?.finished)return U.toast('Set hiện tại chưa kết thúc','err');
+ const idx=Number(s.setIndex)||0,activeSet=s?.sets?.[idx];if(!s?.started||!activeSet?.finished)return U.toast('Set hiện tại chưa kết thúc','err');
  const wins=s.sets.reduce((out,x)=>{if(x.finished){if(num(x.a)>num(x.b))out.a++;else if(num(x.b)>num(x.a))out.b++}return out},{a:0,b:0});
  if(wins.a>=2||wins.b>=2||idx>=2)return U.toast('Đã đủ số set thắng hoặc đã kết thúc set 3. Bấm “Kết thúc” để chốt trận.','info');
  const nextIndex=idx+1,anchor=s.openingServerSideSet1,nextSide=nextIndex%2===0?anchor:(anchor==='A'?'B':'A');
  s.setIndex=nextIndex;s.sets[nextIndex]={a:0,b:0,finished:false};s.sideSwapped=!Boolean(s.sideSwapped);s.serverSide=nextSide;s.serverPlayer=playerAt(s,nextSide,'right',this.state.teams);s.openingServerSelected=true;s.openingServerSetIndex=nextIndex;s.autoOpeningServer=true;s.history=[];
  s.openingServers=s.openingServers||{};s.openingServers[String(nextIndex)]=openingSnapshot(s,nextIndex,this.state.teams,'AUTO_SET_ROTATION',true);s.updatedAt=Date.now();s.version=(Number(s.version)||0)+1;
  const completed=s.sets.slice(0,nextIndex).map(x=>({...x})),after={...m,status:'LIVE',sets:completed,liveSetIndex:idx,formatProfile:key,openingServers:clone(s.openingServers),openingServerSideSet1:anchor,openingServerPlayerSet1:s.openingServerPlayerSet1,serverSide:s.serverSide,serverPlayer:s.serverPlayer,positions:clone(s.positions),sideSwapped:s.sideSwapped,updatedAt:Date.now()};
- const eventId=U.id('evt'),event={id:eventId,type:'SET_COMMITTED_NEXT',matchId:m.id,courtId:this.currentCourt,completedSet:idx+1,score:{a:current.a,b:current.b},nextSet:nextIndex+1,nextOpeningSide:nextSide,nextOpeningPlayer:s.serverPlayer,sideSwapped:s.sideSwapped,actorUid:T.Auth?.user?.uid||'local',clientAt:Date.now()};
+ const eventId=U.id('evt'),event={id:eventId,type:'SET_COMMITTED_NEXT',matchId:m.id,courtId:this.currentCourt,completedSet:idx+1,score:{a:activeSet.a,b:activeSet.b},nextSet:nextIndex+1,nextOpeningSide:nextSide,nextOpeningPlayer:s.serverPlayer,sideSwapped:s.sideSwapped,actorUid:T.Auth?.user?.uid||'local',clientAt:Date.now()};
  const updates={};updates[T.Data.path('activeMatches/'+this.currentCourt)]=s;updates[T.Data.path('matches/'+m.id)]=after;updates[T.Data.path('events/'+this.currentCourt+'/'+eventId)]=event;
  await T.Data.queueMulti(updates,{type:'SET_COMMIT_NEXT_H163',eventId});this.state.activeMatches[this.currentCourt]=s;this.state.matches[m.id]=after;await T.Data.audit('SET_COMMIT','match',m.id,m,after);this.renderOfficial();this.renderLiveScore?.();
- U.toast('Đã lưu Set '+(idx+1)+': '+current.a+'–'+current.b+' · Set '+(nextIndex+1)+' bắt đầu 0–0 · '+(nextSide==='B'?this.teamName(m.teamBId):this.teamName(m.teamAId))+' phát đầu.','ok');
+ U.toast('Đã lưu Set '+(idx+1)+': '+activeSet.a+'–'+activeSet.b+' · Set '+(nextIndex+1)+' bắt đầu 0–0 · '+(nextSide==='B'?this.teamName(m.teamBId):this.teamName(m.teamAId))+' phát đầu.','ok');
 };
 const baseUndo=App.undo?.bind(App);
 if(baseUndo)App.undo=async function(){
