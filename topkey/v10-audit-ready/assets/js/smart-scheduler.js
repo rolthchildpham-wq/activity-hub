@@ -119,13 +119,16 @@ window.TopkeyScheduler = (function () {
   }
 
   function isTeamBusy(matches, date, teamId, startMin, durationMin, minRestMin) {
-    const endMin = startMin + durationMin;
+    const base = Date.parse(String(date) + "T00:00:00Z");
+    const candidateStart = (Number.isFinite(base) ? base / 60000 : 0) + startMin;
+    const candidateEnd = candidateStart + durationMin;
     const rest = Math.max(0, Number(minRestMin || 0));
     return (matches || []).some((m) => {
-      if (m.date !== date || (m.teamAId !== teamId && m.teamBId !== teamId)) return false;
-      const otherStart = toMinutes(m.time);
+      if (!m?.date || (m.teamAId !== teamId && m.teamBId !== teamId)) return false;
+      const otherBase = Date.parse(String(m.date) + "T00:00:00Z");
+      const otherStart = (Number.isFinite(otherBase) ? otherBase / 60000 : 0) + toMinutes(m.time);
       const otherEnd = otherStart + Number(m.durationMin || durationMin || 35);
-      return startMin < otherEnd + rest && endMin + rest > otherStart;
+      return candidateStart < otherEnd + rest && candidateEnd + rest > otherStart;
     });
   }
 
@@ -208,7 +211,7 @@ window.TopkeyScheduler = (function () {
     const pool = [...movable].sort((a, b) => (a.dayOrder || 0) - (b.dayOrder || 0) || toMinutes(a.time) - toMinutes(b.time));
     const courtIds = Array.from(new Set([...(courts || []).filter((c) => c?.id && !["DISABLED","MAINTENANCE","CLOSED"].includes(String(c.status || "").toUpperCase())).map((c) => c.id), ...dayMatches.map((m) => m.courtId).filter(Boolean)]));
     const baseStart = toMinutes(startTime || "08:00"), endLimit = toMinutes(endTime || "22:00");
-    const working = fixed.filter(blocksSchedule).map((m) => ({ ...m })), updatedMovable = [], unscheduled = [];
+    const working = [...(matches || []).filter((m) => m.date !== date && blocksSchedule(m)).map((m) => ({ ...m })), ...fixed.filter(blocksSchedule).map((m) => ({ ...m }))], updatedMovable = [], unscheduled = [];
     for (const m of pool) {
       const dur = Number(m.durationMin || durationMin || 35);
       const preferredCourts = [m.courtId, ...courtIds.filter((id) => id !== m.courtId)].filter(Boolean);
