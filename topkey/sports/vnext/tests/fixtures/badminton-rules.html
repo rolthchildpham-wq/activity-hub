@@ -220,6 +220,12 @@
     assert(Object.keys(afterGenerated).length===beforeGenerated+1&&!generated.some(m=>m.teamAId==='B'||m.teamBId==='B'),'Round-robin generation must add one match and exclude withdrawn teams');
     await App.generateSchedule();const afterSecondCount=Object.keys(db).filter(k=>k.startsWith('matches/')).length;
     assert(afterSecondCount===beforeGenerated+1,'Repeated round-robin generation must not duplicate existing fixtures');
+    App.state.teams.LegacyA={id:'LegacyA',name:'Legacy MEN A',category:'MEN',p1:'LA1',p2:'LA2'};App.state.teams.LegacyB={id:'LegacyB',name:'Legacy MEN B',category:'MEN',p1:'LB1',p2:'LB2'};
+    App.state.matches.LegacyM={id:'LegacyM',code:'MEN_G1',teamAId:'LegacyA',teamBId:'LegacyB',category:'MEN',stage:'GROUP',status:'FINISHED',sets:[{a:21,b:15,finished:true},{a:21,b:18,finished:true}],winnerId:'LegacyA'};
+    await T.Data.queueMulti({'teams/LegacyA':App.state.teams.LegacyA,'teams/LegacyB':App.state.teams.LegacyB,'matches/LegacyM':App.state.matches.LegacyM});
+    const legacyRows=App.ranking('DOI_NAM');
+    assert(legacyRows.some(r=>r.id==='LegacyA'&&r.points===1)&&legacyRows.some(r=>r.id==='LegacyB'),'Legacy MEN category records must be recognized as men doubles without rewriting the source category');
+    assert(App.ranking('DOI_NAM').countedMatches.some(m=>m.id==='LegacyM'),'Legacy MEN group match must count in the current men-doubles standings');
     return {format:finishedSnapshot.formatProfile,resetStatus:resetSaved.status,resetPreservedSchedule:resetSaved.date===finishedSnapshot.date&&resetSaved.time===finishedSnapshot.time&&resetSaved.courtId===finishedSnapshot.courtId,walkoverStatus:walkover.status,walkoverSets:walkover.sets.length,resetAfterWalkover:resetWalkover.status,retiredStatus:retired.status,retiredScorePreserved:retired.sets[0].a===10&&retired.sets[0].b===8,legacyFormatAssigned:App.state.matches.M3.formatProfile,startGateEnabled:!document.getElementById('umpire-start').disabled,walkoverEvent:Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='WALKOVER'),sets:finishedSnapshot.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:finishedSnapshot.winnerId,status:finishedSnapshot.status,openingServers:finishedSnapshot.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,atomicScoreEvent,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:panelBeforeFinish,setHistory:historyBeforeFinish};
   };
 })();
