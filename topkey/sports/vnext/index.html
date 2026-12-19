@@ -29,7 +29,7 @@
 <script src="./src/webrtc-client-h154.js?v=h154-20261121"></script><script src="./src/config.js?v=shared-vnext-20261209"></script><script src="./runtime-contract.js?v=shared-vnext-20261209"></script><script src="./production-loader.js?v=shared-vnext-20261209"></script><script src="./vnext-vlog-auth.js?v=vlog-auth-20261213"></script><script>
 (()=>{if(window.__TOPKEY_PUBLIC_ROUTE)return;let started=false;
  const script=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('VNext indexed runtime unavailable: '+src));document.body.appendChild(s)});
- const start=async()=>{if(started)return;started=true;await script('../../h104-v2-engine.js?v=u122h123-20261111');await script('../../h104-indexed-runtime.js?v=u122h123-20261111');await script('../../h104-migration-ui.js?v=u122h123-20261111');await script('./h98-focus.js?v=u122h123-20261111')};
+ const start=async()=>{if(started)return;started=true;await script('../../h104-v2-engine.js?v=u122h123-20261111');await script('../../h104-indexed-runtime.js?v=u122h123-20261111');await script('../../h104-migration-ui.js?v=u122h123-20261111');await script('./h98-focus.js?v=u122h123-20261111');await script('./src/badminton-parity-h163.js?v=h163-20261219')};
  const schedule=()=>{const run=()=>start().catch(error=>console.error('VNext staged runtime fallback',error));if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:900});else setTimeout(run,16)};
  if(window.__TOPKEY_ADMIN_READY)schedule();else window.addEventListener('topkey:admin-ready',schedule,{once:true,passive:true});
 })();
