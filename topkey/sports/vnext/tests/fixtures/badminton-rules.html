@@ -214,12 +214,12 @@
     assert(App.rankingEligible(App.ranking('DOI_NAM')).length===0,'A team without group results must not advance to the next round');
     App.state.teams.D={id:'D',name:'Team D',category:'DOI_NAM',p1:'D1',p2:''};
     await T.Data.queueMulti({'teams/A':App.state.teams.A,'teams/B':App.state.teams.B,'teams/C':App.state.teams.C,'teams/D':App.state.teams.D});
-    const beforeGenerated=Object.keys(await T.Data.read('matches')||{}).length;await App.generateSchedule();
-    const afterGenerated=await T.Data.read('matches'),generated=Object.values(afterGenerated||{}).filter(m=>m.category==='DOI_NAM'&&m.teamAId&&m.teamBId);
+    const beforeGenerated=Object.keys(db).filter(k=>k.startsWith('matches/')).length;await App.generateSchedule();
+    const afterGenerated=Object.fromEntries(Object.entries(db).filter(([k])=>k.startsWith('matches/')).map(([k,v])=>[k.slice('matches/'.length),v])),generated=Object.values(afterGenerated).filter(m=>m.category==='DOI_NAM'&&m.teamAId&&m.teamBId);
     assert(generated.length===1&&generated[0].formatProfile==='BEST_OF_3_15_SWITCH_7'&&generated[0].status==='SCHEDULED','Round-robin generation must create one fixture per missing active pair with its selected format');
-    assert(!generated.some(m=>m.teamAId==='B'||m.teamBId==='B'),'Round-robin generation must exclude withdrawn teams');
-    await App.generateSchedule();const afterSecond=await T.Data.read('matches');
-    assert(Object.keys(afterSecond||{}).length===Object.keys(afterGenerated||{}).length,'Repeated round-robin generation must not duplicate existing fixtures');
+    assert(Object.keys(afterGenerated).length===beforeGenerated+1&&!generated.some(m=>m.teamAId==='B'||m.teamBId==='B'),'Round-robin generation must add one match and exclude withdrawn teams');
+    await App.generateSchedule();const afterSecondCount=Object.keys(db).filter(k=>k.startsWith('matches/')).length;
+    assert(afterSecondCount===beforeGenerated+1,'Repeated round-robin generation must not duplicate existing fixtures');
     return {format:finishedSnapshot.formatProfile,resetStatus:resetSaved.status,resetPreservedSchedule:resetSaved.date===finishedSnapshot.date&&resetSaved.time===finishedSnapshot.time&&resetSaved.courtId===finishedSnapshot.courtId,walkoverStatus:walkover.status,walkoverSets:walkover.sets.length,resetAfterWalkover:resetWalkover.status,retiredStatus:retired.status,retiredScorePreserved:retired.sets[0].a===10&&retired.sets[0].b===8,legacyFormatAssigned:App.state.matches.M3.formatProfile,startGateEnabled:!document.getElementById('umpire-start').disabled,walkoverEvent:Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='WALKOVER'),sets:finishedSnapshot.sets.map(x=>({a:x.a,b:x.b,sideSwapped:!!x.sideSwapped})),winnerId:finishedSnapshot.winnerId,status:finishedSnapshot.status,openingServers:finishedSnapshot.openingServers,events:events.length,scoreWrites:Object.keys(db).filter(k=>k.startsWith('activeMatches/')).length,atomicScoreEvent,sideChangeAt7:atSeven.sets[0].sideSwapped,servicePanel:panelBeforeFinish,setHistory:historyBeforeFinish};
   };
 })();
