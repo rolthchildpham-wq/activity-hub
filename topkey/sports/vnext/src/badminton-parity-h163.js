@@ -349,13 +349,13 @@ async function setManualOutcome(app,id,status){
  const [latestMatch,latestActive,latestCourts]=await Promise.all([T.Data.read('matches/'+id),readAllPages('activeMatches'),T.Data.read('courts')]);
  const m=latestMatch||app.state.matches?.[id];if(!m)return U.toast('Không tìm thấy trận.','err');
  app.state.matches[id]=m;app.state.activeMatches={...(app.state.activeMatches||{}),...(latestActive||{})};app.state.courts={...(app.state.courts||{}),...(latestCourts||{})};
- const activeEntry=Object.entries(latestActive||{}).find(([,session])=>session?.matchId===id),session=activeEntry?.[1],started=!!(m.startedAt||session?.started||['LIVE','SUSPENDED'].includes(norm(m.status)));
+ const activeEntry=Object.entries(latestActive||{}).find(([,session])=>session?.matchId===id),session=activeEntry?.[1],activeCourtId=activeEntry?.[0]||m.courtId||'general',hasActiveCourt=!!activeEntry||latestCourts?.[activeCourtId]?.activeMatchId===id,started=!!(m.startedAt||session?.started||hasActiveCourt||['LIVE','SUSPENDED'].includes(norm(m.status)));
  if(status==='WALKOVER'&&started)return U.toast('Trận đã bắt đầu. Hãy dùng RETIRED để bảo toàn tỷ số hiện tại.','err');
  if(status==='RETIRED'&&!started)return U.toast('Trận chưa bắt đầu. Hãy dùng WALKOVER hoặc chính sách bỏ cuộc.','err');
  const side=String(window.prompt('Bên thắng? Nhập A hoặc B','A')||'').trim().toUpperCase();if(!['A','B'].includes(side))return app.renderMatches?.();
  const winnerId=side==='B'?m.teamBId:m.teamAId,loserId=side==='B'?m.teamAId:m.teamBId,now=Date.now();
  if(!await U.confirmDanger(status==='WALKOVER'?'Xác nhận xử thắng WO':status==='RETIRED'?'Xác nhận trận bỏ cuộc':'Xác nhận xử thua',m.code||id,'XÁC NHẬN'))return null;
- const courtKey=activeEntry?.[0]||m.courtId||'general',[matchNow,activeNow,courtNow]=await Promise.all([T.Data.read('matches/'+id),T.Data.read('activeMatches/'+courtKey),T.Data.read('courts/'+courtKey)]);
+ const courtKey=activeCourtId,[matchNow,activeNow,courtNow]=await Promise.all([T.Data.read('matches/'+id),T.Data.read('activeMatches/'+courtKey),T.Data.read('courts/'+courtKey)]);
  const same=(a,b,fields)=>fields.every(k=>JSON.stringify(a?.[k]??null)===JSON.stringify(b?.[k]??null));
  if(!same(m,matchNow,['status','updatedAt','sets','startedAt','winnerId'])||(activeEntry&&!same(session,activeNow,['matchId','started','sets','setIndex','updatedAt']))||(!activeEntry&&activeNow?.matchId===id)||(activeEntry&&!same(latestCourts?.[activeEntry[0]],courtNow,['status','activeMatchId','updatedAt'])))throw new Error('Trận hoặc phiên trọng tài đã thay đổi trong lúc xác nhận. Không ghi đè kết quả mới.');
  let sets=clone(session?.sets||m.sets||[]);
@@ -364,12 +364,12 @@ async function setManualOutcome(app,id,status){
  if(status==='WALKOVER'){after.walkoverTeamId=winnerId;after.walkoverAt=now;after.walkoverReason=String(window.prompt('Lý do WO (có thể để trống)','')||'').trim();delete after.retiredTeamId;delete after.retiredAt;delete after.disqualifiedTeamId;delete after.disqualifiedAt}
  if(status==='RETIRED'){after.retiredTeamId=loserId;after.retiredAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId;delete after.walkoverReason;delete after.walkoverAt;delete after.disqualifiedTeamId;delete after.disqualifiedAt}
  if(status==='DISQUALIFIED'){after.disqualifiedTeamId=loserId;after.disqualifiedAt=now;after.liveSetIndex=session?.setIndex??m.liveSetIndex;delete after.walkoverTeamId;delete after.walkoverReason;delete after.walkoverAt;delete after.retiredTeamId;delete after.retiredAt}
- const updates={},eventId=U.id('evt'),courtId=activeEntry?.[0]||m.courtId||'general';updates[T.Data.path('matches/'+id)]=after;updates[T.Data.path('events/'+courtId+'/'+eventId)]={id:eventId,type:status,payload:{matchId:id,winnerId,loserId,sets,formatProfile:m.formatProfile||''},uid:T.Auth?.user?.uid||'',at:now,sport:S.key};
- if(activeEntry){updates[T.Data.path('activeMatches/'+courtId)]=null;const court=latestCourts?.[courtId]||app.state.courts?.[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
+ const updates={},eventId=U.id('evt'),courtId=activeCourtId;updates[T.Data.path('matches/'+id)]=after;updates[T.Data.path('events/'+courtId+'/'+eventId)]={id:eventId,type:status,payload:{matchId:id,winnerId,loserId,sets,formatProfile:m.formatProfile||''},uid:T.Auth?.user?.uid||'',at:now,sport:S.key};
+ if(hasActiveCourt){updates[T.Data.path('activeMatches/'+courtId)]=null;const court=latestCourts?.[courtId]||app.state.courts?.[courtId];if(court)updates[T.Data.path('courts/'+courtId)]={...court,status:'AVAILABLE',activeMatchId:'',updatedAt:now}}
  await T.Data.queueMulti(updates,{type:status+'_RESULT_H163'});
  const [savedMatch,activeAfter,courtAfter]=await Promise.all([T.Data.read('matches/'+id),T.Data.read('activeMatches/'+courtId),T.Data.read('courts/'+courtId)]);
- if(norm(savedMatch?.status)!==status||savedMatch?.winnerId!==winnerId||JSON.stringify(savedMatch?.sets||[])!==JSON.stringify(sets)||activeEntry&&((activeAfter?.matchId===id)||(courtAfter?.activeMatchId===id)||norm(courtAfter?.status)!=='AVAILABLE'))throw new Error('Firebase chưa xác nhận kết quả '+status+' và giải phóng sân/phiên trọng tài.');
- app.state.matches[id]=savedMatch;if(activeEntry){app.state.activeMatches[courtId]=activeAfter||null;if(courtAfter)app.state.courts[courtId]=courtAfter}
+ if(norm(savedMatch?.status)!==status||savedMatch?.winnerId!==winnerId||JSON.stringify(savedMatch?.sets||[])!==JSON.stringify(sets)||(activeAfter?.matchId===id)||(hasActiveCourt&&((courtAfter?.activeMatchId===id)||norm(courtAfter?.status)!=='AVAILABLE')))throw new Error('Firebase chưa xác nhận kết quả '+status+' và giải phóng sân/phiên trọng tài.');
+ app.state.matches[id]=savedMatch;if(hasActiveCourt){app.state.activeMatches[courtId]=activeAfter||null;if(courtAfter)app.state.courts[courtId]=courtAfter}
  let auditOk=true;try{await T.Data.audit(status+'_RESULT','match',id,m,savedMatch)}catch(error){auditOk=false;console.warn('Manual badminton outcome audit write failed',error)}
  app.renderAll?.();app.renderMatches?.();app.renderStandings?.();
  U.toast((status==='WALKOVER'?'Đã lưu WO 2–0, mỗi set 11–0.':status==='RETIRED'?'Đã lưu RETIRED và giữ nguyên tỷ số các set.':'Đã lưu DISQUALIFIED với đội thắng được chỉ định.')+(auditOk?'':' Audit phụ chưa ghi được.'),auditOk?'ok':'warn');return savedMatch;
