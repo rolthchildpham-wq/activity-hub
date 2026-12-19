@@ -162,14 +162,14 @@ const baseAutoSchedule=App.autoSchedule?.bind(App);
 if(baseAutoSchedule)App.autoSchedule=async function(){
  if(!T.Data?.connected)return U.toast('Firebase chưa kết nối; không áp dụng lịch offline.','err');
  const keys=['teams','matches','courts','activeMatches','config'],values=await Promise.all([readAllPages('teams'),readAllPages('matches'),T.Data.read('courts'),T.Data.read('activeMatches'),T.Data.read('config')]);
- const prior=Object.fromEntries(keys.map((k,i)=>[k,this.state[k]]));
+ const prior=Object.fromEntries(keys.map((k,i)=>[k,this.state[k]])),snapshot=Object.fromEntries(keys.map((k,i)=>[k,values[i]||prior[k]]));
  try{
-  keys.forEach((k,i)=>{this.state[k]=values[i]||prior[k]});
+  Object.assign(this.state,snapshot);
   const plan=this.buildSchedulePlan();this.renderSchedulePreview(plan);if(!plan.plan.length)return U.toast('Không có lịch cần xếp.','info');
   if(!await U.confirmDanger('Áp dụng Smart Scheduler',`Cập nhật ${plan.plan.length} trận; ${plan.unplaced.length} chưa xếp. Trận đã hủy, đang thi đấu hoặc đã có kết quả được bảo vệ.`,'XẾP LỊCH'))return;
   const [latestMatches,latestTeams,latestCourts,latestActive,latestConfig]=await Promise.all([readAllPages('matches'),readAllPages('teams'),T.Data.read('courts'),T.Data.read('activeMatches'),T.Data.read('config')]);
   const sameMap=(a,b,fields)=>{const ak=Object.keys(a||{}).sort(),bk=Object.keys(b||{}).sort();if(ak.join('|')!==bk.join('|'))return false;return ak.every(id=>fields.every(k=>(a[id]?.[k]??null)===(b[id]?.[k]??null)))};
-  const originalMatches=prior.matches||{},originalTeams=prior.teams||{},originalCourts=prior.courts||{},originalActive=prior.activeMatches||{};
+  const originalMatches=snapshot.matches||{},originalTeams=snapshot.teams||{},originalCourts=snapshot.courts||{},originalActive=snapshot.activeMatches||{};
   if(!sameMap(originalMatches,latestMatches,['status','date','time','courtId','teamAId','teamBId','category','stage','updatedAt'])||!sameMap(originalTeams,latestTeams,['category','withdrawn','updatedAt'])||!sameMap(originalCourts,latestCourts||{},['status','activeMatchId','updatedAt'])||!sameMap(originalActive,latestActive||{},['matchId','started','updatedAt'])||JSON.stringify(prior.config?.scheduler||{})!==JSON.stringify(latestConfig?.scheduler||{}))throw new Error('Dữ liệu lịch, đội, sân hoặc cấu hình đã thay đổi sau preview. Hãy tải lại và tạo preview mới.');
   const updates={};plan.plan.forEach(x=>updates[T.Data.path('matches/'+x.after.id)]=x.after);
   await T.Data.queueMulti(updates,{type:'SMART_SCHEDULE'});
