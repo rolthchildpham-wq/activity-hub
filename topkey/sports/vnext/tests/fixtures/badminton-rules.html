@@ -135,6 +135,15 @@
     await App.score('A',1);await App.undo();
     assert(App.state.activeMatches.C1.sets[0].a===0&&App.state.activeMatches.C1.sets[0].b===0,'Undo must restore the score before the last rally');
     assert(Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='UNDO'),'Undo must be written to the per-court event log');
+    const serviceBeforeCorrection=clone(App.state.activeMatches.C1);
+    await App.score('A',1);
+    assert(App.state.activeMatches.C1.positions.A.p1!==serviceBeforeCorrection.positions.A.p1,'A doubles rally win must rotate the serving pair positions');
+    await App.score('A',-1);
+    const afterMinus=App.state.activeMatches.C1;
+    assert(afterMinus.sets[0].a===0&&afterMinus.sets[0].b===0,'Minus must remove the last awarded point');
+    assert(afterMinus.serverSide===serviceBeforeCorrection.serverSide&&afterMinus.serverPlayer===serviceBeforeCorrection.serverPlayer,'Minus of the last rally must restore the previous server');
+    assert(JSON.stringify(afterMinus.positions)===JSON.stringify(serviceBeforeCorrection.positions)&&!!afterMinus.sideSwapped===!!serviceBeforeCorrection.sideSwapped,'Minus of the last rally must restore court positions and side-change state');
+
     for(let i=0;i<7;i++)await App.score('A',1);
     const atSeven=clone(App.state.activeMatches.C1);
     assert(atSeven.sets[0].sideSwapped===true,'side change must trigger at 7 in the 15-point profile');
