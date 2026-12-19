@@ -133,7 +133,7 @@ window.TopkeyRules = (function () {
     return sport.formats.find((format) => format.code === code) || null;
   }
 
-  function validateSetScore(a, b, target, winBy = 2, capPoints = 30) {
+  function validateSetScore(a, b, target, winBy = 2, capPoints = null) {
     const A = Number(a), B = Number(b), T = Number(target), W = Number(winBy || 2);
     const cap = capPoints === null || capPoints === undefined ? null : Number(capPoints);
     if (![A, B, T, W].every(Number.isFinite) || !Number.isInteger(A) || !Number.isInteger(B) || A < 0 || B < 0 || T < 1 || W < 1) {
