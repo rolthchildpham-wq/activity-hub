@@ -198,7 +198,7 @@ function renderFormatAssignmentPanel(app,s,m,box){
  const select=document.createElement('select');select.id='tk163-format-assign';select.setAttribute('aria-label','Format cầu lông');
  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='— Chọn format —';select.appendChild(placeholder);
  for(const [key,profile] of Object.entries(PROFILES)){const option=document.createElement('option');option.value=key;option.textContent=profile.label+' · Set '+profile.targets.join('/');select.appendChild(option)}
- select.value=m.formatProfile||'';const save=document.createElement('button');save.type='button';save.textContent=m.formatProfile?'Cập nhật format trận':'Lưu format cho trận';const start=document.getElementById('umpire-start');if(start&&!profileFor(m.formatProfile))start.disabled=true;save.addEventListener('click',()=>app.assignMatchFormat(select.value));
+ const locked=!!app.state.config?.rulesLocked;select.value=m.formatProfile||app.state.config?.badmintonFormatProfile||'';select.disabled=locked;const save=document.createElement('button');save.type='button';save.textContent=m.formatProfile?(locked?'Format đã khóa':'Cập nhật format trận'):'Lưu format cho trận';save.disabled=locked?!!m.formatProfile||!select.value:false;const start=document.getElementById('umpire-start');if(start&&!profileFor(m.formatProfile))start.disabled=true;save.addEventListener('click',()=>app.assignMatchFormat(select.value));
  panel.append(select,save);box.prepend(panel);
 }
 function renderServicePanel(app,s,m,key,p){
