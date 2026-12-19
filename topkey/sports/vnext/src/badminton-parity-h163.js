@@ -241,6 +241,7 @@ if(baseStart)App.startOfficial=async function(...args){
  const m=this.state.matches?.[this.selectedMatch],s=this.state.activeMatches?.[this.currentCourt],format=m?.formatProfile||this.state.config?.badmintonFormatProfile;
  if(!format)return U.toast('Trận chưa có format cầu lông. Hãy chọn format ở màn trọng tài hoặc Cài đặt giải trước khi bắt đầu.','err');
  if(!profileFor(format))return U.toast('Format cầu lông không hợp lệ. Hãy chọn lại format.','err');
+ if(!s)return U.toast('Chưa nạp phiên trọng tài cho trận này. Hãy chọn lại trận và sân.','err');
  if(s){
   if(!rosterReady(this,m))return U.toast(isDoublesMatch(this,m)?'Đội đôi phải khai báo đủ VĐV 1 và VĐV 2 ở cả hai đội.':'Mỗi đội phải khai báo VĐV 1 trước khi bắt đầu.','err');
   ensureServiceState(s,m);if(!s.openingServerSelected||!sidePlayerName(this,s,s.serverSide,s.serverPlayer))return U.toast('BƯỚC 1: Chọn người phát đầu ở ô số 2/chẵn. Sau đó mới bấm Bắt đầu trận.','err');
