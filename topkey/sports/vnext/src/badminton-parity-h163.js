@@ -313,7 +313,7 @@ async function resetMatchResult(matchId,{source='ADMIN_RESULT_RESET_H163'}={}){
  if(!await U.confirmDanger('Xóa tỷ số & kết quả trận',`${cached.code||matchId}: xóa toàn bộ set, đội thắng, thời gian bắt đầu/kết thúc và phiên chấm điểm treo. Ngày/giờ/sân đã xếp và format vẫn được giữ. Trận về CHƯA THI ĐẤU.`,'XÓA TỶ SỐ'))return null;
  await T.Data.flushQueue?.();
  const m=await T.Data.read('matches/'+matchId)||cached,before=clone(m),[activeDb,courtsDb]=await Promise.all([readAllPages('activeMatches'),T.Data.read('courts')||{}]);
- const activeMap={...(App.state.activeMatches||{}),...(activeDb||{})},hits=Object.entries(activeMap).filter(([,session])=>session?.matchId===matchId),now=Date.now();
+ const activeMap={...(App.state.activeMatches||{}),...(activeDb||{})},hits=Object.entries(activeMap).filter(([,session])=>session?.matchId===matchId),matchCourtId=m.courtId;if(matchCourtId&&courtsDb?.[matchCourtId]?.activeMatchId===matchId&&!hits.some(([courtId])=>courtId===matchCourtId))hits.push([matchCourtId,{matchId,started:true}]);const now=Date.now();
  const after={...clone(m),status:'SCHEDULED',sets:[],updatedAt:now,resultResetAt:now,resultResetBy:T.Auth?.user?.uid||'local',resultResetVersion:VERSION};
  RESULT_FIELDS.forEach(k=>delete after[k]);
  const updates={};updates[T.Data.path('matches/'+matchId)]=after;
