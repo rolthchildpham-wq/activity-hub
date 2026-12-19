@@ -139,6 +139,26 @@ if(baseBuildPlan)App.buildSchedulePlan=function(){
  const original=this.state.matches||{},filtered=Object.fromEntries(Object.entries(original).filter(([,m])=>norm(m?.status)!=='CANCELLED'));
  this.state.matches=filtered;try{return baseBuildPlan()}finally{this.state.matches=original}
 };
+const baseAutoSchedule=App.autoSchedule?.bind(App);
+if(baseAutoSchedule)App.autoSchedule=async function(){
+ if(!T.Data?.connected)return U.toast('Firebase chưa kết nối; không áp dụng lịch offline.','err');
+ const keys=['teams','matches','courts','activeMatches','config'],values=await Promise.all(keys.map(k=>T.Data.read(k)));
+ const prior=Object.fromEntries(keys.map((k,i)=>[k,this.state[k]]));
+ try{
+  keys.forEach((k,i)=>{this.state[k]=values[i]||prior[k]});
+  const plan=this.buildSchedulePlan();this.renderSchedulePreview(plan);if(!plan.plan.length)return U.toast('Không có lịch cần xếp.','info');
+  if(!await U.confirmDanger('Áp dụng Smart Scheduler',`Cập nhật ${plan.plan.length} trận; ${plan.unplaced.length} chưa xếp. Trận đã hủy, đang thi đấu hoặc đã có kết quả được bảo vệ.`,'XẾP LỊCH'))return;
+  const latest=await T.Data.read('matches')||{};
+  for(const item of plan.plan){const current=latest[item.before.id];if(!current||['CANCELLED','LIVE','FINISHED','WALKOVER','RETIRED','DISQUALIFIED','SUSPENDED'].includes(norm(current.status))||current.updatedAt!==item.before.updatedAt||current.date!==item.before.date||current.time!==item.before.time||current.courtId!==item.before.courtId)throw new Error('Lịch đã thay đổi trên thiết bị khác ('+item.before.code+'). Hãy tải lại và xem preview mới.')}
+  const updates={};plan.plan.forEach(x=>updates[T.Data.path('matches/'+x.after.id)]=x.after);
+  await T.Data.queueMulti(updates,{type:'SMART_SCHEDULE'});
+  const saved=await T.Data.read('matches')||{},failed=plan.plan.filter(x=>{const m=saved[x.after.id];return !m||m.date!==x.after.date||m.time!==x.after.time||m.courtId!==x.after.courtId||m.status!=='SCHEDULED'});
+  if(failed.length)throw new Error('Firebase chưa xác nhận đủ lịch đã xếp: '+failed.map(x=>x.after.code).join(', '));
+  await T.Data.audit('SMART_SCHEDULE','schedule','bulk',null,{count:plan.plan.length,unplaced:plan.unplaced.length,input:plan.input,verified:true});
+  U.toast('Đã lưu và xác minh '+plan.plan.length+' lịch trên Firebase.','ok');
+ }catch(e){U.toast(e?.message||String(e),'err')}
+ finally{Object.assign(this.state,prior);this.renderScheduler?.();this.renderMatches?.()}
+};
 function withdrawalTransition(m,withdrawnId,mode,bothWithdrawn=false,isActive=false){
  const status=norm(m?.status),other=String(m?.teamAId)===String(withdrawnId)?m?.teamBId:m?.teamAId;
  if(mode==='CANCEL_ALL'||bothWithdrawn)return {...m,status:'CANCELLED',winnerId:'',withdrawalOriginalStatus:m.withdrawalOriginalStatus||status,withdrawalAppliedAt:Date.now(),withdrawalPolicy:mode,withdrawnTeamId:withdrawnId};
@@ -198,6 +218,6 @@ function install(){installFormatPicker();if(!window.__TOPKEY_BADMINTON_PARITY_ST
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 window.addEventListener?.('topkey:admin-ready',install,{passive:true});window.addEventListener?.('topkey:core-ready',install,{passive:true});
 let attempts=0;const retry=setInterval(()=>{install();if(document.getElementById('tk163-match-format')||++attempts>=40)clearInterval(retry)},250);
-window.TopkeyBadmintonParity163={VERSION,profiles:PROFILES,profileFor,profileRules,isSetWon,shouldSwitchEnds,chooseAuthoritative,canonicalRanking,rankingEligible,isGroupCounted};
+window.TopkeyBadmintonParity163={VERSION,profiles:PROFILES,profileFor,profileRules,isSetWon,shouldSwitchEnds,chooseAuthoritative,canonicalRanking,rankingEligible,isGroupCounted,withdrawalTransition};
 if(App){const baseRanking=App.ranking?.bind(App);App.ranking=function(arg){const category=typeof arg==='string'?arg:(arg?.category||null);return canonicalRanking({teams:this.state.teams,matches:this.state.matches,category,rules:this.state.config?.rules||T.DEFAULT_RULES})};App.rankingEligible=function(arg){const rows=this.ranking(arg);return rankingEligible(rows)};App.auditStandingTeam=function(id,category){const rows=this.ranking({category});return{team:rows.find(x=>x.id===id)||null,contributions:rows.contributions?.[id]||[],anomalies:rows.anomalies||[]}}}
 })();
