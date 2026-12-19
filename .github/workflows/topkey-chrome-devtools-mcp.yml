@@ -345,3 +345,64 @@ grep -q 'hub-ticket-mismatch' /tmp/topkey-hub-guard-core.js
             /tmp/topkey-mcp-bridge.log
           if-no-files-found: warn
           retention-days: 14
+
+
+  v10-badminton-source-audit:
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'audit/badminton-v10-v2-')
+    name: V10 v2 badminton source audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Extract exact deployed V10 v2 archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -t TOPKEY_Activity_Hub_v10_Audit_Ready_Full_v2.zip
+          mkdir -p /tmp/v10
+          unzip -q TOPKEY_Activity_Hub_v10_Audit_Ready_Full_v2.zip -d /tmp/v10
+          ROOT=/tmp/v10/topkey_activity_hub_v10_audit_ready
+          test -s "$ROOT/assets/js/rule-engine.js"
+          test -s "$ROOT/assets/js/smart-scheduler.js"
+          test -s "$ROOT/assets/js/h139-extensions.js"
+          test -s "$ROOT/assets/js/app.js"
+          echo "ARCHIVE_ROOT=$ROOT" >> "$GITHUB_ENV"
+          find "$ROOT" -type f -printf '%P %s bytes\\n' | sort
+      - name: Print badminton rule/scheduler source contracts
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const root = process.env.ARCHIVE_ROOT;
+          const files = ['AUDIT_REMEDIATION_README.md','release-manifest.json',
+            'assets/js/rule-engine.js','assets/js/smart-scheduler.js',
+            'assets/js/h139-extensions.js','assets/js/app.js'];
+          const terms = /badminton|matchFormat|setPoints|changeEnds|switch|courtChange|isSetWon|setWinner|score\\s*\\(|nextSet|endMatch|ranking|standings|miniLeague|headToHead|withdraw|walkover|retired|disqualified|cancelled|buildSchedule|autoSchedule|previewSchedule|commitPreview|busy|priority|minRest|overlap|scheduleOrder/ig;
+          for (const rel of files) {
+            const s = fs.readFileSync(root+'/'+rel,'utf8');
+            console.log('\\n===== '+rel+' ('+s.length+' chars) =====');
+            if (rel.endsWith('README.md') || rel.endsWith('.json') ||
+                rel.endsWith('rule-engine.js') || rel.endsWith('smart-scheduler.js')) {
+              console.log(s.slice(0,24000)); continue;
+            }
+            const hits=[];let m;
+            while ((m=terms.exec(s)) && hits.length<100) {
+              const a=Math.max(0,m.index-240),b=Math.min(s.length,m.index+900);
+              if(hits.length&&a<hits[hits.length-1].b){hits[hits.length-1].b=Math.max(hits[hits.length-1].b,b);continue;}
+              hits.push({a,b});
+            }
+            for(const h of hits)console.log('--- '+h.a+'-'+h.b+' ---\\n'+s.slice(h.a,h.b));
+          }
+          NODE
+      - name: Syntax check every V10 JavaScript asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$ARCHIVE_ROOT"
+          for f in "$ROOT"/assets/js/*.js; do node --check "$f"; done
+          echo "PASS: all V10 JavaScript files parse."
