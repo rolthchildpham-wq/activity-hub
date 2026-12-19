@@ -1763,7 +1763,7 @@
       document.getElementById("kq-modal")?.remove();
 
       const isSetSport = sp.type === "sets";
-      const fmt = isSetSport ? (R.getSportFormat ? R.getSportFormat(sportId, st.settings.format) : (sp.formats && sp.formats[0])) : null;
+      const fmt = isSetSport ? (R.getSportFormat ? R.getSportFormat(sportId, m.formatProfile || st.settings.format || sp.defaultFormat) : (sp.formats && sp.formats.find((f) => f.code === (m.formatProfile || st.settings.format)) || sp.formats?.[0])) : null;
       const setTargets = (fmt && Array.isArray(fmt.sets)) ? fmt.sets : [21, 21, 21];
       const existingSets = Array.isArray(m.sets) ? m.sets : [];
 
@@ -1771,7 +1771,7 @@
       if (isSetSport) {
         scoreInputsHtml = `
           <div style="font-size:12px;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 10px;margin-bottom:10px;">
-            Thể thức: <strong>${esc(fmt ? fmt.label : "Best-of-3")}</strong> · Tự động tính tỷ số set thắng.
+            Thể thức: <strong>${esc(fmt ? fmt.label : "Chưa cấu hình")}</strong> · Thắng cách biệt ${fmt?.winBy || 2}, trần ${fmt?.capPoints || 30} · đổi sân khi bên dẫn đạt ${fmt?.switchAt || "—"} điểm. Mỗi trận giữ thể thức riêng.
           </div>
           <div style="display:grid;grid-template-columns:64px 1fr 16px 1fr;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;text-align:center;">
             <span>Set</span><span>${esc(m.teamAName)}</span><span></span><span>${esc(m.teamBName)}</span>
@@ -1786,10 +1786,6 @@
                 <input type="number" class="kq-set-b" data-idx="${idx}" data-target="${tgt}" value="${sv.b !== undefined && sv.b !== null ? sv.b : ""}" min="0" placeholder="0" style="font-size:18px;font-weight:700;text-align:center;" />
               </div>`;
           }).join("")}
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0 12px;cursor:pointer;">
-            <input type="checkbox" id="kq-strict" checked style="min-height:auto;width:16px;height:16px;" />
-            <span>Kiểm tra luật quốc tế (cách ${fmt?.winBy || 2} điểm${fmt?.capPoints ? `, trần ${fmt.capPoints}` : ", không trần"})</span>
-          </label>
           <div id="kq-warn" style="color:#b45309;font-size:12.5px;margin-bottom:8px;min-height:16px;"></div>
         `;
       } else {
@@ -1826,6 +1822,14 @@
               ${R.MATCH_STATUSES.map((s) => `<option value="${s}" ${s === (m.status === "SCHEDULED" ? "FINISHED" : m.status) ? "selected" : ""}>${s}</option>`).join("")}
             </select>
           </div>
+          <div class="field" id="kq-winner-wrap" style="display:none;margin-bottom:12px;">
+            <label>Bên thắng (bắt buộc với WO / RETIRED / DISQUALIFIED)</label>
+            <select id="kq-winner">
+              <option value="">— Chọn bên thắng —</option>
+              <option value="${esc(m.teamAId)}" ${m.winnerId === m.teamAId ? "selected" : ""}>${esc(m.teamAName)}</option>
+              <option value="${esc(m.teamBId)}" ${m.winnerId === m.teamBId ? "selected" : ""}>${esc(m.teamBName)}</option>
+            </select>
+          </div>
           <div style="display:flex;gap:8px;justify-content:flex-end;">
             <button type="button" class="btn btn-outline" onclick="document.getElementById('kq-modal')?.remove()">Hủy</button>
             <button type="button" class="btn btn-success" onclick="window.Hub.saveResultModal('${sportId}','${matchId}')">💾 Lưu kết quả</button>
@@ -1833,6 +1837,9 @@
         </div>
       `;
       document.body.appendChild(div);
+      const statusEl = document.getElementById("kq-st"), winnerWrap = document.getElementById("kq-winner-wrap");
+      const syncWinner = () => { if (winnerWrap) winnerWrap.style.display = ["WALKOVER", "RETIRED", "DISQUALIFIED"].includes(statusEl?.value) ? "block" : "none"; };
+      statusEl?.addEventListener("change", syncWinner); syncWinner();
     },
     saveResultModal(sportId, matchId) {
       const sp = R.SPORTS[sportId];
