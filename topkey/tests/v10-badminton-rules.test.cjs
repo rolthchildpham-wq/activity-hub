@@ -190,6 +190,7 @@ assert.ok(appSource.includes("winnerChoice") && appSource.includes("m.walkoverTe
 assert.ok(appSource.includes("snapshotMatches") && appSource.includes("savedSnapshot?.matches"), "schedule commit must detect stale previews and have a rollback snapshot");
 assert.ok(appSource.includes("ADMIN_FORCE_SCHEDULE") && appSource.includes("forcedBy"), "admin forced schedule must be audited and recorded");
 assert.ok(appSource.includes("withdrawTeam(sportId, teamId)") && appSource.includes("TOPKEY_WITHDRAW_BACKUP"), "withdrawal must use a backed-up policy transition");
+assert.ok(appSource.includes('const bothWithdrawn = !!other && (!!other.withdrawn || String(other.status || "").toUpperCase() === "WITHDRAWN");'), "legacy status-only withdrawn opponents must be treated as withdrawn");
 assert.ok(appSource.includes("sideChanged") && appSource.includes("fmt.switchAt"), "set result must record the configured end-change threshold");
 assert.ok(appSource.includes("Nhập set") && !appSource.includes('id="kq-strict"'), "umpire UI must use per-set result entry and not allow bypassing rule validation");
 assert.ok(appSource.includes('P.canEdit(currentUser.role, "umpire")'), "result edits must respect umpire role permissions");
