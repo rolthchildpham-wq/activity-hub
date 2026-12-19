@@ -436,6 +436,62 @@ jobs:
             done
           done
 
+      - name: V10 badminton rules and UI verification through official Chrome DevTools MCP
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'audit/badminton-v10-v2-')
+        shell: bash
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp navigate_page "$page_id" --url "http://127.0.0.1:4173/v10-audit-ready/index.html"
+          sleep 2
+          mcp evaluate_script '() => {
+            const r=window.TopkeyRules,s=window.TopkeyScheduler;
+            const f=r?.getSportFormat?.("badminton","SETS_21_21_15_SWITCH_7");
+            const v=r?.validateSetScore?.(30,29,21,2,30);
+            const result={title:document.title,ruleEngine:!!r,scheduler:!!s,hub:!!window.Hub,
+              format:f?.code,targets:f?.sets,switchAt:f?.switchAt,cap:f?.capPoints,capScoreValid:v?.valid};
+            if(!result.ruleEngine||!result.scheduler||!result.hub||result.format!=="SETS_21_21_15_SWITCH_7"||
+              JSON.stringify(result.targets)!=="[21,21,15]"||result.switchAt!==7||result.cap!==30||result.capScoreValid!==true)
+              throw new Error("V10 runtime rule contract failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-vnext-login/v10-runtime.json
+          mcp evaluate_script '() => {
+            const role=document.getElementById("role-selector");
+            if(role && [...role.options].some(o=>o.value==="ADMIN")) {
+              role.value="ADMIN"; role.dispatchEvent(new Event("change",{bubbles:true}));
+            }
+            if(!window.Hub?.go) throw new Error("V10 Hub navigation handler missing");
+            window.Hub.go("sport-badminton");
+            const view=document.getElementById("view-container");
+            const text=view?.innerText||document.body.innerText;
+            if(!/Cầu lông|Badminton/i.test(text)) throw new Error("V10 badminton view did not render: "+text.slice(0,500));
+            window.Hub.switchTab("badminton","umpire");
+            const umpireText=view?.innerText||"";
+            if(!umpireText.includes("Nhập tỷ số từng set")) throw new Error("Per-set umpire panel missing: "+umpireText.slice(0,500));
+            window.Hub.switchTab("badminton","audit");
+            const policy=document.getElementById("set-withdraw");
+            const policies=policy?[...policy.options].map(o=>o.value):[];
+            if(!["KEEP_PLAYED_WO","KEEP_PLAYED_CANCEL","CANCEL_ALL"].every(x=>policies.includes(x)))
+              throw new Error("Withdrawal policy options missing: "+JSON.stringify(policies));
+            window.Hub.switchTab("badminton","schedule");
+            return JSON.stringify({role:role?.value||null,badmintonVisible:true,umpirePerSetPanel:true,withdrawalPolicies:policies});
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-vnext-login/v10-badminton-ui.json
+          mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools-vnext-login/v10-badminton.txt
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools-vnext-login/v10-badminton-desktop.png
+          for size in "1280 900" "820 1180" "390 844"; do
+            set -- $size; width="$1"; height="$2"
+            mcp resize_page "$page_id" "$width" "$height"
+            mcp evaluate_script '() => {
+              const result={viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth};
+              if(result.documentWidth>innerWidth+2||result.bodyWidth>innerWidth+2)
+                throw new Error("V10 horizontal overflow: "+JSON.stringify(result));
+              return JSON.stringify(result);
+            }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/v10-viewport-$width.json"
+            mcp take_screenshot "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/v10-badminton-$width.png"
+          done
+          mcp list_console_messages --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-vnext-login/v10-console.json
+          mcp list_network_requests --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-vnext-login/v10-network.json
+
       - name: Capture MCP browser evidence and assert fatal errors
         if: always()
         shell: bash
