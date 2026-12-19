@@ -1794,8 +1794,8 @@
       for (const m of candidateDay) {
         const start = window.TopkeyScheduler.toMinutes(m.time), duration = Number(m.durationMin || sp.durationMin || 35);
         const others = blockers.filter((x) => x.id !== m.id);
-        if (window.TopkeyScheduler.isTeamBusy(others, date, m.teamAId, start, duration, minRest) ||
-            window.TopkeyScheduler.isTeamBusy(others, date, m.teamBId, start, duration, minRest)) {
+        if ((m.teamAId && window.TopkeyScheduler.isTeamBusy(others, date, m.teamAId, start, duration, minRest)) ||
+            (m.teamBId && window.TopkeyScheduler.isTeamBusy(others, date, m.teamBId, start, duration, minRest))) {
           toast("Đổi thứ tự bị từ chối: không đủ thời gian nghỉ tối thiểu giữa các trận của cùng đội.");
           return;
         }
