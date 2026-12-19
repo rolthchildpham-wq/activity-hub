@@ -151,7 +151,7 @@ function rosterReady(app,m){const doubles=isDoublesMatch(app,m);return ['A','B']
 
 function sidePlayerName(app,s,side,player){const m=app.state.matches?.[s?.matchId],team=app.state.teams?.[sideTeamId(m,side)]||{};return String(team[player]||'').trim()}
 function ensureServiceState(s,m){
- s.teamAId=m?.teamAId||s.teamAId;s.teamBId=m?.teamBId||s.teamBId;
+ s.teamAId=m?.teamAId||s.teamAId;s.teamBId=m?.teamBId||s.teamBId;s.category=m?.category||s.category;
  ensurePositions(s);s.openingServers=s.openingServers||m?.openingServers||{};
  s.serverSide=s.serverSide||m?.serverSide||'A';s.serverPlayer=s.serverPlayer||m?.serverPlayer||'p1';
  s.openingServerSideSet1=s.openingServerSideSet1||m?.openingServerSideSet1||'';
