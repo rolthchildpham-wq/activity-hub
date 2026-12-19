@@ -95,20 +95,22 @@ jobs:
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           page_id="$(cat /tmp/topkey-page-id)"
           mcp resize_page "$page_id" 390 844
+          mcp evaluate_script 'async () => JSON.stringify(await window.runBadmintonScenario())' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/badminton-scenario-mobile.json
           mcp evaluate_script '() => {
+            const overflow=[...document.querySelectorAll("*")].map(el=>{const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return {tag:el.tagName,id:el.id,className:String(el.className||""),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:el.scrollWidth,overflowX:cs.overflowX}}).filter(x=>x.right>innerWidth+2||x.left< -2||x.scrollWidth>x.width+2).slice(0,40);
             const result={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,
               boardVisible:!!document.getElementById("umpire-board")&&document.getElementById("umpire-board").getBoundingClientRect().width>0,
               servicePanelVisible:!!document.getElementById("tk163-service-panel"),
               historyVisible:!!document.querySelector(".tk163-set-history"),
-              formatLabel:document.getElementById("tk163-format-note")?.textContent||""};
-            if(result.documentWidth>innerWidth+2||!result.boardVisible)
-              throw new Error("Mobile referee layout failed: "+JSON.stringify(result));
-            return JSON.stringify(result);
+              formatLabel:document.getElementById("tk163-format-note")?.textContent||"",overflow};
+            window.__mobileAudit=result;return JSON.stringify(result);
           }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/badminton-referee-mobile.json
           mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/badminton-referee-mobile.png
-          mcp list_console_messages "$page_id" --output-format=json | tee artifacts/chrome-devtools/console-messages.json
-          mcp list_network_requests "$page_id" --output-format=json | tee artifacts/chrome-devtools/network-requests.json
+          mcp list_console_messages "$page_id" | tee artifacts/chrome-devtools/console-messages.json
+          mcp list_network_requests "$page_id" | tee artifacts/chrome-devtools/network-requests.json
+          mcp evaluate_script '() => {const r=window.__mobileAudit;if(!r||r.documentWidth>innerWidth+2||!r.boardVisible||!r.servicePanelVisible)throw new Error("Mobile referee layout failed: "+JSON.stringify(r));return JSON.stringify(r)}' --pageId "$page_id" --output-format=json
       - name: Verify actual VNext badminton public viewer route
+        if: always()
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
