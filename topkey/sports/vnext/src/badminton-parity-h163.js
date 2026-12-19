@@ -137,10 +137,10 @@ function installFormatPicker(){
 const baseAddMatch=App.addMatch?.bind(App);
 if(baseAddMatch)App.addMatch=async function(e){
  if(S.mode!=='sets')return baseAddMatch(e);
- e.preventDefault();const f=new FormData(e.target),a=f.get('teamAId'),b=f.get('teamBId'),format=(this.state.config?.rulesLocked&&Object.values(this.state.matches||{}).some(m=>m?.startedAt||['LIVE','FINISHED','WALKOVER','RETIRED','DISQUALIFIED'].includes(norm(m?.status)))?this.state.config?.badmintonFormatProfile:document.getElementById('tk163-match-format')?.value)||this.state.config?.badmintonFormatProfile||DEFAULT_PROFILE;
+ e.preventDefault();const f=new FormData(e.target),a=f.get('teamAId'),b=f.get('teamBId'),format=(this.state.config?.rulesLocked&&Object.values(this.state.matches||{}).some(m=>m?.startedAt||['LIVE','FINISHED','WALKOVER','RETIRED','DISQUALIFIED'].includes(norm(m?.status)))?this.state.config?.badmintonFormatProfile:document.getElementById('tk163-match-format')?.value)||this.state.config?.badmintonFormatProfile||'';
  if(!a)return U.toast('Chọn '+S.participantLabel,'err');if(!b||a===b)return U.toast('Chọn hai đối tượng khác nhau','err');if(!profileFor(format))return U.toast('Chọn định dạng trận cầu lông hợp lệ','err');
  const id=U.id('match'),row={id,code:this.nextCode('M',this.state.matches),teamAId:a,teamBId:b,category:f.get('category'),stage:f.get('stage'),date:f.get('date'),time:f.get('time'),courtId:f.get('courtId'),status:'SCHEDULED',sets:[],formatProfile:format,createdAt:Date.now()};
- await T.Data.queueSet('matches/'+id,row,{type:'MATCH_CREATE'});await T.Data.audit('CREATE','event',id,null,row);e.target.reset();const picker=document.getElementById('tk163-match-format');if(picker)picker.value=this.state.config?.badmintonFormatProfile||DEFAULT_PROFILE;
+ await T.Data.queueSet('matches/'+id,row,{type:'MATCH_CREATE'});await T.Data.audit('CREATE','event',id,null,row);e.target.reset();const picker=document.getElementById('tk163-match-format');if(picker)picker.value=this.state.config?.badmintonFormatProfile||'';
 };
 const baseMatchLabel=App.matchLabel?.bind(App);
 if(baseMatchLabel)App.matchLabel=function(m){const label=baseMatchLabel(m),p=profileFor(m?.formatProfile);return p?label+' · '+p.label:label};
