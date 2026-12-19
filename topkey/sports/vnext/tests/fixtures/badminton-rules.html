@@ -131,9 +131,16 @@
     assert(!document.getElementById('umpire-start').disabled,'Start must unlock after a valid opening server selection');
     await App.startOfficial();
     assert(document.getElementById('umpire-start').disabled,'Start must lock after the match starts');
+    await App.score('A',1);await App.undo();
+    assert(App.state.activeMatches.C1.sets[0].a===0&&App.state.activeMatches.C1.sets[0].b===0,'Undo must restore the score before the last rally');
+    assert(Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='UNDO'),'Undo must be written to the per-court event log');
     for(let i=0;i<7;i++)await App.score('A',1);
     const atSeven=clone(App.state.activeMatches.C1);
     assert(atSeven.sets[0].sideSwapped===true,'side change must trigger at 7 in the 15-point profile');
+    await App.resetScore();
+    assert(App.state.activeMatches.C1.sets[0].a===0&&App.state.activeMatches.C1.sets[0].b===0,'Reset set must return the active set to 0–0');
+    assert(Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='RESET_SET'),'Reset set must be written to the per-court event log');
+    for(let i=0;i<7;i++)await App.score('A',1);
     for(let i=7;i<15;i++)await App.score('A',1);
     const afterSet1=clone(App.state.activeMatches.C1);
     assert(afterSet1.setIndex===1,'Set 1 win must automatically open Set 2');
@@ -165,6 +172,7 @@
     assert(walkover.status==='WALKOVER'&&walkover.winnerId==='A'&&walkover.walkoverTeamId==='A','WALKOVER must store an explicit winner');
     assert(walkover.sets.length===2&&walkover.sets.every(x=>x.a===11&&x.b===0&&x.finished),'Badminton WO must be 2–0 sets, 11–0 in each set');
     assert(Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='WALKOVER'),'Manual WO must write an event record atomically with the result');
+    assert(Object.keys(db).some(k=>k.startsWith('events/C1/')&&db[k]?.type==='OPENING_SERVER_SELECT'),'Opening server selection must be written to the per-court event log');
     assert(walkover.date===finishedSnapshot.date&&walkover.time===finishedSnapshot.time&&walkover.courtId===finishedSnapshot.courtId,'WALKOVER must preserve the scheduled slot');
     const resetWalkover=await App.setMatchStatus('M1','SCHEDULED');
     assert(resetWalkover.status==='SCHEDULED'&&!resetWalkover.walkoverTeamId&&!resetWalkover.walkoverReason&&!resetWalkover.retiredAt&&!resetWalkover.disqualifiedAt,'ADMIN reset must clear all WO/RETIRED/DQ metadata');
