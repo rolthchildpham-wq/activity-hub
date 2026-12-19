@@ -1,0 +1,79 @@
+{
+  "name": "TOPKEY Activity Hub",
+  "version": "VNext-2026.12.18-v10-audit-ready",
+  "firebaseProject": "topkey-badminton",
+  "authRoot": "topkey_badminton_vnext_2026/users",
+  "rolePresetsRoot": "topkey_badminton_vnext_2026/rolePresets",
+  "securityRoot": "topkey_badminton_vnext_2026/security",
+  "defaultWithdrawPolicy": "KEEP_PLAYED_WO",
+  "sportsRoots": {
+    "badminton": "topkey_badminton_vnext_2026",
+    "football": "topkey_football_vnext_2026",
+    "volleyball": "topkey_volleyball_vnext_2026",
+    "running": "topkey_running_vnext_2026",
+    "handmade": "topkey_handmade_vnext_2026",
+    "shuttle": "topkey_shuttle_vnext_2026",
+    "cooking": "topkey_cooking_vnext_2026",
+    "vlog": "topkey_vlog2026"
+  },
+  "atomicRelease": true,
+  "schedulerFeatures": [
+    "multi-team-selection",
+    "busy-dates",
+    "preferred-date-range",
+    "daily-match-limit",
+    "locked-dates",
+    "excluded-dates-keep-existing",
+    "sport-duration-and-min-rest",
+    "preview-before-commit",
+    "unscheduled-matches-queue",
+    "admin-force-schedule-with-audit",
+    "optimize-day-keep-live-finished",
+    "avoid-back-to-back-player",
+    "admin-reorder-matches-in-day",
+    "safe-delete-with-json-backup-and-scope-filter"
+  ],
+  "testDataBuilderFeatures": [
+    "per-sport-format-rules",
+    "tick-each-group-or-select-all",
+    "number-input-with-inc-dec-stepper",
+    "auto-calc-matches-by-format",
+    "generate-with-progress-bar",
+    "relational-chain-tournament-team-player-group-schedule-match-result-standings",
+    "isolated-test-tag-filter-and-delete-only"
+  ],
+  "package1Features": [
+    "courts-management-create-rename-assign-umpire-track-match",
+    "teams-import-csv-template-and-qr-public-registration-pending-approval",
+    "umpire-badminton-3-formats-set-switch-undo-reset-fullscreen",
+    "announcements-popup-on-enter",
+    "system-health-network-firebase-storage-sync-queue"
+  ],
+  "package2Features": [
+    "live-source-camera-hls-embed-fallback",
+    "live-pause-resume-stop-captions-audio-replay-buffer",
+    "finance-invoice-receipt-payment-status-zip-bundle",
+    "report-snapshot-by-tournament-id-multilang-vi-en-zh"
+  ],
+  "package3Features": [
+    "user-account-crud-create-edit-toggle-delete",
+    "btc-sport-scopes-multi-sport-assignment",
+    "role-presets-and-detailed-permission-matrix-editor",
+    "password-reset-and-audit-log",
+    "full-hub-backup-and-restore-json"
+  ],
+  "auditRemediation": {
+    "sourceAudit": "TOPKEY_Activity_Hub_V9_Audit_Report_2026-12-18.xlsx",
+    "p0Safeguards": [
+      "Firebase config guarded (enabled:false until real credentials provided)",
+      "RBAC matrix/presets persisted in localStorage with active-user filter helper",
+      "Smart Scheduler snapshot/rollback & diff helper added before commit",
+      "Multi-judge scoring, finance voucher workflow, TikTok V2/OCR fallback wrapper, and backup bundle added"
+    ],
+    "remainingRuntimeGates": [
+      "AUD-01/02/03: Wire real Firebase Auth & Rules on staging/prod after approval",
+      "AUD-06/09: Per-sport set/match/football-11v11 scoring rules & browser verification",
+      "AUD-18: Chrome DevTools MCP runtime acceptance (390/768/1366px, console/network)"
+    ]
+  }
+}
