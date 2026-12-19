@@ -478,6 +478,7 @@
                   <td>
                     ${canEdit ? `
                       ${t.status === "PENDING" ? `<button class="btn btn-success btn-sm" onclick="window.Hub.approveTeam('${sp.id}','${t.id}')">✓ Duyệt</button>` : `<button class="btn btn-outline btn-sm" onclick="window.Hub.toggleCheckIn('${sp.id}','${t.id}')">Check-in</button>`}
+                      ${sp.id === "badminton" ? `<button class="btn btn-warning btn-sm" data-sport-id="${sp.id}" data-team-id="${t.id}" onclick="window.Hub.withdrawTeam(this.dataset.sportId,this.dataset.teamId)">${t.withdrawn ? "Khôi phục" : "Bỏ cuộc"}</button>` : ""}
                       <button class="btn btn-danger btn-sm" onclick="window.Hub.deleteTeam('${sp.id}','${t.id}')">Xóa</button>
                     ` : "—"}
                   </td>
@@ -1538,6 +1539,52 @@
       S.saveSport(sportId, st);
       S.addAudit(sportId, currentUser.name, "ADD_TEAM", team.name);
       toast(`Đã thêm ${team.name}`);
+      renderSport(document.getElementById("view-container"), sportId);
+    },
+    withdrawTeam(sportId, teamId) {
+      if (!P.canEdit(currentUser.role, "teams")) { toast("Bạn không có quyền cập nhật trạng thái đội."); return; }
+      const st = S.loadSport(sportId), team = st.teams.find((x) => x.id === teamId);
+      if (!team) return;
+      if (team.withdrawn) {
+        if (!confirm("Khôi phục " + team.name + "? Các trận đã xử lý WO/RETIRED/CANCELLED sẽ không tự động phục hồi.")) return;
+        team.withdrawn = false; team.status = "READY"; delete team.withdrawnAt;
+        S.saveSport(sportId, st); S.addAudit(sportId, currentUser.name, "REINSTATE_TEAM", team.name);
+        toast("Đã khôi phục đội; lịch/kết quả đã xử lý được giữ nguyên để tránh tự ghi đè.");
+        renderSport(document.getElementById("view-container"), sportId); return;
+      }
+      const policy = String(st.settings.withdrawPolicy || "KEEP_PLAYED_WO").toUpperCase();
+      const related = st.matches.filter((m) => m.teamAId === teamId || m.teamBId === teamId);
+      const key = "TOPKEY_WITHDRAW_BACKUP::" + sportId + "::" + teamId + "::" + Date.now();
+      try { localStorage.setItem(key, JSON.stringify({ team: JSON.parse(JSON.stringify(team)), matches: JSON.parse(JSON.stringify(related)), policy, createdAt: new Date().toISOString() })); }
+      catch (_) { toast("Không tạo được backup bỏ cuộc; đã hủy thao tác."); return; }
+      const affected = related.filter((m) => !["FINISHED","WALKOVER","RETIRED","DISQUALIFIED","CANCELLED"].includes(String(m.status || "").toUpperCase()) || ["CANCEL_ALL","VOID_ALL"].includes(policy)).length;
+      if (!confirm("Xác nhận " + team.name + " bỏ cuộc theo " + policy + "? Có " + related.length + " trận liên quan, dự kiến xử lý " + affected + ". Đã backup trước khi cập nhật.")) return;
+      const now = new Date().toISOString();
+      team.withdrawn = true; team.status = "WITHDRAWN"; team.withdrawnAt = now; team.withdrawalBackupKey = key;
+      for (const m of related) {
+        const status = String(m.status || "SCHEDULED").toUpperCase();
+        const otherId = m.teamAId === teamId ? m.teamBId : m.teamAId;
+        const other = st.teams.find((x) => x.id === otherId);
+        const bothWithdrawn = !!other?.withdrawn;
+        const hasEvidence = Number(m.scoreA || 0) > 0 || Number(m.scoreB || 0) > 0 || !!m.winnerId || (Array.isArray(m.sets) && m.sets.some((s) => Number(s.a || 0) > 0 || Number(s.b || 0) > 0));
+        const isLive = ["LIVE","SUSPENDED"].includes(status) || (status === "SCHEDULED" && hasEvidence);
+        if (!other || bothWithdrawn || ["CANCEL_ALL","VOID_ALL"].includes(policy)) {
+          m.status = "CANCELLED"; m.winnerId = undefined; m.cancelledByWithdrawal = true; m.withdrawnTeamId = teamId;
+        } else if (isLive) {
+          m.status = "RETIRED"; m.winnerId = otherId; m.retiredTeamId = teamId; m.withdrawnTeamId = teamId;
+        } else if (["FINISHED","WALKOVER","RETIRED","DISQUALIFIED","CANCELLED"].includes(status)) {
+          // Preserve completed results under KEEP_PLAYED_WO / KEEP_PLAYED_CANCEL.
+        } else if (policy === "KEEP_PLAYED_WO") {
+          m.status = "WALKOVER"; m.winnerId = otherId; m.walkoverTeamId = teamId; m.sets = [];
+          m.scoreA = otherId === m.teamAId ? 2 : 0; m.scoreB = otherId === m.teamBId ? 2 : 0;
+        } else {
+          m.status = "CANCELLED"; m.winnerId = undefined; m.cancelledByWithdrawal = true; m.withdrawnTeamId = teamId;
+        }
+        m.updatedAt = now;
+      }
+      S.saveSport(sportId, st);
+      S.addAudit(sportId, currentUser.name, "WITHDRAW_TEAM", team.name + " | " + policy + " | " + affected + " trận | backup=" + key);
+      toast("Đã cập nhật bỏ cuộc theo " + policy + "; " + affected + " trận được xử lý và có backup.");
       renderSport(document.getElementById("view-container"), sportId);
     },
     toggleCheckIn(sportId, teamId) {
