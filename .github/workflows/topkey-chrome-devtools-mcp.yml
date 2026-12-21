@@ -1,0 +1,173 @@
+name: TOPKEY Chrome DevTools MCP – 2026-11-15 full restore
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'topkey/**'
+      - '.github/workflows/topkey-chrome-devtools-mcp.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-chrome-restore-${{ github.event.pull_request.number || github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  chrome-devtools-restore:
+    name: Official Chrome DevTools MCP – Hub + 7 sports
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Serve exact restore tree
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --directory topkey > /tmp/topkey-http.log 2>&1 &
+          echo $! > /tmp/topkey-http.pid
+          for attempt in $(seq 1 30); do
+            curl --silent --fail http://127.0.0.1:4173/ >/dev/null && break
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4173/ >/dev/null
+          curl --silent --show-error --fail http://127.0.0.1:4173/sports/badminton/index.html >/dev/null
+          curl --silent --show-error --fail 'http://127.0.0.1:4173/sports/vnext/index.html?sport=football' >/dev/null
+
+      - name: Checkout and build official Chrome DevTools MCP (pinned)
+        run: |
+          set -euo pipefail
+          mkdir -p .tools artifacts/chrome-devtools
+          git clone https://github.com/ChromeDevTools/chrome-devtools-mcp.git .tools/chrome-devtools-mcp
+          git -C .tools/chrome-devtools-mcp checkout 8c43179464d368a6a3c7f8ce2ee024e1e736b795
+          npm ci --prefix .tools/chrome-devtools-mcp
+          cd .tools/chrome-devtools-mcp
+          git submodule update --init
+          node scripts/gclient-sync.ts
+          npm run build
+          cd "$GITHUB_WORKSPACE"
+          test -f .tools/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js
+
+      - name: Start MCP client and verify MCP handshake/tools
+        env:
+          TOPKEY_MCP_START_URL: http://127.0.0.1:4173/
+        run: |
+          set -euo pipefail
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-mcp-bridge.log 2>&1 &
+          echo $! > /tmp/topkey-mcp-bridge.pid
+          for attempt in $(seq 1 90); do
+            curl --silent --fail http://127.0.0.1:4174/health -o artifacts/chrome-devtools/mcp-health.json && break
+            if ! kill -0 "$(cat /tmp/topkey-mcp-bridge.pid)" 2>/dev/null; then
+              cat /tmp/topkey-mcp-bridge.log
+              exit 1
+            fi
+            sleep 1
+          done
+          cat artifacts/chrome-devtools/mcp-health.json
+          node -e 'const h=require("./artifacts/chrome-devtools/mcp-health.json"); if(h.ok!==true||!Number.isInteger(h.pageId)) process.exit(1)'
+          cat /tmp/topkey-mcp-bridge.log | tee artifacts/chrome-devtools/mcp-bootstrap.log
+          echo "page_id=$(node -e 'process.stdout.write(String(require("./artifacts/chrome-devtools/mcp-health.json").pageId))')" >> "$GITHUB_ENV"
+
+      - name: Verify Hub desktop, tablet and mobile with MCP
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp navigate_page "$page_id" --url "http://127.0.0.1:4173/"
+          sleep 2
+          mcp evaluate_script '() => {
+            const cards=[...document.querySelectorAll("#topkey-sports a.sport")];
+            const result={title:document.title,cardCount:cards.length,
+              sports:cards.map(x=>x.querySelector("h3")?.textContent?.trim()),
+              hasBadminton:cards.some(x=>/Cầu lông/.test(x.innerText)),
+              hasVlog:cards.some(x=>/Vlog/.test(x.innerText)),
+              horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2};
+            if(cards.length!==8||!result.hasBadminton||!result.hasVlog||result.horizontalOverflow)
+              throw new Error("Hub desktop contract failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/hub-desktop.json
+          mcp take_snapshot "$page_id" --filePath artifacts/chrome-devtools/hub-desktop.txt
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/hub-desktop.png
+          mcp resize_page "$page_id" 820 1180
+          mcp evaluate_script '() => {
+            const cards=[...document.querySelectorAll("#topkey-sports a.sport")];
+            const result={viewport:[innerWidth,innerHeight],cardCount:cards.length,
+              visible:cards.every(x=>x.getBoundingClientRect().width>0),
+              overflow:document.documentElement.scrollWidth>innerWidth+2};
+            if(cards.length!==8||!result.visible||result.overflow)
+              throw new Error("Hub tablet contract failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/hub-tablet.json
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/hub-tablet.png
+          mcp resize_page "$page_id" 390 844
+          mcp evaluate_script '() => {
+            const cards=[...document.querySelectorAll("#topkey-sports a.sport")];
+            const result={viewport:[innerWidth,innerHeight],cardCount:cards.length,
+              visible:cards.every(x=>x.getBoundingClientRect().width>0),
+              overflow:document.documentElement.scrollWidth>innerWidth+2};
+            if(cards.length!==8||!result.visible||result.overflow)
+              throw new Error("Hub mobile contract failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/hub-mobile.json
+          mcp take_screenshot "$page_id" --filePath artifacts/chrome-devtools/hub-mobile.png
+
+      - name: Verify login entrypoints for badminton and six VNext sports with MCP
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          base="http://127.0.0.1:4173"
+          declare -A urls=(
+            [badminton]="$base/sports/badminton/index.html"
+            [football]="$base/sports/vnext/index.html?sport=football"
+            [volleyball]="$base/sports/vnext/index.html?sport=volleyball"
+            [running]="$base/sports/vnext/index.html?sport=running"
+            [handmade]="$base/sports/vnext/index.html?sport=handmade"
+            [shuttle]="$base/sports/vnext/index.html?sport=shuttle"
+            [cooking]="$base/sports/vnext/index.html?sport=cooking"
+          )
+          for sport in badminton football volleyball running handmade shuttle cooking; do
+            echo "=== MCP login entrypoint: $sport ==="
+            mcp navigate_page "$page_id" --url "${urls[$sport]}"
+            sleep 2
+            mcp evaluate_script '() => {
+              const login=document.getElementById("login-screen");
+              const form=document.getElementById("login-form");
+              const email=form?.querySelector("input[type=email]");
+              const password=form?.querySelector("input[type=password]");
+              const app=document.getElementById("app-shell");
+              const result={url:location.href,title:document.title,
+                loginContainer:!!login,loginForm:!!form,emailField:!!email,passwordField:!!password,
+                appShell:!!app,bodyText:document.body.innerText.slice(0,500)};
+              if(!login||!form||!email||!password)
+                throw new Error("Login entrypoint incomplete: "+JSON.stringify(result));
+              return JSON.stringify(result);
+            }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools/login-$sport.json"
+            mcp take_snapshot "$page_id" --filePath "artifacts/chrome-devtools/login-$sport.txt" >/dev/null
+            mcp take_screenshot "$page_id" --filePath "artifacts/chrome-devtools/login-$sport.png" >/dev/null
+          done
+
+      - name: Capture browser console and network evidence through MCP
+        if: always()
+        run: |
+          set +e
+          node topkey/tests/chrome-devtools-mcp-client.mjs call list_console_messages "$page_id" > artifacts/chrome-devtools/console.txt 2>&1
+          node topkey/tests/chrome-devtools-mcp-client.mjs call list_network_requests "$page_id" > artifacts/chrome-devtools/network.txt 2>&1
+          node topkey/tests/chrome-devtools-mcp-client.mjs call take_snapshot "$page_id" --filePath artifacts/chrome-devtools/final-page.txt > /dev/null 2>&1
+          test -f /tmp/topkey-mcp-bridge.log && cp /tmp/topkey-mcp-bridge.log artifacts/chrome-devtools/mcp-bridge.log
+          true
+
+      - name: Upload Chrome DevTools MCP evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-restore-2026-11-15-chrome-devtools-evidence
+          path: artifacts/chrome-devtools/
+          if-no-files-found: warn
+          retention-days: 30
