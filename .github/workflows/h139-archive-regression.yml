@@ -1,0 +1,102 @@
+name: H139 archive regression gate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/h139-archive-regression.yml'
+      - '.h139-regression-trigger'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: h139-archive-regression
+  cancel-in-progress: false
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Extract H139 to isolated staging directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/h139
+          python3 - <<'PY'
+          import zipfile, pathlib
+          zpath=pathlib.Path('TOPKEY_H139_(FULL VLOG 161126 BACKUP).zip')
+          with zipfile.ZipFile(zpath) as z:
+              root='activity-hub-85bf0fb839f9cd7debe2bcce6ee033f0a476a94b/topkey/'
+              entries=[i for i in z.infolist() if i.filename.startswith(root)]
+              for i in entries:
+                  rel=i.filename[len(root):]
+                  if not rel: continue
+                  dest=pathlib.Path('/tmp/h139')/rel
+                  if i.is_dir(): dest.mkdir(parents=True,exist_ok=True)
+                  else:
+                      dest.parent.mkdir(parents=True,exist_ok=True)
+                      with z.open(i) as src, dest.open('wb') as out:
+                          out.write(src.read())
+          p=pathlib.Path('/tmp/h139/index.html')
+          assert p.is_file(), 'H139 topkey/index.html missing'
+          print('H139_TOPKEY_FILES',sum(1 for x in pathlib.Path('/tmp/h139').rglob('*') if x.is_file()))
+          print('H139_TOPKEY_BYTES',sum(x.stat().st_size for x in pathlib.Path('/tmp/h139').rglob('*') if x.is_file()))
+          PY
+      - name: Verify critical routes, shared auth and Firebase files
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=/tmp/h139
+          test -s "$root/index.html"
+          test -s "$root/topkey-shared-auth.js"
+          test -s "$root/sports/badminton/index.html"
+          test -s "$root/sports/diy-vlog/index.html"
+          test -s "$root/sports/vnext/index.html"
+          test -s "$root/firebase.json"
+          test -s "$root/firebase.database.rules.json"
+          node --check "$root/topkey-shared-auth.js"
+          node --check "$root/sports/badminton/production-loader.js"
+          python3 - <<'PY'
+          import json, pathlib
+          r=pathlib.Path('/tmp/h139')
+          for f in ('firebase.json','firebase.database.rules.json','edgeone.json'):
+              p=r/f
+              if p.exists(): json.loads(p.read_text(encoding='utf-8'))
+          print('JSON_CONFIG_PARSE_OK')
+          PY
+      - name: Run H139 focused regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=/tmp/h139
+          for f in \
+            tests/auth-profile-pending.test.cjs \
+            tests/badminton-fast-start-h124.test.cjs \
+            tests/badminton-no-autoheal-h128.test.cjs \
+            tests/badminton-dashboard-smooth-h129.test.cjs \
+            tests/badminton-rapid-tabs-h133.test.cjs \
+            tests/badminton-report-polling-h135.test.cjs \
+            tests/short-public-links-h136.test.cjs \
+            tests/sport-themes-h132.test.cjs \
+            tests/edgeone-host-redirect.test.cjs; do
+            if [ -f "$root/$f" ]; then echo "RUN $f"; node "$root/$f"; else echo "SKIP absent $f"; fi
+          done
+      - name: Produce comparison and protected-file report
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          old=Path('topkey'); new=Path('/tmp/h139')
+          oldset={p.relative_to(old).as_posix() for p in old.rglob('*') if p.is_file()}
+          newset={p.relative_to(new).as_posix() for p in new.rglob('*') if p.is_file()}
+          protected={'firebase.json','firebase.database.rules.json','firebase.storage.rules','firestore.rules','database.rules.json'}
+          print('CURRENT_FILES',len(oldset),'H139_FILES',len(newset))
+          print('ADDED',len(newset-oldset),'REMOVED',len(oldset-newset),'COMMON',len(oldset&newset))
+          print('PROTECTED_FILES_IN_ARCHIVE',json.dumps(sorted(protected&newset),ensure_ascii=False))
+          print('PROTECTED_FILES_CURRENT',json.dumps(sorted(protected&oldset),ensure_ascii=False))
+          PY
