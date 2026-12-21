@@ -2,12 +2,17 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const html=fs.readFileSync('topkey/sports/vnext/index.html','utf8');
-const match=html.match(/<script id="tk88-public-preboot">([\\s\\S]*?)<\\/script>/);
+const start=html.indexOf('<script id="tk88-public-preboot">');
+assert.notEqual(start,-1,'VNext preboot must exist');
+const bodyStart=html.indexOf('>',start)+1;
+const bodyEnd=html.indexOf('</script>',bodyStart);
+assert.ok(bodyEnd>bodyStart,'VNext preboot script must close');
+const preboot=html.slice(bodyStart,bodyEnd);
 assert.ok(match,'VNext preboot must exist');
 function boot(search,hash=''){
  const classes=[];
  const context={location:{search,hash},window:{},document:{documentElement:{classList:{add:value=>classes.push(value)}}},URLSearchParams};
- vm.runInNewContext(match[1],context);
+ vm.runInNewContext(preboot,context);
  return {guest:context.window.__TOPKEY_GUEST_MODE,classes};
 }
 assert.equal(boot('?sport=football&entry=hub&hubTicket=valid').guest,false,'normal Hub entry must require account authentication');
