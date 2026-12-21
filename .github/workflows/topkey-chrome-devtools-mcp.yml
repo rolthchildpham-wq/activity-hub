@@ -139,15 +139,15 @@ jobs:
             # entry guard; direct URLs intentionally redirect to the Hub.
             mcp navigate_page "$page_id" --url "$base/"
             sleep 2
-            mcp evaluate_script '() => {
-              const sport = "$sport";
-              const card=[...document.querySelectorAll("#topkey-sports a.sport")]
-                .find(a=>sport==="badminton" ? a.classList.contains("badminton") :
-                  new URL(a.href).searchParams.get("sport")===sport);
-              if(!card) throw new Error("Sport card missing: "+sport);
+            mcp evaluate_script "(() => {
+              const sport = '${sport}';
+              const card=[...document.querySelectorAll('#topkey-sports a.sport')]
+                .find(a=>sport==='badminton' ? a.classList.contains('badminton') :
+                  new URL(a.href).searchParams.get('sport')===sport);
+              if(!card) throw new Error('Sport card missing: '+sport);
               card.click();
-              return "Clicked Hub card: "+sport;
-            }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools/journey-$sport.json"
+              return 'Clicked Hub card: '+sport;
+            })()" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools/journey-$sport.json"
             sleep 3
             mcp evaluate_script '() => {
               const login=document.getElementById("login-screen");
