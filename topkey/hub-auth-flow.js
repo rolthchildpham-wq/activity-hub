@@ -5,7 +5,7 @@ function sportFromLink(a){const h=a.getAttribute('href')||'';if(h.includes('/bad
 function nonce(){try{return crypto.randomUUID()}catch{return 'tk_'+Date.now()+'_'+Math.random().toString(36).slice(2)}}
 function currentUid(){try{const u=window.firebase?.auth?.().currentUser;return u&&!u.isAnonymous?String(u.uid||''):''}catch{return''}}
 function makeSession(sport){const n=nonce(),now=Date.now(),uid=currentUid(),s={sport,nonce:n,createdAt:now,touchedAt:now,phase:uid?'AUTHENTICATED':'SELECTED',authUid:uid,authenticatedAt:uid?now:0,loginStartedAt:0,build:BUILD};try{sessionStorage.setItem(KEY,JSON.stringify(s));sessionStorage.setItem(LEGACY,JSON.stringify({sport,nonce:n,at:now,build:BUILD}));for(const x of Object.keys(SPORT_LABELS))sessionStorage.removeItem('topkey_require_fresh_login_'+x)}catch{}return s}
-function targetFor(a,sport,s){const u=new URL(a.getAttribute('href')||'',location.href);u.searchParams.set('entry','hub');u.searchParams.set('hubTicket',s.nonce);u.searchParams.set('sport',sport);u.searchParams.set('guest','1');u.searchParams.set('v',BUILD);u.searchParams.set('__topkey_build',BUILD);return u}
+function targetFor(a,sport,s){const u=new URL(a.getAttribute('href')||'',location.href);u.searchParams.set('entry','hub');u.searchParams.set('hubTicket',s.nonce);u.searchParams.set('sport',sport);u.searchParams.delete('guest');u.searchParams.set('v',BUILD);u.searchParams.set('__topkey_build',BUILD);return u}
 function boot(){
  let navigating=false;
  document.addEventListener('click',async e=>{const a=e.target?.closest?.('a.sport');if(!a)return;const sport=sportFromLink(a);if(!sport)return;e.preventDefault();e.stopPropagation();if(navigating)return;
