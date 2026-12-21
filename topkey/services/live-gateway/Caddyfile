@@ -1,5 +1,0 @@
-{$LIVE_DOMAIN} {
-    encode zstd gzip
-    reverse_proxy api:3000
-    header Strict-Transport-Security "max-age=31536000; includeSubDomains"
-}

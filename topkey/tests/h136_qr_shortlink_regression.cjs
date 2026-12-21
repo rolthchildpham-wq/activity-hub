@@ -32,6 +32,6 @@ for(const c of cases){
  }
 }
 assert.ok(vendor.includes("var QRCode"));
-assert.ok(html.indexOf('vendor/qrcode.min.js')<html.indexOf('vnext-vlog-auth.js'), 'QR library must load before the shared VLog adapter');
+assert.ok(html.indexOf('vendor/qrcode.min.js')<html.indexOf('production-loader.js'));
 assert.ok(!html.includes("cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"));
 console.log("H136 QR local + mobile short URL routing: 4/4 PASS");

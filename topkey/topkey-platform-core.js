@@ -11,7 +11,7 @@ const SDK={
 };
 const PRIMARY=`https://www.gstatic.com/firebasejs/${SDK_VERSION}/`;
 const FALLBACK=`https://cdnjs.cloudflare.com/ajax/libs/firebase/${SDK_VERSION}/`;
-const state={firebasePromise:null,publicFirebasePromise:null,appPromise:null,authPromise:null,databasePromise:null,loginBound:false,loginBusy:false,bootPromise:null,sportController:null,bootStage:'idle'};
+const state={firebasePromise:null,publicFirebasePromise:null,appPromise:null,authPromise:null,databasePromise:null,loginBound:false,loginBusy:false,bootPromise:null,sportController:null};
 const sports=Object.freeze(['badminton','football','volleyball','running','handmade','shuttle','cooking']);
 // Runtime role presets extend this shared table; every sport keeps the same object.
 const roles={
@@ -87,9 +87,8 @@ function loadFirebase(config,options={}){
  if(W.firebase?.initializeApp&&W.firebase?.database&&(!withAuth||W.firebase?.auth)){
   if(!W.firebase.apps.length)W.firebase.initializeApp(config);
   const ready=Promise.resolve(W.firebase);
-  if(withAuth){state.firebasePromise=ready;return ready}
-  state.publicFirebasePromise=ready;
-  return ready;
+  if(withAuth)return state.firebasePromise||(state.firebasePromise=ready);
+  return state.publicFirebasePromise||(state.publicFirebasePromise=ready);
  }
  if(withAuth&&state.firebasePromise)return state.firebasePromise;
  if(!withAuth&&state.publicFirebasePromise)return state.publicFirebasePromise;
@@ -206,16 +205,11 @@ function prepareAuthShell(){
 function startSport(options={}){
  if(state.sportController)return state.sportController;
  let corePromise=null;
- state.bootStage='sport:config';
  const shellPromise=(async()=>{
   const config=typeof options.config==='function'?await options.config():options.config;
-  state.bootStage='sport:firebase';
   await loadFirebase(config,options.firebaseOptions);
-  state.bootStage='sport:auth-shell';
-  const shell=prepareAuthShell();
-  state.bootStage='sport:ready';
-  return shell;
- })().catch(error=>{state.bootStage='sport:error:'+String(error?.message||error);throw error});
+  return prepareAuthShell();
+ })();
  const ensureCore=()=>{
   if(corePromise)return corePromise;
   corePromise=(async()=>{
@@ -229,13 +223,9 @@ function startSport(options={}){
  };
  const onReady=()=>{ensureCore().catch(error=>console.error('TOPKEY sport core hydration',error))};
  W.addEventListener?.('topkey:admin-ready',onReady,{passive:true});
- const ready=shellPromise.then(T=>{
-  // Do not hold the login form behind Firebase's persisted-session restore.
-  // VLog can sign in as soon as Firebase + the shared identity shell are ready;
-  // sport authorization is still verified by Auth.login() before app hydration.
-  Promise.resolve().then(()=>T.Auth.init?.()).then(()=>{
-   if(W.__TOPKEY_ADMIN_READY||T.Auth._profileVerifiedUid)return ensureCore();
-  }).catch(error=>console.warn('TOPKEY background auth restore',error));
+ const ready=shellPromise.then(async T=>{
+  await T.Auth.init?.();
+  if(W.__TOPKEY_ADMIN_READY||T.Auth._profileVerifiedUid)await ensureCore();
   return T;
  });
  state.sportController=Object.freeze({ready,ensureCore,get corePromise(){return corePromise}});

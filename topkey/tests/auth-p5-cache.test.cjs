@@ -1,18 +1,15 @@
 "use strict";
 const fs=require("node:fs"), assert=require("node:assert/strict");
-const html=fs.readFileSync("topkey/sports/vnext/index.html","utf8");
-const sw=fs.readFileSync("topkey/sports/vnext/sw.js","utf8");
-const match=html.match(/topkey-shared-auth\.js\?v=([\w-]+)/);
-assert.ok(match,"shared VNext HTML missing auth asset");
-const version=match[1];
-assert.ok(sw.includes("topkey-shared-auth.js?v="+version),"VNext SW must use same auth version as HTML; HTML "+version);
-assert.ok(sw.includes("topkey-vnext-modules-20261214-shell"),"VNext SW cache must rotate to the VLog auth adapter shell");
-assert.ok(!sw.includes("topkey-h136-vnext-shell"),"legacy H136 shell cache must be invalidated");
-assert.ok(sw.includes("vnext-domain-loader.js?v=vnext-modules-20261214"),"VNext SW must precache the modular domain loader");
-assert.ok(!sw.includes("h97-vnext.bundle.js?v=vlog-auth-20261213"),"VNext SW must not precache the legacy H97 bundle for the modular auth path");
-const library="../../vendor/qrcode.min.js?v=h136-20261114";
-assert.ok(html.includes(library),"VNext must load local QR library");
-assert.ok(sw.includes(library),"VNext SW must precache local QR library");
-const legacy=fs.readFileSync("topkey/sports/badminton/index.html","utf8");
-assert.match(legacy,/\.\.\/vnext\/index\.html/,"legacy Badminton URL must redirect to the shared VNext runtime");
-console.log("PASS H136 shared VNext auth asset matches service worker + QR vendor cache; legacy Badminton redirects.");
+for(const sport of ["badminton","vnext"]){
+ const html=fs.readFileSync("topkey/sports/"+sport+"/index.html","utf8");
+ const sw=fs.readFileSync("topkey/sports/"+sport+"/sw.js","utf8");
+ const match=html.match(/topkey-shared-auth\.js\?v=([\w-]+)/);
+ assert.ok(match,sport+" HTML missing auth asset");
+ const version=match[1];
+ assert.ok(sw.includes("topkey-shared-auth.js?v="+version),sport+" SW must use same auth version as HTML; HTML "+version);
+ assert.ok(sw.includes("topkey-h136-"+sport+"-shell"),sport+" SW cache must rotate to H136");
+ const library="../../vendor/qrcode.min.js?v=h136-20261114";
+ assert.ok(html.includes(library),sport+" must load local QR library");
+ assert.ok(sw.includes(library),sport+" must precache local QR library");
+}
+console.log("PASS H136 auth assets match service worker + QR vendor cache");
