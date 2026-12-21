@@ -8,11 +8,12 @@ on:
       - 'topkey/tests/edgeone-host-redirect.test.cjs'
       - '.github/workflows/topkey-edgeone-host-regression.yml'
   push:
-    branches: [main]
+    branches: [main, 'recovery/**']
     paths:
       - 'topkey/index.html'
       - 'topkey/sports/badminton/index.html'
       - 'topkey/sports/vnext/index.html'
+      - '.github/workflows/topkey-edgeone-host-regression.yml'
 permissions:
   contents: read
 jobs:

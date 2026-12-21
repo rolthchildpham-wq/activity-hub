@@ -2,7 +2,7 @@ name: TOPKEY production safety audit
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'recovery/**']
     paths:
       - 'topkey/**'
       - '.github/workflows/topkey-production-safety.yml'

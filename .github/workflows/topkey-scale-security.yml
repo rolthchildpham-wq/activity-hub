@@ -1,7 +1,7 @@
 name: TOPKEY archive scale and rules regression
 on:
   push:
-    branches: [main, fix/h123-scale-security]
+    branches: [main, fix/h123-scale-security, 'recovery/**']
   pull_request:
 permissions:
   contents: read
