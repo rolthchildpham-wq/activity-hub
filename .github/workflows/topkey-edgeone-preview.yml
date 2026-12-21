@@ -93,6 +93,7 @@ jobs:
           print('TOPKEY static artifacts and auth regression validated')
           PY
       - name: Trigger EdgeOne deployment if configured
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: bash
         env:
           EDGEONE_DEPLOY_HOOK: ${{ secrets.EDGEONE_DEPLOY_HOOK }}
