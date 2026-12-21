@@ -8,7 +8,6 @@ const bodyStart=html.indexOf('>',start)+1;
 const bodyEnd=html.indexOf('</script>',bodyStart);
 assert.ok(bodyEnd>bodyStart,'VNext preboot script must close');
 const preboot=html.slice(bodyStart,bodyEnd);
-assert.ok(match,'VNext preboot must exist');
 function boot(search,hash=''){
  const classes=[];
  const context={location:{search,hash},window:{},document:{documentElement:{classList:{add:value=>classes.push(value)}}},URLSearchParams};
