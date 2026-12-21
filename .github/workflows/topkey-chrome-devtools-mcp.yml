@@ -147,7 +147,7 @@ jobs:
               if(!card) throw new Error('Sport card missing: '+sport);
               // Let evaluate_script return before the real navigation starts;
               // otherwise Chrome destroys the execution context mid-response.
-              setTimeout(() => card.click(), 250);
+              requestAnimationFrame(() => card.click());
               return 'Scheduled Hub card click: '+sport;
             })()" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools/journey-$sport.json"
             sleep 3
