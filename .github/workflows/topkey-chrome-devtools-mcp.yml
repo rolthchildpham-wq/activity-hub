@@ -123,19 +123,31 @@ jobs:
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           base="http://127.0.0.1:4173"
-          declare -A urls=(
-            [badminton]="$base/sports/badminton/index.html"
-            [football]="$base/sports/vnext/index.html?sport=football"
-            [volleyball]="$base/sports/vnext/index.html?sport=volleyball"
-            [running]="$base/sports/vnext/index.html?sport=running"
-            [handmade]="$base/sports/vnext/index.html?sport=handmade"
-            [shuttle]="$base/sports/vnext/index.html?sport=shuttle"
-            [cooking]="$base/sports/vnext/index.html?sport=cooking"
+          declare -A sport_match=(
+            [badminton]="Cầu lông"
+            [football]="Bóng đá"
+            [volleyball]="Bóng chuyền"
+            [running]="Chạy bộ"
+            [handmade]="DIY / Handmade"
+            [shuttle]="Đá cầu"
+            [cooking]="Nấu ăn"
           )
           for sport in badminton football volleyball running handmade shuttle cooking; do
-            echo "=== MCP login entrypoint: $sport ==="
-            mcp navigate_page "$page_id" --url "${urls[$sport]}"
+            echo "=== MCP Hub-to-login journey: $sport ==="
+            # Start each journey at the Hub and click its real sport card. The
+            # Hub flow creates the one-time session ticket required by the
+            # entry guard; direct URLs intentionally redirect to the Hub.
+            mcp navigate_page "$page_id" --url "$base/"
             sleep 2
+            mcp evaluate_script '() => {
+              const wanted = "PLACEHOLDER";
+              const card=[...document.querySelectorAll("#topkey-sports a.sport")]
+                .find(a=>a.querySelector("h3")?.textContent?.trim()===wanted);
+              if(!card) throw new Error("Sport card missing: "+wanted);
+              card.click();
+              return "Clicked Hub card: "+wanted;
+            }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools/journey-$sport.json"
+            sleep 3
             mcp evaluate_script '() => {
               const login=document.getElementById("login-screen");
               const form=document.getElementById("login-form");
@@ -143,10 +155,14 @@ jobs:
               const password=form?.querySelector("input[type=password]");
               const app=document.getElementById("app-shell");
               const result={url:location.href,title:document.title,
-                loginContainer:!!login,loginForm:!!form,emailField:!!email,passwordField:!!password,
-                appShell:!!app,bodyText:document.body.innerText.slice(0,500)};
-              if(!login||!form||!email||!password)
-                throw new Error("Login entrypoint incomplete: "+JSON.stringify(result));
+                loginContainer:!!login,loginVisible:!!login&&!login.classList.contains("hidden"),
+                loginForm:!!form,emailField:!!email,passwordField:!!password,
+                appShell:!!app,appHidden:!!app?.classList.contains("hidden"),
+                entryGuard:window.__TOPKEY_HUB_ENTRY_VALID===true,
+                sport:window.__TOPKEY_SELECTED_SPORT||document.documentElement.dataset.tkSport||"",
+                bodyText:document.body.innerText.slice(0,500)};
+              if(!login||!form||!email||!password||!result.loginVisible||!result.entryGuard)
+                throw new Error("Login journey incomplete: "+JSON.stringify(result));
               return JSON.stringify(result);
             }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools/login-$sport.json"
             mcp take_snapshot "$page_id" --filePath "artifacts/chrome-devtools/login-$sport.txt" >/dev/null
