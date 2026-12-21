@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
     paths:
-      - "TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full.zip"
+      - "TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v2.zip"
       - ".github/workflows/topkey-v11-2-rulescoped-sidebar-deploy.yml"
-      - "topkey/v11-2-production/.deploy-trigger"
+      - "topkey/v11-2-v2-production/.deploy-trigger"
   workflow_dispatch:
 
 permissions:
@@ -34,15 +34,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          archive="TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full.zip"
+          archive="TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v2.zip"
           test -s "$archive"
           unzip -t "$archive"
-          rm -rf /tmp/topkey-v11-2-archive topkey/v11-2-production
-          mkdir -p /tmp/topkey-v11-2-archive topkey/v11-2-production
+          rm -rf /tmp/topkey-v11-2-archive topkey/v11-2-v2-production
+          mkdir -p /tmp/topkey-v11-2-archive topkey/v11-2-v2-production
           python3 - <<'PY'
           import stat, zipfile
           from pathlib import PurePosixPath
-          p="TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full.zip"
+          p="TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v2.zip"
           with zipfile.ZipFile(p) as z:
               infos=[i for i in z.infolist() if not i.is_dir()]
               if not infos: raise SystemExit("V11.2 ZIP is empty")
@@ -66,22 +66,22 @@ jobs:
           PY
           entry="$(find /tmp/topkey-v11-2-archive -type f -iname index.html -print -quit)"
           test -n "$entry"
-          cp -a "$(dirname "$entry")"/. topkey/v11-2-production/
-          test -s topkey/v11-2-production/index.html
+          cp -a "$(dirname "$entry")"/. topkey/v11-2-v2-production/
+          test -s topkey/v11-2-v2-production/index.html
           echo "Extracted V11.2 files:"
-          find topkey/v11-2-production -type f | sort
+          find topkey/v11-2-v2-production -type f | sort
 
       - name: Static release gates
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t jsfiles < <(find topkey/v11-2-production -type f -name '*.js' | sort)
+          mapfile -t jsfiles < <(find topkey/v11-2-v2-production -type f -name '*.js' | sort)
           if [ "${#jsfiles[@]}" -eq 0 ]; then echo "::error::No JavaScript files found"; exit 1; fi
           for f in "${jsfiles[@]}"; do node --check "$f"; done
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
-          root=Path("topkey/v11-2-production").resolve()
+          root=Path("topkey/v11-2-v2-production").resolve()
           class Assets(HTMLParser):
               def __init__(self): super().__init__(); self.refs=[]
               def handle_starttag(self, tag, attrs):
@@ -117,7 +117,7 @@ jobs:
           const rc=JSON.parse(fs.readFileSync("topkey/.firebaserc","utf8"));
           if(rc.projects?.default!=="topkey-activity-management") throw new Error("Unexpected Firebase project");
           c.hosting=c.hosting||{};
-          c.hosting.public="v11-2-production";
+          c.hosting.public="v11-2-v2-production";
           fs.writeFileSync(p,JSON.stringify(c,null,2)+"\n");
           console.log("Hosting target:",rc.projects.default,"public:",c.hosting.public);
           NODE
