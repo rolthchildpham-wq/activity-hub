@@ -14,6 +14,7 @@ on:
       - 'topkey/sports/diy-vlog/**'
       - 'topkey/tests/vlog-*.test.cjs'
       - 'topkey/sports/vnext/index.html'
+      - 'topkey/tests/vnext-production-auth-entry.test.cjs'
       - 'topkey/l/index.html'
       - 'topkey/sports/vnext/h97-vnext.bundle.js'
       - 'topkey/tests/short-public-links-h136.test.cjs'
@@ -63,6 +64,7 @@ jobs:
           node --check topkey/topkey-shared-auth.js
           node --check topkey/sports/badminton/production-loader.js
           node topkey/tests/auth-profile-pending.test.cjs
+          node topkey/tests/vnext-production-auth-entry.test.cjs
           node --check topkey/sports/badminton/fast-start-h124.js
           node --check topkey/sports/badminton/production-loader.js
           node --check topkey/sports/badminton/perf-diagnostics-h125.js
