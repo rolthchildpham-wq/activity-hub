@@ -7,7 +7,8 @@ const html=fs.readFileSync('topkey/sports/badminton/index.html','utf8');
 assert.ok(!js.includes('location.replace('),'obsolete H47 self-heal MUST NOT force page reload');
 assert.ok(js.includes('window.TopkeyRelease?.cacheTag'),'legacy code should honor current release');
 assert.ok(loader.includes("new URL('../vnext/production-loader.js'"),'badminton must use the shared VNext production loader');
-assert.ok(html.includes('production-loader.js?v=tourney-lifecycle-20261117-r1'),'entry must load the current shared runtime');
+assert.ok(html.includes("new URL('../vnext/index.html', location.href)"),'badminton entry must hand off to the shared VNext runtime');
+assert.ok(html.includes("query.set('sport', 'badminton')"),'badminton handoff must preserve the selected sport identity');
 let redirects=0,swCalls=0,cacheDeletes=0,fetches=0;
 const context={
  window:{TopkeyRelease:{version:'2026-h128',cacheTag:'h128'},addEventListener:()=>{}},
