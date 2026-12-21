@@ -140,12 +140,13 @@ jobs:
             mcp navigate_page "$page_id" --url "$base/"
             sleep 2
             mcp evaluate_script '() => {
-              const wanted = "PLACEHOLDER";
+              const sport = "$sport";
               const card=[...document.querySelectorAll("#topkey-sports a.sport")]
-                .find(a=>a.querySelector("h3")?.textContent?.trim()===wanted);
-              if(!card) throw new Error("Sport card missing: "+wanted);
+                .find(a=>sport==="badminton" ? a.classList.contains("badminton") :
+                  new URL(a.href).searchParams.get("sport")===sport);
+              if(!card) throw new Error("Sport card missing: "+sport);
               card.click();
-              return "Clicked Hub card: "+wanted;
+              return "Clicked Hub card: "+sport;
             }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools/journey-$sport.json"
             sleep 3
             mcp evaluate_script '() => {
