@@ -139,7 +139,7 @@ jobs:
             # entry guard; direct URLs intentionally redirect to the Hub.
             mcp navigate_page "$page_id" --url "$base/"
             sleep 2
-            mcp evaluate_script "(() => {
+            mcp evaluate_script "() => {
               const sport = '${sport}';
               const card=[...document.querySelectorAll('#topkey-sports a.sport')]
                 .find(a=>sport==='badminton' ? a.classList.contains('badminton') :
@@ -149,7 +149,7 @@ jobs:
               // otherwise Chrome destroys the execution context mid-response.
               requestAnimationFrame(() => card.click());
               return 'Scheduled Hub card click: '+sport;
-            })()" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools/journey-$sport.json"
+            }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools/journey-$sport.json"
             sleep 3
             mcp evaluate_script '() => {
               const login=document.getElementById("login-screen");
