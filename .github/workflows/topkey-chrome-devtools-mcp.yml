@@ -145,8 +145,10 @@ jobs:
                 .find(a=>sport==='badminton' ? a.classList.contains('badminton') :
                   new URL(a.href).searchParams.get('sport')===sport);
               if(!card) throw new Error('Sport card missing: '+sport);
-              card.click();
-              return 'Clicked Hub card: '+sport;
+              // Let evaluate_script return before the real navigation starts;
+              // otherwise Chrome destroys the execution context mid-response.
+              setTimeout(() => card.click(), 250);
+              return 'Scheduled Hub card click: '+sport;
             })()" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools/journey-$sport.json"
             sleep 3
             mcp evaluate_script '() => {
