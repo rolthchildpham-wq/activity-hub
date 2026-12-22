@@ -259,7 +259,8 @@ jobs:
           curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/chrome-devtools-vnext-login/mcp-health.json
           cat /tmp/topkey-vnext-mcp.log | tee artifacts/chrome-devtools-vnext-login/mcp-bootstrap.log
 
-      - name: Diagnose VNext startup by isolated script profiles through MCP
+      - name: Optional diagnostic — isolate VNext startup scripts through MCP
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
