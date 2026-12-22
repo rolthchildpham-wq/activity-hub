@@ -82,8 +82,9 @@ if ".v9-preview-banner" not in c:
 @media (max-width: 768px) {
   /* The topbar already has a menu button; this floating control overlaps the hero. */
   .sidebar-focus-toggle { display: none !important; }
-  .topbar-title { max-width: 100px !important; font-size: 12px !important; }
-  #role-selector { max-width: 90px !important; font-size: 10px !important; padding: 0 4px !important; }
+  .topbar-title { max-width: 100px !important; font-size: 0 !important; overflow: hidden !important; }
+  .topbar-title::after { content: "TOPKEY HUB"; font-size: 12px; font-weight: 900; letter-spacing: .2px; }
+  #role-selector { display: none !important; }
   .v9-preview-banner { padding: 8px 10px; font-size: 11px; }
 }
 """
@@ -103,5 +104,6 @@ assert "Nạp dữ liệu mẫu Cầu lông (sandbox)" in j
 assert '<div class="topbar-title">TOPKEY HUB</div>' in h
 assert "${esc(u.role)} · ${esc(u.name)}" not in j
 assert "chạy thật" not in j
-assert "max-width: 90px !important" in c
+assert '.topbar-title::after { content: "TOPKEY HUB";' in c
+assert "#role-selector { display: none !important; }" in c
 print("PASS: V9 preview disclaimer, local-only wording, namespaced clear, seed label, favicon and mobile overlap fixes.")
