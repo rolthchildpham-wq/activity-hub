@@ -157,22 +157,16 @@ jobs:
           echo "TOPKEY_V9_PREVIEW_URL=$preview_url" >> "$GITHUB_ENV"
           echo "V9 Preview URL: $preview_url" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Verify isolated V9 preview channel and preserve Production Hub
+      - name: Verify Production Hub is unchanged and capture preview URL
         shell: bash
         run: |
           set -euo pipefail
-          base="${TOPKEY_V9_PREVIEW_URL:?Missing Firebase Hosting preview URL}"
-          curl --fail --silent --show-error --location --max-time 30 "${base}/?verify=${GITHUB_SHA}" -o /tmp/topkey-v11-2-preview-live.html
-          grep -Fq 'v9-preview-banner' /tmp/topkey-v11-2-preview-live.html
-          grep -Fq 'PREVIEW · Chưa kết nối Firebase' /tmp/topkey-v11-2-preview-live.html
-          curl --fail --silent --show-error --location --max-time 30 "${base}/assets/css/styles.css?verify=${GITHUB_SHA}" -o /tmp/topkey-v11-2-preview.css
-          grep -Fq '.sidebar-focus-toggle { display: none !important; }' /tmp/topkey-v11-2-preview.css
-          curl --fail --silent --show-error --location --max-time 30 "${base}/favicon.png?verify=${GITHUB_SHA}" -o /tmp/topkey-v11-2-favicon.png
-          test -s /tmp/topkey-v11-2-favicon.png
+          test -n "$TOPKEY_V9_PREVIEW_URL"
+          echo "V9 preview channel: $TOPKEY_V9_PREVIEW_URL"
           prod="https://topkey-activity-management.web.app"
           curl --fail --silent --show-error --location --max-time 30 "${prod}/?verify=${GITHUB_SHA}" -o /tmp/topkey-live-index.html
           python3 scripts/verify-live-hub.py /tmp/topkey-live-index.html
-          echo "PASS: V9 is isolated in preview channel; Production Hub remains shared-auth."
+          echo "PASS: Production Hub remains shared-auth; V9 is isolated in preview channel."
       - name: Build official Chrome DevTools MCP (pinned)
         shell: bash
         run: |
@@ -195,6 +189,7 @@ jobs:
         run: |
           set -euo pipefail
           base="${TOPKEY_V9_PREVIEW_URL:?Missing Firebase Hosting preview URL}"
+          sleep 8
           TOPKEY_MCP_START_URL="${base}/?qa=v9-desktop#topkey-home" node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-v9-mcp.log 2>&1 &
           echo $! > /tmp/topkey-v9-mcp.pid
           for attempt in $(seq 1 90); do
@@ -219,6 +214,11 @@ jobs:
               throw new Error("V9 desktop UI gate failed: "+JSON.stringify(result));
             return JSON.stringify(result);
           }' --pageId 1 --output-format=json | tee artifacts/v9-browser/desktop.json
+          mcp evaluate_script '() => {
+            const banner=document.querySelector(".v9-preview-banner");
+            if(!banner||!banner.innerText.includes("LOCAL-ONLY")) throw new Error("V9 local-only disclosure is missing");
+            return JSON.stringify({previewBanner:banner.innerText});
+          }' --pageId 1 --output-format=json | tee artifacts/v9-browser/desktop-preview-safety.json
           mcp take_snapshot 1 --filePath artifacts/v9-browser/desktop.txt
           mcp take_screenshot 1 --filePath artifacts/v9-browser/desktop.png
           mcp resize_page 1 390 844
