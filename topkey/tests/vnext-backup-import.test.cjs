@@ -9,7 +9,7 @@ const events = [];
 const downloads = [];
 const T = {
   VERSION: 'test-v11',
-  SCHEMA_VERSION: 3,
+  SCHEMA_VERSION: 2,
   U: {
     download(name, blob) { events.push('download'); downloads.push({name, blob}); },
     confirmDanger: async () => true,
@@ -50,7 +50,7 @@ assert.equal(legacy.branches.join(','), 'teams', 'legacy root-level backup remai
   const backup = {
     type: 'TOPKEY_SPORT_VNEXT_BACKUP',
     sport: 'football',
-    schemaVersion: 3,
+    schemaVersion: 2,
     data: {teams: {new: {name: 'Restored team'}}, matches: {}}
   };
   await app.importBackup({
@@ -62,7 +62,7 @@ assert.equal(legacy.branches.join(','), 'teams', 'legacy root-level backup remai
   assert.equal(downloads.length, 1);
   const saved = JSON.parse(await downloads[0].blob.text());
   assert.equal(saved.type, 'TOPKEY_SPORT_VNEXT_BACKUP');
-  assert.equal(saved.schemaVersion, 3);
+  assert.equal(saved.schemaVersion, 2);
   assert.deepEqual(Object.keys(T.lastWrite.updates).sort(), [
     'football/main_2026/matches',
     'football/main_2026/teams'
