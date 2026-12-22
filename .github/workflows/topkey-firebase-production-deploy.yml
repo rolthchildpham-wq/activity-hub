@@ -86,6 +86,14 @@ jobs:
           if(!html.includes("hub-liberty-theme.css?v=screenbench-sports-20261211")) throw new Error("ScreenBench stylesheet version missing.");
           const cards=[...html.matchAll(/<a class="sport(?: badminton)?" href=/g)];
           if(cards.length!==8) throw new Error("Expected 8 sport cards, found "+cards.length);
+          const sidebar=html.match(/<aside class="tk-architect-sidebar"[\\s\\S]*?<\\/aside>/)?.[0]||"";
+          for(const sport of ["badminton","football","volleyball","running","handmade","shuttle","cooking"]) {
+            if(!sidebar.includes("sport="+sport)) throw new Error("Missing sidebar sport link: "+sport);
+          }
+          for(const label of ["VLog 2026","Test Lab","Quản trị hệ thống","Đổi mật khẩu"]) {
+            if(!sidebar.includes(label)) throw new Error("Missing sidebar destination: "+label);
+          }
+          if(!html.includes("Hub tổng quan công khai · phân hệ xác thực Firebase theo quyền")) throw new Error("Hub authentication disclosure missing.");
           for(const s of ["--sb-bg:#07111f","--sb-lime:#c7f36b","@media","focus-visible","prefers-reduced-motion"]) {
             if(!css.includes(s)) throw new Error("Missing responsive/accessibility design token: "+s);
           }
