@@ -11,6 +11,11 @@ on:
       - "topkey/build.json"
       - "topkey/sports/vnext/build.json"
       - "topkey/index.html"
+      - "topkey/firebase.json"
+      - "topkey/topkey-dynamic-i18n.js"
+      - "topkey/i18n/H115_TRANSLATIONS.json"
+      - "topkey/tests/h115/dynamic_i18n.cjs"
+      - "topkey/tests/h115/dynamic_i18n_firebase_fallback.cjs"
       - "topkey/sw.js"
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
@@ -140,12 +145,15 @@ jobs:
           node topkey/tests/hub-bi-visual-regression.test.cjs
           node topkey/tests/css-bundle-contract.test.cjs
           node topkey/tests/multisport-access-matrix.test.cjs
+          node --check topkey/topkey-dynamic-i18n.js
+          node topkey/tests/h115/dynamic_i18n.cjs
+          node topkey/tests/h115/dynamic_i18n_firebase_fallback.cjs
 
       - name: Validate Firebase Hosting destination
         working-directory: topkey
         run: |
           set -euo pipefail
-          node -e "const fs=require('node:fs');const c=JSON.parse(fs.readFileSync('firebase.json','utf8'));const r=JSON.parse(fs.readFileSync('.firebaserc','utf8'));if(r.projects?.default!=='topkey-activity-management'||c.hosting?.public!=='.')process.exit(1);console.log('Hosting target verified: topkey-activity-management')"
+          node -e "const fs=require('node:fs');const c=JSON.parse(fs.readFileSync('firebase.json','utf8'));const r=JSON.parse(fs.readFileSync('.firebaserc','utf8'));if(r.projects?.default!=='topkey-activity-management'||c.hosting?.public!=='.'||c.hosting?.ignore?.includes('**/H*_*.json'))process.exit(1);console.log('Hosting target verified: topkey-activity-management')"
 
       - name: Install pinned Firebase CLI
         run: npm install --global firebase-tools@15.38.1
@@ -169,6 +177,16 @@ jobs:
           set -euo pipefail
           firebase deploy --only hosting --project topkey-activity-management --non-interactive
 
+      - name: Verify deployed translation glossary and favicon
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://topkey-activity-management.web.app"
+          curl --fail --silent --show-error --location --max-time 30 "${base}/i18n/H115_TRANSLATIONS.json?deploy=${GITHUB_SHA}" -o /tmp/live-H115-TRANSLATIONS.json
+          python3 -m json.tool /tmp/live-H115-TRANSLATIONS.json >/dev/null
+          curl --fail --silent --show-error --location --max-time 30 "${base}/icons/topkey-192.png?deploy=${GITHUB_SHA}" -o /tmp/live-topkey-icon.png
+          test -s /tmp/live-topkey-icon.png
+          echo "PASS: Firebase serves H115 translations JSON and TOPKEY favicon."
       - name: Verify live shared-auth asset and sport route
         run: |
           set -euo pipefail
