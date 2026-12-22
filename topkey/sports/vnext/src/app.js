@@ -43,7 +43,49 @@ const App=T.App={
  async assignOfficial(courtId){const users=Object.values(this.state.users||{}).filter(u=>u.role==='UMPIRE'||u.role==='ADMIN');if(!users.length)return U.toast('Chưa có tài khoản phù hợp','err');const list=users.map((u,i)=>`${i+1}. ${u.displayName||u.email}`).join('\n'),n=Number(prompt('Chọn người phụ trách:\n'+list,'1'))-1;if(!users[n])return;const c=this.state.courts[courtId],after={...c,umpireUid:users[n].uid,updatedAt:Date.now()};await T.Data.queueSet('courts/'+courtId,after,{type:'ASSIGN_OFFICIAL'});await T.Data.audit('ASSIGN_OFFICIAL','court',courtId,c,after)},
  renderControl(){const box=document.getElementById('control-grid');box.replaceChildren();Object.values(this.state.courts||{}).forEach(c=>{const m=this.state.matches?.[c.activeMatchId],a=this.state.activeMatches?.[c.id],d=document.createElement('div');d.className='control-card';d.innerHTML=`<h3>${this.escape(c.name)}</h3><span class="pill">${this.escape(c.status||'AVAILABLE')}</span><p>${m?this.escape(m.code+' · '+this.matchLabel(m)):'Khu trống'}</p><strong>${a?this.escape(this.activeScoreLabel(a)):'—'}</strong>`;box.appendChild(d)})},
  activeScoreLabel(a){if(S.mode==='sets'){const s=a.sets?.[a.setIndex]||{a:0,b:0};return s.a+' - '+s.b}if(S.mode==='score')return(a.scoreA||0)+' - '+(a.scoreB||0);if(S.mode==='time')return a.resultMs!=null?this.formatTime(a.resultMs):'Đang chạy';return a.judgeScore!=null?String(a.judgeScore):'Đang chấm'},
- ranking(){const rows=Object.values(this.state.teams||{}).map(t=>({id:t.id,name:t.name,played:0,w:0,d:0,l:0,points:0,for:0,against:0,setsFor:0,setsAgainst:0,bestTime:null,score:null}));const map=Object.fromEntries(rows.map(r=>[r.id,r]));Object.values(this.state.matches||{}).filter(m=>['FINISHED','WALKOVER','RETIRED','DISQUALIFIED'].includes(m.status)).forEach(m=>{const A=map[m.teamAId],B=map[m.teamBId];if(!A)return;if(['time','judged'].includes(S.mode)){A.played++;if(S.mode==='time'&&m.resultMs!=null&&(A.bestTime==null||m.resultMs<A.bestTime))A.bestTime=m.resultMs;if(S.mode==='judged'&&m.judgeScore!=null&&(A.score==null||m.judgeScore>A.score))A.score=m.judgeScore;return}if(!B)return;A.played++;B.played++;if(S.mode==='sets'){(m.sets||[]).forEach(s=>{A.for+=s.a;A.against+=s.b;B.for+=s.b;B.against+=s.a;if(s.a>s.b){A.setsFor++;B.setsAgainst++}else if(s.b>s.a){B.setsFor++;A.setsAgainst++}});const w=m.winnerId||(this.setWinnerId(m));if(w===A.id){A.w++;B.l++;A.points+=Number((this.state.config.rules||S.rules).winPoints||3);B.points+=Number((this.state.config.rules||S.rules).lossPoints||0)}else if(w===B.id){B.w++;A.l++;B.points+=Number((this.state.config.rules||S.rules).winPoints||3);A.points+=Number((this.state.config.rules||S.rules).lossPoints||0)}}else{A.for+=Number(m.scoreA||0);A.against+=Number(m.scoreB||0);B.for+=Number(m.scoreB||0);B.against+=Number(m.scoreA||0);if(m.scoreA>m.scoreB){A.w++;B.l++;A.points+=Number((this.state.config.rules||S.rules).winPoints||3);B.points+=Number((this.state.config.rules||S.rules).lossPoints||0)}else if(m.scoreB>m.scoreA){B.w++;A.l++;B.points+=Number((this.state.config.rules||S.rules).winPoints||3);A.points+=Number((this.state.config.rules||S.rules).lossPoints||0)}else{A.d++;B.d++;A.points+=Number((this.state.config.rules||S.rules).drawPoints||1);B.points+=Number((this.state.config.rules||S.rules).drawPoints||1)}}});if(S.mode==='time')return rows.sort((a,b)=>(a.bestTime??Infinity)-(b.bestTime??Infinity)||a.name.localeCompare(b.name));if(S.mode==='judged')return rows.sort((a,b)=>(b.score??-Infinity)-(a.score??-Infinity)||a.name.localeCompare(b.name));return rows.sort((a,b)=>b.points-a.points||((b.for-b.against)-(a.for-a.against))||a.name.localeCompare(b.name))},
+ ranking(){
+  const rows=Object.values(this.state.teams||{}).map(t=>({id:t.id,name:t.name,played:0,w:0,d:0,l:0,points:0,for:0,against:0,setsFor:0,setsAgainst:0,bestTime:null,score:null}));
+  const map=Object.fromEntries(rows.map(r=>[r.id,r]));
+  const rules=this.state.config?.rules||S.rules||{};
+  const winPoints=Number(rules.winPoints??3),walkoverPoints=Number(rules.walkoverWinPoints??winPoints);
+  const lossPoints=Number(rules.lossPoints??0),drawPoints=Number(rules.drawPoints??1);
+  Object.values(this.state.matches||{}).filter(m=>['FINISHED','WALKOVER','RETIRED','DISQUALIFIED'].includes(m.status)).forEach(m=>{
+   const A=map[m.teamAId],B=map[m.teamBId];
+   if(!A)return;
+   if(['time','judged'].includes(S.mode)){
+    A.played++;
+    if(S.mode==='time'&&m.resultMs!=null&&(A.bestTime==null||m.resultMs<A.bestTime))A.bestTime=m.resultMs;
+    if(S.mode==='judged'&&m.judgeScore!=null&&(A.score==null||m.judgeScore>A.score))A.score=m.judgeScore;
+    return;
+   }
+   if(!B)return;
+   const forfeit=['WALKOVER','RETIRED','DISQUALIFIED'].includes(m.status);
+   A.played++;B.played++;
+   if(S.mode==='sets'){
+    (m.sets||[]).forEach(s=>{
+     A.for+=s.a;A.against+=s.b;B.for+=s.b;B.against+=s.a;
+     if(s.a>s.b){A.setsFor++;B.setsAgainst++}else if(s.b>s.a){B.setsFor++;A.setsAgainst++}
+    });
+    const winner=m.winnerId||this.setWinnerId(m),points=forfeit?walkoverPoints:winPoints;
+    if(winner===A.id){A.w++;B.l++;A.points+=points;B.points+=lossPoints}
+    else if(winner===B.id){B.w++;A.l++;B.points+=points;A.points+=lossPoints}
+   }else{
+    if(forfeit){
+     if(m.winnerId===A.id){A.w++;B.l++;A.points+=walkoverPoints;B.points+=lossPoints}
+     else if(m.winnerId===B.id){B.w++;A.l++;B.points+=walkoverPoints;A.points+=lossPoints}
+     return;
+    }
+    A.for+=Number(m.scoreA||0);A.against+=Number(m.scoreB||0);
+    B.for+=Number(m.scoreB||0);B.against+=Number(m.scoreA||0);
+    if(m.scoreA>m.scoreB){A.w++;B.l++;A.points+=winPoints;B.points+=lossPoints}
+    else if(m.scoreB>m.scoreA){B.w++;A.l++;B.points+=winPoints;A.points+=lossPoints}
+    else{A.d++;B.d++;A.points+=drawPoints;B.points+=drawPoints}
+   }
+  });
+  if(S.mode==='time')return rows.sort((a,b)=>(a.bestTime??Infinity)-(b.bestTime??Infinity)||a.name.localeCompare(b.name));
+  if(S.mode==='judged')return rows.sort((a,b)=>(b.score??-Infinity)-(a.score??-Infinity)||a.name.localeCompare(b.name));
+  return rows.sort((a,b)=>b.points-a.points||((b.for-b.against)-(a.for-a.against))||a.name.localeCompare(b.name));
+ },
  setWinnerId(m){let a=0,b=0;(m.sets||[]).forEach(s=>{if(s.a>s.b)a++;else if(s.b>s.a)b++});return a>b?m.teamAId:b>a?m.teamBId:''},
  renderStandings(){const head=document.getElementById('ranking-head'),box=document.getElementById('standings-list');box.replaceChildren();if(S.mode==='time')head.innerHTML='<tr><th>#</th><th>VĐV</th><th>Lượt</th><th>Thành tích tốt nhất</th></tr>';else if(S.mode==='judged')head.innerHTML='<tr><th>#</th><th>Thí sinh/Đội</th><th>Lượt</th><th>Điểm tốt nhất</th></tr>';else head.innerHTML='<tr><th>#</th><th>Đội</th><th>Trận</th><th>W-D-L</th><th>Hiệu số</th><th>Điểm</th></tr>';this.ranking().forEach((r,i)=>{const tr=document.createElement('tr'),vals=S.mode==='time'?[i+1,r.name,r.played,r.bestTime==null?'—':this.formatTime(r.bestTime)]:S.mode==='judged'?[i+1,r.name,r.played,r.score??'—']:[i+1,r.name,r.played,`${r.w}-${r.d}-${r.l}`,r.for-r.against,r.points];vals.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});box.appendChild(tr)})},
  renderOverview(){const teams=Object.keys(this.state.teams||{}).length,matches=Object.values(this.state.matches||{});U.setText('kpi-teams',teams);U.setText('kpi-ready',Object.values(this.state.teams||{}).filter(t=>t.checkedIn).length);U.setText('kpi-live',matches.filter(m=>m.status==='LIVE').length);U.setText('kpi-finished',matches.filter(m=>m.status==='FINISHED').length);const a=Object.values(this.state.announcements||{}).sort((x,y)=>y.createdAt-x.createdAt)[0];U.setText('latest-announcement',a?a.title+' — '+a.body:'Chưa có thông báo.')},
