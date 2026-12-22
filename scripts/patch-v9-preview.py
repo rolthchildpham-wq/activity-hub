@@ -49,8 +49,8 @@ j = j.replace("Đồng bộ cục bộ & sẵn sàng Firebase", "Chỉ lưu cụ
 j = j.replace("${esc(u.role)} · ${esc(u.name)}", "${esc(u.role)} · Demo")
 j = replace_once(
     j,
-    "Đã xử lý trực tiếp trên mã nguồn: Sidebar đủ 7 môn + VLog, ID #testlab-panel khớp liên kết, CSS hợp nhất không xung đột, và toàn bộ chức năng CRUD/Scheduler/RBAC chạy thật.",
-    "Preview sandbox: Sidebar đủ 7 môn + VLog; CRUD/Scheduler/RBAC chỉ chạy trong trình duyệt này, chưa dùng Firebase Auth/Database và không thay thế Production.",
+    '<span>Đã xử lý trực tiếp trên mã nguồn: Sidebar đủ 7 môn + VLog, ID <code>#testlab-panel</code> khớp liên kết, CSS hợp nhất không xung đột, và toàn bộ chức năng CRUD/Scheduler/RBAC chạy thật.</span>',
+    '<span>Preview sandbox: Sidebar đủ 7 môn + VLog; CRUD/Scheduler/RBAC chỉ chạy trong trình duyệt này, chưa dùng Firebase Auth/Database và không thay thế Production.</span>',
     "misleading Test Lab claim",
 )
 j = j.replace("Nạp dữ liệu mẫu 7 môn để test nhanh", "Nạp dữ liệu mẫu Cầu lông (sandbox)")
