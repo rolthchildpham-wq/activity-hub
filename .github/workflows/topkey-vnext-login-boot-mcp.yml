@@ -280,7 +280,7 @@ jobs:
             # any VNext application code could be inspected.
             page_id="$(curl --silent --show-error --fail http://127.0.0.1:4174/health | jq -r '.pageId')"
             test "$page_id" -gt 0
-            mcp navigate_page "$page_id" --url "$base/sports/vnext/index.html?sport=football&guest=1&testlab=1&tid=__testlab_ci&__qa_profile=$profile" >/dev/null
+            mcp navigate_fast --url "$base/sports/vnext/index.html?sport=football&guest=1&testlab=1&tid=__testlab_ci&__qa_profile=$profile" --pageId "$page_id" >/dev/null
             sleep 5
             mcp evaluate_script '() => ({
               url:location.href,readyState:document.readyState,
