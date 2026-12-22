@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v2.zip"
+      - "TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v4.zip"
       - ".github/workflows/topkey-v11-2-rulescoped-sidebar-deploy.yml"
       - "topkey/v11-2-v2-production/.deploy-trigger"
   workflow_dispatch:
@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          archive="TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v2.zip"
+          archive="TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v4.zip"
           test -s "$archive"
           unzip -t "$archive"
           rm -rf /tmp/topkey-v11-2-archive topkey/v11-2-v2-production
@@ -42,7 +42,7 @@ jobs:
           python3 - <<'PY'
           import stat, zipfile
           from pathlib import PurePosixPath
-          p="TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v2.zip"
+          p="TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v4.zip"
           with zipfile.ZipFile(p) as z:
               infos=[i for i in z.infolist() if not i.is_dir()]
               if not infos: raise SystemExit("V11.2 ZIP is empty")
