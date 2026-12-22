@@ -321,16 +321,30 @@ jobs:
             test -n "$page_id"
             for sport in football volleyball running handmade shuttle cooking badminton; do
               echo "=== Real Hub click → VNext login: $base · $sport ==="
-              mcp evaluate_script "async () => {
-                const sport = '$sport';
-                const health = window.TopkeyReleaseHealth;
-                if (!window.TopkeyHubFlow || !health?.ready) return JSON.stringify({ready:false,hubFlow:!!window.TopkeyHubFlow,releaseHealth:!!health});
-                await health.ready;
-                return {ready:true,build:health.BUILD,status:health.state.status,
-                  canLaunch:health.canLaunch(sport),root:health.state.root,badminton:health.state.badminton,
-                  vnext:health.state.vnext,errors:health.state.errors};
-              }" --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"
-              mcp evaluate_script "async () => {
+              sleep 2
+              release_ready=0
+              for attempt in $(seq 1 8); do
+                mcp evaluate_script '() => JSON.stringify({
+                  ready:!!window.TopkeyReleaseHealth,
+                  status:window.TopkeyReleaseHealth?.state?.status||"MISSING",
+                  build:window.TopkeyReleaseHealth?.BUILD||"",
+                  root:window.TopkeyReleaseHealth?.state?.root?.cacheTag||"",
+                  badminton:window.TopkeyReleaseHealth?.state?.badminton?.cacheTag||"",
+                  vnext:window.TopkeyReleaseHealth?.state?.vnext?.cacheTag||"",
+                  errors:window.TopkeyReleaseHealth?.state?.errors||[]
+                })' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"
+                if grep -q '"status":"OK"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"; then
+                  release_ready=1
+                  break
+                fi
+                sleep 1
+              done
+              if [ "$release_ready" -ne 1 ]; then
+                echo "FAIL: Hub release health did not reach OK before sport launch: $sport"
+                cat "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"
+                exit 1
+              fi
+              mcp evaluate_script "() => {
                 const sport = '$sport';
                 const url = new URL(location.href);
                 url.searchParams.set('qaSport', sport);
@@ -342,9 +356,10 @@ jobs:
                 });
                 if (!card) throw new Error('Hub sport card missing: ' + sport);
                 const health = window.TopkeyReleaseHealth;
-                if (!window.TopkeyHubFlow || !health?.ready) throw new Error('Hub click handler or release gate is not ready');
-                await health.ready;
-                setTimeout(() => card.click(), 0);
+                if (!window.TopkeyHubFlow || !health || health.state.status !== 'OK' || !health.canLaunch(sport)) {
+                  throw new Error('Hub click handler/release gate blocked ' + sport + ': ' + JSON.stringify(health?.state||{}));
+                }
+                setTimeout(() => card.click(), 2000);
                 return JSON.stringify({sport, clickScheduled:true, canLaunch:health.canLaunch(sport), releaseStatus:health.state.status, href:card.href});
               }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-click.json"
               # Allow the cross-origin document navigation to settle before the first
