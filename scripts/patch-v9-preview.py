@@ -34,6 +34,8 @@ if 'class="v9-preview-banner"' not in h:
         "body start for preview warning",
     )
 h = h.replace("● Lưu trữ cục bộ · Firebase-ready", "● PREVIEW · Chưa kết nối Firebase")
+h = h.replace('<div class="topbar-title">HỆ THỐNG QUẢN LÝ THỂ THAO & HOẠT ĐỘNG XÃ ĐOÀN</div>', '<div class="topbar-title">TOPKEY HUB</div>')
+h = h.replace('aria-label="Chọn tài khoản / vai trò"', 'aria-label="Chọn vai trò demo"')
 index.write_text(h, encoding="utf-8")
 
 j = app.read_text(encoding="utf-8")
@@ -44,6 +46,13 @@ j = replace_once(
     "misleading local-only hero disclosure",
 )
 j = j.replace("Đồng bộ cục bộ & sẵn sàng Firebase", "Chỉ lưu cục bộ trên trình duyệt")
+j = j.replace("${esc(u.role)} · ${esc(u.name)}", "${esc(u.role)} · Demo")
+j = replace_once(
+    j,
+    "Đã xử lý trực tiếp trên mã nguồn: Sidebar đủ 7 môn + VLog, ID #testlab-panel khớp liên kết, CSS hợp nhất không xung đột, và toàn bộ chức năng CRUD/Scheduler/RBAC chạy thật.",
+    "Preview sandbox: Sidebar đủ 7 môn + VLog; CRUD/Scheduler/RBAC chỉ chạy trong trình duyệt này, chưa dùng Firebase Auth/Database và không thay thế Production.",
+    "misleading Test Lab claim",
+)
 j = j.replace("Nạp dữ liệu mẫu 7 môn để test nhanh", "Nạp dữ liệu mẫu Cầu lông (sandbox)")
 j = j.replace("Nạp mẫu nhanh 7 môn", "Nạp mẫu nhanh Cầu lông (sandbox)")
 j = j.replace('toast("Đã nạp dữ liệu mẫu để kiểm thử!");', 'toast("Đã nạp dữ liệu mẫu Cầu lông (sandbox)!");')
@@ -73,6 +82,8 @@ if ".v9-preview-banner" not in c:
 @media (max-width: 768px) {
   /* The topbar already has a menu button; this floating control overlaps the hero. */
   .sidebar-focus-toggle { display: none !important; }
+  .topbar-title { max-width: 100px !important; font-size: 12px !important; }
+  #role-selector { max-width: 90px !important; font-size: 10px !important; padding: 0 4px !important; }
   .v9-preview-banner { padding: 8px 10px; font-size: 11px; }
 }
 """
@@ -89,4 +100,8 @@ assert "localStorage.clear()" not in j
 assert "TOPKEY_HUB_VNEXT::" in j
 assert ".sidebar-focus-toggle { display: none !important; }" in c
 assert "Nạp dữ liệu mẫu Cầu lông (sandbox)" in j
+assert '<div class="topbar-title">TOPKEY HUB</div>' in h
+assert "${esc(u.role)} · ${esc(u.name)}" not in j
+assert "chạy thật" not in j
+assert "max-width: 90px !important" in c
 print("PASS: V9 preview disclaimer, local-only wording, namespaced clear, seed label, favicon and mobile overlap fixes.")
