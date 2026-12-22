@@ -86,7 +86,7 @@ jobs:
           if(!html.includes("hub-liberty-theme.css?v=screenbench-sports-20261211")) throw new Error("ScreenBench stylesheet version missing.");
           const cards=[...html.matchAll(/<a class="sport(?: badminton)?" href=/g)];
           if(cards.length!==8) throw new Error("Expected 8 sport cards, found "+cards.length);
-          const sidebar=html.match(/<aside class="tk-architect-sidebar"[\\s\\S]*?<\\/aside>/)?.[0]||"";
+          const sidebar=html.match(/<aside class="tk-architect-sidebar"[\s\S]*?<\/aside>/)?.[0]||"";
           for(const sport of ["badminton","football","volleyball","running","handmade","shuttle","cooking"]) {
             if(!sidebar.includes("sport="+sport)) throw new Error("Missing sidebar sport link: "+sport);
           }
