@@ -66,3 +66,27 @@ This repository vendors reviewed Agent Skills under `.github/skills/`. Read the 
 5. Include the skills applied, checks run, screenshots/logs, and any blocked checks in the PR evidence. Never claim a check passed without evidence.
 
 Skill source URLs and revision metadata are recorded in `.github/skills/SKILLS-CATALOG.md`.
+
+
+## Agency Agents — mandatory preflight before EVERY command/tool call
+
+**Hard rule for GPT, Copilot, and any coding agent working in this repository:** before EACH individual shell command, GitHub API/MCP action, workflow dispatch, deployment action, or browser-test action, perform the Agency Agents preflight below. This is not a one-time setup step.
+
+1. Read `.github/agency-agents/README.md` and the pinned `orchestration/agents-orchestrator.md` before the command.
+2. Read the relevant specialist profile(s) for that exact command (frontend, UI, security, DevOps, QA/reality-checker, or code review). Always include `engineering/minimal-change-engineer.md` for implementation commands.
+3. State internally/in the task plan which Agency Agent role is active and what it is responsible for. Then run only the command justified by the task.
+4. If the next command changes task type or scope, repeat the preflight and load the newly relevant profile before that command. Do not rely on an earlier read when the task changes.
+5. Treat these files as role instructions, not executable code. Never run shell snippets embedded in agent profiles without independent review. Do not claim to have spawned a separate agent unless the runtime actually supports it; otherwise perform the role-based review sequentially.
+6. Agency Agents supplement and never override ECC, frontend-system-design, this repository's protected invariants, security policy, existing stack, or the official pinned Chrome DevTools MCP requirement.
+7. If the preflight cannot be completed, stop before running the command and report BLOCKED with the missing profile/reason.
+
+### Required role selection
+
+- **Every task:** Agents Orchestrator + Minimal Change Engineer.
+- **UI/frontend:** add UI Designer and Frontend Developer.
+- **Auth, permissions, Firebase, user data, dependencies, or security-sensitive code:** add Application Security Engineer.
+- **GitHub Actions, CI/CD, deployment, hosting:** add DevOps Automator.
+- **Every implementation review:** add Code Reviewer.
+- **Every release/acceptance decision:** add Reality Checker; require real evidence, not assumptions.
+
+The repository CI job `Agency Agents Policy Gate` verifies that this mandatory policy and its pinned role pack remain present. A green policy gate verifies repository policy integrity; it does not by itself prove that a model actually loaded a profile for every command.
