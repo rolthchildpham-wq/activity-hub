@@ -17,9 +17,9 @@ assert.ok(step.includes('page_output')&&step.includes('TOPKEY_PAGE_ID'),'reuse t
 assert.ok(step.includes("#topkey-sports a.sport"),'browser test must locate the actual Hub sport card');
 assert.ok(step.includes('card.click()'),'browser test must use the actual Hub click handler, not synthesize a ticket');
 assert.ok(!step.includes('mcp list_pages | tee'),'avoid global page enumeration while a cross-origin navigation is committing; collect per-page CDP diagnostics first');
-assert.ok(step.includes('await health.ready'),'wait for the live release gate and Hub click handler before simulating the card click');
+assert.ok(step.includes('release_ready=0')&&step.includes('release_ready=1')&&step.includes('status:window.TopkeyReleaseHealth?.state?.status'),'poll the live release gate synchronously before simulating the card click');
 assert.ok(step.includes('hub-release.json'),'capture exact published release manifests when Hub launch is blocked');
-assert.ok(step.includes('return {ready:true')&&!step.includes('return JSON.stringify({ready:true'),'emit structured release-gate data for shell assertions');
+assert.ok(step.includes('hub-release.json')&&step.includes('status:window.TopkeyReleaseHealth?.state?.status'),'capture synchronous release-gate status for shell assertions');
 assert.ok(step.includes('return {\n                    url:location.href')&&!step.includes('return JSON.stringify({\n                    url:location.href'),'emit structured login DOM evidence for shell assertions');
 assert.ok(step.includes('history.replaceState'),'select each sport in the same live Hub tab before clicking');
 assert.ok(step.includes('login-screen a.hub-link'),'return to Hub through the real VNext link between sports');
