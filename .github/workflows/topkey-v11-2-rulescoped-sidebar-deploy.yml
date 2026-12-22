@@ -225,9 +225,13 @@ jobs:
           mcp evaluate_script '() => {
             const banner=document.querySelector(".v9-preview-banner");
             const focus=document.querySelector(".sidebar-focus-toggle");
+            const brand=document.querySelector(".topbar-title");
+            const role=document.querySelector("#role-selector");
             const focusHidden=!focus||getComputedStyle(focus).display==="none";
-            const r={previewBanner:!!banner,focusToggleHidden:focusHidden};
-            if(!banner||!banner.innerText.includes("LOCAL-ONLY")||!focusHidden) throw new Error("V9 preview disclosure/mobile control gate: "+JSON.stringify(r));
+            const roleHidden=!role||getComputedStyle(role).display==="none";
+            const brandText=getComputedStyle(brand,"::after").content;
+            const r={previewBanner:!!banner,focusToggleHidden:focusHidden,brandText,roleSelectorHidden:roleHidden};
+            if(!banner||!banner.innerText.includes("LOCAL-ONLY")||!focusHidden||!roleHidden||!brandText.includes("TOPKEY HUB")) throw new Error("V9 preview mobile header/safety gate: "+JSON.stringify(r));
             return JSON.stringify(r);
           }' --pageId 1 --output-format=json | tee artifacts/v9-browser/mobile-preview-safety.json
           mcp evaluate_script '() => {
