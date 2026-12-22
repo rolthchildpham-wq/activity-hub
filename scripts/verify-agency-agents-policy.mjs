@@ -32,7 +32,8 @@ for (const file of manifest.files) {
 const agents = readFileSync("AGENTS.md", "utf8");
 const copilot = readFileSync(".github/copilot-instructions.md", "utf8");
 for (const [name, body] of [["AGENTS.md", agents], [".github/copilot-instructions.md", copilot]]) {
-  if (!/before\\s+(?:each|every)\\s+(?:individual\\s+)?command/i.test(body)) {
+  const lower = body.toLowerCase();
+  if (!lower.includes("before each individual command") && !lower.includes("before every command")) {
     console.error(`Agency Agents policy gate: per-command preflight missing from ${name}`);
     process.exit(1);
   }
