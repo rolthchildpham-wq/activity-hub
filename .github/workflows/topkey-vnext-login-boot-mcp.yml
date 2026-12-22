@@ -8,6 +8,7 @@ on:
       - "topkey/sports/vnext/src/**"
       - "topkey/tests/vnext-backup-import.test.cjs"
       - "topkey/tests/vnext-idb-no-downgrade.test.cjs"
+      - "topkey/tests/vnext-match-status-winner.test.cjs"
       - "topkey/index.html"
       - ".github/workflows/deploy-topkey-auth-fix.yml"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
@@ -42,6 +43,7 @@ on:
       - "topkey/sports/vnext/src/**"
       - "topkey/tests/vnext-backup-import.test.cjs"
       - "topkey/tests/vnext-idb-no-downgrade.test.cjs"
+      - "topkey/tests/vnext-match-status-winner.test.cjs"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
       - "topkey/sports/vnext/runtime-contract.js"
       - "topkey/sports/vnext/production-loader.js"
@@ -150,6 +152,7 @@ jobs:
           node topkey/tests/guest-mode.test.cjs
           node topkey/tests/vnext-backup-import.test.cjs
           node topkey/tests/vnext-idb-no-downgrade.test.cjs
+          node topkey/tests/vnext-match-status-winner.test.cjs
           node topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs
 
       - name: Security and source contract audit
