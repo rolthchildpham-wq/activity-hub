@@ -44,7 +44,7 @@ const legacy = app.validateBackupPayload({sport: 'football', teams: {team1: {nam
 assert.equal(legacy.branches.join(','), 'teams', 'legacy root-level backup remains importable');
 
 (async () => {
-  app.state = {teams: {old: {name: 'Existing data'}}, matches: {}};
+  app.state = {teams: {old: {name: 'Existing data'}}, matches: {}, users: {privateUser: {email: 'private@example.com'}}, audit: {privateEvent: {actor: 'private-uid'}}};
   app.localDate = () => '20261223';
   events.length = 0;
   const backup = {
@@ -63,6 +63,9 @@ assert.equal(legacy.branches.join(','), 'teams', 'legacy root-level backup remai
   const saved = JSON.parse(await downloads[0].blob.text());
   assert.equal(saved.type, 'TOPKEY_SPORT_VNEXT_BACKUP');
   assert.equal(saved.schemaVersion, 2);
+  assert.equal(Object.prototype.hasOwnProperty.call(saved.data, 'users'), false, 'backup must not expose user/auth profiles');
+  assert.equal(Object.prototype.hasOwnProperty.call(saved.data, 'audit'), false, 'backup import does not restore protected audit history');
+  assert.equal(Object.keys(saved.data).sort().join(','), 'matches,teams');
   assert.deepEqual(Object.keys(T.lastWrite.updates).sort(), [
     'football/main_2026/matches',
     'football/main_2026/teams'
