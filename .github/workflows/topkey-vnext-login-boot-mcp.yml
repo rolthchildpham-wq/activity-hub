@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/src/**"
+      - "topkey/tests/vnext-backup-import.test.cjs"
+      - "topkey/tests/vnext-idb-no-downgrade.test.cjs"
+      - "topkey/tests/vnext-match-status-winner.test.cjs"
       - "topkey/index.html"
       - ".github/workflows/deploy-topkey-auth-fix.yml"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
@@ -36,6 +40,10 @@ on:
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
       - ".github/workflows/deploy-topkey-auth-fix.yml"
       - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/src/**"
+      - "topkey/tests/vnext-backup-import.test.cjs"
+      - "topkey/tests/vnext-idb-no-downgrade.test.cjs"
+      - "topkey/tests/vnext-match-status-winner.test.cjs"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
       - "topkey/sports/vnext/runtime-contract.js"
       - "topkey/sports/vnext/production-loader.js"
@@ -142,6 +150,9 @@ jobs:
           node topkey/tests/vnext-static-profile-sdk.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
           node topkey/tests/guest-mode.test.cjs
+          node topkey/tests/vnext-backup-import.test.cjs
+          node topkey/tests/vnext-idb-no-downgrade.test.cjs
+          node topkey/tests/vnext-match-status-winner.test.cjs
           node topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs
 
       - name: Security and source contract audit
@@ -262,6 +273,7 @@ jobs:
           cat /tmp/topkey-vnext-mcp.log | tee artifacts/chrome-devtools-vnext-login/mcp-bootstrap.log
 
       - name: Optional diagnostic — isolate VNext startup scripts through MCP
+        if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
         shell: bash
         run: |
@@ -335,7 +347,8 @@ jobs:
                   vnext:window.TopkeyReleaseHealth?.state?.vnext?.cacheTag||"",
                   errors:window.TopkeyReleaseHealth?.state?.errors||[]
                 })' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"
-                if grep -q '"status":"OK"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"; then
+                # Official MCP may serialize evaluate_script's JSON as an escaped string.
+                if grep -Eq '"status":"OK"|\\\\"status\\\\":\\\\"OK\\\\"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"; then
                   release_ready=1
                   break
                 fi
