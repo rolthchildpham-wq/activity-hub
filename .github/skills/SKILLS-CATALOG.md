@@ -27,3 +27,12 @@ These skills are vendored for repository-local GitHub Copilot/agent use under `.
 3. The `webapp-testing` skill mentions Playwright. It is supplemental only: TOPKEY's required real-browser acceptance remains the pinned official Chrome DevTools MCP workflow. Do not replace that workflow.
 4. No skill may authorize changes to Firebase Auth, Rules, App Check, schema, roots, tournament IDs, or production records. Protected changes require the explicit owner approval specified in root `AGENTS.md`.
 5. No install command is run in production CI. Skills are version-controlled repository instructions; no runtime dependency was added.
+
+
+## Agency Agents (pinned upstream roster)
+
+- Upstream: https://github.com/msitarzewski/agency-agents
+- Immutable upstream revision: `b279797b8f4427a466657b6e051cc329c1374a5b`
+- License: MIT; copy of upstream `LICENSE` is at `.github/agency-agents/LICENSE`.
+- Selected, reviewed role profiles are vendored under `.github/agency-agents/`; see its `README.md` and `manifest.json` for mapping and per-file upstream blob SHAs.
+- Profiles are prompt/reference documents, not installed runtime plugins. No third-party installer or embedded shell script is run in CI.
