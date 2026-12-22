@@ -135,6 +135,12 @@ jobs:
           grep -Fq 'hub-liberty-theme.css?v=screenbench-sports-20261211' /tmp/topkey-live-index.html
           grep -Fq 'id="topkey-sports"' /tmp/topkey-live-index.html
           python3 scripts/verify-live-hub.py /tmp/topkey-live-index.html
+          curl --fail --silent --show-error --location --max-time 30 "$base/i18n/H115_TRANSLATIONS.json?verify=$GITHUB_SHA" -o /tmp/H115_TRANSLATIONS.json
+          python3 -m json.tool /tmp/H115_TRANSLATIONS.json >/dev/null
+          curl --fail --silent --show-error --location --max-time 30 "$base/icons/topkey-192.png?verify=$GITHUB_SHA" -o /tmp/topkey-icon.png
+          test -s /tmp/topkey-icon.png
+          node topkey/tests/h115/dynamic_i18n.cjs
+          node topkey/tests/h115/dynamic_i18n_firebase_fallback.cjs
           curl --fail --silent --show-error --location --max-time 30 "${base}/hub-liberty-theme.css?v=screenbench-sports-20261211" -o /tmp/topkey-live-theme.css
           grep -Fq -- '--sb-lime:#c7f36b' /tmp/topkey-live-theme.css
           grep -Fq -- '--sb-bg:#07111f' /tmp/topkey-live-theme.css

@@ -30,6 +30,7 @@
   'Hệ thống quản lý thể thao & hoạt động xã đoàn':{en:'Sports & Association Activities Management System',zh:'体育及社团活动管理系统'}
  };
  const safeSource=s=>String(s??'').trim();
+ const proxyAvailable=()=>String(location.hostname||'').toLowerCase().endsWith('.edgeone.dev');
  const cacheKey=(lang,source)=>lang+'\u0000'+source;
  function setCache(k,v){cache.set(k,v);if(cache.size>4500)cache.delete(cache.keys().next().value);}
  function known(s,l){const item=glossary[s]||G[s];return item?.[l]||null;}
@@ -67,6 +68,11 @@
  async function flush(){if(working||!pending.size)return;working=true;const epoch=seq;
   try{while(pending.size&&epoch===seq){const batch=[...pending.values()].filter(x=>x.lang===current).slice(0,16);if(!batch.length){pending.clear();break}
     batch.forEach(x=>pending.delete(cacheKey(x.lang,x.source)));
+    if(!proxyAvailable()){
+      provider='offline-glossary';
+      batch.forEach(job=>{const local=known(job.source,job.lang)||job.source;if(epoch===seq)job.nodes.forEach(n=>display(n,local));});
+      pending.clear();break;
+    }
     try{const translations=await runProxy(batch,batch[0].lang);
       batch.forEach((job,i)=>{const tr=String(translations[i]||job.source).slice(0,1400);setCache(cacheKey(job.lang,job.source),tr);if(epoch===seq)job.nodes.forEach(n=>display(n,tr));});
     }catch(e){issues++;provider=e?.message||'unavailable';batch.forEach(job=>{if(epoch===seq)job.nodes.forEach(n=>display(n,job.source));});
@@ -82,6 +88,6 @@
   window.addEventListener('pageshow',refresh);
   if('requestIdleCallback'in window)requestIdleCallback(()=>{refresh();loadGlossary()},{timeout:1500});else setTimeout(()=>{refresh();loadGlossary()},120);
  }
- window.TopkeyDynamicI18n={installed:true,refresh,translateVisible:refresh,getStatus:()=>({language:current,provider,pending:pending.size,errors:issues}),translateRaw:async(text,target)=>{const s=safeSource(text),l=String(target||current);if(known(s,l))return known(s,l);return (await runProxy([{source:s}],l))[0]}};
+ window.TopkeyDynamicI18n={installed:true,refresh,translateVisible:refresh,getStatus:()=>({language:current,provider,pending:pending.size,errors:issues}),translateRaw:async(text,target)=>{const s=safeSource(text),l=String(target||current),local=known(s,l);if(local)return local;if(!proxyAvailable()){provider='offline-glossary';return s}return (await runProxy([{source:s}],l))[0]}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

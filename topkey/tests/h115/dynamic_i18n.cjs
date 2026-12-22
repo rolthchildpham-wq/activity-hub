@@ -10,7 +10,7 @@ async function fakeFetch(url,opt){if(String(url).startsWith('/i18n/'))return{ok:
  if(url==='/api/topkey-translate'){requests++;const payload=JSON.parse(opt.body);return{ok:true,json:async()=>({ok:true,translations:payload.segments.map(s=>`${payload.target.toUpperCase()}:${s}`)})}}
  throw new Error('Unexpected URL '+url)
 }
-const context={window:globalObj,document,location:{},localStorage:{getItem:()=>lang},console,NodeFilter:{SHOW_TEXT:4},setTimeout,clearTimeout,fetch:fakeFetch,AbortController,MutationObserver:class {constructor(fn){this.cb=fn;observerInstance=this} observe(){} disconnect(){}},CustomEvent:class{constructor(name,d){this.type=name;this.detail=d?.detail}}};
+const context={window:globalObj,document,location:{hostname:'topkey-activity-management.edgeone.dev'},localStorage:{getItem:()=>lang},console,NodeFilter:{SHOW_TEXT:4},setTimeout,clearTimeout,fetch:fakeFetch,AbortController,MutationObserver:class {constructor(fn){this.cb=fn;observerInstance=this} observe(){} disconnect(){}},CustomEvent:class{constructor(name,d){this.type=name;this.detail=d?.detail}}};
 globalObj.addEventListener=(event,fn)=>{(callbacks[event]??=[]).push(fn)};
 globalObj.dispatchEvent=(event)=>{(callbacks[event.type]||[]).forEach(fn=>fn(event))};
 vm.runInNewContext(src,context,{filename:'topkey-dynamic-i18n.js'});
