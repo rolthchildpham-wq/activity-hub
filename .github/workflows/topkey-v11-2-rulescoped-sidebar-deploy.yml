@@ -175,6 +175,87 @@ jobs:
           done < /tmp/topkey-v11-2-assets.txt
           echo "PASS: V11.2 entry and referenced assets served by Firebase Hosting at ${GITHUB_SHA}."
 
+      - name: Build official Chrome DevTools MCP (pinned)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .tools artifacts/v9-browser
+          git clone https://github.com/ChromeDevTools/chrome-devtools-mcp.git .tools/chrome-devtools-mcp
+          git -C .tools/chrome-devtools-mcp checkout 8c43179464d368a6a3c7f8ce2ee024e1e736b795
+          test "$(git -C .tools/chrome-devtools-mcp rev-parse HEAD)" = "8c43179464d368a6a3c7f8ce2ee024e1e736b795"
+          npm ci --prefix .tools/chrome-devtools-mcp
+          cd .tools/chrome-devtools-mcp
+          git submodule update --init
+          node scripts/gclient-sync.ts
+          npm run build
+          cd "$GITHUB_WORKSPACE"
+          test -f .tools/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js
+          git -C .tools/chrome-devtools-mcp rev-parse HEAD | tee artifacts/v9-browser/mcp-commit.txt
+
+      - name: Verify deployed V9 on desktop and mobile through Chrome DevTools MCP
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://topkey-activity-management.web.app"
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-v9-mcp.log 2>&1 &
+          echo $! > /tmp/topkey-v9-mcp.pid
+          for attempt in $(seq 1 90); do
+            curl --silent --fail http://127.0.0.1:4174/health >/dev/null && break
+            if ! kill -0 "$(cat /tmp/topkey-v9-mcp.pid)" 2>/dev/null; then cat /tmp/topkey-v9-mcp.log; exit 1; fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/v9-browser/mcp-health.json
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp navigate_page 1 --url "$base/?qa=v9-desktop#topkey-home"
+          sleep 3
+          mcp evaluate_script '() => {
+            const visible=e=>!!e && e.getBoundingClientRect().width>0 && e.getBoundingClientRect().height>0;
+            const buttons=[...document.querySelectorAll("button,[role=button],a")].filter(visible);
+            const result={viewport:[innerWidth,innerHeight],title:document.title,readyState:document.readyState,
+              bodyTextLength:document.body.innerText.trim().length,visibleControls:buttons.length,
+              documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
+              horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2,
+              bodyBackground:getComputedStyle(document.body).backgroundColor,
+              heading:document.querySelector("h1,h2")?.innerText?.trim()||""};
+            if(result.readyState!=="complete"||result.bodyTextLength<80||result.visibleControls<3||result.horizontalOverflow)
+              throw new Error("V9 desktop UI gate failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/v9-browser/desktop.json
+          mcp take_snapshot 1 --filePath artifacts/v9-browser/desktop.txt
+          mcp take_screenshot 1 --filePath artifacts/v9-browser/desktop.png
+          mcp resize_page 1 390 844
+          mcp evaluate_script '() => {
+            const visible=e=>!!e && e.getBoundingClientRect().width>0 && e.getBoundingClientRect().height>0;
+            const controls=[...document.querySelectorAll("button,[role=button],a")].filter(visible);
+            const result={viewport:[innerWidth,innerHeight],title:document.title,
+              bodyTextLength:document.body.innerText.trim().length,visibleControls:controls.length,
+              documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
+              horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2,
+              visibleHeadings:[...document.querySelectorAll("h1,h2,h3")].filter(visible).length};
+            if(result.bodyTextLength<80||result.visibleControls<3||result.horizontalOverflow)
+              throw new Error("V9 mobile UI gate failed: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId 1 --output-format=json | tee artifacts/v9-browser/mobile.json
+          mcp take_snapshot 1 --filePath artifacts/v9-browser/mobile.txt
+          mcp take_screenshot 1 --filePath artifacts/v9-browser/mobile.png
+          mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/v9-browser/console.json
+          mcp list_network_requests --pageId 1 --output-format=json | tee artifacts/v9-browser/network.json
+          if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|net::ERR_(ABORTED|CONNECTION|NAME_NOT_RESOLVED|TIMED_OUT|CERT|SSL)' artifacts/v9-browser/console.json artifacts/v9-browser/network.json; then
+            echo "V9 browser reported an uncaught JavaScript or transport failure" >&2
+            exit 1
+          fi
+
+      - name: Upload V9 desktop/mobile browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-v9-desktop-mobile-chrome-mcp
+          path: |
+            artifacts/v9-browser/
+            /tmp/topkey-v9-mcp.log
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Remove temporary Firebase credentials
         if: always()
         shell: bash
