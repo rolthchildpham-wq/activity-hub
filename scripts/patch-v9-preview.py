@@ -18,15 +18,19 @@ def replace_once(text: str, old: str, new: str, label: str) -> str:
     return text.replace(old, new, 1)
 
 h = index.read_text(encoding="utf-8")
+icon = root.parent / "icons/topkey-192.png"
+if not icon.is_file():
+    raise SystemExit(f"Production Hub favicon missing: {icon}")
+(root / "favicon.png").write_bytes(icon.read_bytes())
 if 'class="v9-preview-banner"' not in h:
     h = replace_once(
         h, "</head>",
-        '  <link rel="icon" type="image/png" href="../icons/topkey-192.png" />\n</head>',
+        '  <link rel="icon" type="image/png" href="./favicon.png" />\n</head>',
         "head close for preview favicon",
     )
     h = replace_once(
         h, "<body>",
-        '<body>\n  <div class="v9-preview-banner" role="status"><strong>V11.2 PREVIEW · LOCAL-ONLY</strong> — Dữ liệu chỉ lưu trên trình duyệt này; chưa kết nối Firebase Auth/Database, không dùng dữ liệu hoặc tài khoản thật. <a href="../index.html">Mở Hub Production</a></div>',
+        '<body>\n  <div class="v9-preview-banner" role="status"><strong>V11.2 PREVIEW · LOCAL-ONLY</strong> — Dữ liệu chỉ lưu trên trình duyệt này; chưa kết nối Firebase Auth/Database, không dùng dữ liệu hoặc tài khoản thật. <a href="https://topkey-activity-management.web.app/">Mở Hub Production</a></div>',
         "body start for preview warning",
     )
 h = h.replace("● Lưu trữ cục bộ · Firebase-ready", "● PREVIEW · Chưa kết nối Firebase")
@@ -78,6 +82,7 @@ h = index.read_text(encoding="utf-8")
 j = app.read_text(encoding="utf-8")
 c = css.read_text(encoding="utf-8")
 assert 'class="v9-preview-banner"' in h
+assert (root / "favicon.png").is_file()
 assert "PREVIEW · Chưa kết nối Firebase" in h
 assert "lưu thật theo từng root dữ liệu độc lập" not in j
 assert "localStorage.clear()" not in j
