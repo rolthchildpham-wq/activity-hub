@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: topkey-firebase-hosting-production
+  group: topkey-v11-2-preview-channel
   cancel-in-progress: false
 
 jobs:
@@ -119,7 +119,7 @@ jobs:
           const rc=JSON.parse(fs.readFileSync("topkey/.firebaserc","utf8"));
           if(rc.projects?.default!=="topkey-activity-management") throw new Error("Unexpected Firebase project");
           c.hosting=c.hosting||{};
-          c.hosting.public=".";
+          c.hosting.public="v11-2-v2-preview";
           fs.writeFileSync(p,JSON.stringify(c,null,2)+"\n");
           console.log("Hosting target:",rc.projects.default,"public:",c.hosting.public);
           NODE
@@ -141,48 +141,38 @@ jobs:
           printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
 
-      - name: Deploy shared-auth Hub + V11.2 preview to Firebase Hosting only
+      - name: Deploy V11.2 to isolated Firebase Hosting preview channel
         working-directory: topkey
-        run: firebase deploy --only hosting --project topkey-activity-management --non-interactive
-
-      - name: Verify shared-auth production Hub and V11.2 preview assets
         shell: bash
         run: |
           set -euo pipefail
-          base="https://topkey-activity-management.web.app"
-          curl --fail --silent --show-error --location --max-time 30 "${base}/?verify=${GITHUB_SHA}" -o /tmp/topkey-v11-2-live.html
-          test -s /tmp/topkey-v11-2-live.html
-          grep -Eiq '<html|<!doctype' /tmp/topkey-v11-2-live.html
-          curl --fail --silent --show-error --location --max-time 30 "${base}/v11-2-v2-preview/?verify=${GITHUB_SHA}" -o /tmp/topkey-v11-2-preview-live.html
+          mkdir -p ../artifacts/v9-browser
+          output="$(NO_COLOR=1 firebase hosting:channel:deploy v11-2-preview --project topkey-activity-management --expires 7d --non-interactive 2>&1)"
+          printf '%s\n' "$output" | tee ../artifacts/v9-browser/firebase-preview-deploy.log
+          preview_url="$(printf '%s\n' "$output" | grep -Eo 'https://[^[:space:]]+web\.app' | tail -n 1 || true)"
+          if [ -z "$preview_url" ]; then
+            echo "::error::Firebase CLI did not return a preview channel URL."
+            exit 1
+          fi
+          echo "TOPKEY_V9_PREVIEW_URL=$preview_url" >> "$GITHUB_ENV"
+          echo "V9 Preview URL: $preview_url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify isolated V9 preview channel and preserve Production Hub
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="${TOPKEY_V9_PREVIEW_URL:?Missing Firebase Hosting preview URL}"
+          curl --fail --silent --show-error --location --max-time 30 "${base}/?verify=${GITHUB_SHA}" -o /tmp/topkey-v11-2-preview-live.html
           grep -Fq 'v9-preview-banner' /tmp/topkey-v11-2-preview-live.html
           grep -Fq 'PREVIEW · Chưa kết nối Firebase' /tmp/topkey-v11-2-preview-live.html
-          curl --fail --silent --show-error --location --max-time 30 "${base}/v11-2-v2-preview/assets/css/styles.css?verify=${GITHUB_SHA}" -o /tmp/topkey-v11-2-preview.css
+          curl --fail --silent --show-error --location --max-time 30 "${base}/assets/css/styles.css?verify=${GITHUB_SHA}" -o /tmp/topkey-v11-2-preview.css
           grep -Fq '.sidebar-focus-toggle { display: none !important; }' /tmp/topkey-v11-2-preview.css
-          echo "PASS: V11.2 preview is explicitly local-only and mobile focus-toggle overlap is patched."
-          python3 - <<'PY'
-          from html.parser import HTMLParser
-          from pathlib import Path
-          class Assets(HTMLParser):
-              def __init__(self): super().__init__(); self.refs=[]
-              def handle_starttag(self, tag, attrs):
-                  a=dict(attrs)
-                  for k in ("src","href"):
-                      v=a.get(k,"").strip()
-                      if v and not v.startswith(("http://","https://","//","data:","mailto:","#","javascript:")):
-                          self.refs.append(v.split("?")[0].split("#")[0])
-          p=Assets(); p.feed(Path("/tmp/topkey-v11-2-live.html").read_text(encoding="utf-8",errors="replace"))
-          refs=[x for x in p.refs if x]
-          if not refs: raise SystemExit("No local assets referenced by live V11.2 entry")
-          Path("/tmp/topkey-v11-2-assets.txt").write_text("\n".join(refs))
-          PY
-          while IFS= read -r asset; do
-            [ -n "$asset" ] || continue
-            curl --fail --silent --show-error --location --max-time 30 "${base}/${asset#/}?verify=${GITHUB_SHA}" -o /tmp/topkey-v11-2-asset
-            test -s /tmp/topkey-v11-2-asset
-            echo "PASS live asset: ${asset}"
-          done < /tmp/topkey-v11-2-assets.txt
-          echo "PASS: V11.2 entry and referenced assets served by Firebase Hosting at ${GITHUB_SHA}."
-
+          curl --fail --silent --show-error --location --max-time 30 "${base}/favicon.png?verify=${GITHUB_SHA}" -o /tmp/topkey-v11-2-favicon.png
+          test -s /tmp/topkey-v11-2-favicon.png
+          prod="https://topkey-activity-management.web.app"
+          curl --fail --silent --show-error --location --max-time 30 "${prod}/?verify=${GITHUB_SHA}" -o /tmp/topkey-live-index.html
+          python3 scripts/verify-live-hub.py /tmp/topkey-live-index.html
+          echo "PASS: V9 is isolated in preview channel; Production Hub remains shared-auth."
       - name: Build official Chrome DevTools MCP (pinned)
         shell: bash
         run: |
@@ -200,12 +190,12 @@ jobs:
           test -f .tools/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js
           git -C .tools/chrome-devtools-mcp rev-parse HEAD | tee artifacts/v9-browser/mcp-commit.txt
 
-      - name: Verify deployed V9 on desktop and mobile through Chrome DevTools MCP
+      - name: Verify isolated V9 preview on desktop and mobile through Chrome DevTools MCP
         shell: bash
         run: |
           set -euo pipefail
-          base="https://topkey-activity-management.web.app"
-          TOPKEY_MCP_START_URL="https://topkey-activity-management.web.app/?qa=v9-desktop#topkey-home" node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-v9-mcp.log 2>&1 &
+          base="${TOPKEY_V9_PREVIEW_URL:?Missing Firebase Hosting preview URL}"
+          TOPKEY_MCP_START_URL="${base}/?qa=v9-desktop#topkey-home" node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-v9-mcp.log 2>&1 &
           echo $! > /tmp/topkey-v9-mcp.pid
           for attempt in $(seq 1 90); do
             curl --silent --fail http://127.0.0.1:4174/health >/dev/null && break
@@ -233,6 +223,14 @@ jobs:
           mcp take_screenshot 1 --filePath artifacts/v9-browser/desktop.png
           mcp resize_page 1 390 844
           mcp evaluate_script '() => {
+            const banner=document.querySelector(".v9-preview-banner");
+            const focus=document.querySelector(".sidebar-focus-toggle");
+            const focusHidden=!focus||getComputedStyle(focus).display==="none";
+            const r={previewBanner:!!banner,focusToggleHidden:focusHidden};
+            if(!banner||!banner.innerText.includes("LOCAL-ONLY")||!focusHidden) throw new Error("V9 preview disclosure/mobile control gate: "+JSON.stringify(r));
+            return JSON.stringify(r);
+          }' --pageId 1 --output-format=json | tee artifacts/v9-browser/mobile-preview-safety.json
+          mcp evaluate_script '() => {
             const visible=e=>!!e && e.getBoundingClientRect().width>0 && e.getBoundingClientRect().height>0;
             const controls=[...document.querySelectorAll("button,[role=button],a")].filter(visible);
             const result={viewport:[innerWidth,innerHeight],title:document.title,
@@ -253,11 +251,11 @@ jobs:
             exit 1
           fi
 
-      - name: Upload V9 desktop/mobile browser evidence
+      - name: Upload isolated V9 preview desktop/mobile browser evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: topkey-v9-desktop-mobile-chrome-mcp
+          name: topkey-v9-preview-desktop-mobile-chrome-mcp
           path: |
             artifacts/v9-browser/
             /tmp/topkey-v9-mcp.log
