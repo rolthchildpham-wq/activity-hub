@@ -18,6 +18,7 @@ assert.ok(step.includes("#topkey-sports a.sport"),'browser test must locate the 
 assert.ok(step.includes('card.click()'),'browser test must use the actual Hub click handler, not synthesize a ticket');
 assert.ok(!step.includes('mcp list_pages | tee'),'avoid global page enumeration while a cross-origin navigation is committing; collect per-page CDP diagnostics first');
 assert.ok(step.includes('release_ready=0')&&step.includes('release_ready=1')&&step.includes('status:window.TopkeyReleaseHealth?.state?.status'),'poll the live release gate synchronously before simulating the card click');
+assert.ok(step.includes(`'status":"OK"|`) && step.includes('\\\\\\\\"status\\\\\\\\":\\\\\\\\"OK\\\\\\\\"'),'accept both raw JSON and escaped JSON-string output from the official MCP CLI');
 assert.ok(step.includes('hub-release.json'),'capture exact published release manifests when Hub launch is blocked');
 assert.ok(step.includes('hub-release.json')&&step.includes('status:window.TopkeyReleaseHealth?.state?.status'),'capture synchronous release-gate status for shell assertions');
 assert.ok(step.includes('return {\n                    url:location.href')&&!step.includes('return JSON.stringify({\n                    url:location.href'),'emit structured login DOM evidence for shell assertions');
