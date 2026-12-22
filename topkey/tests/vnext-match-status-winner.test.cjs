@@ -62,7 +62,51 @@ app.renderMatches = () => events.push('render');
   assert.equal(T.lastWrite.value.winnerId, 'team-A');
   assert.equal(T.lastWrite.value.status, 'DISQUALIFIED');
 
-  console.log('PASS: V11 walkover/retired/disqualified winner requires explicit A or B');
+  app.state = {
+    config: {rules: {winPoints: 3, walkoverWinPoints: 5, lossPoints: 0, drawPoints: 0}},
+    teams: {
+      'team-A': {id: 'team-A', name: 'Team A'},
+      'team-B': {id: 'team-B', name: 'Team B'}
+    },
+    matches: {
+      forfeit: {id: 'forfeit', status: 'WALKOVER', teamAId: 'team-A', teamBId: 'team-B', winnerId: 'team-B'}
+    }
+  };
+  let ranks = app.ranking();
+  assert.equal(ranks.find(row => row.id === 'team-B').w, 1);
+  assert.equal(ranks.find(row => row.id === 'team-B').points, 5, 'forfeit winner receives walkoverWinPoints');
+  assert.equal(ranks.find(row => row.id === 'team-A').l, 1);
+  assert.equal(ranks.find(row => row.id === 'team-A').d, 0, 'forfeit must not become a 0-0 draw');
+
+  app.state.matches = {
+    unresolved: {id: 'unresolved', status: 'WALKOVER', teamAId: 'team-A', teamBId: 'team-B'}
+  };
+  ranks = app.ranking();
+  assert.equal(ranks.find(row => row.id === 'team-A').d, 0, 'forfeit without a winner is not a draw');
+  assert.equal(ranks.find(row => row.id === 'team-B').points, 0);
+
+  app.state.matches = {
+    draw: {id: 'draw', status: 'FINISHED', teamAId: 'team-A', teamBId: 'team-B', scoreA: 0, scoreB: 0}
+  };
+  ranks = app.ranking();
+  assert.equal(ranks.find(row => row.id === 'team-A').d, 1);
+  assert.equal(ranks.find(row => row.id === 'team-A').points, 0, 'explicit zero draw points must be respected');
+
+  const T2 = {
+    SPORT: {key: 'badminton', mode: 'sets', rules: {winPoints: 3, walkoverWinPoints: 6, lossPoints: 0}},
+    U: {}, Data: {}, Auth: {}
+  };
+  const window2 = {Topkey: T2, addEventListener() {}};
+  vm.runInNewContext(source, {window: window2, document, Blob, Date, URLSearchParams, console, setTimeout, clearTimeout, prompt: () => null});
+  T2.App.state = {
+    config: {rules: {winPoints: 3, walkoverWinPoints: 6, lossPoints: 0}},
+    teams: {'team-A': {id: 'team-A', name: 'Team A'}, 'team-B': {id: 'team-B', name: 'Team B'}},
+    matches: {forfeit: {id: 'forfeit', status: 'DISQUALIFIED', teamAId: 'team-A', teamBId: 'team-B', winnerId: 'team-A', sets: []}}
+  };
+  const setRanks = T2.App.ranking();
+  assert.equal(setRanks.find(row => row.id === 'team-A').points, 6, 'sets sports use walkoverWinPoints too');
+
+  console.log('PASS: V11 winner validation and forfeit/draw standings points for score and sets sports');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
