@@ -1,0 +1,47 @@
+{
+  "upstream": "https://github.com/msitarzewski/agency-agents",
+  "revision": "b279797b8f4427a466657b6e051cc329c1374a5b",
+  "license": "MIT",
+  "files": [
+    {
+      "path": ".github/agency-agents/engineering/frontend-developer.md",
+      "source": "engineering/engineering-frontend-developer.md",
+      "blob_sha": "7fc1a355bf6cc53b5f2b8b58db52ae2860fc0616"
+    },
+    {
+      "path": ".github/agency-agents/engineering/minimal-change-engineer.md",
+      "source": "engineering/engineering-minimal-change-engineer.md",
+      "blob_sha": "11d7660010fb70c5fcd4c36e2239afe357ecd335"
+    },
+    {
+      "path": ".github/agency-agents/engineering/code-reviewer.md",
+      "source": "engineering/engineering-code-reviewer.md",
+      "blob_sha": "fb93291f4b94a8d5687aa1cc0d05741c3352dd22"
+    },
+    {
+      "path": ".github/agency-agents/engineering/devops-automator.md",
+      "source": "engineering/engineering-devops-automator.md",
+      "blob_sha": "7fc31412e10eb5985e79cc3581ee1e42b5b6a7de"
+    },
+    {
+      "path": ".github/agency-agents/design/ui-designer.md",
+      "source": "design/design-ui-designer.md",
+      "blob_sha": "6744e81bf2d64a4b22881eace74d8438045dca6e"
+    },
+    {
+      "path": ".github/agency-agents/security/application-security-engineer.md",
+      "source": "security/security-appsec-engineer.md",
+      "blob_sha": "f7b2d4dece5d32a84137411f2b8a9b7f7e962aad"
+    },
+    {
+      "path": ".github/agency-agents/testing/reality-checker.md",
+      "source": "testing/testing-reality-checker.md",
+      "blob_sha": "e534cfbd20d3115d5265387f19db7d3b25649421"
+    },
+    {
+      "path": ".github/agency-agents/orchestration/agents-orchestrator.md",
+      "source": "specialized/agents-orchestrator.md",
+      "blob_sha": "9d62d814d3c5153ef7b403bb4ecba2e9dc21f8ae"
+    }
+  ]
+}
