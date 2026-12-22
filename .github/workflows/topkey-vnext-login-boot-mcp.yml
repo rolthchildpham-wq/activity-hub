@@ -347,7 +347,8 @@ jobs:
                   vnext:window.TopkeyReleaseHealth?.state?.vnext?.cacheTag||"",
                   errors:window.TopkeyReleaseHealth?.state?.errors||[]
                 })' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"
-                if grep -q '"status":"OK"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"; then
+                # Official MCP may serialize evaluate_script's JSON as an escaped string.
+                if grep -Eq '"status":"OK"|\\\\"status\\\\":\\\\"OK\\\\"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"; then
                   release_ready=1
                   break
                 fi
