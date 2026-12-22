@@ -318,9 +318,11 @@ jobs:
               *) base_key=firebase ;;
             esac
             echo "=== Browser target: $base ($base_key) ==="
-            page_output="$(mcp new_page --url "$base/")"
-            page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
-            test -n "$page_id"
+            # The MCP daemon already created and selected its owned page at
+            # TOPKEY_MCP_START_URL. Reuse it instead of opening a second tab:
+            # redundant new_page calls have stalled Chromium before DOM inspection.
+            page_id="$(curl --silent --show-error --fail http://127.0.0.1:4174/health | jq -r '.pageId')"
+            test "$page_id" -gt 0
             for sport in football volleyball running handmade shuttle cooking badminton; do
               echo "=== Real Hub click → VNext login: $base · $sport ==="
               sleep 2
