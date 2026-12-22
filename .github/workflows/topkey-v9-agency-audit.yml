@@ -1,0 +1,180 @@
+name: TOPKEY V9 Agency Agents production audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/topkey-v9-agency-audit.yml"
+      - "TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v9.zip"
+      - "topkey/tests/chrome-devtools-mcp-client.mjs"
+      - "scripts/verify-agency-agents-policy.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-v9-agency-audit
+  cancel-in-progress: false
+
+jobs:
+  audit-v9:
+    name: Audit deployed V9 and preserve source evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Agency Agents policy preflight
+        run: node scripts/verify-agency-agents-policy.mjs
+
+      - name: Validate and extract exact V9 release archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v9.zip"
+          test -s "$archive"
+          unzip -t "$archive"
+          rm -rf topkey/v9-audit-source
+          mkdir -p topkey/v9-audit-source
+          python3 - <<'PY'
+          import stat, zipfile
+          from pathlib import PurePosixPath
+          p="TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v9.zip"
+          with zipfile.ZipFile(p) as z:
+              files=[x for x in z.infolist() if not x.is_dir()]
+              if not files or len(files)>5000: raise SystemExit("Unexpected V9 file count")
+              total=sum(x.file_size for x in files)
+              if total>200_000_000: raise SystemExit("V9 expands beyond 200 MB")
+              for x in files:
+                  q=PurePosixPath(x.filename)
+                  mode=(x.external_attr >> 16) & 0xffff
+                  if q.is_absolute() or ".." in q.parts or not q.parts:
+                      raise SystemExit("Unsafe V9 archive path: "+x.filename)
+                  if stat.S_ISLNK(mode): raise SystemExit("V9 symlink is not allowed: "+x.filename)
+              entries=[x.filename for x in files if PurePosixPath(x.filename).name.lower()=="index.html"]
+              if len(entries)!=1: raise SystemExit("Expected one V9 index.html: "+repr(entries))
+              z.extractall("topkey/v9-audit-source")
+              print("V9 file count:",len(files),"expanded bytes:",total,"entry:",entries[0])
+          PY
+          entry="$(find topkey/v9-audit-source -type f -iname index.html -print -quit)"
+          test -n "$entry"
+          echo "V9 entry: $entry"
+          find topkey/v9-audit-source -type f | sort > artifacts-v9-files.txt
+          while IFS= read -r f; do case "$f" in *.js) node --check "$f";; esac; done < artifacts-v9-files.txt
+          sha256sum "$archive" | tee v9-archive.sha256
+          git rev-parse HEAD | tee v9-source-commit.txt
+
+      - name: Upload extracted V9 source for Agency Agents review
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-v9-extracted-source
+          path: |
+            topkey/v9-audit-source/
+            artifacts-v9-files.txt
+            v9-archive.sha256
+            v9-source-commit.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Build official Chrome DevTools MCP pinned to immutable commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .tools/chrome-devtools-mcp artifacts/v9-browser
+          git clone https://github.com/ChromeDevTools/chrome-devtools-mcp.git .tools/chrome-devtools-mcp
+          git -C .tools/chrome-devtools-mcp checkout 8c43179464d368a6a3c7f8ce2ee024e1e736b795
+          test "$(git -C .tools/chrome-devtools-mcp rev-parse HEAD)" = "8c43179464d368a6a3c7f8ce2ee024e1e736b795"
+          npm ci --prefix .tools/chrome-devtools-mcp
+          cd .tools/chrome-devtools-mcp
+          git submodule update --init
+          node scripts/gclient-sync.ts
+          npm run build
+          cd "$GITHUB_WORKSPACE"
+          test -f .tools/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js
+          git -C .tools/chrome-devtools-mcp rev-parse HEAD | tee artifacts/v9-browser/mcp-commit.txt
+
+      - name: Start official MCP against deployed V9 (not localhost)
+        shell: bash
+        env:
+          TOPKEY_MCP_START_URL: https://topkey-activity-management.web.app/?qa=v9-agency-audit#topkey-home
+        run: |
+          set -euo pipefail
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-v9-mcp.log 2>&1 &
+          echo $! > /tmp/topkey-v9-mcp.pid
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:4174/health >/dev/null; then break; fi
+            if ! kill -0 "$(cat /tmp/topkey-v9-mcp.pid)" 2>/dev/null; then cat /tmp/topkey-v9-mcp.log; exit 1; fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4174/health | tee artifacts/v9-browser/mcp-health.json
+          cat /tmp/topkey-v9-mcp.log | tee artifacts/v9-browser/mcp-bootstrap.log
+
+      - name: Desktop tablet and mobile real-browser audit via MCP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          base="https://topkey-activity-management.web.app"
+          mcp navigate_page 1 --url "$base/?qa=v9-desktop#topkey-home"
+          sleep 4
+          mcp resize_page 1 1440 900
+          mcp evaluate_script '() => {
+            const visible=e=>!!e&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;
+            const controls=[...document.querySelectorAll("button,[role=button],a")].filter(visible);
+            const r={viewport:[innerWidth,innerHeight],url:location.href,title:document.title,
+              textLength:document.body.innerText.trim().length,visibleControls:controls.length,
+              documentWidth:document.documentElement.scrollWidth,
+              horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2,
+              headings:[...document.querySelectorAll("h1,h2,h3")].filter(visible).map(x=>x.innerText.trim()).slice(0,30),
+              stylesheets:[...document.querySelectorAll("link[rel=stylesheet]")].map(x=>x.href)};
+            if(r.textLength<80||r.visibleControls<3||r.horizontalOverflow) throw new Error("Desktop audit gate: "+JSON.stringify(r));
+            return JSON.stringify(r);
+          }' --pageId 1 --output-format=json | tee artifacts/v9-browser/desktop-1440.json
+          mcp take_snapshot 1 --filePath artifacts/v9-browser/desktop-1440.txt
+          mcp take_screenshot 1 --filePath artifacts/v9-browser/desktop-1440.png
+
+          mcp resize_page 1 1024 900
+          mcp evaluate_script '() => { const r={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,overflow:document.documentElement.scrollWidth>innerWidth+2,visibleCards:[...document.querySelectorAll("a,button,[role=button]")].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).length}; if(r.overflow||r.visibleCards<3)throw new Error("1024 tablet gate: "+JSON.stringify(r)); return JSON.stringify(r); }' --pageId 1 --output-format=json | tee artifacts/v9-browser/tablet-1024.json
+          mcp take_screenshot 1 --filePath artifacts/v9-browser/tablet-1024.png
+
+          mcp resize_page 1 768 1024
+          mcp evaluate_script '() => { const r={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,overflow:document.documentElement.scrollWidth>innerWidth+2,visibleCards:[...document.querySelectorAll("a,button,[role=button]")].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).length}; if(r.overflow||r.visibleCards<3)throw new Error("768 tablet gate: "+JSON.stringify(r)); return JSON.stringify(r); }' --pageId 1 --output-format=json | tee artifacts/v9-browser/tablet-768.json
+          mcp take_screenshot 1 --filePath artifacts/v9-browser/tablet-768.png
+
+          mcp resize_page 1 390 844
+          mcp evaluate_script '() => {
+            const visible=e=>!!e&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;
+            const controls=[...document.querySelectorAll("button,[role=button],a")].filter(visible);
+            const r={viewport:[innerWidth,innerHeight],url:location.href,textLength:document.body.innerText.trim().length,
+              visibleControls:controls.length,documentWidth:document.documentElement.scrollWidth,
+              horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2,
+              headings:[...document.querySelectorAll("h1,h2,h3")].filter(visible).length};
+            if(r.textLength<80||r.visibleControls<3||r.horizontalOverflow) throw new Error("Mobile audit gate: "+JSON.stringify(r));
+            return JSON.stringify(r);
+          }' --pageId 1 --output-format=json | tee artifacts/v9-browser/mobile-390.json
+          mcp take_snapshot 1 --filePath artifacts/v9-browser/mobile-390.txt
+          mcp take_screenshot 1 --filePath artifacts/v9-browser/mobile-390.png
+          mcp list_console_messages --pageId 1 --output-format=json | tee artifacts/v9-browser/console.json
+          mcp list_network_requests --pageId 1 --output-format=json | tee artifacts/v9-browser/network.json
+          if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|net::ERR_(ABORTED|CONNECTION|NAME_NOT_RESOLVED|TIMED_OUT|CERT|SSL)' artifacts/v9-browser/console.json artifacts/v9-browser/network.json; then
+            echo "Uncaught JavaScript or network transport error found" >&2
+            exit 1
+          fi
+
+      - name: Upload V9 browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-v9-agency-browser-evidence
+          path: |
+            artifacts/v9-browser/
+            /tmp/topkey-v9-mcp.log
+          if-no-files-found: warn
+          retention-days: 30
