@@ -86,7 +86,7 @@ jobs:
           ui_only=1
           while IFS= read -r path; do
             case "$path" in
-              topkey/navigation-h146.css|topkey/navigation-h146.js|topkey/sports/vnext/styles.css|topkey/sports/vnext/vnext.bundle.css|topkey/tests/chrome-devtools-mcp-workflow.test.cjs|.github/workflows/deploy-topkey-auth-fix.yml) ;;
+              topkey/navigation-h146.css|topkey/navigation-h146.js|topkey/sports/vnext/styles.css|topkey/sports/vnext/vnext.bundle.css|topkey/tests/chrome-devtools-mcp-workflow.test.cjs|.github/workflows/topkey-vnext-login-boot-mcp.yml|.github/workflows/deploy-topkey-auth-fix.yml) ;;
               *) ui_only=0 ;;
             esac
           done <<< "$changed"
