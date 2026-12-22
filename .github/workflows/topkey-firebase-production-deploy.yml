@@ -9,6 +9,7 @@ on:
       - "scripts/topkey-v4-smart-scheduler-h97.js"
       - "scripts/test-topkey-v4-smart-scheduler-h97.cjs"
       - "topkey/index.html"
+      - "scripts/verify-live-hub.py"
       - "topkey/system-admin.html"
       - "topkey/system-admin.js"
       - "topkey/hub-liberty-theme.css"
@@ -133,28 +134,7 @@ jobs:
           curl --fail --silent --show-error --location --max-time 30 "${base}/?deploy=${GITHUB_SHA}" -o /tmp/topkey-live-index.html
           grep -Fq 'hub-liberty-theme.css?v=screenbench-sports-20261211' /tmp/topkey-live-index.html
           grep -Fq 'id="topkey-sports"' /tmp/topkey-live-index.html
-          python3 - <<'PY'
-import re
-html = open("/tmp/topkey-live-index.html", encoding="utf-8").read()
-section = re.search(r'<section class="cards" id="topkey-sports">([\s\S]*?)</section>', html)
-if not section:
-    raise SystemExit("Live Hub sport-card section is missing")
-cards = re.findall(r'<a class="sport(?: badminton)?" href=', section.group(1))
-if len(cards) != 8:
-    raise SystemExit(f"Expected 8 sport cards inside topkey-sports, found {len(cards)}")
-sidebar = re.search(r'<aside class="tk-architect-sidebar"[\s\S]*?</aside>', html)
-if not sidebar:
-    raise SystemExit("Live Hub sidebar is missing")
-for sport in ("badminton", "football", "volleyball", "running", "handmade", "shuttle", "cooking"):
-    if "sport=" + sport not in sidebar.group(0):
-        raise SystemExit("Live sidebar missing sport link: " + sport)
-for label in ("VLog 2026", "Test Lab", "Quản trị hệ thống", "Đổi mật khẩu"):
-    if label not in sidebar.group(0):
-        raise SystemExit("Live sidebar missing destination: " + label)
-if "Hub tổng quan công khai · phân hệ xác thực Firebase theo quyền" not in html:
-    raise SystemExit("Live Hub authentication disclosure is missing")
-print("PASS: 8 sport cards, 7 sport sidebar links, VLog, Test Lab, System Admin and password entry.")
-PY
+          python3 scripts/verify-live-hub.py /tmp/topkey-live-index.html
           curl --fail --silent --show-error --location --max-time 30 "${base}/hub-liberty-theme.css?v=screenbench-sports-20261211" -o /tmp/topkey-live-theme.css
           grep -Fq -- '--sb-lime:#c7f36b' /tmp/topkey-live-theme.css
           grep -Fq -- '--sb-bg:#07111f' /tmp/topkey-live-theme.css
