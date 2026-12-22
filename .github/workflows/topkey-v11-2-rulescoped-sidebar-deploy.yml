@@ -1,4 +1,4 @@
-name: TOPKEY V11.2 RuleScoped Sidebar Firebase production deploy
+name: TOPKEY V11.2 RuleScoped Sidebar preview (production-safe)
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
     paths:
       - "TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v9.zip"
       - ".github/workflows/topkey-v11-2-rulescoped-sidebar-deploy.yml"
-      - "topkey/v11-2-v2-production/.deploy-trigger"
+      - "topkey/v11-2-v2-preview/.deploy-trigger"
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   validate-and-deploy-v11:
-    name: Validate V11.2 archive and deploy Hosting only
+    name: Validate V11.2 preview and preserve shared-auth production Hub
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -37,8 +37,8 @@ jobs:
           archive="TOPKEY_Activity_Hub_v11_2_RuleScoped_Sidebar_Full-v9.zip"
           test -s "$archive"
           unzip -t "$archive"
-          rm -rf /tmp/topkey-v11-2-archive topkey/v11-2-v2-production
-          mkdir -p /tmp/topkey-v11-2-archive topkey/v11-2-v2-production
+          rm -rf /tmp/topkey-v11-2-archive topkey/v11-2-v2-preview
+          mkdir -p /tmp/topkey-v11-2-archive topkey/v11-2-v2-preview
           python3 - <<'PY'
           import stat, zipfile
           from pathlib import PurePosixPath
@@ -66,22 +66,22 @@ jobs:
           PY
           entry="$(find /tmp/topkey-v11-2-archive -type f -iname index.html -print -quit)"
           test -n "$entry"
-          cp -a "$(dirname "$entry")"/. topkey/v11-2-v2-production/
-          test -s topkey/v11-2-v2-production/index.html
+          cp -a "$(dirname "$entry")"/. topkey/v11-2-v2-preview/
+          test -s topkey/v11-2-v2-preview/index.html
           echo "Extracted V11.2 files:"
-          find topkey/v11-2-v2-production -type f | sort
+          find topkey/v11-2-v2-preview -type f | sort
 
       - name: Static release gates
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t jsfiles < <(find topkey/v11-2-v2-production -type f -name '*.js' | sort)
+          mapfile -t jsfiles < <(find topkey/v11-2-v2-preview -type f -name '*.js' | sort)
           if [ "${#jsfiles[@]}" -eq 0 ]; then echo "::error::No JavaScript files found"; exit 1; fi
           for f in "${jsfiles[@]}"; do node --check "$f"; done
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
-          root=Path("topkey/v11-2-v2-production").resolve()
+          root=Path("topkey/v11-2-v2-preview").resolve()
           class Assets(HTMLParser):
               def __init__(self): super().__init__(); self.refs=[]
               def handle_starttag(self, tag, attrs):
@@ -117,7 +117,7 @@ jobs:
           const rc=JSON.parse(fs.readFileSync("topkey/.firebaserc","utf8"));
           if(rc.projects?.default!=="topkey-activity-management") throw new Error("Unexpected Firebase project");
           c.hosting=c.hosting||{};
-          c.hosting.public="v11-2-v2-production";
+          c.hosting.public=".";
           fs.writeFileSync(p,JSON.stringify(c,null,2)+"\n");
           console.log("Hosting target:",rc.projects.default,"public:",c.hosting.public);
           NODE
@@ -139,11 +139,11 @@ jobs:
           printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
 
-      - name: Deploy V11.2 to Firebase Hosting only
+      - name: Deploy shared-auth Hub + V11.2 preview to Firebase Hosting only
         working-directory: topkey
         run: firebase deploy --only hosting --project topkey-activity-management --non-interactive
 
-      - name: Verify deployed V11.2 entry and local assets
+      - name: Verify shared-auth production Hub and V11.2 preview assets
         shell: bash
         run: |
           set -euo pipefail
@@ -197,7 +197,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://topkey-activity-management.web.app"
-          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-v9-mcp.log 2>&1 &
+          TOPKEY_MCP_START_URL="https://topkey-activity-management.web.app/?qa=v9-desktop#topkey-home" node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-v9-mcp.log 2>&1 &
           echo $! > /tmp/topkey-v9-mcp.pid
           for attempt in $(seq 1 90); do
             curl --silent --fail http://127.0.0.1:4174/health >/dev/null && break
