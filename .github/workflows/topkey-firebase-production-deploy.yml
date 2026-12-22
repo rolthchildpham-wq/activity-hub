@@ -84,7 +84,7 @@ jobs:
           if(rc.projects?.default!=="topkey-activity-management") throw new Error("Unexpected Firebase project.");
           if(config.hosting?.public!==".") throw new Error("Unexpected Hosting public root.");
           if(!html.includes("hub-liberty-theme.css?v=screenbench-sports-20261211")) throw new Error("ScreenBench stylesheet version missing.");
-          const sportsSection=html.match(/<section class="cards" id="topkey-sports">[\\s\\S]*?<\\/section>/)?.[0]||"";
+          const sportsSection=html.match(/<section class="cards" id="topkey-sports">[\s\S]*?<\/section>/)?.[0]||"";
           const cards=[...sportsSection.matchAll(/<a class="sport(?: badminton)?" href=/g)];
           if(cards.length!==8) throw new Error("Expected 8 sport cards, found "+cards.length);
           const sidebar=html.match(/<aside class="tk-architect-sidebar"[\s\S]*?<\/aside>/)?.[0]||"";
