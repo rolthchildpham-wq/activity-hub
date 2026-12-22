@@ -41,7 +41,7 @@ assert.throws(() => app.validateBackupPayload({sport: 'football', data: {teams: 
 assert.throws(() => app.validateBackupPayload({sport: 'football', data: {unknown: {}}}), /không có nhánh dữ liệu/i);
 
 const legacy = app.validateBackupPayload({sport: 'football', teams: {team1: {name: 'A'}}});
-assert.deepEqual(legacy.branches, ['teams'], 'legacy root-level backup remains importable');
+assert.equal(legacy.branches.join(','), 'teams', 'legacy root-level backup remains importable');
 
 (async () => {
   app.state = {teams: {old: {name: 'Existing data'}}, matches: {}};
