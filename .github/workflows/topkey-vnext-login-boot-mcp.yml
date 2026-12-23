@@ -27,6 +27,7 @@ on:
       - "topkey/tests/vnext-static-profile-sdk.test.cjs"
       - "topkey/tests/auth-restore-does-not-block-login.test.cjs"
       - "topkey/tests/vnext-post-auth-nonblocking.test.cjs"
+      - "topkey/tests/vnext-domain-loader-performance.test.cjs"
       - "topkey/tests/h136_qr_shortlink_regression.cjs"
       - "topkey/tests/h137_public_viewer.test.cjs"
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
@@ -148,6 +149,8 @@ jobs:
           node --check topkey/sports/vnext/hub-entry-guard.js
           node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
+          node topkey/tests/vnext-domain-loader-performance.test.cjs
+          node topkey/tests/vnext-post-auth-nonblocking.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
           node topkey/tests/guest-mode.test.cjs
