@@ -9,9 +9,13 @@
  const version='vnext-modules-20261214';
  const urlFor=path=>'./'+path+'?v='+version;
  const timeoutMs=20000;
- const batchSize=4;
+ const connection=W.navigator?.connection;
+ const constrainedNetwork=!!connection?.saveData||/^(slow-2g|2g|3g)$/.test(String(connection?.effectiveType||''));
+ const batchSize=constrainedNetwork?4:8;
+ const startedAt=Date.now();
  const publishProgress=(loaded,total,path)=>{
-  W.__TOPKEY_VNEXT_DOMAIN_PROGRESS={loaded,total,path};
+  const at=Date.now();
+  W.__TOPKEY_VNEXT_DOMAIN_PROGRESS={loaded,total,path,startedAt,at,elapsedMs:at-startedAt,batchSize};
   try{W.dispatchEvent(new CustomEvent('topkey:vnext-domain-progress',{detail:W.__TOPKEY_VNEXT_DOMAIN_PROGRESS}))}catch{}
  };
  const load=src=>new Promise((resolve,reject)=>{
@@ -28,9 +32,9 @@
   D.head.appendChild(script);
  });
  const run=async()=>{
-  // Fetch a small batch concurrently while preserving classic-script execution order.
-  // Authentication must remain independent of non-critical domain module startup.
-  // async=false dynamic scripts execute in insertion order; four requests cap mobile pressure.
+  // Fetch a larger bounded batch concurrently while preserving classic-script execution order.
+  // Use eight concurrent requests on normal connections and four when data saver / 2G / 3G is detected.
+  // async=false keeps classic-script execution ordered; no modules are skipped or reordered.
   let completed=0;
   publishProgress(0,modules.length,'');
   for(let offset=0;offset<modules.length;offset+=batchSize){
@@ -40,6 +44,11 @@
    publishProgress(completed,modules.length,batch[batch.length-1]);
   }
   if(typeof W.TopkeyBootAdmin!=='function')throw new Error('VNext domain modules loaded but TopkeyBootAdmin is missing');
+  const completedAt=Date.now();
+  W.__TOPKEY_VNEXT_DOMAIN_METRICS=Object.freeze({
+   startedAt,completedAt,durationMs:completedAt-startedAt,
+   moduleCount:modules.length,batchSize,constrainedNetwork
+  });
   W.__TOPKEY_VNEXT_DOMAIN_READY=true;
   return true;
  };
