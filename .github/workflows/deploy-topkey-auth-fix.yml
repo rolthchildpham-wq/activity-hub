@@ -26,6 +26,7 @@ on:
       - "topkey/tests/chrome-devtools-mcp-workflow.test.cjs"
       - "topkey/tests/chrome-devtools-mcp-client.mjs"
       - "topkey/sports/vnext/vnext-domain-loader.js"
+      - "topkey/tests/vnext-domain-loader-performance.test.cjs"
       - "topkey/sports/vnext/src/guest-mode.js"
       - "topkey/tests/guest-mode.test.cjs"
       - "topkey/tests/chrome-devtools-mcp-workflow.test.cjs"
@@ -128,6 +129,7 @@ jobs:
           node --check topkey/topkey-shared-auth.js
           node --check topkey/topkey-platform-core.js
           node --check topkey/sports/vnext/vnext-vlog-auth.js
+          node --check topkey/sports/vnext/vnext-domain-loader.js
           node --check topkey/sports/vnext/src/guest-mode.js
           node --check topkey/sports/vnext/sw.js
           node --check topkey/sports/vnext/runtime-contract.js
@@ -137,6 +139,7 @@ jobs:
           node --check topkey/tests/auth-profile-pending.test.cjs
           node topkey/tests/auth-profile-pending.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
+          node topkey/tests/vnext-domain-loader-performance.test.cjs
           node topkey/tests/guest-mode.test.cjs
           node topkey/tests/vnext-backup-import.test.cjs
           node topkey/tests/vnext-idb-no-downgrade.test.cjs
