@@ -23,6 +23,18 @@ const CALL_LOG = path.join(ARTIFACTS, 'mcp-calls.jsonl');
 let client;
 let pageId;
 
+const DEFAULT_CALL_TIMEOUT_MS = Number(process.env.TOPKEY_MCP_CALL_TIMEOUT_MS || 45000);
+
+function withDeadline(promise, timeoutMs, label) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(label + " timed out after " + timeoutMs + "ms")), timeoutMs);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 function record(entry) {
   mkdirSync(ARTIFACTS, {recursive: true});
   appendFileSync(CALL_LOG, JSON.stringify({at: new Date().toISOString(), ...entry}) + '\n');
@@ -241,7 +253,8 @@ async function startBridge() {
     try {
       const input = JSON.parse(body);
       const toolCall = input.name ? input : parseLegacy(input.argv || []);
-      const result = await client.callTool(toolCall);
+      const timeoutMs = Number(input.timeoutMs) || DEFAULT_CALL_TIMEOUT_MS;
+      const result = await withDeadline(client.callTool(toolCall), timeoutMs, 'MCP tools/call ' + toolCall.name);
       record({kind: 'tools/call', name: toolCall.name, arguments: toolCall.arguments, pageId, success: !result.isError});
       if (result.isError) {
         throw new Error((result.content || []).map(item => item.text || '').join('\n') || 'MCP tool returned isError');
@@ -274,10 +287,14 @@ async function startBridge() {
 async function callOne(argv) {
   try {
     // Parse inside the daemon so every request uses the MCP-created pageId.
+    const timeoutIndex = argv.indexOf('--timeout-ms');
+    const requestedTimeout = timeoutIndex >= 0 ? Number(argv[timeoutIndex + 1]) : DEFAULT_CALL_TIMEOUT_MS;
+    const timeoutMs = Number.isFinite(requestedTimeout) && requestedTimeout > 0 ? requestedTimeout : DEFAULT_CALL_TIMEOUT_MS;
     const response = await fetch('http://127.0.0.1:' + PORT + '/call', {
       method: 'POST',
       headers: {'content-type': 'application/json'},
-      body: JSON.stringify({argv}),
+      body: JSON.stringify({argv, timeoutMs}),
+      signal: AbortSignal.timeout(timeoutMs + 5000),
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || 'MCP bridge request failed');
