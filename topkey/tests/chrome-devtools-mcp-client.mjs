@@ -277,7 +277,12 @@ async function startBridge() {
 
   const shutdown = async () => {
     server.close();
-    await client.close().catch(() => {});
+    // A renderer may leave an outstanding tools/call pending. Bound transport
+    // shutdown so the next isolated sport run can start a clean Chromium session.
+    await Promise.race([
+      client.close().catch(() => {}),
+      new Promise(resolve => setTimeout(resolve, 3000)),
+    ]);
     process.exit(0);
   };
   process.on('SIGTERM', shutdown);
