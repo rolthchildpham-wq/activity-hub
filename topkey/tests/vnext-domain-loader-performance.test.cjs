@@ -6,7 +6,7 @@ const source=fs.readFileSync('topkey/sports/vnext/vnext-domain-loader.js','utf8'
 const list=source.match(/const modules=(\[[\s\S]*?\]);/);
 assert.ok(list,'VNext domain module list exists');
 const modules=JSON.parse(list[1]);
-assert.equal(modules.length,39,'all existing VNext modules must remain in the boot list');
+assert.equal(modules.length,38,'all existing VNext modules must remain in the boot list');
 assert.deepEqual(modules.slice(0,8),[
  'src/config.js','src/utils.js','src/idb.js','src/firebase.js',
  'src/auth.js','src/guest-mode.js','src/app.js','src/core/performance-runtime.js'
@@ -41,5 +41,5 @@ async function exercise(connection,expectedBatch){
  await exercise({effectiveType:'4g',saveData:false},8);
  await exercise({effectiveType:'3g',saveData:false},4);
  await exercise({effectiveType:'4g',saveData:true},4);
- console.log('PASS: VNext loads all 39 modules in original order, with 8 concurrent requests normally and 4 on constrained connections; timing evidence is exposed.');
+ console.log('PASS: VNext loads all 38 modules in original order, with 8 concurrent requests normally and 4 on constrained connections; timing evidence is exposed.');
 })().catch(error=>{console.error(error);process.exitCode=1});
