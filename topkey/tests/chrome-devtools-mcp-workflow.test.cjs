@@ -40,7 +40,7 @@ assert.ok(!step.includes('history.replaceState'),'do not mutate the Hub URL duri
 assert.ok(!step.includes('login-screen a.hub-link'),'each sport journey uses a fresh Hub tab rather than depending on a potentially blocked VNext renderer to return');
 assert.ok(step.includes('hubTicketValid:window.__TOPKEY_HUB_ENTRY_VALID===true'),'verify the Hub ticket is accepted by the sport entry guard');
 assert.ok(step.includes('authAdapterReady:window.__TOPKEY_VLOG_LOGIN_BOUND===true'),'verify the shared VLog login adapter is bound');
-assert.ok(step.includes("productionLoaderReady:!!window.TopkeyProductionLoader && window.TopkeyProductionLoader.scope==='shared-vnext'"),'verify the real shared production loader API instead of an undefined QA global');
+assert.ok(step.includes("productionLoaderReady:!!window.TopkeyProductionLoader && window.TopkeyProductionLoader.scope==="shared-vnext""),'verify the real shared production loader API instead of an undefined QA global');
 assert.ok(step.includes('domainReady:window.__TOPKEY_VNEXT_DOMAIN_READY===true'),'verify the VNext domain modules completed loading');
 assert.ok(step.includes('bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED'),'verify the sport boot promise resolved');
 assert.ok(step.includes("grep -q '\"bootResolved\":true'"),'require sport boot to resolve before accepting login');
