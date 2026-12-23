@@ -30,7 +30,7 @@ async function exercise(connection,expectedBatch){
  await window.__TOPKEY_VNEXT_DOMAIN_LOAD;
  assert.equal(window.__TOPKEY_VNEXT_DOMAIN_READY,true,'domain boot must resolve');
  assert.equal(appended.length,modules.length,'no domain modules may be omitted');
- assert.deepEqual(appended,modules.map(path=>'./'+path+'?v=vnext-modules-20261223-faststart1'),
+ assert.deepEqual(appended,modules.map(path=>'./'+path+'?v=vnext-modules-20261214'),
    'module URL and execution order must remain stable');
  assert.equal(maxInFlight,expectedBatch,'bounded concurrent loading must match network policy');
  assert.equal(window.__TOPKEY_VNEXT_DOMAIN_METRICS.moduleCount,modules.length);
