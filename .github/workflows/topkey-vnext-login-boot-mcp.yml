@@ -540,7 +540,7 @@ jobs:
                   return {url:location.href,sport:url.searchParams.get("sport"),entry:url.searchParams.get("entry"),
                     hubTicketPresent:url.searchParams.has("hubTicket"),hubTicketValid:window.__TOPKEY_HUB_ENTRY_VALID===true,
                     entryGuardReadyOk:window.__TOPKEY_VLOG_ENTRY_GUARD?.ok===true,coreReady:window.__TOPKEY_CORE_READY===true,
-                    productionLoaderReady:!!window.TopkeyProductionLoader && window.TopkeyProductionLoader.scope==="shared-vnext",domainReady:window.__TOPKEY_VNEXT_DOMAIN_READY===true,readyState:document.readyState,
+                    productionLoaderReady:!!window.TopkeyProductionLoader && window.TopkeyProductionLoader.scope==="shared-vnext",domainReady:window.__TOPKEY_VNEXT_DOMAIN_READY===true,domainMetrics:window.__TOPKEY_VNEXT_DOMAIN_METRICS||null,readyState:document.readyState,
                     loginVisible:visible(login),formVisible:visible(form),appVisible:visible(document.getElementById("app-shell")),
                     guestMode:window.__TOPKEY_GUEST_MODE===true,authAdapterReady:window.__TOPKEY_VLOG_LOGIN_BOUND===true,
                     bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,bootError:window.__TOPKEY_QA_BOOT_ERROR||""};
@@ -552,6 +552,7 @@ jobs:
                      grep -q '"coreReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"productionLoaderReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                       grep -q '"domainReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"moduleCount":39' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                       grep -q '"bootResolved":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                       grep -q '"bootError":""' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"loginVisible":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
