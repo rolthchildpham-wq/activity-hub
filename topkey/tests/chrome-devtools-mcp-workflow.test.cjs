@@ -26,7 +26,7 @@ assert.ok(!step.includes('mcp list_pages | tee'),'avoid global page enumeration 
 assert.ok(step.includes('release_ready=0')&&step.includes('release_ready=1')&&step.includes('status:window.TopkeyReleaseHealth?.state?.status'),'poll the live release gate synchronously before simulating the card click');
 assert.ok(step.includes('hub-release.json'),'capture exact published release manifests when Hub launch is blocked');
 assert.ok(step.includes('hub-release.json')&&step.includes('status:window.TopkeyReleaseHealth?.state?.status'),'capture synchronous release-gate status for shell assertions');
-assert.ok(step.includes('return {\n                    url:location.href')&&!step.includes('return JSON.stringify({\n                    url:location.href'),'emit structured login DOM evidence for shell assertions');
+assert.ok(step.includes('return {url:location.href')&&!step.includes('return JSON.stringify({url:location.href'),'emit structured login DOM evidence for shell assertions');
 assert.ok(!step.includes('history.replaceState'),'do not mutate the Hub URL during the real sport-card click');
 assert.ok(!step.includes('login-screen a.hub-link'),'each sport journey uses a fresh Hub tab rather than depending on a potentially blocked VNext renderer to return');
 assert.ok(step.includes('hubTicketValid:window.__TOPKEY_HUB_ENTRY_VALID===true'),'verify the Hub ticket is accepted by the sport entry guard');
