@@ -3,21 +3,40 @@
  if(window.TopkeyNavigationH146)return;
  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
  const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
- let cardSequence=0;
+ const MAX_TREE_ITEMS=24,MAX_TREE_CARDS=60;
+ let cardSequence=0,observer=null,refreshPending=false;
  const key='topkey_h146_nav_'+location.pathname.replace(/[^a-z0-9]/gi,'_');
  const mobile=()=>matchMedia('(max-width:700px)').matches;
  function makeTree(card,admin=false){
   const cls=admin?'tk146-admin-tree':'tk146-feature-tree';if($('.'+cls,card))return;
   const cardId=card.dataset.tk146CardId||(card.dataset.tk146CardId='c'+(++cardSequence));
   const first=$('h2,h3,h4',card),items=[],seen=new Set();
-  [...$$('h2,h3,h4',card).filter(x=>x!==first),...$$('label',card),...$$('button',card).filter(x=>!x.classList.contains('tk146-card-toggle')&&!x.classList.contains('tk146-admin-fold'))].forEach(el=>{
-   const t=(el.textContent||'').trim().replace(/\s+/g,' ').slice(0,90);if(!t||seen.has(t)||el.closest('.'+cls))return;seen.add(t);
-   if(!el.id||document.getElementById(el.id)!==el){let id='tk146-node-'+key.slice(-5)+'-'+cardId+'-'+items.length;let n=1;while(document.getElementById(id))id='tk146-node-'+key.slice(-5)+'-'+cardId+'-'+items.length+'-'+(n++);el.id=id}items.push({el,t});
-  });
+  // Large live sport pages can contain hundreds of labels/buttons. Keep the
+  // navigation outline deliberately bounded so enhancement never blocks boot.
+  const candidates=card.querySelectorAll('h2,h3,h4,label,button');
+  for(const el of candidates){
+   if(items.length>=MAX_TREE_ITEMS)break;
+   if(el===first||el.classList.contains('tk146-card-toggle')||el.classList.contains('tk146-admin-fold')||el.closest('.'+cls))continue;
+   const t=(el.textContent||'').trim().replace(/\s+/g,' ').slice(0,90);
+   if(!t||seen.has(t))continue;
+   seen.add(t);
+   if(!el.id||document.getElementById(el.id)!==el){
+    let id='tk146-node-'+key.slice(-5)+'-'+cardId+'-'+items.length,n=1;
+    while(document.getElementById(id))id='tk146-node-'+key.slice(-5)+'-'+cardId+'-'+items.length+'-'+(n++);
+    el.id=id;
+   }
+   items.push({el,t});
+  }
   if(!items.length)return;
-  const d=document.createElement('details');d.className=cls;const s=document.createElement('summary');s.textContent='Cây tính năng trong thẻ ('+items.length+')';d.append(s);
-  const ul=document.createElement('ul');ul.className='tk146-tree-list';items.forEach(({el,t})=>{const li=document.createElement('li'),a=document.createElement('a');a.href='#'+el.id;a.textContent=t;a.addEventListener('click',e=>{e.preventDefault();el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});li.append(a);ul.append(li)});d.append(ul);
-  if(first)first.insertAdjacentElement('afterend',d);else card.prepend(d);
+  const d=document.createElement('details');d.className=cls;
+  const s=document.createElement('summary');s.textContent='Cây tính năng trong thẻ ('+items.length+')';d.append(s);
+  const ul=document.createElement('ul');ul.className='tk146-tree-list';
+  for(const {el,t} of items){
+   const li=document.createElement('li'),a=document.createElement('a');a.href='#'+el.id;a.textContent=t;
+   a.addEventListener('click',e=>{e.preventDefault();el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});
+   li.append(a);ul.append(li);
+  }
+  d.append(ul);if(first)first.insertAdjacentElement('afterend',d);else card.prepend(d);
  }
  function setupSportNav(){
   const shell=$('#app-shell'),bar=$('.topbar>.brand',shell),menu=$('.topbar>.nav',shell);if(!shell||!bar||!menu)return false;
@@ -42,23 +61,46 @@
   return true;
  }
  function setupCards(){
-  const root=$('#app-shell');if(root){
-   $$('.page .card:not(.kpi),.page .subcard',root).forEach(card=>{
-    if(card.dataset.tk146Card||card.closest('.modal,.court,.control-card,.login,#public-spectator,#public-register'))return;
-    const h=$('h2,h3,h4',card);if(!h)return;card.dataset.tk146Card='1';
+  const root=$('#app-shell');
+  if(root){
+   const cards=$$('.page .card:not(.kpi),.page .subcard',root).slice(0,MAX_TREE_CARDS);
+   for(const card of cards){
+    if(card.dataset.tk146Card||card.closest('.modal,.court,.control-card,.login,#public-spectator,#public-register'))continue;
+    const h=$('h2,h3,h4',card);if(!h)continue;card.dataset.tk146Card='1';
     const b=document.createElement('button');b.type='button';b.className='tk146-card-toggle';b.textContent='⌄ Thu gọn';b.setAttribute('aria-expanded','true');
-    b.addEventListener('click',()=>{const folded=card.classList.toggle('tk146-card-folded');b.textContent=folded?'› Mở rộng':'⌄ Thu gọn';b.setAttribute('aria-expanded',String(!folded))});card.prepend(b);makeTree(card,false);
-   });return;
+    b.addEventListener('click',()=>{const folded=card.classList.toggle('tk146-card-folded');b.textContent=folded?'› Mở rộng':'⌄ Thu gọn';b.setAttribute('aria-expanded',String(!folded))});
+    card.prepend(b);makeTree(card,false);
+   }
+   return;
   }
   const wrap=$('main.wrap'),app=$('#app');if(!wrap||!app)return;
-  $$(':scope > section.card',app).forEach(card=>{
+  $$(':scope > section.card',app).slice(0,MAX_TREE_CARDS).forEach(card=>{
    if(card.dataset.tk146Card||card.classList.contains('hidden'))return;
    const h=$('h2,h3,h4',card);if(!h)return;card.dataset.tk146Card='1';
    const b=document.createElement('button');b.type='button';b.className='tk146-admin-fold';b.textContent='⌄ Thu gọn';b.setAttribute('aria-expanded','true');
-   b.addEventListener('click',()=>{const folded=card.classList.toggle('tk146-admin-folded');b.textContent=folded?'› Mở rộng':'⌄ Thu gọn';b.setAttribute('aria-expanded',String(!folded))});card.prepend(b);makeTree(card,true);
+   b.addEventListener('click',()=>{const folded=card.classList.toggle('tk146-admin-folded');b.textContent=folded?'› Mở rộng':'⌄ Thu gọn';b.setAttribute('aria-expanded',String(!folded))});
+   card.prepend(b);makeTree(card,true);
   });
  }
- function init(){setupSportNav();setupAdminNav();setupCards();const root=$('#app-shell')||$('#app')||$('main.wrap');if(root&&typeof MutationObserver==='function'){let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;setupSportNav();setupAdminNav();setupCards()})}).observe(root,{childList:true,subtree:true})}}
+ function refresh(){
+  if(refreshPending)return;refreshPending=true;
+  requestAnimationFrame(()=>{
+   refreshPending=false;
+   // Ignore our own outline/toggle insertions. Only subsequent app mutations
+   // should schedule another enhancement pass.
+   if(observer)observer.disconnect();
+   setupSportNav();setupAdminNav();setupCards();
+   if(observer)observer.observe(observedRoot,{childList:true,subtree:true});
+  });
+ }
+ let observedRoot=null;
+ function init(){
+  setupSportNav();setupAdminNav();setupCards();
+  observedRoot=$('#app-shell')||$('#app')||$('main.wrap');
+  if(observedRoot&&typeof MutationObserver==='function'){
+   observer=new MutationObserver(refresh);observer.observe(observedRoot,{childList:true,subtree:true});
+  }
+ }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
- window.TopkeyNavigationH146={init};
+ window.TopkeyNavigationH146={init,limits:{treeItems:MAX_TREE_ITEMS,treeCards:MAX_TREE_CARDS}};
 })();
