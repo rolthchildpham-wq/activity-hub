@@ -64,7 +64,7 @@ assert.ok(workflow.includes('PORT=4173 node topkey/tests/vnext-static-test-serve
 assert.ok(workflow.includes('http://127.0.0.1:4173'),'test the PR preview rather than stale Firebase Hosting before deploy');
 assert.ok(workflow.includes('http://127.0.0.1:4173) base_key=pr-preview'),'label the PR preview separately from live deployments');
 assert.ok(!workflow.includes('Diagnose local VNext boot with isolated script profiles through MCP'),'do not open five diagnostic sport pages that all dynamically load the same full VNext bundle');
-assert.ok(auth.includes("vnext-domain-loader.js?v=vnext-modules-20261214"),'VNext auth must use the modular domain loader instead of H97');
+assert.ok(auth.includes("vnext-domain-loader.js?v=vnext-modules-20261223-faststart1"),'VNext auth must use the modular domain loader instead of H97');
 assert.ok(workflow.includes('vnext-domain-loader.js'),'CI must serve and validate the replacement loader before Chromium boot');
 const domainLoader=fs.readFileSync('topkey/sports/vnext/vnext-domain-loader.js','utf8');
 for(const module of ['src/config.js','src/utils.js','src/idb.js','src/firebase.js','src/auth.js','src/app.js','src/upgrade122-hotfix88-judging.js','src/upgrade122-hotfix88-officials.js']) assert.ok(domainLoader.includes(module),'modular loader must preserve ordered source module '+module);
