@@ -382,7 +382,7 @@ jobs:
           echo "PASS: all isolated optional script groups boot independently; compare against full-page interaction to identify cross-group conflict"
 
       - name: Verify shared VLog login boot for all seven sports through MCP
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
