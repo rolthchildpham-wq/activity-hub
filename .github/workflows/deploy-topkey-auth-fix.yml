@@ -18,6 +18,10 @@ on:
       - "topkey/tests/h115/dynamic_i18n_firebase_fallback.cjs"
       - "topkey/sw.js"
       - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/src/**"
+      - "topkey/tests/vnext-backup-import.test.cjs"
+      - "topkey/tests/vnext-idb-no-downgrade.test.cjs"
+      - "topkey/tests/vnext-match-status-winner.test.cjs"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
       - "topkey/tests/chrome-devtools-mcp-workflow.test.cjs"
       - "topkey/tests/chrome-devtools-mcp-client.mjs"
@@ -134,6 +138,9 @@ jobs:
           node topkey/tests/auth-profile-pending.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
           node topkey/tests/guest-mode.test.cjs
+          node topkey/tests/vnext-backup-import.test.cjs
+          node topkey/tests/vnext-idb-no-downgrade.test.cjs
+          node topkey/tests/vnext-match-status-winner.test.cjs
           node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
           node topkey/tests/firebase-hosting-deploy-contract.test.cjs
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
