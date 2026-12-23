@@ -312,7 +312,7 @@ jobs:
             cat "artifacts/chrome-devtools-vnext-login/profiles/$profile.json"
           done
 
-      - name: Verify full VNext no-login guest demo boot for all seven sports through MCP
+      - name: Verify shared VLog login boot for all seven sports through MCP
         shell: bash
         run: |
           set -euo pipefail
@@ -361,9 +361,6 @@ jobs:
               fi
               mcp evaluate_script "() => {
                 const sport = '$sport';
-                const url = new URL(location.href);
-                url.searchParams.set('qaSport', sport);
-                history.replaceState(history.state, '', url.toString());
                 const cards = [...document.querySelectorAll('#topkey-sports a.sport')];
                 const card = cards.find(a => {
                   try { return new URL(a.href).searchParams.get('sport') === sport; }
@@ -377,17 +374,12 @@ jobs:
                 setTimeout(() => card.click(), 2000);
                 return JSON.stringify({sport, clickScheduled:true, canLaunch:health.canLaunch(sport), releaseStatus:health.state.status, href:card.href});
               }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-click.json"
-              # Allow the cross-origin document navigation to settle before the first
-              # renderer evaluation. Do not enumerate all browser pages during a
-              # cross-origin navigation: the official MCP list_pages call can wait on
-              # the transitioning target and starve the per-page diagnostics.
+              # Let the Hub's real same-tab ticket navigation settle. Capture
+              # CDP diagnostics before renderer evaluation so a blocked main thread
+              # still leaves console/network evidence in the artifact.
               sleep 5
-              # Query the renderer first. The CDP console/network endpoints can
-              # themselves block during navigation while the page target is swapping;
-              # collect them after the VNext DOM has responded, with a bounded retry.
-              # Do not capture a screenshot while Chromium is still committing the
-              # cross-origin navigation. On slow Firebase boots this can block the
-              # renderer and consume the MCP request timeout before DOM polling starts.
+              timeout 25s mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console-pre.json" || echo "WARN: pre-DOM console capture timed out for $sport"
+              timeout 25s mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-network-pre.json" || echo "WARN: pre-DOM network capture timed out for $sport"
               ready=0
               for attempt in $(seq 1 2); do
                 if mcp evaluate_script '() => {
@@ -411,23 +403,22 @@ jobs:
                     loginVisible:visible(login),formVisible:visible(form),
                     appVisible:visible(document.getElementById('app-shell')),
                     guestMode:window.__TOPKEY_GUEST_MODE===true,
-                    guestReady:window.__TOPKEY_GUEST_READY===true,
-                    localMode:window.Topkey?.Data?.localMode===true,
-                    firebaseAuthNotUsed:window.Topkey?.Data?.auth===null,
+                    authAdapterReady:window.__TOPKEY_VLOG_LOGIN_BOUND===true,
                     bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
                     bootError:window.__TOPKEY_QA_BOOT_ERROR||""
                   };
                 }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" 2> "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom-error.log"; then
                   if grep -q '"sport":"'$sport'"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"entry":"hub"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"hubTicketValid":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"entryGuardReadyOk":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"coreReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"guestMode":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"guestReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"localMode":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"firebaseAuthNotUsed":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"loginVisible":false' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"appVisible":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"bootResolved":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json"; then
+                     grep -q '"productionLoaderReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"loginVisible":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"formVisible":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"appVisible":false' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"guestMode":false' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"authAdapterReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json"; then
                     ready=1
                     break
                   fi
@@ -440,14 +431,14 @@ jobs:
               mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console.json"
               mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-network.json"
               if [ "$ready" -ne 1 ]; then
-                echo "FAIL: real Hub click did not reach a ready VNext guest demo shell for $base · $sport"
+                echo "FAIL: real Hub click did not reach the shared VLog login screen for $base · $sport"
                 cat "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom-error.log" 2>/dev/null || true
                 exit 1
               fi
               if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|UncaughtException|MCP_TOOL_ERROR' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console.json"; then
                 echo "FAIL: fatal browser console error for $base · $sport"; exit 1
               fi
-              echo "PASS: real Hub click, no-login guest shell, local-only storage and sport boot verified for $base · $sport"
+              echo "PASS: real Hub click, valid Hub ticket, shared VLog login UI and runtime loader verified for $base · $sport"
               mcp evaluate_script '() => {
                 const link=document.querySelector("#login-screen a.hub-link")||
                   document.querySelector("#app-shell a.hub-link");
