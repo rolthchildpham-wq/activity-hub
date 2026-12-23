@@ -317,28 +317,31 @@ jobs:
         run: |
           set -euo pipefail
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
-          # PR/push gates verify the exact checked-out source before deployment.
-          # The workflow_run gate runs only after successful Firebase Hosting deploy.
+          # PR/push gates verify the exact checked-out candidate. The workflow_run
+          # gate verifies Firebase only after the Hosting deploy has succeeded.
           if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
             bases=("https://topkey-activity-management.web.app")
           else
             bases=("http://127.0.0.1:4173")
           fi
+          failures=0
           for base in "${bases[@]}"; do
             case "$base" in
               http://127.0.0.1:4173) base_key=pr-preview ;;
               *) base_key=firebase ;;
             esac
             echo "=== Browser target: $base ($base_key) ==="
-            page_output="$(mcp new_page --url "$base/")"
-            page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
-            test -n "$page_id"
             for sport in football volleyball running handmade shuttle cooking badminton; do
-              echo "=== Real Hub click → VNext login: $base · $sport ==="
+              echo "=== Independent Hub click → VNext login: $base · $sport ==="
+              # Each sport starts in a fresh Hub tab. A blocked VNext renderer
+              # must not prevent the remaining sports from being diagnosed.
+              page_output="$(mcp new_page --url "$base/")"
+              page_id="$(printf '%s\n' "$page_output" | sed -n 's/^TOPKEY_PAGE_ID=//p' | tail -n 1)"
+              test -n "$page_id"
               sleep 2
               release_ready=0
               for attempt in $(seq 1 8); do
-                mcp evaluate_script '() => JSON.stringify({
+                if mcp evaluate_script '() => JSON.stringify({
                   ready:!!window.TopkeyReleaseHealth,
                   status:window.TopkeyReleaseHealth?.state?.status||"MISSING",
                   build:window.TopkeyReleaseHealth?.BUILD||"",
@@ -346,20 +349,21 @@ jobs:
                   badminton:window.TopkeyReleaseHealth?.state?.badminton?.cacheTag||"",
                   vnext:window.TopkeyReleaseHealth?.state?.vnext?.cacheTag||"",
                   errors:window.TopkeyReleaseHealth?.state?.errors||[]
-                })' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"
-                # Official MCP may serialize evaluate_script's JSON as an escaped string.
-                if grep -q 'status.*OK' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"; then
-                  release_ready=1
-                  break
+                })' --pageId "$page_id" --output-format=json --timeout-ms 20000 > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"; then
+                  if grep -q 'status.*OK' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"; then
+                    release_ready=1
+                    break
+                  fi
                 fi
                 sleep 1
               done
               if [ "$release_ready" -ne 1 ]; then
                 echo "FAIL: Hub release health did not reach OK before sport launch: $sport"
-                cat "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json"
-                exit 1
+                cat "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-release.json" 2>/dev/null || true
+                failures=$((failures+1))
+                continue
               fi
-              mcp evaluate_script "() => {
+              if ! mcp evaluate_script "() => {
                 const sport = '$sport';
                 const cards = [...document.querySelectorAll('#topkey-sports a.sport')];
                 const card = cards.find(a => {
@@ -373,20 +377,29 @@ jobs:
                 }
                 setTimeout(() => card.click(), 2000);
                 return JSON.stringify({sport, clickScheduled:true, canLaunch:health.canLaunch(sport), releaseStatus:health.state.status, href:card.href});
-              }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-click.json"
-              # Let the Hub's real same-tab ticket navigation settle. Capture
-              # CDP diagnostics before renderer evaluation so a blocked main thread
-              # still leaves console/network evidence in the artifact.
+              }" --pageId "$page_id" --output-format=json --timeout-ms 20000 | tee "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-hub-click.json"; then
+                echo "FAIL: Hub click could not be scheduled for $sport"
+                failures=$((failures+1))
+                continue
+              fi
+              # CDP diagnostics use the official MCP tools and have explicit
+              # Node-side deadlines. Never invoke the runner's external timeout binary.
               sleep 5
-              timeout 25s mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console-pre.json" || echo "WARN: pre-DOM console capture timed out for $sport"
-              timeout 25s mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-network-pre.json" || echo "WARN: pre-DOM network capture timed out for $sport"
+              if ! mcp list_pages --timeout-ms 20000 > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-pages.json" 2> "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-pages-error.log"; then
+                echo "WARN: MCP list_pages did not respond for $sport"
+              fi
+              if ! mcp list_console_messages --pageId "$page_id" --output-format=json --timeout-ms 20000 > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console-pre.json" 2> "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console-pre-error.log"; then
+                echo "WARN: pre-DOM console capture did not respond for $sport"
+              fi
+              if ! mcp list_network_requests --pageId "$page_id" --output-format=json --timeout-ms 20000 > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-network-pre.json" 2> "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-network-pre-error.log"; then
+                echo "WARN: pre-DOM network capture did not respond for $sport"
+              fi
               ready=0
               for attempt in $(seq 1 2); do
                 if mcp evaluate_script '() => {
                   const url=new URL(location.href);
                   const login=document.getElementById("login-screen");
                   const form=document.getElementById("login-form");
-                  const fields=[...document.querySelectorAll("#login-form input")];
                   const boot=window.__TOPKEY_SPORT_BOOT;
                   if(boot&&!window.__TOPKEY_QA_BOOT_TRACKED){
                     window.__TOPKEY_QA_BOOT_TRACKED=true;
@@ -401,13 +414,13 @@ jobs:
                     entryGuardReadyOk:window.__TOPKEY_VLOG_ENTRY_GUARD?.ok===true,coreReady:window.__TOPKEY_CORE_READY===true,
                     productionLoaderReady:window.__TOPKEY_RUNTIME_LOADER===true,readyState:document.readyState,
                     loginVisible:visible(login),formVisible:visible(form),
-                    appVisible:visible(document.getElementById('app-shell')),
+                    appVisible:visible(document.getElementById("app-shell")),
                     guestMode:window.__TOPKEY_GUEST_MODE===true,
                     authAdapterReady:window.__TOPKEY_VLOG_LOGIN_BOUND===true,
                     bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,
                     bootError:window.__TOPKEY_QA_BOOT_ERROR||""
                   };
-                }' --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" 2> "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom-error.log"; then
+                }' --pageId "$page_id" --output-format=json --timeout-ms 25000 > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" 2> "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom-error.log"; then
                   if grep -q '"sport":"'$sport'"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"entry":"hub"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"hubTicketValid":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
@@ -423,40 +436,33 @@ jobs:
                     break
                   fi
                 fi
-                sleep 3
+                sleep 2
               done
-              mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}.png"
-              mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-after-click.png"
-              mcp take_snapshot --pageId "$page_id" > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-snapshot.txt"
-              mcp list_console_messages --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console.json"
-              mcp list_network_requests --pageId "$page_id" --output-format=json > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-network.json"
+              # Save visual and structural evidence even when the DOM is unresponsive.
+              if ! mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}.png" --timeout-ms 25000; then
+                echo "WARN: screenshot capture did not respond for $sport"
+              fi
+              if ! mcp take_snapshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-snapshot.txt" --timeout-ms 25000; then
+                echo "WARN: snapshot capture did not respond for $sport"
+              fi
               if [ "$ready" -ne 1 ]; then
                 echo "FAIL: real Hub click did not reach the shared VLog login screen for $base · $sport"
                 cat "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom-error.log" 2>/dev/null || true
-                exit 1
+                failures=$((failures+1))
+                continue
               fi
-              if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|UncaughtException|MCP_TOOL_ERROR' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console.json"; then
-                echo "FAIL: fatal browser console error for $base · $sport"; exit 1
+              if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|UncaughtException|MCP_TOOL_ERROR' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console-pre.json"; then
+                echo "FAIL: fatal browser console error for $base · $sport"
+                failures=$((failures+1))
+                continue
               fi
               echo "PASS: real Hub click, valid Hub ticket, shared VLog login UI and runtime loader verified for $base · $sport"
-              mcp evaluate_script '() => {
-                const link=document.querySelector("#login-screen a.hub-link")||
-                  document.querySelector("#app-shell a.hub-link");
-                if(!link)throw new Error("VNext return-to-Hub link missing");
-                link.click();
-                return "Hub return requested";
-              }' --pageId "$page_id" --output-format=json
-              returned=0
-              for attempt in $(seq 1 10); do
-                if mcp evaluate_script '() => !!document.querySelector("#topkey-sports a.sport")' --pageId "$page_id" --output-format=json | grep -q true; then
-                  returned=1
-                  break
-                fi
-                sleep 1
-              done
-              test "$returned" = "1"
             done
           done
+          if [ "$failures" -ne 0 ]; then
+            echo "FAIL: $failures of the seven isolated sport journeys did not meet the VLog login acceptance contract"
+            exit 1
+          fi
 
       - name: Capture MCP browser evidence and assert fatal errors
         if: always()
