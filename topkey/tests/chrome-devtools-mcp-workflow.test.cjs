@@ -70,6 +70,10 @@ console.log('PASS: official MCP tests the exact PR source before deploy and Fire
 const mobileCss=fs.readFileSync('topkey/sports/vnext/styles.css','utf8');
 const mobileBundle=fs.readFileSync('topkey/sports/vnext/vnext.bundle.css','utf8');
 const navigation=fs.readFileSync('topkey/navigation-h146.js','utf8');
+assert.ok(navigation.includes('MAX_TREE_ITEMS=24')&&navigation.includes('MAX_TREE_CARDS=60'),'navigation enhancement must bound per-card outline and card processing');
+assert.ok(navigation.includes('observer.disconnect()')&&navigation.includes('requestAnimationFrame'),'navigation observer must batch work and ignore its own DOM insertions');
+assert.ok(navigation.includes('window.TopkeyNavigationH146={init,limits:'),'navigation enhancement must expose its safe processing limits for QA');
+
 for(const css of [mobileCss,mobileBundle]){
  assert.ok(css.includes('TOPKEY mobile navigation repair'),'mobile navigation repair must exist in source and deployed bundle');
  assert.ok(css.includes('overflow-x:auto!important'),'mobile tabs must scroll horizontally');
