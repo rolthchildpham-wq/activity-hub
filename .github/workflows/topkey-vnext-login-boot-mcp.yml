@@ -2,7 +2,7 @@ name: TOPKEY VNext login boot — official Chrome DevTools MCP
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/v11-mcp-output-parse-20261223]
     paths:
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/src/**"
@@ -382,7 +382,7 @@ jobs:
           echo "PASS: all isolated optional script groups boot independently; compare against full-page interaction to identify cross-group conflict"
 
       - name: Verify shared VLog login boot for all seven sports through MCP
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || github.event_name == 'push'
         shell: bash
         run: |
           set -euo pipefail
