@@ -19,7 +19,7 @@ assert.ok(diagnosticStep.includes("if: github.event_name == 'pull_request'"),'PR
 assert.ok(diagnosticStep.includes('for profile in minimal sport runtime i18n navigation dashboard schedule live'),'diagnostic must isolate each known optional script group independently');
 assert.ok(diagnosticStep.includes("__qa_profile"),'each diagnostic must use the real Hub click and the static server QA profile');
 assert.ok(diagnosticStep.includes('profile-')&&diagnosticStep.includes('-network.json'),'capture network evidence for each isolated script group');
-assert.ok(step.includes("if: github.event_name == 'workflow_dispatch'"),'full seven-sport acceptance remains separate from temporary PR diagnostics');
+assert.ok(step.includes("if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'"),'full seven-sport acceptance must run on PRs and manual dispatches');
 assert.ok(step.includes("page_id=\"$(jq -r '.pageId'"),'use the page created by the official MCP daemon for each isolated browser session');
 assert.ok(step.includes('start_mcp()')&&step.includes('stop_mcp()'),'restart the official MCP browser after each sport so a hung renderer cannot poison the next test');
 assert.ok(step.includes('for sport in football volleyball running handmade shuttle cooking badminton'),'run all seven sport journeys independently');
@@ -40,6 +40,12 @@ assert.ok(!step.includes('history.replaceState'),'do not mutate the Hub URL duri
 assert.ok(!step.includes('login-screen a.hub-link'),'each sport journey uses a fresh Hub tab rather than depending on a potentially blocked VNext renderer to return');
 assert.ok(step.includes('hubTicketValid:window.__TOPKEY_HUB_ENTRY_VALID===true'),'verify the Hub ticket is accepted by the sport entry guard');
 assert.ok(step.includes('authAdapterReady:window.__TOPKEY_VLOG_LOGIN_BOUND===true'),'verify the shared VLog login adapter is bound');
+assert.ok(step.includes("productionLoaderReady:!!window.TopkeyProductionLoader && window.TopkeyProductionLoader.scope==='shared-vnext'"),'verify the real shared production loader API instead of an undefined QA global');
+assert.ok(step.includes('domainReady:window.__TOPKEY_VNEXT_DOMAIN_READY===true'),'verify the VNext domain modules completed loading');
+assert.ok(step.includes('bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED'),'verify the sport boot promise resolved');
+assert.ok(step.includes("grep -q '\"bootResolved\":true'"),'require sport boot to resolve before accepting login');
+assert.ok(step.includes("grep -q '\"bootError\":\"\"'"),'reject a resolved boot that reported an error');
+assert.ok(!step.includes('__TOPKEY_RUNTIME_LOADER'),'do not assert an unimplemented runtime-loader global');
 assert.ok(step.includes('grep -q \'"loginVisible":true\''),'require the shared login screen to be visible after Hub entry');
 assert.ok(step.includes('grep -q \'"formVisible":true\''),'require the shared login form to be visible after Hub entry');
 assert.ok(step.includes('grep -q \'"appVisible":false\''),'do not expose the sport app before authentication');
