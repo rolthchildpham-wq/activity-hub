@@ -52,6 +52,7 @@ on:
       - "topkey/sports/vnext/vnext.bundle.css"
       - "topkey/sport-dashboard-h201.css"
       - "topkey/navigation-h146.css"
+      - "topkey/navigation-h146.js"
       - "topkey/topkey-platform-core.js"
       - "topkey/topkey-firebase-identity.js"
       - "topkey/topkey-shared-auth.js"
