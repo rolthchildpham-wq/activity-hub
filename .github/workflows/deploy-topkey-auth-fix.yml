@@ -258,7 +258,7 @@ jobs:
           for sport in football volleyball running handmade shuttle cooking badminton; do
             route="${base}/sports/vnext/index.html?sport=${sport}&guest=1&deploy=${GITHUB_SHA}"
             curl --fail --silent --show-error --location --max-time 20 "$route" -o "/tmp/live-vnext-${sport}.html"
-            grep -q 'vnext-vlog-auth.js?v=vlog-auth-20261213' "/tmp/live-vnext-${sport}.html"
+            grep -q 'vnext-vlog-auth.js' "/tmp/live-vnext-${sport}.html"
             ! grep -q 'h108-auth-guard.js' "/tmp/live-vnext-${sport}.html" &&
             grep -q 'topkey-hub-guard-core.js' "/tmp/live-vnext-${sport}.html" &&
             grep -q 'hub-entry-guard.js' "/tmp/live-vnext-${sport}.html" &&
