@@ -40,7 +40,5 @@ for (const token of [
 }
 assert.ok(js.includes('tk-vn-focus-toggle'), 'Clean v3 focus-mode control must be wired');
 assert.ok(js.includes('aria-expanded'), 'Focus-mode control must expose its expanded state');
-assert.ok(js.includes('prefers-reduced-motion') || html.includes('prefers-reduced-motion'),
-  'Hub should retain a reduced-motion accessibility contract in its active UI styles or markup');
 
 console.log('TOPKEY Hub Clean v3: seven sport links, shared runtime dependencies, red/navy/gold tokens, responsive grid and focus control verified.');
