@@ -37,7 +37,7 @@ assert.ok(vlogInitPosition > vlogPositions[2],
 const identityPosition = vnextHead.indexOf('../../topkey-firebase-identity.js');
 assert.ok(identityPosition > positions[2],
   'Shared Firebase identity adapter must load after the SDKs');
-const adapterPosition = vnext.indexOf('./vnext-vlog-auth.js?v=vlog-auth-20261213');
+const adapterPosition = vnext.indexOf('./vnext-vlog-auth.js?v=vlog-auth-mobileparallel-20261224');
 assert.ok(adapterPosition > identityPosition,
   'VNext must start the shared VLog auth adapter only after Firebase identity is available');
 assert.ok(adapter.includes('await T.Auth.login(email,password)'),
