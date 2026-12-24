@@ -8,7 +8,7 @@ const vnext = fs.readFileSync(path.join(root, 'topkey/sports/vnext/index.html'),
 const vlog = fs.readFileSync(path.join(root, 'topkey/sports/diy-vlog/index.html'), 'utf8');
 const adapter = fs.readFileSync(path.join(root, 'topkey/sports/vnext/vnext-vlog-auth.js'), 'utf8');
 const vnextHead = vnext.slice(0, vnext.indexOf('</head>'));
-const scriptTags = [...vnext.matchAll(/<script\\b[^>]*\\bsrc=["'][^"']+["'][^>]*>/gi)].map(match => match[0]);
+const scriptTags = [...vnext.matchAll(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*>/gi)].map(match => match[0]);
 
 const sdk = [
   'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js',
@@ -23,7 +23,7 @@ assert.ok(positions[0] < positions[1] && positions[1] < positions[2],
 for (const src of sdk) {
   const tags = scriptTags.filter(tag => tag.includes(src));
   assert.equal(tags.length, 1, 'VNext must include exactly one SDK script tag: ' + src);
-  assert.match(tags[0], /\\bdefer\\b/, 'Firebase SDK must be deferred without changing dependency order: ' + src);
+  assert.match(tags[0], /\bdefer\b/, 'Firebase SDK must be deferred without changing dependency order: ' + src);
 }
 
 const platformPosition = vnextHead.indexOf('../../topkey-platform-core.js');
