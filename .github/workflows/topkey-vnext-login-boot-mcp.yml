@@ -28,6 +28,8 @@ on:
       - "topkey/tests/auth-restore-does-not-block-login.test.cjs"
       - "topkey/tests/vnext-post-auth-nonblocking.test.cjs"
       - "topkey/tests/vnext-domain-loader-performance.test.cjs"
+      - "topkey/tests/vnext-mobile-compact-ui.test.cjs"
+      - "topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs"
       - "topkey/tests/h136_qr_shortlink_regression.cjs"
       - "topkey/tests/h137_public_viewer.test.cjs"
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
@@ -150,6 +152,8 @@ jobs:
           node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
           node topkey/tests/vnext-domain-loader-performance.test.cjs
+          node topkey/tests/vnext-mobile-compact-ui.test.cjs
+          node topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs
           node topkey/tests/vnext-post-auth-nonblocking.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
@@ -170,11 +174,11 @@ jobs:
           const html = readFileSync('topkey/sports/vnext/index.html', 'utf8');
           const required = [
             '<script defer src="../../vendor/qrcode.min.js?v=h136-20261114"></script>',
-            '<script src="../../topkey-hub-guard-core.js?v=u122h123-20261111"></script>',
-            '<script src="./hub-entry-guard.js?v=u122h123-20261111"></script>',
-            '<script src="./runtime-contract.js?v=shared-vnext-20261209"></script>',
-            '<script src="./production-loader.js?v=shared-vnext-20261209"></script>',
-            'vnext-vlog-auth.js?v=vlog-auth-20261213'
+            '<script defer src="../../topkey-hub-guard-core.js?v=u122h123-20261111"></script>',
+            '<script defer src="./hub-entry-guard.js?v=u122h123-20261111"></script>',
+            '<script defer src="./runtime-contract.js?v=shared-vnext-20261209"></script>',
+            '<script defer src="./production-loader.js?v=shared-vnext-20261209"></script>',
+            'vnext-vlog-auth.js?v=vlog-auth-mobileparallel-20261224'
           ];
           const missing = required.filter(value => !html.includes(value));
           if (missing.length) throw new Error('VNext boot/security contract missing: ' + missing.join(', '));
@@ -238,7 +242,7 @@ jobs:
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html >/dev/null
           curl --silent --show-error --fail -X POST http://127.0.0.1:4173/api/topkey-translate -H 'content-type: application/json' --data '{"target":"en","segments":["TOPKEY test"]}' | grep -q '"translations":\["TOPKEY test"\]'
           # Verify the replacement modular loader is served before launching Chromium.
-          curl --silent --show-error --fail --max-time 20 http://127.0.0.1:4173/sports/vnext/vnext-domain-loader.js?v=vnext-modules-20261214 -o /tmp/topkey-vnext-domain-loader.js
+          curl --silent --show-error --fail --max-time 20 http://127.0.0.1:4173/sports/vnext/vnext-domain-loader.js?v=vnext-modules-20261224-mobileparallel1 -o /tmp/topkey-vnext-domain-loader.js
           grep -q "src/auth.js" /tmp/topkey-vnext-domain-loader.js
           grep -q "src/app.js" /tmp/topkey-vnext-domain-loader.js
 
@@ -508,6 +512,13 @@ jobs:
                 stop_mcp || true
                 continue
               fi
+              # Emulate a real mobile viewport and Slow 3G through the official Chrome DevTools MCP.
+              if ! mcp emulate --pageId "$page_id" --networkConditions "Slow 3G" --viewport "390x844x3,mobile,touch" --timeout-ms 20000; then
+                echo "FAIL: official MCP could not apply mobile Slow 3G emulation for $sport"
+                failures=$((failures+1))
+                stop_mcp || true
+                continue
+              fi
               if ! mcp evaluate_script "() => {
                 const sport = '$sport';
                 const card = [...document.querySelectorAll('#topkey-sports a.sport')].find(a => {
@@ -531,7 +542,7 @@ jobs:
               mcp list_console_messages --pageId "$page_id" --output-format=json --timeout-ms 20000 > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console-pre.json" 2> "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console-pre-error.log" || true
               mcp list_network_requests --pageId "$page_id" --output-format=json --timeout-ms 20000 > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-network-pre.json" 2> "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-network-pre-error.log" || true
               ready=0
-              for attempt in $(seq 1 2); do
+              for attempt in $(seq 1 24); do
                 if mcp evaluate_script '() => {
                   const url=new URL(location.href),login=document.getElementById("login-screen"),form=document.getElementById("login-form");
                   const boot=window.__TOPKEY_SPORT_BOOT;
@@ -543,6 +554,7 @@ jobs:
                     productionLoaderReady:!!window.TopkeyProductionLoader && window.TopkeyProductionLoader.scope==="shared-vnext",domainReady:window.__TOPKEY_VNEXT_DOMAIN_READY===true,domainMetrics:window.__TOPKEY_VNEXT_DOMAIN_METRICS||null,readyState:document.readyState,
                     loginVisible:visible(login),formVisible:visible(form),appVisible:visible(document.getElementById("app-shell")),
                     guestMode:window.__TOPKEY_GUEST_MODE===true,authAdapterReady:window.__TOPKEY_VLOG_LOGIN_BOUND===true,
+                    bootElapsedMs:performance.now(),bootUnder30s:performance.now()<=30000,
                     bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,bootError:window.__TOPKEY_QA_BOOT_ERROR||""};
                 }' --pageId "$page_id" --output-format=json --timeout-ms 25000 > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" 2> "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom-error.log"; then
                   if grep -q '"sport":"'$sport'"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
@@ -559,9 +571,10 @@ jobs:
                      grep -q '"formVisible":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"appVisible":false' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"guestMode":false' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"authAdapterReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json"; then ready=1;break;fi
+                     grep -q '"authAdapterReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"bootUnder30s":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json"; then ready=1;break;fi
                 fi
-                sleep 2
+                sleep 1
               done
               if ! mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}.png" --timeout-ms 25000; then echo "WARN: screenshot capture did not respond for $sport";fi
               if ! mcp take_snapshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-snapshot.txt" --timeout-ms 25000; then echo "WARN: snapshot capture did not respond for $sport";fi
@@ -584,6 +597,52 @@ jobs:
             echo "FAIL: $failures of the seven isolated sport journeys did not meet the VLog login acceptance contract"
             exit 1
           fi
+
+      - name: Capture mobile VNext app UI through official Chrome DevTools MCP
+        if: github.event_name == 'pull_request'
+        env:
+          TOPKEY_MCP_START_URL: http://127.0.0.1:4173/
+          TOPKEY_MCP_BRIDGE_PORT: "4174"
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/chrome-devtools-vnext-login
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-vnext-mobile-ui-mcp.log 2>&1 &
+          mcp_pid=$!
+          trap 'kill -TERM "$mcp_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:4174/health > /tmp/topkey-vnext-mobile-ui-health.json; then break; fi
+            if ! kill -0 "$mcp_pid" 2>/dev/null; then cat /tmp/topkey-vnext-mobile-ui-mcp.log; exit 1; fi
+            sleep 1
+          done
+          page_id="$(jq -r '.pageId' /tmp/topkey-vnext-mobile-ui-health.json)"
+          test "$page_id" -gt 0
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp emulate --pageId "$page_id" --viewport "390x844x3,mobile,touch" --timeout-ms 20000
+          mcp evaluate_script '() => { location.href="http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton&guest=1&testlab=1"; return {navigating:true}; }' --pageId "$page_id" --timeout-ms 20000
+          sleep 10
+          mcp evaluate_script '() => {
+            const app=document.querySelector("#app-shell"),nav=document.querySelector("#app-shell .nav");
+            const visible=!!app&&getComputedStyle(app).display!=="none"&&!app.classList.contains("hidden");
+            const css=performance.getEntriesByType("resource").some(x=>x.name.includes("vnext-bundle-20261224-redgoldnavy1"));
+            return {url:location.href,guestMode:window.__TOPKEY_GUEST_MODE===true,appVisible:visible,
+              viewportWidth:innerWidth,documentWidth:document.documentElement.scrollWidth,
+              noHorizontalPageOverflow:document.documentElement.scrollWidth<=innerWidth+2,
+              navWrap:nav?getComputedStyle(nav).flexWrap:"missing",navFits:!!nav&&nav.scrollWidth<=nav.clientWidth+1,
+              cardBackground:app?getComputedStyle(app.querySelector(".card")).backgroundColor:"",
+              cssBundleLoaded:css,navCount:nav?.querySelectorAll("[data-tab]").length||0};
+          }' --pageId "$page_id" --output-format=json --timeout-ms 25000 > artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          cat artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"appVisible":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"noHorizontalPageOverflow":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"navWrap":"wrap"' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"navFits":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"cssBundleLoaded":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          mcp take_screenshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/mobile-ui.png --timeout-ms 25000
+          mcp take_snapshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/mobile-ui-snapshot.txt --timeout-ms 25000
+          mcp list_console_messages --pageId "$page_id" --output-format=json --timeout-ms 20000 > artifacts/chrome-devtools-vnext-login/mobile-ui-console.json
+          mcp list_network_requests --pageId "$page_id" --output-format=json --timeout-ms 20000 > artifacts/chrome-devtools-vnext-login/mobile-ui-network.json
+          echo "PASS: real VNext app shell rendered at 390x844 through official MCP; wrapped tabs, cache-busted CSS and no horizontal page overflow verified"
 
       - name: Capture MCP browser evidence and assert fatal errors
         if: always()
