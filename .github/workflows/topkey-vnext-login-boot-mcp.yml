@@ -174,7 +174,7 @@ jobs:
             '<script src="./hub-entry-guard.js?v=u122h123-20261111"></script>',
             '<script src="./runtime-contract.js?v=shared-vnext-20261209"></script>',
             '<script src="./production-loader.js?v=shared-vnext-20261209"></script>',
-            'vnext-vlog-auth.js?v=vlog-auth-20261213'
+            'vnext-vlog-auth.js?v=vlog-auth-mobileparallel-20261224'
           ];
           const missing = required.filter(value => !html.includes(value));
           if (missing.length) throw new Error('VNext boot/security contract missing: ' + missing.join(', '));
@@ -238,7 +238,7 @@ jobs:
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html >/dev/null
           curl --silent --show-error --fail -X POST http://127.0.0.1:4173/api/topkey-translate -H 'content-type: application/json' --data '{"target":"en","segments":["TOPKEY test"]}' | grep -q '"translations":\["TOPKEY test"\]'
           # Verify the replacement modular loader is served before launching Chromium.
-          curl --silent --show-error --fail --max-time 20 http://127.0.0.1:4173/sports/vnext/vnext-domain-loader.js?v=vnext-modules-20261214 -o /tmp/topkey-vnext-domain-loader.js
+          curl --silent --show-error --fail --max-time 20 http://127.0.0.1:4173/sports/vnext/vnext-domain-loader.js?v=vnext-modules-20261224-mobileparallel1 -o /tmp/topkey-vnext-domain-loader.js
           grep -q "src/auth.js" /tmp/topkey-vnext-domain-loader.js
           grep -q "src/app.js" /tmp/topkey-vnext-domain-loader.js
 
