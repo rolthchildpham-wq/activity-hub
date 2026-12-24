@@ -29,6 +29,10 @@ assert.ok(step.includes('--timeout-ms 20000'),'collect bounded CDP diagnostics a
 assert.ok(mcpClient.includes('withDeadline(client.callTool(toolCall), timeoutMs'),'MCP bridge must bound tools/call even when the renderer stops responding');
 assert.ok(mcpClient.includes('AbortSignal.timeout(timeoutMs + 5000)'),'MCP shell caller must not wait indefinitely for the bridge');
 assert.ok(mcpClient.includes('Promise.race([')&&mcpClient.includes('client.close().catch(() => {})'),'MCP transport shutdown must be bounded after a renderer timeout');
+assert.ok(mcpClient.includes("name: 'emulate'")&&mcpClient.includes("networkConditions: flags.networkConditions")&&mcpClient.includes("viewport: flags.viewport"),'mobile network and viewport emulation must run through official MCP tools');
+assert.ok(step.includes('mcp emulate --pageId "$page_id" --networkConditions "Slow 3G" --viewport "390x844x3,mobile,touch"'),'login boot acceptance must measure a real mobile viewport on Slow 3G through MCP');
+assert.ok(step.includes('bootUnder30s:performance.now()<=30000')&&step.includes('grep -q \'"bootUnder30s":true\''),'mobile login boot must complete within 30 seconds');
+
 assert.ok(step.includes("#topkey-sports a.sport"),'browser test must locate the actual Hub sport card');
 assert.ok(step.includes('card.click()'),'browser test must use the actual Hub click handler, not synthesize a ticket');
 assert.ok(!step.includes('mcp list_pages | tee'),'avoid global page enumeration while a cross-origin navigation is committing; collect per-page CDP diagnostics first');
