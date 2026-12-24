@@ -6,9 +6,9 @@ const runtime = fs.readFileSync(path.join(root, 'src/dashboard-truth-h202.js'), 
 const bundle = fs.readFileSync(path.join(root, 'vnext.bundle.css'), 'utf8');
 
 const required = [
-  '#app-shell:not(.hidden) #page-schedule .scheduler-grid',
+  '#app-shell #page-schedule .scheduler-grid',
   'repeat(auto-fit, minmax(min(100%, 205px), 1fr))',
-  '#app-shell:not(.hidden) #page-schedule .scheduler-rule-stack',
+  '#app-shell #page-schedule .scheduler-rule-stack',
   'grid-template-columns: repeat(2, minmax(0, 1fr))',
   '@media (max-width: 900px)',
   '@media (max-width: 640px)',
