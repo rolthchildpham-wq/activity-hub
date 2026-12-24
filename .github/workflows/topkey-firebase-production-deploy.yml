@@ -29,8 +29,8 @@ jobs:
           set -euo pipefail
           archive="TOPKEY-Activity-Hub-c79049c-VN-Clean-v4.zip"
           test -s "$archive"
-          rm -rf "$RUNNER_TEMP/topkey-v4-unpack" "$RUNNER_TEMP/topkey-v4-public"
-          mkdir -p "$RUNNER_TEMP/topkey-v4-unpack" "$RUNNER_TEMP/topkey-v4-public"
+          rm -rf "$RUNNER_TEMP/topkey-v4-unpack" firebase-v4-deploy
+          mkdir -p "$RUNNER_TEMP/topkey-v4-unpack" firebase-v4-deploy/public
           unzip -q "$archive" -d "$RUNNER_TEMP/topkey-v4-unpack"
           entry="$(find "$RUNNER_TEMP/topkey-v4-unpack" -type f -name index.html -printf '%d %p\n' | sort -n | head -1 | cut -d' ' -f2-)"
           if [ -z "$entry" ]; then
@@ -38,27 +38,26 @@ jobs:
             exit 1
           fi
           root="$(dirname "$entry")"
-          cp -a "$root"/. "$RUNNER_TEMP/topkey-v4-public"/
-          test -s "$RUNNER_TEMP/topkey-v4-public/index.html"
-          suspicious="$(find "$RUNNER_TEMP/topkey-v4-public" -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' \) -o -name '*.pem' -o -name '*.key' -o -iname '*service-account*.json' -o -iname '*credentials*.json' -o -iname 'secrets.json' \) -print)"
+          cp -a "$root"/. firebase-v4-deploy/public/
+          test -s firebase-v4-deploy/public/index.html
+          suspicious="$(find firebase-v4-deploy/public -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' \) -o -name '*.pem' -o -name '*.key' -o -iname '*service-account*.json' -o -iname '*credentials*.json' -o -iname 'secrets.json' \) -print)"
           if [ -n "$suspicious" ]; then
             printf '%s\n' "$suspicious"
             echo "::error::Potential secret/private file found in Clean v4 archive; refusing deploy."
             exit 1
           fi
-          echo "CLEAN_V4_PUBLIC=$RUNNER_TEMP/topkey-v4-public" >> "$GITHUB_ENV"
-          echo "Clean v4 archive extracted. File count: $(find "$RUNNER_TEMP/topkey-v4-public" -type f | wc -l)"
-          sha256sum "$RUNNER_TEMP/topkey-v4-public/index.html" | tee "$RUNNER_TEMP/topkey-v4-index.sha256"
+          echo "CLEAN_V4_PUBLIC=$GITHUB_WORKSPACE/firebase-v4-deploy/public" >> "$GITHUB_ENV"
+          echo "Clean v4 archive extracted. File count: $(find firebase-v4-deploy/public -type f | wc -l)"
+          sha256sum firebase-v4-deploy/public/index.html | tee "$RUNNER_TEMP/topkey-v4-index.sha256"
 
       - name: Configure isolated Firebase Hosting target
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/topkey-v4-firebase"
-          cat > "$RUNNER_TEMP/topkey-v4-firebase/firebase.json" <<'JSON'
+          cat > firebase-v4-deploy/firebase.json <<'JSON'
           {
             "hosting": {
-              "public": "../topkey-v4-public",
+              "public": "public",
               "ignore": [
                 "firebase.json",
                 "**/.*",
@@ -99,7 +98,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          firebase deploy --only hosting --project topkey-activity-management --config "$RUNNER_TEMP/topkey-v4-firebase/firebase.json" --non-interactive
+          firebase deploy --only hosting --project topkey-activity-management --config firebase-v4-deploy/firebase.json --non-interactive
 
       - name: Verify the live production entrypoint matches Clean v4
         shell: bash
