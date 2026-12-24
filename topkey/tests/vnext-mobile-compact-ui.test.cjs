@@ -6,6 +6,12 @@ const source=fs.readFileSync(path.join(root,'dashboard-truth-h202.css'),'utf8');
 const bundle=fs.readFileSync(path.join(root,'vnext.bundle.css'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+const palette=['--tk-navy:#101b32','--tk-red:#c92722','--tk-gold:#d6ad53','background:var(--tk-bg)','background:var(--tk-red)'];
+for(const [name,css] of [['source',source],['production bundle',bundle]]){
+  for(const token of palette)if(!css.includes(token))throw new Error(name+' is missing TOPKEY brand token '+token);
+  if(!css.includes('background:var(--tk-red)!important'))throw new Error(name+' active navigation must use the brand red');
+  if(!css.includes('background:#fff!important'))throw new Error(name+' cards and data surfaces must remain light for readability');
+}
 const marker='TOPKEY Mobile Compact System';
 for(const [name,css] of [['source',source],['production bundle',bundle]]){
   if(!css.includes(marker))throw new Error(name+' is missing the compact mobile system');
