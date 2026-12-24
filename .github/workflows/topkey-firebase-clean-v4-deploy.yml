@@ -1,0 +1,179 @@
+name: TOPKEY Firebase Hosting deploy — VN Clean v4
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "TOPKEY-Activity-Hub-c79049c-VN-Clean-v4.zip"
+      - ".github/workflows/topkey-firebase-clean-v4-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: topkey-firebase-hosting-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy exact VN Clean v4 ZIP to Firebase Hosting
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Extract and validate the requested ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="TOPKEY-Activity-Hub-c79049c-VN-Clean-v4.zip"
+          test -s "$archive"
+          python3 - "$archive" <<'PY'
+          import sys, zipfile
+          from pathlib import PurePosixPath
+          archive=sys.argv[1]
+          with zipfile.ZipFile(archive) as z:
+              bad=[]
+              for item in z.infolist():
+                  path=PurePosixPath(item.filename)
+                  mode=(item.external_attr >> 16) & 0o170000
+                  if path.is_absolute() or '..' in path.parts or mode == 0o120000:
+                      bad.append(item.filename)
+              if bad:
+                  raise SystemExit('Unsafe ZIP entries: '+', '.join(bad[:10]))
+              print('ZIP entries:', len(z.infolist()))
+              print('\n'.join(z.namelist()[:100]))
+          PY
+          rm -rf /tmp/topkey-clean-v4 topkey-clean-v4-deploy
+          mkdir -p /tmp/topkey-clean-v4 topkey-clean-v4-deploy
+          unzip -q "$archive" -d /tmp/topkey-clean-v4
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil, re, sys
+          from urllib.parse import urlsplit, unquote
+          base=Path('/tmp/topkey-clean-v4')
+          indexes=list(base.rglob('index.html'))
+          if not indexes:
+              raise SystemExit('ZIP has no index.html; deployment blocked.')
+          depth=min(len(p.relative_to(base).parts) for p in indexes)
+          candidates=[p for p in indexes if len(p.relative_to(base).parts)==depth]
+          if len(candidates)!=1:
+              raise SystemExit('ZIP root index is ambiguous: '+', '.join(map(str,candidates)))
+          root=candidates[0].parent
+          shutil.copytree(root, Path('topkey-clean-v4-deploy'), dirs_exist_ok=True)
+          page=Path('topkey-clean-v4-deploy/index.html')
+          html=page.read_text(encoding='utf-8')
+          tags=re.findall(r'<(?:link|script)\\b[^>]*>', html, flags=re.I)
+          missing=[]
+          for tag in tags:
+              attr='href' if tag.lower().startswith('<link') else 'src'
+              m=re.search(r'\\b'+attr+r'\\s*=\\s*["\\']([^"\\']+)["\\']',tag,flags=re.I)
+              if not m: continue
+              raw=m.group(1)
+              u=urlsplit(raw)
+              if u.scheme or raw.startswith('//') or raw.startswith('#') or raw.startswith('data:'):
+                  continue
+              rel=unquote(u.path).lstrip('/')
+              if rel and not (Path('topkey-clean-v4-deploy')/rel).is_file():
+                  missing.append(raw)
+          if missing:
+              raise SystemExit('Missing local assets referenced by index.html: '+', '.join(missing[:30]))
+          forbidden=[]
+          for p in Path('topkey-clean-v4-deploy').rglob('*'):
+              if not p.is_file(): continue
+              n=p.name.lower()
+              if (re.match(r'^\\.env(?!\\.example$)(\\..*)?$',n) or n.endswith(('.pem','.key','.p12','.pfx','.sqlite','.db')) or re.search(r'(service-account|credentials|secrets).*\\.json$',n)):
+                  forbidden.append(str(p))
+          if forbidden:
+              raise SystemExit('Potential secret/private files in package: '+', '.join(forbidden[:20]))
+          print('Root entrypoint:', candidates[0])
+          print('Staged files:', sum(1 for p in Path('topkey-clean-v4-deploy').rglob('*') if p.is_file()))
+          print('Local entrypoint assets and secret-file scan: PASS')
+          PY
+
+      - name: Create Hosting-only Firebase config from the ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          source=Path('topkey-clean-v4-deploy/firebase.json')
+          config=json.loads(source.read_text(encoding='utf-8')) if source.is_file() else {}
+          hosting=config.get('hosting', {})
+          if isinstance(hosting, list):
+              if len(hosting)!=1:
+                  raise SystemExit('Multiple Hosting targets in ZIP; refusing ambiguous production deploy.')
+              hosting=hosting[0]
+          if not isinstance(hosting, dict):
+              raise SystemExit('Invalid Hosting config in ZIP.')
+          hosting['public']='topkey-clean-v4-deploy'
+          ignore=list(hosting.get('ignore', []))
+          for rule in ['firebase.json','**/.*','**/*.env','**/*.env.*','**/*.pem','**/*.key','**/*.db','**/*.sqlite','**/*service-account*.json','**/*credentials*.json','**/*secrets*.json','**/node_modules/**','**/*.zip']:
+              if rule not in ignore: ignore.append(rule)
+          hosting['ignore']=ignore
+          Path('firebase.clean-v4.deploy.json').write_text(json.dumps({'hosting':hosting},indent=2),encoding='utf-8')
+          print('Generated Hosting-only config; Firebase Auth, Database and Storage config are excluded.')
+          PY
+
+      - name: Install pinned Firebase CLI
+        run: npm install --global firebase-tools@15.38.1
+
+      - name: Authenticate to the existing Firebase project
+        shell: bash
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT}" ]; then
+            echo "::error::Missing FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT GitHub Actions secret."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
+
+      - name: Deploy Hosting only — no Auth, Database or Storage changes
+        run: |
+          set -euo pipefail
+          firebase deploy --only hosting --project topkey-activity-management --config firebase.clean-v4.deploy.json --non-interactive
+
+      - name: Verify production serves the exact Clean v4 entrypoint and assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://topkey-activity-management.web.app"
+          curl --fail --silent --show-error --location --max-time 30 "${base}/?deploy=${GITHUB_SHA}" -o /tmp/topkey-clean-v4-live.html
+          cmp -s topkey-clean-v4-deploy/index.html /tmp/topkey-clean-v4-live.html
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.parse import urlsplit, unquote
+          import re
+          html=Path('/tmp/topkey-clean-v4-live.html').read_text(encoding='utf-8')
+          tags=re.findall(r'<(?:link|script)\\b[^>]*>',html,flags=re.I)
+          refs=[]
+          for tag in tags:
+              attr='href' if tag.lower().startswith('<link') else 'src'
+              m=re.search(r'\\b'+attr+r'\\s*=\\s*["\\']([^"\\']+)["\\']',tag,flags=re.I)
+              if m:
+                  raw=m.group(1); u=urlsplit(raw)
+                  if not u.scheme and not raw.startswith('//') and u.path and not raw.startswith('data:'):
+                      refs.append('/'+unquote(u.path).lstrip('/'))
+          Path('/tmp/topkey-clean-v4-assets.txt').write_text('\n'.join(sorted(set(refs))),encoding='utf-8')
+          print('Verified entrypoint references:',len(set(refs)))
+          PY
+          while IFS= read -r asset; do
+            [ -n "$asset" ] || continue
+            curl --fail --silent --show-error --location --max-time 30 "${base}${asset}?verify=${GITHUB_SHA}" -o /dev/null
+          done < /tmp/topkey-clean-v4-assets.txt
+          echo "PASS: exact VN Clean v4 index.html and all directly linked local assets are live at ${base}."
+
+      - name: Remove temporary Firebase credentials
+        if: always()
+        shell: bash
+        run: rm -f "${RUNNER_TEMP}/firebase-service-account.json"
