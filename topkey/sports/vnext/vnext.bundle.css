@@ -1491,59 +1491,59 @@ body:has(#login-screen:not(.hidden)){background:radial-gradient(circle at 15% 20
  * Align the schedule tab with the H201 light operations workspace while fixing
  * the fixed six-column form that clipped controls in narrow content areas.
  */
-#app-shell:not(.hidden) #page-schedule {
+#app-shell #page-schedule {
   display: grid;
   gap: 14px;
   align-content: start;
   min-width: 0;
 }
-#app-shell:not(.hidden) #page-schedule > .card {
+#app-shell #page-schedule > .card {
   min-width: 0;
   padding: clamp(14px, 1.6vw, 22px) !important;
   background: #fff !important;
   color: #153d46 !important;
 }
-#app-shell:not(.hidden) #page-schedule .split {
+#app-shell #page-schedule .split {
   align-items: center;
   gap: 12px 18px;
 }
-#app-shell:not(.hidden) #page-schedule h2 {
+#app-shell #page-schedule h2 {
   color: #123f43 !important;
   font-size: clamp(17px, 1.5vw, 21px);
   line-height: 1.35;
   letter-spacing: -.01em;
 }
-#app-shell:not(.hidden) #page-schedule p.muted {
+#app-shell #page-schedule p.muted {
   color: #55747a !important;
   font-size: 13px;
   line-height: 1.55;
   max-width: 72ch;
 }
-#app-shell:not(.hidden) #page-schedule #match-form.form-grid {
+#app-shell #page-schedule #match-form.form-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   align-items: end;
   gap: 12px;
   margin-top: 14px;
 }
-#app-shell:not(.hidden) #page-schedule .scheduler-grid {
+#app-shell #page-schedule .scheduler-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
   align-items: end;
   gap: 12px;
   margin-top: 16px;
 }
-#app-shell:not(.hidden) #page-schedule .field {
+#app-shell #page-schedule .field {
   min-width: 0;
   gap: 6px;
 }
-#app-shell:not(.hidden) #page-schedule .field > label {
+#app-shell #page-schedule .field > label {
   color: #315b62 !important;
   font-size: 12px;
   line-height: 1.35;
   font-weight: 750;
   letter-spacing: 0;
 }
-#app-shell:not(.hidden) #page-schedule .field :is(input, select, textarea),
-#app-shell:not(.hidden) #page-schedule .scheduler-rules :is(input, select, textarea) {
+#app-shell #page-schedule .field :is(input, select, textarea),
+#app-shell #page-schedule .scheduler-rules :is(input, select, textarea) {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -1556,20 +1556,20 @@ body:has(#login-screen:not(.hidden)){background:radial-gradient(circle at 15% 20
   color-scheme: light;
   box-shadow: inset 0 1px 1px #143f4608;
 }
-#app-shell:not(.hidden) #page-schedule .field :is(input, select, textarea):hover {
+#app-shell #page-schedule .field :is(input, select, textarea):hover {
   border-color: #7eaaa6 !important;
 }
-#app-shell:not(.hidden) #page-schedule .field :is(input, select, textarea):focus-visible {
+#app-shell #page-schedule .field :is(input, select, textarea):focus-visible {
   outline: 3px solid #0c958833 !important;
   outline-offset: 1px;
   border-color: #078779 !important;
 }
-#app-shell:not(.hidden) #page-schedule .field :is(input, select, textarea)::placeholder {
+#app-shell #page-schedule .field :is(input, select, textarea)::placeholder {
   color: #718b90 !important;
   -webkit-text-fill-color: #718b90 !important;
   opacity: 1;
 }
-#app-shell:not(.hidden) #page-schedule .scheduler-grid .check-option {
+#app-shell #page-schedule .scheduler-grid .check-option {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -1584,20 +1584,20 @@ body:has(#login-screen:not(.hidden)){background:radial-gradient(circle at 15% 20
   font-weight: 700;
   line-height: 1.4;
 }
-#app-shell:not(.hidden) #page-schedule .scheduler-grid .check-option input {
+#app-shell #page-schedule .scheduler-grid .check-option input {
   flex: 0 0 auto;
   width: 17px;
   height: 17px;
   margin: 0;
   accent-color: #078779;
 }
-#app-shell:not(.hidden) #page-schedule .scheduler-rule-stack {
+#app-shell #page-schedule .scheduler-rule-stack {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: 12px;
   margin-top: 16px;
 }
-#app-shell:not(.hidden) #page-schedule .scheduler-rule-stack > .subcard {
+#app-shell #page-schedule .scheduler-rule-stack > .subcard {
   min-width: 0;
   padding: 15px;
   border: 1px solid #d4e5e1 !important;
@@ -1606,28 +1606,28 @@ body:has(#login-screen:not(.hidden)){background:radial-gradient(circle at 15% 20
   color: #173d48 !important;
   box-shadow: none;
 }
-#app-shell:not(.hidden) #page-schedule .scheduler-rule-stack > .subcard h3 {
+#app-shell #page-schedule .scheduler-rule-stack > .subcard h3 {
   margin: 0 0 10px;
   color: #174b4a !important;
   font-size: 13px;
   line-height: 1.4;
   letter-spacing: .01em;
 }
-#app-shell:not(.hidden) #page-schedule .rule-toolbar {
+#app-shell #page-schedule .rule-toolbar {
   align-items: end;
   gap: 10px;
   margin: 10px 0;
 }
-#app-shell:not(.hidden) #page-schedule .rule-toolbar .field {
+#app-shell #page-schedule .rule-toolbar .field {
   flex: 1 1 180px;
   min-width: min(100%, 170px);
 }
-#app-shell:not(.hidden) #page-schedule .picker-head {
+#app-shell #page-schedule .picker-head {
   flex-wrap: wrap;
   color: #315b62;
   font-size: 12px;
 }
-#app-shell:not(.hidden) #page-schedule .team-picker {
+#app-shell #page-schedule .team-picker {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   max-height: 260px;
   padding: 9px;
@@ -1635,7 +1635,7 @@ body:has(#login-screen:not(.hidden)){background:radial-gradient(circle at 15% 20
   border-radius: 11px;
   background: #eef5f3;
 }
-#app-shell:not(.hidden) #page-schedule .team-pick {
+#app-shell #page-schedule .team-pick {
   min-width: 0;
   min-height: 46px;
   border: 1px solid #d4e4e0;
@@ -1643,65 +1643,65 @@ body:has(#login-screen:not(.hidden)){background:radial-gradient(circle at 15% 20
   background: #fff;
   color: #234c54;
 }
-#app-shell:not(.hidden) #page-schedule .team-pick span {
+#app-shell #page-schedule .team-pick span {
   color: #234c54;
   overflow-wrap: anywhere;
 }
-#app-shell:not(.hidden) #page-schedule .team-pick small {
+#app-shell #page-schedule .team-pick small {
   color: #617d81;
 }
-#app-shell:not(.hidden) #page-schedule .rule-list {
+#app-shell #page-schedule .rule-list {
   max-height: 190px;
 }
-#app-shell:not(.hidden) #page-schedule .rule-chip {
+#app-shell #page-schedule .rule-chip {
   border-color: #d4e4e0;
   background: #fff;
   color: #234c54;
 }
-#app-shell:not(.hidden) #page-schedule .action-bar {
+#app-shell #page-schedule .action-bar {
   gap: 8px;
 }
-#app-shell:not(.hidden) #page-schedule .action-bar > :is(button, .btn) {
+#app-shell #page-schedule .action-bar > :is(button, .btn) {
   min-height: 40px;
 }
-#app-shell:not(.hidden) #page-schedule .schedule-preview {
+#app-shell #page-schedule .schedule-preview {
   border-color: #c6ded8;
   background: #f2f8f6;
   color: #234c54;
 }
-#app-shell:not(.hidden) #page-schedule .table-wrap {
+#app-shell #page-schedule .table-wrap {
   min-width: 0;
   border-color: #d4e5e1 !important;
 }
-#app-shell:not(.hidden) #page-schedule :is(button, a, input, select, textarea):focus-visible {
+#app-shell #page-schedule :is(button, a, input, select, textarea):focus-visible {
   outline-offset: 3px;
 }
 @media (max-width: 900px) {
-  #app-shell:not(.hidden) #page-schedule .scheduler-rule-stack {
+  #app-shell #page-schedule .scheduler-rule-stack {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 640px) {
-  #app-shell:not(.hidden) #page-schedule > .card {
+  #app-shell #page-schedule > .card {
     padding: 14px !important;
   }
-  #app-shell:not(.hidden) #page-schedule #match-form.form-grid,
-  #app-shell:not(.hidden) #page-schedule .scheduler-grid {
+  #app-shell #page-schedule #match-form.form-grid,
+  #app-shell #page-schedule .scheduler-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
-  #app-shell:not(.hidden) #page-schedule .scheduler-rule-stack > .subcard {
+  #app-shell #page-schedule .scheduler-rule-stack > .subcard {
     padding: 12px;
   }
-  #app-shell:not(.hidden) #page-schedule .rule-toolbar .field {
+  #app-shell #page-schedule .rule-toolbar .field {
     min-width: 100%;
   }
-  #app-shell:not(.hidden) #page-schedule .action-bar > :is(button, .btn) {
+  #app-shell #page-schedule .action-bar > :is(button, .btn) {
     flex: 1 1 140px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #app-shell:not(.hidden) #page-schedule * {
+  #app-shell #page-schedule * {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
   }
