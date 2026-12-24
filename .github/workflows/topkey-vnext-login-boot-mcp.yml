@@ -170,10 +170,10 @@ jobs:
           const html = readFileSync('topkey/sports/vnext/index.html', 'utf8');
           const required = [
             '<script defer src="../../vendor/qrcode.min.js?v=h136-20261114"></script>',
-            '<script src="../../topkey-hub-guard-core.js?v=u122h123-20261111"></script>',
-            '<script src="./hub-entry-guard.js?v=u122h123-20261111"></script>',
-            '<script src="./runtime-contract.js?v=shared-vnext-20261209"></script>',
-            '<script src="./production-loader.js?v=shared-vnext-20261209"></script>',
+            '<script defer src="../../topkey-hub-guard-core.js?v=u122h123-20261111"></script>',
+            '<script defer src="./hub-entry-guard.js?v=u122h123-20261111"></script>',
+            '<script defer src="./runtime-contract.js?v=shared-vnext-20261209"></script>',
+            '<script defer src="./production-loader.js?v=shared-vnext-20261209"></script>',
             'vnext-vlog-auth.js?v=vlog-auth-mobileparallel-20261224'
           ];
           const missing = required.filter(value => !html.includes(value));
