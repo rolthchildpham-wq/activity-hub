@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const source=fs.readFileSync('topkey/sports/vnext/vnext-domain-loader.js','utf8');
-const list=source.match(/const modules=(\\[[\\s\\S]*?\\]);/);
+const list=source.match(/const modules=(\[[\s\S]*?\]);/);
 assert.ok(list,'VNext domain module list exists');
 const modules=JSON.parse(list[1]);
 assert.equal(modules.length,38,'all existing VNext modules must remain in the boot list');
