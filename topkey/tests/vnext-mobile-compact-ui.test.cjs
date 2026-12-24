@@ -16,5 +16,5 @@ for(const [name,css] of [['source',source],['production bundle',bundle]]){
 }
 if(!html.includes('vnext.bundle.css?v=vnext-bundle-20261224-redgoldnavy1'))throw new Error('VNext production HTML must load the cache-busted compact CSS bundle');
 if(!sw.includes("'./vnext.bundle.css?v=vnext-bundle-20261224-redgoldnavy1'"))throw new Error('VNext service worker must precache the compact CSS bundle');
-if(!sw.includes("topkey-vnext-modules-20261224-mobilecompact1-shell"))throw new Error('VNext service worker must rotate the shell cache for mobile CSS');
+if(!sw.includes("topkey-vnext-modules-20261224-redgoldnavy1-shell"))throw new Error('VNext service worker must rotate the shell cache for mobile CSS');
 console.log('PASS VNext compact mobile UI: wrapped tabs, readable no-horizontal-scroll tables, compact forms/cards; source and production bundle synchronized');
