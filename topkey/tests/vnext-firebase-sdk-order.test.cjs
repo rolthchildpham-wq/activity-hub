@@ -8,9 +8,9 @@ const vnext = fs.readFileSync(path.join(root, 'topkey/sports/vnext/index.html'),
 const vlog = fs.readFileSync(path.join(root, 'topkey/sports/diy-vlog/index.html'), 'utf8');
 const adapter = fs.readFileSync(path.join(root, 'topkey/sports/vnext/vnext-vlog-auth.js'), 'utf8');
 const vnextHead = vnext.slice(0, vnext.indexOf('</head>'));
-const externalScripts=[...vnext.matchAll(/<script\\b[^>]*\\bsrc=["'][^"']+["'][^>]*>/gi)].map(match=>match[0]);
+const externalScripts=[...vnext.matchAll(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*>/gi)].map(match=>match[0]);
 assert.ok(externalScripts.length>=30,'VNext should keep its complete external script inventory');
-assert.ok(externalScripts.every(tag=>/\\bdefer\\b/.test(tag)||/\\basync\\b/.test(tag)),
+assert.ok(externalScripts.every(tag=>/\bdefer\b/.test(tag)||/\basync\b/.test(tag)),
   'all external VNext scripts must be non-parser-blocking while preserving document order');
 
 
