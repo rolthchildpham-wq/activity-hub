@@ -9,9 +9,9 @@
   "generatedAt": "2026-11-11T22:02:51+07:00",
   "build": "upgrade122-hotfix123-scale-security",
   "release": "H123 Archive Pagination and Runtime Ordering",
-  "theme": "vietnam-red-navy-gold-20261224",
+  "theme": "vn-clean-ui-v3-standalone",
   "themeFiles": [
-    "topkey/vn-national-theme.css",
-    "topkey/vn-national-theme.js"
+    "topkey/vn-clean-ui.css",
+    "topkey/vn-clean-ui.js"
   ]
 }
