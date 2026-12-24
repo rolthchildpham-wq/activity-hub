@@ -567,7 +567,8 @@ jobs:
                      grep -q '"formVisible":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"appVisible":false' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"guestMode":false' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"authAdapterReady":true' \"artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json\" &&\n                     grep -q '\"bootUnder30s\":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json"; then ready=1;break;fi
+                     grep -q '"authAdapterReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
+                     grep -q '"bootUnder30s":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json"; then ready=1;break;fi
                 fi
                 sleep 1
               done
