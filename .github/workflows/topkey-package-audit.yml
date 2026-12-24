@@ -1,4 +1,5 @@
 name: TOPKEY audit and production ZIP
+
 on:
   workflow_dispatch:
   push:
@@ -34,39 +35,82 @@ jobs:
           node-version: '22'
       - name: Static ECC gate
         run: python scripts/static_gate.py topkey
-      - name: Validate H147 wiring and role gates
+      - name: Validate Clean v3 entrypoints, linked assets and admin role gates
         run: |
           python - <<'PY'
           from pathlib import Path
-          checks = {
-            'topkey/sports/badminton/index.html': ['navigation-h146.css?v=h146-20261204', 'navigation-h146.js?v=h146-20261204'],
-            'topkey/sports/vnext/index.html': ['vnext.bundle.css?v=vnext-bundle-20261212', 'navigation-h146.js?v=h146-20261204'],
-            'topkey/system-admin.html': ['navigation-h146.css?v=h146-20261204', 'navigation-h146.js?v=h146-20261204'],
+          from urllib.parse import urlsplit, unquote
+          import re, json
+
+          root = Path('topkey')
+          required = {
+            'topkey/index.html': [
+              'vn-clean-ui.css?v=vn-v3-20261224',
+              'vn-clean-ui.js?v=vn-v3-20261224',
+              'id="topkey-sports"',
+            ],
+            'topkey/sports/badminton/index.html': [
+              'vn-clean-ui.css?v=vn-v3-20261224',
+              'vn-clean-ui.js?v=vn-v3-20261224',
+              "query.set('sport', 'badminton')",
+              'location.replace(target.href)',
+            ],
+            'topkey/sports/vnext/index.html': [
+              'vnext.bundle.css',
+              'navigation-h146.js',
+            ],
+            'topkey/system-admin.html': [
+              'vn-clean-ui.css?v=vn-v3-20261224',
+            ],
           }
-          for name, needles in checks.items():
+
+          def check_local_assets(html_path, data):
+            page = Path(html_path)
+            tags = re.findall(r'<(?:link|script)\\b[^>]*>', data, flags=re.I)
+            for tag in tags:
+              attr = 'href' if tag.lower().startswith('<link') else 'src'
+              match = re.search(r'\\b' + attr + r'\\s*=\\s*["\\']([^"\\']+)["\\']', tag, flags=re.I)
+              if not match:
+                continue
+              raw = match.group(1)
+              parsed = urlsplit(raw)
+              if parsed.scheme or raw.startswith('//'):
+                continue
+              asset = unquote(parsed.path)
+              target = (root / asset.lstrip('/')) if asset.startswith('/') else (page.parent / asset)
+              if not target.is_file():
+                raise AssertionError(f'{html_path}: linked local asset missing: {raw} -> {target}')
+
+          for name, needles in required.items():
             data = Path(name).read_text(encoding='utf-8')
             for needle in needles:
-              assert needle in data, f'{name}: missing {needle}'
+              assert needle in data, f'{name}: missing Clean v3 contract {needle}'
+            check_local_assets(name, data)
+
+          release = json.loads(Path('topkey/release.json').read_text(encoding='utf-8'))
+          for asset in release.get('themeFiles', []):
+            assert Path(asset).is_file(), f'release manifest references missing theme asset: {asset}'
+
           admin = Path('topkey/system-admin.js').read_text(encoding='utf-8')
-          assert "if(r==='ADMIN')return'edit'" in admin
-          assert "systemAdmin:access" in admin
+          assert "if(r==='ADMIN')return'edit'" in admin, 'ADMIN must retain full system-admin access'
+          assert "systemAdmin:access" in admin, 'system-admin permission key must remain explicit'
           nav = Path('topkey/navigation-h146.js').read_text(encoding='utf-8')
           assert "cardSequence=0" in nav, 'feature tree IDs must use a per-card sequence'
           assert "ul.className='tk146-tree-list'" in nav, 'tree list must match the CSS selector'
           assert "prefers-reduced-motion: reduce" in nav, 'tree navigation must respect reduced motion'
           assert "document.getElementById(el.id)!==el" in nav, 'generated IDs must avoid collisions with existing IDs'
-          print('H147 wiring, unique feature-tree IDs, reduced motion + admin role gate: PASS')
+          print('Clean v3 entrypoints, all linked local assets, release theme files and admin role gates: PASS')
           PY
       - name: Build production ZIP
         run: |
           mkdir -p dist
-          zip -qr dist/TOPKEY_Production_Hub_H147.zip topkey \
-            -x 'topkey/tests/*' 'topkey/**/tests/*' 'topkey/*.md' 'topkey/**/*.md' \
-               'topkey/*.pptx' 'topkey/**/*.pptx' 'topkey/*.pdf' 'topkey/**/*.pdf' \
+          zip -qr dist/TOPKEY_Production_H147.zip topkey \\
+            -x 'topkey/tests/*' 'topkey/**/tests/*' 'topkey/*.md' 'topkey/**/*.md' \\
+               'topkey/*.pptx' 'topkey/**/*.pptx' 'topkey/*.pdf' 'topkey/**/*.pdf' \\
                'topkey/report-templates/*' 'topkey/**/report-templates/*'
-          sha256sum dist/TOPKEY_Production_Hub_H147.zip | tee dist/SHA256SUMS.txt
-          printf 'Source commit: %s\n' "$GITHUB_SHA" > dist/BUILD.txt
-          printf 'Package scope: topkey/ production static application; tests, audit docs, report templates and reference PDFs excluded.\n' >> dist/BUILD.txt
+          sha256sum dist/TOPKEY_Production_H147.zip | tee dist/SHA256SUMS.txt
+          printf 'Source commit: %s\\n' "$GITHUB_SHA" > dist/BUILD.txt
+          printf 'Package scope: topkey/ production static application; tests, audit docs, report templates and reference PDFs excluded.\\n' >> dist/BUILD.txt
       - uses: actions/upload-artifact@v4
         with:
           name: TOPKEY-Production-H147
