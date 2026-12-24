@@ -1,0 +1,107 @@
+name: Prepare c79049c VN Theme release preserving existing backup data
+on:
+  push:
+    branches: [deploy-zip-c79049c-preserve-backups]
+    paths:
+      - ".github/workflows/prepare-deploy-zip-c79049c.yml"
+permissions:
+  contents: write
+concurrency:
+  group: topkey-c79049c-source-preparation
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout current main baseline
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Verify ZIP and merge without deleting existing files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import zipfile,pathlib,json,hashlib
+          archive=pathlib.Path("TOPKEY-Activity-Hub-c79049c-VN-Theme-GitHub-Lite (loại bỏ dữ liệu backup).zip")
+          with zipfile.ZipFile(archive) as z:
+            bad=[i.filename for i in z.infolist() if i.filename.startswith('/') or '..' in pathlib.PurePosixPath(i.filename).parts]
+            assert not bad, bad[:10]
+            root="TOPKEY-Activity-Hub-c79049c/topkey/"
+            assert root+"index.html" in z.namelist()
+            z.extractall("/tmp/topkey-c79049c")
+          src=pathlib.Path("/tmp/topkey-c79049c/TOPKEY-Activity-Hub-c79049c/topkey")
+          current=pathlib.Path("topkey")
+          assert (src/"firebase.json").is_file() and (src/".firebaserc").is_file()
+          target=json.loads((src/".firebaserc").read_text())["projects"]["default"]
+          cfg=json.loads((src/"firebase.json").read_text())
+          assert target=="topkey-activity-management",target
+          assert cfg.get("hosting",{}).get("public")==".",cfg.get("hosting",{})
+          current_target=json.loads((current/".firebaserc").read_text())["projects"]["default"]
+          assert current_target==target,(current_target,target)
+          protected=[
+            "firebase.json",".firebaserc","firebase.database.rules.json","firebase.storage.rules",
+            "sports/badminton/firebase.database.rules.json","sports/badminton/firebase.storage.rules",
+            "sports/badminton/data/badminton_migration_2026.json",
+            "sports/badminton/data/lich-thi-dau-va-ket-qua.csv",
+            "sports/diy-vlog/sample-data/tiktok-public-1000.json",
+          ]
+          def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+          before={name:digest(current/name) for name in protected}
+          print("FIREBASE_TARGET",target)
+          print("HOSTING_PUBLIC",cfg["hosting"]["public"])
+          print("PROTECTED_BASELINE",json.dumps(before,ensure_ascii=False))
+          (pathlib.Path("/tmp")/"topkey-protected-before.json").write_text(json.dumps(before))
+          print("ZIP_FILE_COUNT",sum(1 for p in src.rglob("*") if p.is_file()))
+          PY
+          rsync -a --itemize-changes \
+            --exclude='firebase.json' \
+            --exclude='.firebaserc' \
+            --exclude='firebase.database.rules.json' \
+            --exclude='firebase.storage.rules' \
+            --exclude='**/firebase.database.rules.json' \
+            --exclude='**/firebase.storage.rules' \
+            --exclude='sports/badminton/data/***' \
+            --exclude='sports/diy-vlog/sample-data/***' \
+            --exclude='**/backups/***' \
+            --exclude='**/backup/***' \
+            /tmp/topkey-c79049c/TOPKEY-Activity-Hub-c79049c/topkey/ topkey/ | tee /tmp/overlay-files.txt
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          root=pathlib.Path("topkey")
+          before=json.loads(pathlib.Path("/tmp/topkey-protected-before.json").read_text())
+          for name,expected in before.items():
+            p=root/name
+            actual=hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+            assert actual==expected,(name,expected,actual)
+          print("PASS: all protected backup data, Firebase configuration and rules remain byte-identical")
+          print("OVERLAY_CHANGED_PATHS",sum(1 for _ in open("/tmp/overlay-files.txt",encoding="utf-8")))
+          PY
+      - name: Run release contracts and syntax checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          node topkey/tests/firebase-hosting-deploy-contract.test.cjs
+          node topkey/tests/css-bundle-contract.test.cjs
+          node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
+          node --check topkey/sports/vnext/vnext-domain-loader.js
+          node --check topkey/sports/vnext/vnext-vlog-auth.js
+          node --check topkey/sports/vnext/runtime-contract.js
+          node --check topkey/sports/vnext/production-loader.js
+          node --check topkey/navigation-h146.js
+      - name: Prepare source release branch and push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c release/c79049c-vn-theme-preserve-backups
+          git add -A topkey
+          if git diff --cached --quiet; then echo "No source changes to publish"; exit 1; fi
+          git commit -m "release: apply c79049c VN theme while preserving backup data"
+          git push origin HEAD:refs/heads/release/c79049c-vn-theme-preserve-backups
+          echo "SOURCE_RELEASE_BRANCH=release/c79049c-vn-theme-preserve-backups" >> "$GITHUB_ENV"
