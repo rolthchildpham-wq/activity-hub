@@ -66,10 +66,10 @@ jobs:
 
           def check_local_assets(html_path, data):
             page = Path(html_path)
-            tags = re.findall(r'<(?:link|script)\\b[^>]*>', data, flags=re.I)
+            tags = re.findall(r'<(?:link|script)\b[^>]*>', data, flags=re.I)
             for tag in tags:
               attr = 'href' if tag.lower().startswith('<link') else 'src'
-              match = re.search(r'\\b' + attr + r'\\s*=\\s*["\\']([^"\\']+)["\\']', tag, flags=re.I)
+              match = re.search(r'\b' + attr + r'\s*=\s*["\']([^"\']+)["\']', tag, flags=re.I)
               if not match:
                 continue
               raw = match.group(1)
@@ -104,13 +104,10 @@ jobs:
       - name: Build production ZIP
         run: |
           mkdir -p dist
-          zip -qr dist/TOPKEY_Production_H147.zip topkey \\
-            -x 'topkey/tests/*' 'topkey/**/tests/*' 'topkey/*.md' 'topkey/**/*.md' \\
-               'topkey/*.pptx' 'topkey/**/*.pptx' 'topkey/*.pdf' 'topkey/**/*.pdf' \\
-               'topkey/report-templates/*' 'topkey/**/report-templates/*'
+          zip -qr dist/TOPKEY_Production_H147.zip topkey -x 'topkey/tests/*' 'topkey/**/tests/*' 'topkey/*.md' 'topkey/**/*.md' 'topkey/*.pptx' 'topkey/**/*.pptx' 'topkey/*.pdf' 'topkey/**/*.pdf' 'topkey/report-templates/*' 'topkey/**/report-templates/*'
           sha256sum dist/TOPKEY_Production_H147.zip | tee dist/SHA256SUMS.txt
-          printf 'Source commit: %s\\n' "$GITHUB_SHA" > dist/BUILD.txt
-          printf 'Package scope: topkey/ production static application; tests, audit docs, report templates and reference PDFs excluded.\\n' >> dist/BUILD.txt
+          printf 'Source commit: %s\n' "$GITHUB_SHA" > dist/BUILD.txt
+          printf 'Package scope: topkey/ production static application; tests, audit docs, report templates and reference PDFs excluded.\n' >> dist/BUILD.txt
       - uses: actions/upload-artifact@v4
         with:
           name: TOPKEY-Production-H147
