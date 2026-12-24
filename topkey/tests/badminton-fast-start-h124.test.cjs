@@ -21,7 +21,7 @@ const auth={
 const context={window:{Topkey:{App:app,Auth:auth,Data:{auth:{currentUser:{uid:'user-a'}}}}},requestIdleCallback:fn=>scheduled.push(fn),setTimeout:fn=>scheduled.push(fn),console};
 vm.runInNewContext(source,context);
 assert.ok(context.window.TopkeyBadmintonFastStart124.installed);
-assert.ok(html.includes('vnext-vlog-auth.js?v=vlog-auth-20261213'), 'all sports must bootstrap through the shared VLog auth adapter');
+assert.ok(html.includes('vnext-vlog-auth.js?v=vlog-auth-mobileparallel-20261224'), 'all sports must bootstrap through the shared VLog auth adapter');
 assert.ok(!html.includes('TopkeyPlatform.startSport'), 'legacy VNext platform startup must not run alongside the shared adapter');
 assert.ok(!html.includes('h108-auth-guard.js'), 'legacy VNext login handler must not load for any sport');
 assert.ok(html.includes('topkey-hub-guard-core.js') && html.includes('hub-entry-guard.js'), 'Hub ticket guard must remain for every sport entry');

@@ -72,7 +72,7 @@ async function waitForServer(url, child) {
       for (const asset of profileAssets[profile] || []) {
         assert.ok(html.includes(asset), profile + ' profile stripped isolated script: ' + asset);
       }
-      assert.ok(html.includes('vnext-vlog-auth.js?v=vlog-auth-20261213'), profile + ' profile stripped VLog-style VNext adapter');
+      assert.ok(html.includes('vnext-vlog-auth.js?v=vlog-auth-mobileparallel-20261224'), profile + ' profile stripped VLog-style VNext adapter');
       console.log('PASS profile ' + profile + ': Firebase SDK, identity adapter and shared VNext auth boot retained');
     }
     const production = await fetch(origin + '/sports/vnext/index.html');

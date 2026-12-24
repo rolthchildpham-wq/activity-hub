@@ -8,6 +8,11 @@ const vnext = fs.readFileSync(path.join(root, 'topkey/sports/vnext/index.html'),
 const vlog = fs.readFileSync(path.join(root, 'topkey/sports/diy-vlog/index.html'), 'utf8');
 const adapter = fs.readFileSync(path.join(root, 'topkey/sports/vnext/vnext-vlog-auth.js'), 'utf8');
 const vnextHead = vnext.slice(0, vnext.indexOf('</head>'));
+const externalScripts=[...vnext.matchAll(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*>/gi)].map(match=>match[0]);
+assert.ok(externalScripts.length>=30,'VNext should keep its complete external script inventory');
+assert.ok(externalScripts.every(tag=>/\bdefer\b/.test(tag)||/\basync\b/.test(tag)),
+  'all external VNext scripts must be non-parser-blocking while preserving document order');
+
 
 
 const sdk = [
@@ -37,7 +42,7 @@ assert.ok(vlogInitPosition > vlogPositions[2],
 const identityPosition = vnextHead.indexOf('../../topkey-firebase-identity.js');
 assert.ok(identityPosition > positions[2],
   'Shared Firebase identity adapter must load after the SDKs');
-const adapterPosition = vnext.indexOf('./vnext-vlog-auth.js?v=vlog-auth-20261213');
+const adapterPosition = vnext.indexOf('./vnext-vlog-auth.js?v=vlog-auth-mobileparallel-20261224');
 assert.ok(adapterPosition > identityPosition,
   'VNext must start the shared VLog auth adapter only after Firebase identity is available');
 assert.ok(adapter.includes('await T.Auth.login(email,password)'),
