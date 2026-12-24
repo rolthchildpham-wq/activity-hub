@@ -5,6 +5,7 @@ const root=path.resolve(__dirname,'..','sports','vnext');
 const source=fs.readFileSync(path.join(root,'styles.css'),'utf8');
 const bundle=fs.readFileSync(path.join(root,'vnext.bundle.css'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 const marker='TOPKEY Mobile Compact System';
 for(const [name,css] of [['source',source],['production bundle',bundle]]){
   if(!css.includes(marker))throw new Error(name+' is missing the compact mobile system');
@@ -13,5 +14,7 @@ for(const [name,css] of [['source',source],['production bundle',bundle]]){
   if(!css.includes('#matches-list td:nth-child(8):before')||!css.includes('#teams-list td:nth-child(9):before'))throw new Error(name+' must label all schedule and participant fields');
   if(!css.includes('grid-template-columns:repeat(2,minmax(0,1fr))!important'))throw new Error(name+' must use compact two-column mobile forms and cards');
 }
-if(!html.includes('vnext.bundle.css'))throw new Error('VNext production HTML must load the tested CSS bundle');
+if(!html.includes('vnext.bundle.css?v=vnext-bundle-20261224-mobilecompact1'))throw new Error('VNext production HTML must load the cache-busted compact CSS bundle');
+if(!sw.includes("'./vnext.bundle.css?v=vnext-bundle-20261224-mobilecompact1'"))throw new Error('VNext service worker must precache the compact CSS bundle');
+if(!sw.includes("topkey-vnext-modules-20261224-mobilecompact1-shell"))throw new Error('VNext service worker must rotate the shell cache for mobile CSS');
 console.log('PASS VNext compact mobile UI: wrapped tabs, readable no-horizontal-scroll tables, compact forms/cards; source and production bundle synchronized');
