@@ -8,8 +8,8 @@ const required=[
   'guest=1&testlab=1',
   'mobile-ui-dom.json',
   'mobile-ui.png',
-  'document.documentElement.scrollWidth<=window.innerWidth+2',
-  "getComputedStyle(nav).flexWrap==='wrap'",
+  'document.documentElement.scrollWidth<=innerWidth+2',
+  'navWrap:nav?getComputedStyle(nav).flexWrap',
   'vnext-bundle-20261224-mobilecompact1'
 ];
 for(const token of required)if(!workflow.includes(token))throw new Error('Missing official MCP mobile visual acceptance step: '+token);
