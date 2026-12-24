@@ -2,7 +2,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..','sports','vnext');
-const source=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+const source=fs.readFileSync(path.join(root,'dashboard-truth-h202.css'),'utf8');
 const bundle=fs.readFileSync(path.join(root,'vnext.bundle.css'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
