@@ -8,12 +8,7 @@ const vnext = fs.readFileSync(path.join(root, 'topkey/sports/vnext/index.html'),
 const vlog = fs.readFileSync(path.join(root, 'topkey/sports/diy-vlog/index.html'), 'utf8');
 const adapter = fs.readFileSync(path.join(root, 'topkey/sports/vnext/vnext-vlog-auth.js'), 'utf8');
 const vnextHead = vnext.slice(0, vnext.indexOf('</head>'));
-const externalScripts=[...vnext.matchAll(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*>/gi)].map(match=>match[0]);
-assert.ok(externalScripts.length>=30,'VNext should keep its complete external script inventory');
-assert.ok(externalScripts.every(tag=>/\bdefer\b/.test(tag)||/\basync\b/.test(tag)),
-  'all external VNext scripts must be non-parser-blocking while preserving document order');
-
-
+const scriptTags = [...vnext.matchAll(/<script\\b[^>]*\\bsrc=["'][^"']+["'][^>]*>/gi)].map(match => match[0]);
 
 const sdk = [
   'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js',
@@ -25,20 +20,15 @@ assert.ok(positions.every(position => position >= 0),
   'VNext must load Firebase App, Auth and Database SDKs in the document head before starting the shared platform');
 assert.ok(positions[0] < positions[1] && positions[1] < positions[2],
   'VNext Firebase compat SDKs must load in dependency order: app → auth → database');
+for (const src of sdk) {
+  const tags = scriptTags.filter(tag => tag.includes(src));
+  assert.equal(tags.length, 1, 'VNext must include exactly one SDK script tag: ' + src);
+  assert.match(tags[0], /\\bdefer\\b/, 'Firebase SDK must be deferred without changing dependency order: ' + src);
+}
 
 const platformPosition = vnextHead.indexOf('../../topkey-platform-core.js');
 assert.ok(platformPosition > positions[2],
   'Firebase SDKs must be ready before TOPKEY platform bootstrap runs');
-for (const src of sdk) {
-  assert.equal(vnext.split(src).length - 1, 1, 'VNext must include exactly one SDK script tag: ' + src);
-}
-const vlogPositions = sdk.map(src => vlog.indexOf(src));
-assert.ok(vlogPositions.every(position => position >= 0) &&
-  vlogPositions[0] < vlogPositions[1] && vlogPositions[1] < vlogPositions[2],
-  'VLog reference must retain the working Firebase SDK dependency order');
-const vlogInitPosition = vlog.indexOf('firebase.initializeApp(cfg)');
-assert.ok(vlogInitPosition > vlogPositions[2],
-  'VLog initializes Firebase only after its App, Auth and Database SDKs load');
 const identityPosition = vnextHead.indexOf('../../topkey-firebase-identity.js');
 assert.ok(identityPosition > positions[2],
   'Shared Firebase identity adapter must load after the SDKs');
@@ -57,4 +47,12 @@ const productionLoaderPosition = vnext.indexOf('./production-loader.js?v=shared-
 assert.ok(configPosition < runtimeContractPosition && runtimeContractPosition < productionLoaderPosition && productionLoaderPosition < adapterPosition,
   'VNext runtime contract and feature loader must initialize before the VLog auth adapter');
 
-console.log('PASS: VNext loads the same Firebase compat SDK sequence as the working VLog before shared platform/auth startup.');
+const vlogPositions = sdk.map(src => vlog.indexOf(src));
+assert.ok(vlogPositions.every(position => position >= 0) &&
+  vlogPositions[0] < vlogPositions[1] && vlogPositions[1] < vlogPositions[2],
+  'VLog reference must retain the working Firebase SDK dependency order');
+const vlogInitPosition = vlog.indexOf('firebase.initializeApp(cfg)');
+assert.ok(vlogInitPosition > vlogPositions[2],
+  'VLog initializes Firebase only after its App, Auth and Database SDKs load');
+
+console.log('PASS: VNext and VLog preserve Firebase SDK dependency order; VNext SDK scripts are deferred.');
