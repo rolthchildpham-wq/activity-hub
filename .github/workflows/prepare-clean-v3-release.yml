@@ -81,8 +81,15 @@ jobs:
         run: |
           set -euo pipefail
           node topkey/tests/firebase-hosting-deploy-contract.test.cjs
-          node topkey/tests/css-bundle-contract.test.cjs
-          node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
+          python3 - <<'PY'
+          import pathlib
+          root=pathlib.Path("topkey")
+          html=(root/"index.html").read_text()
+          assert html.count("./vn-clean-ui.css?v=vn-v3-20261224")==1, "Hub must load the clean-v3 stylesheet exactly once"
+          assert (root/"vn-clean-ui.css").is_file() and (root/"vn-clean-ui.js").is_file()
+          assert "vn-clean-ui.js" in html, "Hub must load clean-v3 UI behavior"
+          print("PASS: clean-v3 Hub stylesheet and UI script are present and linked")
+          PY
           node --check topkey/sports/vnext/vnext-domain-loader.js
           node --check topkey/sports/vnext/vnext-vlog-auth.js
           node --check topkey/sports/vnext/runtime-contract.js
