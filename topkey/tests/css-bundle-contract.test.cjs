@@ -7,7 +7,7 @@ function read(relative) {
   return fs.readFileSync(path.join(root, relative), 'utf8');
 }
 function stylesheetLinks(html) {
-  return [...html.matchAll(/<link\\b[^>]*rel=["']stylesheet["'][^>]*>/gi)]
+  return [...html.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi)]
     .map(match => (match[0].match(/href=["']([^"']+)["']/i) || [])[1])
     .filter(Boolean);
 }
@@ -18,15 +18,15 @@ function validatePage(name, htmlPath) {
   for (const link of links) {
     const url = new URL(link, 'https://topkey.invalid/' + htmlPath);
     if (url.origin !== 'https://topkey.invalid') continue;
-    const pathname = decodeURIComponent(url.pathname).replace(/^\\/+/, '');
-    const relative = pathname.replace(/^topkey\\//, '');
+    const pathname = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+    const relative = pathname.replace(/^topkey\//, '');
     if (!fs.existsSync(path.join(root, relative))) {
       throw new Error(name + ': linked stylesheet does not exist: ' + link + ' -> ' + relative);
     }
     const css = read(relative);
     bytes += Buffer.byteLength(css);
-    const stripped = css.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '')
-      .replace(/"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'/g, '');
+    const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
     let depth = 0;
     for (const char of stripped) {
       if (char === '{') depth++;
@@ -34,13 +34,12 @@ function validatePage(name, htmlPath) {
     }
     if (depth !== 0) throw new Error(name + ': unbalanced CSS braces in ' + relative + ' (' + depth + ')');
 
-    // If a linked stylesheet is a generated bundle, verify every embedded source
-    // marker against the corresponding checked-in source file. Standalone theme
-    // overlays are validated as real linked assets, not forced into legacy bundles.
-    const markers = [...css.matchAll(/\\/\\* Source: ([^*]+) \\*\\//g)];
+    // Generated bundles must still match their checked-in source modules.
+    // Standalone Clean UI overlays are validated as linked assets in their own right.
+    const markers = [...css.matchAll(/\/\* Source: ([^*]+) \*\//g)];
     for (let index = 0; index < markers.length; index++) {
       const marker = markers[index];
-      const sourcePath = marker[1].trim().replace(/^topkey\\//, '');
+      const sourcePath = marker[1].trim().replace(/^topkey\//, '');
       if (!fs.existsSync(path.join(root, sourcePath))) {
         throw new Error(name + ': bundle references missing source ' + marker[1].trim());
       }
