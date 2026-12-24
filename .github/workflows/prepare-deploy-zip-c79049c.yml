@@ -79,6 +79,14 @@ jobs:
           print("PASS: all protected backup data, Firebase configuration and rules remain byte-identical")
           print("OVERLAY_CHANGED_PATHS",sum(1 for _ in open("/tmp/overlay-files.txt",encoding="utf-8")))
           PY
+      - name: Align official MCP workflow with the exact archive candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate="/tmp/topkey-c79049c/TOPKEY-Activity-Hub-c79049c/.github/workflows/topkey-vnext-login-boot-mcp.yml"
+          test -s "$candidate"
+          cp "$candidate" .github/workflows/topkey-vnext-login-boot-mcp.yml
+          echo "Using official Chrome DevTools MCP workflow bundled with the requested ZIP."
       - name: Run release contracts and syntax checks
         shell: bash
         run: |
