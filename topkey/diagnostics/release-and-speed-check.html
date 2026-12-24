@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TOPKEY - Kiểm tra deploy & cache (đọc thôi)</title>
 <style>
 :root{color-scheme:dark}body{margin:0;padding:24px;font:15px/1.55 system-ui,Arial;background:#071426;color:#eaf4ff}main{max-width:920px;margin:auto}h1{font-size:24px}button{padding:10px 16px;background:#145ddd;color:white;border:1px solid #408cff;border-radius:9px;cursor:pointer}button:focus-visible{outline:2px solid #fff;outline-offset:2px}.notice{color:#a3bdcf}.result{padding:15px;border:1px solid #36516b;border-radius:12px;margin-top:12px;background:#10263d;overflow-wrap:anywhere}.ok{color:#57e5b9}.bad{color:#ff8498}.warn{color:#fcd77c}code{font-size:13px;color:#96e9ef}pre{white-space:pre-wrap;font-size:12px;background:#081c30;padding:13px;border-radius:8px;max-height:440px;overflow:auto}
-</style></head><body><main>
+</style><link rel="stylesheet" href="../vn-clean-ui.css?v=vn-v3-20261224"></head><body><main>
 <h1>TOPKEY · Kiểm tra đồng bộ phiên bản & tốc độ tải tài nguyên</h1>
 <p class="notice">Chỉ đọc tệp tĩnh cùng tên miền; không đăng nhập, không truy cập điểm số, không ghi Firebase. Dùng được trên staging để so sánh phiên bản Hub, Cầu lông và VNext.</p>
 <p><button id="check" type="button">Kiểm tra lại</button> <button id="copy" type="button">Sao chép báo cáo</button></p>
@@ -24,4 +24,4 @@
  $('copy').addEventListener('click',()=>{const data=JSON.stringify(last,null,2);if(navigator.clipboard?.writeText)navigator.clipboard.writeText(data).catch(()=>{});else alert('Chọn và sao chép nội dung báo cáo ở bên dưới.');});
  run().catch(e=>{$('status').textContent='Không kiểm tra được: '+cap(e.message)});
 })();
-</script></main></body></html>
+</script></main><script src="../vn-clean-ui.js?v=vn-v3-20261224"></script></body></html>

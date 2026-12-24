@@ -27,8 +27,8 @@ function mediaBody(source, marker) {
 }
 
 const stylesheetLinks = [...html.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi)];
-assert.equal(stylesheetLinks.length, 1, 'VNext must load one consolidated stylesheet');
-assert.match(stylesheetLinks[0][0], /vnext\.bundle\.css/);
+assert.ok(stylesheetLinks.length >= 1, 'VNext must load its production stylesheet and may layer a versioned UI theme overlay');
+assert.ok(stylesheetLinks.some(match => /vnext\.bundle\.css/.test(match[0])), 'VNext must retain its feature stylesheet bundle alongside any Clean UI overlay');
 const navigationModule = bundle.indexOf('/* Source: topkey/navigation-h146.css */');
 const dashboardModule = bundle.indexOf('/* Source: topkey/sport-dashboard-h201.css */');
 assert.ok(navigationModule >= 0 && dashboardModule > navigationModule,

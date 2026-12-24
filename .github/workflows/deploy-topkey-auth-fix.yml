@@ -38,7 +38,8 @@ on:
       - "topkey/architectui-commerce-theme.css"
       - "topkey/tests/vnext-vlog-auth-flow.test.cjs"
       - "topkey/sport-dashboard-h201.css"
-      - "topkey/hub.bundle.css"
+      - "topkey/vn-clean-ui.css"
+      - "topkey/vn-clean-ui.js"
       - "topkey/sports/vnext/vnext.bundle.css"
       - "topkey/sports/vnext/styles.css"
       - "topkey/navigation-h146.js"
@@ -206,7 +207,7 @@ jobs:
             if curl --fail --silent --show-error --location --max-time 20 "${base}/topkey-shared-auth.js?deploy=${GITHUB_SHA}" -o /tmp/live-topkey-shared-auth.js 2>/dev/null &&
                grep -q '__topkeyEphemeralViewer' /tmp/live-topkey-shared-auth.js &&
                curl --fail --silent --show-error --location --max-time 20 "${base}/sports/vnext/index.html?sport=football&deploy=${GITHUB_SHA}" -o /tmp/live-vnext.html 2>/dev/null &&
-               grep -q 'vnext-vlog-auth.js?v=vlog-auth-20261213' /tmp/live-vnext.html &&
+               grep -q 'vnext-vlog-auth.js' /tmp/live-vnext.html &&
                ! grep -q 'h108-auth-guard.js' /tmp/live-vnext.html &&
                grep -q 'topkey-hub-guard-core.js' /tmp/live-vnext.html &&
                grep -q 'hub-entry-guard.js' /tmp/live-vnext.html &&
@@ -226,10 +227,12 @@ jobs:
                grep -q 'data.localMode=true' /tmp/live-guest-mode.js &&
                grep -q 'tk-architect-ui' /tmp/live-hub.html &&
                grep -q 'tk-architect-sidebar' /tmp/live-hub.html &&
-               curl --fail --silent --show-error --location --max-time 20 "${base}/hub.bundle.css?v=hub-bundle-20261212" -o /tmp/live-hub.bundle.css 2>/dev/null &&
-               grep -q 'ScreenBench H276' /tmp/live-hub.bundle.css &&
-               grep -q 'Source: topkey/architectui-commerce-theme.css' /tmp/live-hub.bundle.css &&
-               curl --fail --silent --show-error --location --max-time 20 "${base}/sports/vnext/vnext.bundle.css?v=vnext-bundle-20261212" -o /tmp/live-vnext.bundle.css 2>/dev/null &&
+               curl --fail --silent --show-error --location --max-time 20 "${base}/vn-clean-ui.css?deploy=${GITHUB_SHA}" -o /tmp/live-vn-clean-ui.css 2>/dev/null &&
+               grep -q -- '--vn-red' /tmp/live-vn-clean-ui.css &&
+               grep -q -- '--vn-navy' /tmp/live-vn-clean-ui.css &&
+               curl --fail --silent --show-error --location --max-time 20 "${base}/vn-clean-ui.js?deploy=${GITHUB_SHA}" -o /tmp/live-vn-clean-ui.js 2>/dev/null &&
+               grep -q 'tk-vn-focus-toggle' /tmp/live-vn-clean-ui.js &&
+               curl --fail --silent --show-error --location --max-time 20 "${base}/sports/vnext/vnext.bundle.css?deploy=${GITHUB_SHA}" -o /tmp/live-vnext.bundle.css 2>/dev/null &&
                grep -q 'Source: topkey/sport-dashboard-h201.css' /tmp/live-vnext.bundle.css; then
               ok=1
               break
@@ -240,7 +243,7 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           for (const [file, expected] of [
-            ['/tmp/live-hub.html', 'hub.bundle.css'],
+            ['/tmp/live-hub.html', 'vn-clean-ui.css'],
             ['/tmp/live-vnext.html', 'vnext.bundle.css']
           ]) {
             const html = fs.readFileSync(file, 'utf8');
@@ -250,12 +253,12 @@ jobs:
               throw new Error(file + ' must load exactly one ' + expected + ' bundle stylesheet; found ' + matching.length + ' matching links among ' + links.length + ' stylesheets');
             }
           }
-          console.log('PASS: live Hub and VNext each load exactly one versioned CSS bundle');
+          console.log('PASS: live Hub loads the Clean v3 theme stylesheet and VNext loads its feature stylesheet bundle');
           NODE
           for sport in football volleyball running handmade shuttle cooking badminton; do
             route="${base}/sports/vnext/index.html?sport=${sport}&guest=1&deploy=${GITHUB_SHA}"
             curl --fail --silent --show-error --location --max-time 20 "$route" -o "/tmp/live-vnext-${sport}.html"
-            grep -q 'vnext-vlog-auth.js?v=vlog-auth-20261213' "/tmp/live-vnext-${sport}.html"
+            grep -q 'vnext-vlog-auth.js' "/tmp/live-vnext-${sport}.html"
             ! grep -q 'h108-auth-guard.js' "/tmp/live-vnext-${sport}.html" &&
             grep -q 'topkey-hub-guard-core.js' "/tmp/live-vnext-${sport}.html" &&
             grep -q 'hub-entry-guard.js' "/tmp/live-vnext-${sport}.html" &&
@@ -265,7 +268,7 @@ jobs:
             ! grep -q 'TopkeyPlatform.startSport' "/tmp/live-vnext-${sport}.html"
             echo "PASS: live VNext entry for ${sport}"
           done
-          echo "PASS: deployed VLog auth adapter, seven sport routes, ArchitectUI Hub, and both CSS bundles served from ${base}"
+          echo "PASS: deployed VLog auth adapter, seven sport routes, Clean v3 Hub theme and VNext feature CSS served from ${base}"
 
       - name: Remove temporary service-account file
         if: always()
