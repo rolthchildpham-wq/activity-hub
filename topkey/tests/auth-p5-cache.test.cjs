@@ -6,7 +6,7 @@ const match=html.match(/topkey-shared-auth\.js\?v=([\w-]+)/);
 assert.ok(match,"shared VNext HTML missing auth asset");
 const version=match[1];
 assert.ok(sw.includes("topkey-shared-auth.js?v="+version),"VNext SW must use same auth version as HTML; HTML "+version);
-assert.ok(sw.includes("topkey-vnext-modules-20261224-mobilecompact1-shell"),"VNext SW cache must rotate to the VLog auth adapter shell");
+assert.ok(sw.includes("topkey-vnext-modules-20261224-redgoldnavy1-shell"),"VNext SW cache must rotate to the VLog auth adapter shell");
 assert.ok(!sw.includes("topkey-h136-vnext-shell"),"legacy H136 shell cache must be invalidated");
 assert.ok(sw.includes("vnext-domain-loader.js?v=vnext-modules-20261224-mobileparallel1"),"VNext SW must precache the modular domain loader");
 assert.ok(sw.includes("k.includes('vnext-modules-')"),"VNext SW activation must remove retired modular shell caches");
