@@ -1,0 +1,26 @@
+name: Export exact TOPKEY source ZIP
+on:
+  push:
+    branches: [export-current-source-c79049c]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact current source commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: c79049c6b7fcd32cc2127eb99b575fec75570de3
+          fetch-depth: 1
+      - name: Create source archive
+        run: |
+          git archive --format=zip --prefix=TOPKEY-Activity-Hub-c79049c/ HEAD -o TOPKEY-Activity-Hub-c79049c.zip
+          sha256sum TOPKEY-Activity-Hub-c79049c.zip
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TOPKEY-Activity-Hub-c79049c
+          path: TOPKEY-Activity-Hub-c79049c.zip
+          if-no-files-found: error
+          retention-days: 7
