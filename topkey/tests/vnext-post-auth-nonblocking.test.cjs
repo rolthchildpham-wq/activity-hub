@@ -91,15 +91,15 @@ const bundledModule = bundle.slice(start + marker.length, next < 0 ? bundle.leng
   .replace(/\n;\s*$/, '').trim();
 assert.equal(bundledModule, source.trim(), 'compiled bundle must exactly match upgrade9 source');
 
-const cacheTag = 'vnext-modules-20261223-faststart1';
+const cacheTag = 'vnext-modules-20261224-mobileparallel1';
 const asset = 'vnext-domain-loader.js?v=' + cacheTag;
 const adapter = fs.readFileSync(root + '/topkey/sports/vnext/vnext-vlog-auth.js', 'utf8');
 assert.ok(adapter.includes(asset), 'VLog auth adapter must request the cache-busted domain bundle');
 assert.ok(sw.includes(asset), 'VNext service-worker shell must precache the cache-busted modular domain loader');
-assert.ok(sw.includes("'./vnext-vlog-auth.js?v=vlog-auth-20261213'"), 'VNext service-worker shell must precache the shared VLog auth adapter');
-assert.ok(sw.includes("const CACHE='topkey-vnext-modules-20261223-faststart1-shell'"), 'VNext service-worker cache key must invalidate the legacy login shell');
+assert.ok(sw.includes("'./vnext-vlog-auth.js?v=vlog-auth-mobileparallel-20261224'"), 'VNext service-worker shell must precache the shared VLog auth adapter');
+assert.ok(sw.includes("const CACHE='topkey-vnext-modules-20261224-redgoldnavy1-shell'"), 'VNext service-worker cache key must invalidate the legacy login shell');
 assert.ok(!sw.includes('h108-auth-guard.js'), 'service worker must not cache the legacy VNext login handler');
-assert.ok(!sw.includes('h97-vnext.bundle.js?v=vlog-auth-20261213'), 'service worker must not serve the legacy H97 bundle to the modular auth path');
+assert.ok(!sw.includes('h97-vnext.bundle.js?v=vlog-auth-mobileparallel-20261224'), 'service worker must not serve the legacy H97 bundle to the modular auth path');
 assert.ok(sw.includes("'../../topkey-hub-guard-core.js?v=u122h123-20261111'"), 'service worker must cache the Hub ticket guard core');
 assert.ok(sw.includes("'./hub-entry-guard.js?v=u122h123-20261111'"), 'service worker must cache the Hub entry guard');
 assert.ok(sw.includes("'./runtime-contract.js?v=shared-vnext-20261209'"), 'service worker must cache the release contract');

@@ -116,7 +116,7 @@
   }
   // Load the ordered source modules instead of the 712 KB H97 concatenated bundle.
   // The modular loader preserves the original module order and public domain APIs.
-  await loadScript('./vnext-domain-loader.js?v=vnext-modules-20261223-faststart1');
+  await loadScript('./vnext-domain-loader.js?v=vnext-modules-20261224-mobileparallel1');
   await W.__TOPKEY_VNEXT_DOMAIN_LOAD;
   if(typeof W.TopkeyBootAdmin!=='function')throw new Error('VNext domain boot function is unavailable.');
   await W.TopkeyBootAdmin();

@@ -6,7 +6,7 @@ const adapter=fs.readFileSync("topkey/sports/vnext/vnext-vlog-auth.js","utf8");
 const styles=fs.readFileSync("topkey/sports/vnext/vnext.bundle.css","utf8");
 assert.ok(adapter.includes("W.__TOPKEY_PUBLIC_ROUTE==='spectator'"));
 assert.ok(adapter.includes('src/public-viewer-h137.js?v=h174-20261121'));
-assert.ok(html.includes('vnext.bundle.css?v=vnext-bundle-20261212'));
+assert.ok(html.includes('vnext.bundle.css?v=vnext-bundle-20261224-redgoldnavy1'));
 assert.ok(styles.includes('/* Source: topkey/sports/vnext/public-viewer-h137.css */'));
 assert.ok(publicJs.includes('{auth:false}'));
 assert.ok(!publicJs.includes("queueSet("));

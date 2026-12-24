@@ -1,0 +1,325 @@
+/* ==========================================================================
+   TOPKEY HUB — VIETNAM NATIONAL SPORTS THEME (RED & NAVY BLUE + GOLD ACCENT)
+   Built from the user-approved desktop & mobile mockups.
+   Pure visual layer: preserves 100% of H123/H147 rules, auth, RBAC & functions.
+   ========================================================================== */
+:root {
+  --vn-red: #D62828;
+  --vn-red-dark: #A61C1C;
+  --vn-red-soft: #FEE2E2;
+  --vn-navy: #0B2545;
+  --vn-navy-deep: #081A33;
+  --vn-blue: #1D4ED8;
+  --vn-gold: #F59E0B;
+  --vn-gold-soft: #FEF3C7;
+  --vn-bg: #F4F6FA;
+  --vn-surface: #FFFFFF;
+  --vn-border: #E2E8F0;
+  --vn-text: #0F172A;
+  --vn-muted: #475569;
+  --vn-sidebar-w: 248px;
+}
+
+/* Base canvas */
+body.tk-bi-hub,
+body.tk-architect-ui,
+body {
+  background: var(--vn-bg) !important;
+  color: var(--vn-text) !important;
+}
+
+/* Left Sidebar — Deep Navy with subtle Red active item & Gold icons */
+.tk-architect-sidebar,
+aside.sidebar {
+  background: linear-gradient(180deg, var(--vn-navy-deep) 0%, var(--vn-navy) 100%) !important;
+  color: #E2E8F0 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 2px 0 14px rgba(8, 26, 51, 0.18) !important;
+}
+
+.tk-architect-sidebar .tk-side-caption {
+  color: #94A3B8 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+.tk-architect-sidebar a {
+  color: #E2E8F0 !important;
+  border-radius: 10px !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+.tk-architect-sidebar a:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: #FFFFFF !important;
+}
+
+.tk-architect-sidebar a.active,
+.tk-architect-sidebar a[aria-current="page"] {
+  background: linear-gradient(90deg, var(--vn-red) 0%, var(--vn-red-dark) 100%) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(214, 40, 40, 0.35) !important;
+}
+
+/* Global Header — Red & Navy diagonal banner accent */
+header.top,
+.topbar {
+  background: linear-gradient(95deg, var(--vn-red-dark) 0%, var(--vn-red) 42%, var(--vn-navy) 100%) !important;
+  color: #FFFFFF !important;
+  border-bottom: 3px solid var(--vn-gold) !important;
+  box-shadow: 0 4px 16px rgba(11, 37, 69, 0.22) !important;
+}
+
+header.top h1,
+header.top .eyebrow,
+.topbar .topbar-title {
+  color: #FFFFFF !important;
+}
+
+header.top .pill {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  color: #FFFFFF !important;
+  backdrop-filter: blur(4px);
+}
+
+/* Hero Banner — Crimson Red with subtle Gold border */
+.tk-bi-hero,
+.hero-banner,
+.sport-hero {
+  background: linear-gradient(110deg, #991B1B 0%, var(--vn-red) 55%, #B91C1C 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(245, 158, 11, 0.45) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(185, 28, 28, 0.22) !important;
+}
+
+.tk-bi-hero-kicker {
+  background: var(--vn-gold) !important;
+  color: var(--vn-navy-deep) !important;
+  font-weight: 800 !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.tk-bi-hero h2,
+.tk-bi-hero p {
+  color: #FFFFFF !important;
+}
+
+.tk-bi-link.primary,
+.btn-primary {
+  background: var(--vn-navy) !important;
+  border-color: var(--vn-navy) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+.tk-bi-link.primary:hover,
+.btn-primary:hover {
+  background: var(--vn-navy-deep) !important;
+}
+
+/* Action Buttons & Badges */
+.btn-red,
+.btn-danger-solid {
+  background: var(--vn-red) !important;
+  border-color: var(--vn-red) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+/* Sport Cards Grid */
+.cards .sport,
+.card {
+  background: var(--vn-surface) !important;
+  border: 1px solid var(--vn-border) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
+}
+
+.cards .sport:hover {
+  transform: translateY(-2px) !important;
+  border-color: var(--vn-red) !important;
+  box-shadow: 0 8px 22px rgba(214, 40, 40, 0.12) !important;
+}
+
+.cards .sport .badge {
+  background: var(--vn-red-soft) !important;
+  color: var(--vn-red-dark) !important;
+  font-weight: 700 !important;
+}
+
+.cards .sport .open {
+  color: var(--vn-navy) !important;
+  font-weight: 700 !important;
+}
+
+/* Tabs */
+.tabs .tab.active,
+.tab-btn.active,
+[role="tab"][aria-selected="true"] {
+  background: var(--vn-red) !important;
+  color: #FFFFFF !important;
+  border-color: var(--vn-red) !important;
+}
+
+/* Focus Mode Toggle Button (Desktop + Mobile) */
+#tk-vn-focus-toggle {
+  position: fixed;
+  top: 14px;
+  left: 236px;
+  z-index: 1200;
+  width: 28px;
+  height: 36px;
+  border: 1px solid var(--vn-gold);
+  border-radius: 0 10px 10px 0;
+  background: var(--vn-navy-deep);
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(8, 26, 51, 0.35);
+  transition: left 0.2s ease, background 0.2s ease;
+}
+
+#tk-vn-focus-toggle:hover {
+  background: var(--vn-red);
+}
+
+body.tk-vn-focus .tk-architect-sidebar,
+body.tk-vn-focus aside.sidebar {
+  width: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  transform: translateX(-100%) !important;
+  border: none !important;
+}
+
+body.tk-vn-focus header.top,
+body.tk-vn-focus .topbar {
+  display: none !important;
+}
+
+body.tk-vn-focus main.wrap,
+body.tk-vn-focus .main-area {
+  margin-left: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+body.tk-vn-focus #tk-vn-focus-toggle {
+  left: 0;
+  top: 10px;
+}
+
+/* ==========================================================================
+   MOBILE RESPONSIVE OVERHAUL (<= 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  header.top,
+  .topbar {
+    padding: 8px 12px !important;
+  }
+
+  header.top h1 {
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+  }
+
+  header.top .status {
+    display: none !important;
+  }
+
+  .tk-bi-hero {
+    padding: 14px !important;
+    border-radius: 12px !important;
+  }
+
+  .tk-bi-hero h2 {
+    font-size: 18px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .tk-bi-hero p {
+    font-size: 12.5px !important;
+    line-height: 1.4 !important;
+  }
+
+  .tk-bi-hero-cta {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-top: 10px !important;
+  }
+
+  .tk-bi-link {
+    justify-content: center !important;
+    padding: 8px 10px !important;
+    font-size: 12.5px !important;
+  }
+
+  #topkey-sports.cards {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  #topkey-sports .sport {
+    padding: 12px !important;
+  }
+
+  #topkey-sports .sport h3 {
+    font-size: 14px !important;
+    margin: 4px 0 !important;
+  }
+
+  #topkey-sports .sport p {
+    display: none !important;
+  }
+
+  .tabs,
+  .tab-bar,
+  [role="tablist"] {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    gap: 6px !important;
+    scrollbar-width: none !important;
+  }
+
+  .tabs::-webkit-scrollbar,
+  [role="tablist"]::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  table {
+    font-size: 12px !important;
+  }
+
+  th, td {
+    padding: 6px 8px !important;
+    white-space: nowrap !important;
+  }
+
+  #tk-vn-focus-toggle {
+    top: 54px !important;
+    left: 0 !important;
+    width: 24px !important;
+    height: 32px !important;
+    font-size: 16px !important;
+  }
+}
