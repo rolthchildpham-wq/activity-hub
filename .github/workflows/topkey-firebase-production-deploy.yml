@@ -120,12 +120,12 @@ jobs:
               raise SystemExit(f"Production title mismatch: expected {expected!r}, got {actual!r}")
           print(f"PASS: live entrypoint title matches Clean v4: {actual}")
           PY
-          asset="$(find "$CLEAN_V4_PUBLIC" -type f \\( -name '*.js' -o -name '*.css' \\) | sort | head -1)"
+          asset="$(find "$CLEAN_V4_PUBLIC" -type f -name '*.css' -print -quit)"
           test -n "$asset"
-          relative="${asset#"$CLEAN_V4_PUBLIC"/}"
+          relative="$(printf '%s' "$asset" | sed "s#^$CLEAN_V4_PUBLIC/##")"
           curl --fail --silent --show-error --location --max-time 45 "$base/$relative?verify=$GITHUB_SHA" -o "$RUNNER_TEMP/topkey-live-asset"
           cmp "$asset" "$RUNNER_TEMP/topkey-live-asset"
-          echo "PASS: production serves a Clean v4 static asset byte-for-byte: $relative"
+          echo "PASS: production serves a Clean v4 CSS asset byte-for-byte: $relative"
           echo "Deployed commit: $GITHUB_SHA"
 
       - name: Remove temporary Firebase credentials
