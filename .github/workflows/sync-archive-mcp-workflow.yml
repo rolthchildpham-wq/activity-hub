@@ -1,0 +1,29 @@
+name: Sync archive-matched official MCP workflow into release branch
+on:
+  push:
+    branches: [deploy-zip-c79049c-preserve-backups]
+    paths:
+      - ".github/workflows/sync-archive-mcp-workflow.yml"
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: release/c79049c-vn-theme-preserve-backups
+          fetch-depth: 1
+      - name: Copy exact official MCP workflow bundled with the selected ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -p "TOPKEY-Activity-Hub-c79049c-VN-Theme-GitHub-Lite (loại bỏ dữ liệu backup).zip" "TOPKEY-Activity-Hub-c79049c/.github/workflows/topkey-vnext-login-boot-mcp.yml" > /tmp/topkey-vnext-login-boot-mcp.yml
+          test -s /tmp/topkey-vnext-login-boot-mcp.yml
+          cp /tmp/topkey-vnext-login-boot-mcp.yml .github/workflows/topkey-vnext-login-boot-mcp.yml
+          node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/workflows/topkey-vnext-login-boot-mcp.yml
+          git commit -m "ci: align official Chrome MCP gate with c79049c release"
+          git push origin HEAD:refs/heads/release/c79049c-vn-theme-preserve-backups
