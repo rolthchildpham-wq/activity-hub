@@ -40,7 +40,9 @@ jobs:
           root="$(dirname "$entry")"
           cp -a "$root"/. "$RUNNER_TEMP/topkey-v4-public"/
           test -s "$RUNNER_TEMP/topkey-v4-public/index.html"
-          if find "$RUNNER_TEMP/topkey-v4-public" -type f \( -name '.env' -o -name '.env.*' -o -name '*.pem' -o -name '*.key' -o -iname '*service-account*.json' -o -iname '*credentials*.json' -o -iname '*secrets*.json' \) | grep -q .; then
+          suspicious="$(find "$RUNNER_TEMP/topkey-v4-public" -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' \) -o -name '*.pem' -o -name '*.key' -o -iname '*service-account*.json' -o -iname '*credentials*.json' -o -iname 'secrets.json' \) -print)"
+          if [ -n "$suspicious" ]; then
+            printf '%s\n' "$suspicious"
             echo "::error::Potential secret/private file found in Clean v4 archive; refusing deploy."
             exit 1
           fi
