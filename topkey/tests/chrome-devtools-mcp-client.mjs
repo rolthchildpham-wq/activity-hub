@@ -79,7 +79,7 @@ async function connectOfficialServer() {
   const names = new Set(listed.tools.map(tool => tool.name));
   const required = [
     'new_page', 'list_pages', 'navigate_page', 'select_page',
-    'take_snapshot', 'evaluate_script', 'take_screenshot', 'resize_page',
+    'take_snapshot', 'evaluate_script', 'take_screenshot', 'resize_page', 'emulate',
     'list_console_messages', 'list_network_requests',
   ];
   const missing = required.filter(name => !names.has(name));
@@ -217,6 +217,13 @@ function parseLegacy(argv) {
       return {name: 'take_screenshot', arguments: {pageId: targetPage,
         ...(flags.filePath ? {filePath: path.resolve(ROOT, flags.filePath)} : {}),
         format: 'png', ...(flags.fullPage ? {fullPage: true} : {})}};
+    case 'emulate':
+      return {name: 'emulate', arguments: {
+        pageId: targetPage,
+        ...(flags.networkConditions ? {networkConditions: flags.networkConditions} : {}),
+        ...(flags.viewport ? {viewport: flags.viewport} : {}),
+        ...(flags.cpuThrottlingRate ? {cpuThrottlingRate: Number(flags.cpuThrottlingRate)} : {}),
+      }};
     case 'resize_page':
       return {name: 'resize_page', arguments: {
         pageId: targetPage, width: Number(positional[1]), height: Number(positional[2]),
