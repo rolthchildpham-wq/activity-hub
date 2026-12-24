@@ -1,0 +1,41 @@
+name: TOPKEY VNext schedule workspace UI regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "topkey/sports/vnext/schedule-workspace-h204.css"
+      - "topkey/sports/vnext/src/dashboard-truth-h202.js"
+      - "topkey/sports/vnext/tests/schedule-workspace-h204.test.cjs"
+      - ".github/workflows/topkey-schedule-ui-h204.yml"
+  push:
+    branches: [main]
+    paths:
+      - "topkey/sports/vnext/schedule-workspace-h204.css"
+      - "topkey/sports/vnext/src/dashboard-truth-h202.js"
+      - "topkey/sports/vnext/tests/schedule-workspace-h204.test.cjs"
+      - ".github/workflows/topkey-schedule-ui-h204.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  scheduler-ui-regression:
+    name: H204 scheduler UI source and bundle safety
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate runtime syntax
+        run: node --check topkey/sports/vnext/src/dashboard-truth-h202.js
+      - name: Verify H204 responsive and accessibility contract
+        run: node topkey/sports/vnext/tests/schedule-workspace-h204.test.cjs
+      - name: Verify existing VNext CSS bundle contract
+        run: node topkey/tests/css-bundle-contract.test.cjs
+      - name: Verify patch whitespace
+        run: git diff --check
