@@ -508,6 +508,13 @@ jobs:
                 stop_mcp || true
                 continue
               fi
+              # Emulate a real mobile viewport and Slow 3G through the official Chrome DevTools MCP.
+              if ! mcp emulate --pageId "$page_id" --networkConditions "Slow 3G" --viewport "390x844x3,mobile,touch" --timeout-ms 20000; then
+                echo "FAIL: official MCP could not apply mobile Slow 3G emulation for $sport"
+                failures=$((failures+1))
+                stop_mcp || true
+                continue
+              fi
               if ! mcp evaluate_script "() => {
                 const sport = '$sport';
                 const card = [...document.querySelectorAll('#topkey-sports a.sport')].find(a => {
@@ -531,7 +538,7 @@ jobs:
               mcp list_console_messages --pageId "$page_id" --output-format=json --timeout-ms 20000 > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console-pre.json" 2> "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-console-pre-error.log" || true
               mcp list_network_requests --pageId "$page_id" --output-format=json --timeout-ms 20000 > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-network-pre.json" 2> "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-network-pre-error.log" || true
               ready=0
-              for attempt in $(seq 1 2); do
+              for attempt in $(seq 1 24); do
                 if mcp evaluate_script '() => {
                   const url=new URL(location.href),login=document.getElementById("login-screen"),form=document.getElementById("login-form");
                   const boot=window.__TOPKEY_SPORT_BOOT;
@@ -543,6 +550,7 @@ jobs:
                     productionLoaderReady:!!window.TopkeyProductionLoader && window.TopkeyProductionLoader.scope==="shared-vnext",domainReady:window.__TOPKEY_VNEXT_DOMAIN_READY===true,domainMetrics:window.__TOPKEY_VNEXT_DOMAIN_METRICS||null,readyState:document.readyState,
                     loginVisible:visible(login),formVisible:visible(form),appVisible:visible(document.getElementById("app-shell")),
                     guestMode:window.__TOPKEY_GUEST_MODE===true,authAdapterReady:window.__TOPKEY_VLOG_LOGIN_BOUND===true,
+                    bootElapsedMs:performance.now(),bootUnder30s:performance.now()<=30000,
                     bootReady:!!boot,bootResolved:!!window.__TOPKEY_QA_BOOT_RESOLVED,bootError:window.__TOPKEY_QA_BOOT_ERROR||""};
                 }' --pageId "$page_id" --output-format=json --timeout-ms 25000 > "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" 2> "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom-error.log"; then
                   if grep -q '"sport":"'$sport'"' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
@@ -559,9 +567,9 @@ jobs:
                      grep -q '"formVisible":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"appVisible":false' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
                      grep -q '"guestMode":false' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json" &&
-                     grep -q '"authAdapterReady":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json"; then ready=1;break;fi
+                     grep -q '"authAdapterReady":true' \"artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json\" &&\n                     grep -q '\"bootUnder30s\":true' "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-dom.json"; then ready=1;break;fi
                 fi
-                sleep 2
+                sleep 1
               done
               if ! mcp take_screenshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}.png" --timeout-ms 25000; then echo "WARN: screenshot capture did not respond for $sport";fi
               if ! mcp take_snapshot --pageId "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/${base_key}-${sport}-snapshot.txt" --timeout-ms 25000; then echo "WARN: snapshot capture did not respond for $sport";fi
