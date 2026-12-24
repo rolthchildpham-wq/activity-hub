@@ -1,0 +1,100 @@
+name: Prepare clean-v3 release preserving backups
+on:
+  push:
+    branches: [deploy-clean-v3-preserve-backups]
+    paths: [".github/workflows/prepare-clean-v3-release.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: topkey-clean-v3-release
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Overlay clean-v3 source without deleting existing backups or Firebase data
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import zipfile,pathlib,json,hashlib
+          zpath=pathlib.Path("TOPKEY-Activity-Hub-c79049c-VN-Clean-v3 (1).zip")
+          with zipfile.ZipFile(zpath) as z:
+            names=z.namelist()
+            roots={n.split("/")[0] for n in names if n}
+            assert roots=={"TOPKEY-Activity-Hub-c79049c"},roots
+            bad=[n for n in names if n.startswith("/") or ".." in pathlib.PurePosixPath(n).parts]
+            assert not bad,bad[:10]
+            z.extractall("/tmp/clean-v3")
+          src=pathlib.Path("/tmp/clean-v3/TOPKEY-Activity-Hub-c79049c/topkey")
+          dst=pathlib.Path("topkey")
+          assert (src/"index.html").is_file()
+          cfg=json.loads((src/"firebase.json").read_text())
+          project=json.loads((src/".firebaserc").read_text())["projects"]["default"]
+          assert project=="topkey-activity-management",project
+          assert cfg.get("hosting",{}).get("public")==".",cfg.get("hosting",{})
+          protected=[
+            ".firebaserc","firebase.json","firebase.database.rules.json","firebase.storage.rules",
+            "sports/badminton/firebase.database.rules.json","sports/badminton/firebase.storage.rules",
+            "sports/badminton/data","sports/diy-vlog/sample-data",
+          ]
+          def digest(p):
+            if p.is_file(): return hashlib.sha256(p.read_bytes()).hexdigest()
+            if p.is_dir():
+              return {str(x.relative_to(p)):hashlib.sha256(x.read_bytes()).hexdigest() for x in sorted(p.rglob("*")) if x.is_file()}
+            return None
+          before={n:digest(dst/n) for n in protected}
+          pathlib.Path("/tmp/clean-v3-protected.json").write_text(json.dumps(before))
+          print("ZIP_ENTRIES",len(names))
+          print("SOURCE_FILE_COUNT",sum(1 for x in src.rglob("*") if x.is_file()))
+          print("FIREBASE_PROJECT",project)
+          print("HOSTING_PUBLIC",cfg["hosting"]["public"])
+          print("PRESERVED_BASELINE",json.dumps({k:(len(v) if isinstance(v,dict) else v is not None) for k,v in before.items()}))
+          PY
+          rsync -a --itemize-changes \
+            --exclude='.firebaserc' --exclude='firebase.json' \
+            --exclude='firebase.database.rules.json' --exclude='firebase.storage.rules' \
+            --exclude='**/firebase.database.rules.json' --exclude='**/firebase.storage.rules' \
+            --exclude='sports/badminton/data/***' --exclude='sports/diy-vlog/sample-data/***' \
+            --exclude='**/backup/***' --exclude='**/backups/***' --exclude='**/*backup*' \
+            /tmp/clean-v3/TOPKEY-Activity-Hub-c79049c/topkey/ topkey/ | tee /tmp/clean-v3-overlay.txt
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          dst=pathlib.Path("topkey")
+          before=json.loads(pathlib.Path("/tmp/clean-v3-protected.json").read_text())
+          for n,expected in before.items():
+            p=dst/n
+            if p.is_file(): actual=hashlib.sha256(p.read_bytes()).hexdigest()
+            elif p.is_dir(): actual={str(x.relative_to(p)):hashlib.sha256(x.read_bytes()).hexdigest() for x in sorted(p.rglob("*")) if x.is_file()}
+            else: actual=None
+            assert actual==expected,(n,"protected content changed")
+          print("PASS: Firebase config/rules and all existing backup/data hashes preserved")
+          print("OVERLAY_PATHS",sum(1 for _ in open("/tmp/clean-v3-overlay.txt",encoding="utf-8")))
+          PY
+      - name: Run release contracts and syntax checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          node topkey/tests/firebase-hosting-deploy-contract.test.cjs
+          node topkey/tests/css-bundle-contract.test.cjs
+          node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
+          node --check topkey/sports/vnext/vnext-domain-loader.js
+          node --check topkey/sports/vnext/vnext-vlog-auth.js
+          node --check topkey/sports/vnext/runtime-contract.js
+          node --check topkey/sports/vnext/production-loader.js
+      - name: Commit release candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c release/clean-v3-preserve-backups
+          git add -A topkey
+          test -n "$(git diff --cached --name-only)"
+          git commit -m "release: apply c79049c clean v3 preserving production backups"
+          git push origin HEAD:refs/heads/release/clean-v3-preserve-backups
