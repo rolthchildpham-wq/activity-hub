@@ -11,7 +11,7 @@
  const timeoutMs=20000;
  const connection=W.navigator?.connection;
  const constrainedNetwork=!!connection?.saveData||/^(slow-2g|2g|3g)$/.test(String(connection?.effectiveType||''));
- const batchSize=constrainedNetwork?4:8;
+ const batchSize=modules.length;
  const startedAt=Date.now();
  const publishProgress=(loaded,total,path)=>{
   const at=Date.now();
@@ -32,22 +32,25 @@
   D.head.appendChild(script);
  });
  const run=async()=>{
-  // Fetch a larger bounded batch concurrently while preserving classic-script execution order.
-  // Use eight concurrent requests on normal connections and four when data saver / 2G / 3G is detected.
-  // async=false keeps classic-script execution ordered; no modules are skipped or reordered.
+  // Start every same-origin module request immediately. Dynamic classic scripts
+  // with async=false execute in insertion order, so parallel fetching removes
+  // serial batch barriers without changing the original dependency order.
+  // The browser/network stack applies its own connection limits on mobile.
   let completed=0;
   publishProgress(0,modules.length,'');
-  for(let offset=0;offset<modules.length;offset+=batchSize){
-   const batch=modules.slice(offset,offset+batchSize);
-   await Promise.all(batch.map(path=>load(urlFor(path))));
-   completed+=batch.length;
-   publishProgress(completed,modules.length,batch[batch.length-1]);
-  }
+  const requests=modules.map(path=>load(urlFor(path)).then(()=>{
+   completed++;
+   publishProgress(completed,modules.length,path);
+   return path;
+  }));
+  await Promise.all(requests);
   if(typeof W.TopkeyBootAdmin!=='function')throw new Error('VNext domain modules loaded but TopkeyBootAdmin is missing');
   const completedAt=Date.now();
   W.__TOPKEY_VNEXT_DOMAIN_METRICS=Object.freeze({
    startedAt,completedAt,durationMs:completedAt-startedAt,
-   moduleCount:modules.length,batchSize,constrainedNetwork
+   moduleCount:modules.length,concurrency:modules.length,constrainedNetwork,
+   effectiveType:String(connection?.effectiveType||'unknown'),
+   saveData:!!connection?.saveData
   });
   W.__TOPKEY_VNEXT_DOMAIN_READY=true;
   return true;
