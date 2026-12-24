@@ -1,0 +1,54 @@
+name: Inspect TOPKEY c79049c VN Theme deployment ZIP
+on:
+  push:
+    branches: [deploy-zip-c79049c-preserve-backups]
+    paths:
+      - ".github/workflows/inspect-deploy-zip-c79049c.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Inspect requested archive without modifying production
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import zipfile,pathlib,json,collections,hashlib
+          zpath=pathlib.Path("TOPKEY-Activity-Hub-c79049c-VN-Theme-GitHub-Lite (loại bỏ dữ liệu backup).zip")
+          assert zpath.is_file() and zpath.stat().st_size>1000000
+          print("ZIP_BYTES",zpath.stat().st_size)
+          print("ZIP_SHA256",hashlib.sha256(zpath.read_bytes()).hexdigest())
+          with zipfile.ZipFile(zpath) as z:
+            infos=[i for i in z.infolist() if not i.is_dir()]
+            names=[i.filename for i in infos]
+            print("FILES",len(names),"UNCOMPRESSED_BYTES",sum(i.file_size for i in infos))
+            roots=collections.Counter(n.split('/')[0] for n in names)
+            print("ROOTS",json.dumps(roots.most_common(20),ensure_ascii=False))
+            bad=[n for n in names if n.startswith('/') or '..' in pathlib.PurePosixPath(n).parts]
+            assert not bad,("unsafe paths",bad[:10])
+            indexes=[n for n in names if pathlib.PurePosixPath(n).name.lower()=="index.html"]
+            print("INDEXES",json.dumps(indexes[:50],ensure_ascii=False))
+            print("FIREBASE_CONFIGS",json.dumps([n for n in names if pathlib.PurePosixPath(n).name in ("firebase.json",".firebaserc","firebase.database.rules.json","firestore.rules","database.rules.json","storage.rules")],ensure_ascii=False))
+            print("BACKUP_LIKE",json.dumps([n for n in names if any(k in n.lower() for k in ("backup","restore","snapshot","archive","export"))][:150],ensure_ascii=False))
+            print("LARGEST",json.dumps(sorted(((i.file_size,i.filename) for i in infos),reverse=True)[:25],ensure_ascii=False))
+            assert indexes,"Archive has no index.html"
+            assert len(names)<30000,"Archive file count unexpectedly high"
+            # Extract in isolated temp for config inspection only.
+            z.extractall("/tmp/topkey-zip-inspect")
+          candidates=list(pathlib.Path("/tmp/topkey-zip-inspect").rglob("firebase.json"))
+          for f in candidates:
+            try:
+              cfg=json.loads(f.read_text(encoding="utf-8"))
+              print("HOSTING_CONFIG",str(f),json.dumps(cfg.get("hosting",{}),ensure_ascii=False)[:5000])
+              parent=f.parent
+              rc=parent/".firebaserc"
+              if rc.exists(): print("FIREBASERC",rc.read_text(encoding="utf-8")[:1000])
+            except Exception as e: print("CONFIG_PARSE_ERROR",str(f),repr(e))
+          print("INSPECTION_COMPLETE")
+          PY
