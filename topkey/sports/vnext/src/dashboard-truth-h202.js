@@ -36,13 +36,30 @@ function install(){
    const cfg=s.config||{},format=String(cfg.appearance?.format||cfg.format||cfg.rules?.format||'').toUpperCase();
    $('tk202-source').textContent='Thể thức: '+(formatNames[format]||format||'Chưa được cấu hình')+' · '+matches.length+' trận · '+finished+' hoàn tất · '+liveIds.size+' LIVE';
    const phase=new Map(),groups=new Map();
-   for(const m of matches){const key=String(m.stage||'UNSPECIFIED').toUpperCase(),data=phase.get(key)||{total:0,finished:0,live:0};data.total++;if(done(m))data.finished++;if(live(m))data.live++;phase.set(key,data);if(key!=='GROUP'&&key!=='ROUND_ROBIN')continue;const group=String(m.groupId??m.groupName??m.group??m.pool??'').trim();if(!group)continue;const gKey=String(m.category||'')+'|'+group,g=groups.get(gKey)||{group,cat:String(m.category||''),n:0,done:0};g.n++;if(done(m))g.done++;groups.set(gKey,g)}
+   for(const m of matches){
+     const key=String(m.stage||'UNSPECIFIED').toUpperCase(),data=phase.get(key)||{total:0,finished:0,live:0};
+     data.total++;if(done(m))data.finished++;if(live(m))data.live++;phase.set(key,data);
+     if(key!=='GROUP'&&key!=='ROUND_ROBIN')continue;
+     const group=String(m.groupId??m.groupName??m.group??m.pool??'').trim();if(!group)continue;
+     const gKey=String(m.category||'')+'|'+group,g=groups.get(gKey)||{group,cat:String(m.category||''),n:0,done:0};
+     g.n++;if(done(m))g.done++;groups.set(gKey,g);
+   }
    const stages=$('tk202-stages');stages.replaceChildren();
    if(!matches.length)stages.textContent=loaded.has('matches')?'Chưa có trận đấu trong giải này.':'Đang tải lịch thi đấu…';
-   for(const [key,d] of phase){const box=document.createElement('div');box.className='tk202-phase';const label=document.createElement('strong');label.textContent=names[key]||key;const progress=document.createElement('span');progress.textContent=d.finished+'/'+d.total+' hoàn tất'+(d.live?' · '+d.live+' đang Live':'');const track=document.createElement('div');track.className='tk202-track';const fill=document.createElement('span');fill.style.width=100*d.finished/d.total+'%';track.append(fill);box.append(label,progress,track);stages.append(box)}
+   for(const [key,d] of phase){
+     const box=document.createElement('div');box.className='tk202-phase';
+     const label=document.createElement('strong');label.textContent=names[key]||key;
+     const progress=document.createElement('span');progress.textContent=d.finished+'/'+d.total+' hoàn tất'+(d.live?' · '+d.live+' đang Live':'');
+     const track=document.createElement('div');track.className='tk202-track';const fill=document.createElement('span');fill.style.width=100*d.finished/d.total+'%';track.append(fill);
+     box.append(label,progress,track);stages.append(box);
+   }
    const groupBox=$('tk202-groups');groupBox.replaceChildren();
    for(const g of groups.values()){const el=document.createElement('span');el.textContent=(g.cat?g.cat+' · ':'')+'Bảng '+g.group+': '+g.done+'/'+g.n+' trận';groupBox.append(el)}
-   const warnings=[];if(!ready)warnings.push('Chưa tải đủ danh sách đội và lịch thi đấu.');if((phase.has('GROUP')||format==='GROUP_KNOCKOUT')&&!groups.size)warnings.push('Vòng bảng có trong lịch, nhưng chưa tìm thấy mã bảng trong bản ghi trận: không tự suy đoán bảng đấu.');if(test)warnings.push('Test Lab: giao diện không thay thế kết quả kiểm thử thực tế và báo cáo PASS/FAIL.');$('tk202-warning').textContent=warnings.join(' ');
+   const warnings=[];
+   if(!ready)warnings.push('Chưa tải đủ danh sách đội và lịch thi đấu.');
+   if((phase.has('GROUP')||format==='GROUP_KNOCKOUT')&&!groups.size)warnings.push('Vòng bảng có trong lịch, nhưng chưa tìm thấy mã bảng trong bản ghi trận: không tự suy đoán bảng đấu.');
+   if(test)warnings.push('Test Lab: giao diện không thay thế kết quả kiểm thử thực tế và báo cáo PASS/FAIL.');
+   $('tk202-warning').textContent=warnings.join(' ');
  }
  const original=app.renderBranch.bind(app);
  app.renderBranch=function(branch){const result=original(branch);if(['teams','matches','activeMatches','config'].includes(branch))loaded.add(branch);render();return result};
@@ -52,12 +69,13 @@ function boot(){if(install())return;window.__TOPKEY_VNEXT_BOOT?.then(install).ca
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 
-/* H204: load the scoped schedule workspace stylesheet without changing runtime state. */
+/* H204: rotate the bundled stylesheet URL so browsers and the service worker
+ * fetch the new, source-verified schedule workspace styles. */
 (()=>{'use strict';
 if(window.__TOPKEY_SCHEDULE_WORKSPACE_H204)return;
 window.__TOPKEY_SCHEDULE_WORKSPACE_H204=true;
-const href=new URL('./schedule-workspace-h204.css?v=20261224-h204',location.href).href;
-if(![...document.querySelectorAll('link[rel="stylesheet"]')].some(link=>link.href===href)){
- const link=document.createElement('link');link.rel='stylesheet';link.href=href;link.dataset.topkeyStyle='schedule-workspace-h204';document.head.append(link);
-}
+const sheet=[...document.querySelectorAll('link[rel="stylesheet"]')].find(link=>{
+ try{return new URL(link.href,location.href).pathname.endsWith('/vnext.bundle.css')}catch{return false}
+});
+if(sheet){const url=new URL(sheet.href,location.href);url.searchParams.set('v','vnext-bundle-20261224-schedule-h204');sheet.href=url.href}
 })();
