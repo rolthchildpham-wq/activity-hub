@@ -1,0 +1,34 @@
+name: Inspect clean-v3 archive layout and preservation plan
+on:
+  push:
+    branches: [deploy-clean-v3-preserve-backups]
+    paths: [".github/workflows/inspect-clean-v3-archive.yml"]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Inspect ZIP structure without modifying source or Firebase
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import zipfile,pathlib
+          p=pathlib.Path("TOPKEY-Activity-Hub-c79049c-VN-Clean-v3 (1).zip")
+          with zipfile.ZipFile(p) as z:
+            names=z.namelist()
+            bad=[n for n in names if n.startswith("/") or ".." in pathlib.PurePosixPath(n).parts]
+            assert not bad,bad[:10]
+            print("ARCHIVE_ENTRIES",len(names))
+            print("ROOTS",sorted({n.split("/")[0] for n in names if n}))
+            print("SAMPLE_PATHS")
+            for n in names[:100]: print(n)
+            print("CONFIG_FILES")
+            for n in names:
+              if n.endswith(("firebase.json",".firebaserc","firebase.database.rules.json","firebase.storage.rules")): print(n)
+          PY
