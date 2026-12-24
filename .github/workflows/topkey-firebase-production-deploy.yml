@@ -4,17 +4,9 @@ on:
   push:
     branches: [main]
     paths:
-      - "TOPKEY_Activity_Hub_v4_TestDataBuilder.zip"
-      - "scripts/integrate-v4-smart-scheduler-h97.py"
-      - "scripts/topkey-v4-smart-scheduler-h97.js"
-      - "scripts/test-topkey-v4-smart-scheduler-h97.cjs"
-      - "topkey/index.html"
-      - "scripts/verify-live-hub.py"
-      - "topkey/system-admin.html"
-      - "topkey/system-admin.js"
-      - "topkey/hub-liberty-theme.css"
-      - "topkey/firebase.json"
+      - "TOPKEY-Activity-Hub-c79049c-VN-Clean-v4.zip"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,88 +17,69 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy Hosting only to topkey-activity-management
+    name: Deploy Clean v4 to Firebase Hosting only
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Extract V4 TestDataBuilder into isolated preview path
+      - name: Prepare the exact Clean v4 archive for Hosting
         shell: bash
         run: |
           set -euo pipefail
-          archive="TOPKEY_Activity_Hub_v4_TestDataBuilder.zip"
+          archive="TOPKEY-Activity-Hub-c79049c-VN-Clean-v4.zip"
           test -s "$archive"
-          echo "Archive contents:"
-          unzip -Z1 "$archive" | sed -n '1,100p'
-          rm -rf topkey/v4-preview
-          mkdir -p topkey/v4-preview
-          unzip -q "$archive" -d /tmp/topkey-v4-archive
-          entry="$(find /tmp/topkey-v4-archive -type f -name index.html -print -quit)"
+          rm -rf "$RUNNER_TEMP/topkey-v4-unpack" "$RUNNER_TEMP/topkey-v4-public"
+          mkdir -p "$RUNNER_TEMP/topkey-v4-unpack" "$RUNNER_TEMP/topkey-v4-public"
+          unzip -q "$archive" -d "$RUNNER_TEMP/topkey-v4-unpack"
+          entry="$(find "$RUNNER_TEMP/topkey-v4-unpack" -type f -name index.html -printf '%d %p\n' | sort -n | head -1 | cut -d' ' -f2-)"
           if [ -z "$entry" ]; then
-            echo "::error::V4 archive does not contain index.html; refusing deploy."
+            echo "::error::Clean v4 archive has no index.html; refusing production deploy."
             exit 1
           fi
           root="$(dirname "$entry")"
-          cp -a "$root"/. topkey/v4-preview/
-          test -s topkey/v4-preview/index.html
-          echo "V4 preview files:"
-          find topkey/v4-preview -maxdepth 3 -type f | sort | sed -n '1,120p'
+          cp -a "$root"/. "$RUNNER_TEMP/topkey-v4-public"/
+          test -s "$RUNNER_TEMP/topkey-v4-public/index.html"
+          if find "$RUNNER_TEMP/topkey-v4-public" -type f \( -name '.env' -o -name '.env.*' -o -name '*.pem' -o -name '*.key' -o -iname '*service-account*.json' -o -iname '*credentials*.json' -o -iname '*secrets*.json' \) | grep -q .; then
+            echo "::error::Potential secret/private file found in Clean v4 archive; refusing deploy."
+            exit 1
+          fi
+          echo "CLEAN_V4_PUBLIC=$RUNNER_TEMP/topkey-v4-public" >> "$GITHUB_ENV"
+          echo "Clean v4 archive extracted. File count: $(find "$RUNNER_TEMP/topkey-v4-public" -type f | wc -l)"
+          sha256sum "$RUNNER_TEMP/topkey-v4-public/index.html" | tee "$RUNNER_TEMP/topkey-v4-index.sha256"
 
-      - name: Integrate and test H97/TK9 Smart Scheduler into V4 preview
+      - name: Configure isolated Firebase Hosting target
         shell: bash
         run: |
           set -euo pipefail
-          python3 scripts/integrate-v4-smart-scheduler-h97.py
-          node --check topkey/v4-preview/assets/js/app.js
-          node --check topkey/v4-preview/assets/js/smart-scheduler-h97.js
-          echo "PASS: H97/TK9 integration and scheduler unit smoke test completed."
-
-      - name: Validate Firebase target and ScreenBench Hub release
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd topkey
-          node <<'NODE'
-          const fs=require("node:fs");
-          const config=JSON.parse(fs.readFileSync("firebase.json","utf8"));
-          const rc=JSON.parse(fs.readFileSync(".firebaserc","utf8"));
-          const html=fs.readFileSync("index.html","utf8");
-          const adminHtml=fs.readFileSync("system-admin.html","utf8");
-          const adminJs=fs.readFileSync("system-admin.js","utf8");
-          if(!adminHtml.includes('id="testDataBuilder"') || !adminHtml.includes('id="testDataCreate"')) throw new Error("Test data builder UI missing.");
-          if(!adminJs.includes("function createTestData") || !adminJs.includes("TEST_PREFIX")) throw new Error("Test data builder logic missing.");
-          fs.writeFileSync("/tmp/topkey-system-admin-check.js",adminJs);
-          const css=fs.readFileSync("hub-liberty-theme.css","utf8");
-          if(rc.projects?.default!=="topkey-activity-management") throw new Error("Unexpected Firebase project.");
-          if(config.hosting?.public!==".") throw new Error("Unexpected Hosting public root.");
-          if(!html.includes("hub-liberty-theme.css?v=screenbench-sports-20261211")) throw new Error("ScreenBench stylesheet version missing.");
-          const sportsSection=html.match(/<section class="cards" id="topkey-sports">[\s\S]*?<\/section>/)?.[0]||"";
-          const cards=[...sportsSection.matchAll(/<a class="sport(?: badminton)?" href=/g)];
-          if(cards.length!==8) throw new Error("Expected 8 sport cards, found "+cards.length);
-          const sidebar=html.match(/<aside class="tk-architect-sidebar"[\s\S]*?<\/aside>/)?.[0]||"";
-          for(const sport of ["badminton","football","volleyball","running","handmade","shuttle","cooking"]) {
-            if(!sidebar.includes("sport="+sport)) throw new Error("Missing sidebar sport link: "+sport);
+          mkdir -p "$RUNNER_TEMP/topkey-v4-firebase"
+          cat > "$RUNNER_TEMP/topkey-v4-firebase/firebase.json" <<'JSON'
+          {
+            "hosting": {
+              "public": "../topkey-v4-public",
+              "ignore": [
+                "firebase.json",
+                "**/.*",
+                "**/*.md",
+                "**/*.env",
+                "**/*.env.*",
+                "**/*.pem",
+                "**/*.key",
+                "**/*.db",
+                "**/*.sqlite",
+                "**/*service-account*.json",
+                "**/*credentials*.json",
+                "**/*secrets*.json",
+                "**/*.zip"
+              ]
+            }
           }
-          for(const label of ["VLog 2026","Test Lab","Quản trị hệ thống","Đổi mật khẩu"]) {
-            if(!sidebar.includes(label)) throw new Error("Missing sidebar destination: "+label);
-          }
-          if(!html.includes("Hub tổng quan công khai · phân hệ xác thực Firebase theo quyền")) throw new Error("Hub authentication disclosure missing.");
-          for(const s of ["--sb-bg:#07111f","--sb-lime:#c7f36b","@media","focus-visible","prefers-reduced-motion"]) {
-            if(!css.includes(s)) throw new Error("Missing responsive/accessibility design token: "+s);
-          }
-          require("node:child_process").execFileSync(process.execPath,["--check","/tmp/topkey-system-admin-check.js"]);
-          console.log("Firebase target, Hosting root, 8 sport cards, ScreenBench CSS and test-data builder validated.");
-          NODE
+          JSON
 
       - name: Install pinned Firebase CLI
         run: npm install --global firebase-tools@15.38.1
 
-      - name: Authenticate to Firebase project
+      - name: Authenticate to existing Firebase project
         shell: bash
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TOPKEY_ACTIVITY_MANAGEMENT }}
@@ -117,47 +90,26 @@ jobs:
             exit 1
           fi
           umask 077
-          printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "${RUNNER_TEMP}/firebase-service-account.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=${RUNNER_TEMP}/firebase-service-account.json" >> "${GITHUB_ENV}"
+          printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "$RUNNER_TEMP/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
 
-      - name: Deploy Firebase Hosting only (no Auth, Database or Storage changes)
-        working-directory: topkey
+      - name: Deploy Clean v4 to Firebase Hosting only
+        shell: bash
         run: |
           set -euo pipefail
-          firebase deploy --only hosting --project topkey-activity-management --non-interactive
+          firebase deploy --only hosting --project topkey-activity-management --config "$RUNNER_TEMP/topkey-v4-firebase/firebase.json" --non-interactive
 
-      - name: Verify live Firebase Hub and ScreenBench CSS
+      - name: Verify the live production entrypoint matches Clean v4
         shell: bash
         run: |
           set -euo pipefail
           base="https://topkey-activity-management.web.app"
-          curl --fail --silent --show-error --location --max-time 30 "${base}/?deploy=${GITHUB_SHA}" -o /tmp/topkey-live-index.html
-          grep -Fq 'hub-liberty-theme.css?v=screenbench-sports-20261211' /tmp/topkey-live-index.html
-          grep -Fq 'id="topkey-sports"' /tmp/topkey-live-index.html
-          python3 scripts/verify-live-hub.py /tmp/topkey-live-index.html
-          curl --fail --silent --show-error --location --max-time 30 "$base/i18n/H115_TRANSLATIONS.json?verify=$GITHUB_SHA" -o /tmp/H115_TRANSLATIONS.json
-          python3 -m json.tool /tmp/H115_TRANSLATIONS.json >/dev/null
-          curl --fail --silent --show-error --location --max-time 30 "$base/icons/topkey-192.png?verify=$GITHUB_SHA" -o /tmp/topkey-icon.png
-          test -s /tmp/topkey-icon.png
-          node topkey/tests/h115/dynamic_i18n.cjs
-          node topkey/tests/h115/dynamic_i18n_firebase_fallback.cjs
-          curl --fail --silent --show-error --location --max-time 30 "${base}/hub-liberty-theme.css?v=screenbench-sports-20261211" -o /tmp/topkey-live-theme.css
-          grep -Fq -- '--sb-lime:#c7f36b' /tmp/topkey-live-theme.css
-          grep -Fq -- '--sb-bg:#07111f' /tmp/topkey-live-theme.css
-          echo "PASS: Firebase production serves the 8-card Hub and ScreenBench CSS at commit ${GITHUB_SHA}."
-          curl --fail --silent --show-error --location --max-time 30 "${base}/v4-preview/?deploy=${GITHUB_SHA}" -o /tmp/topkey-v4-preview.html
-          grep -Eiq '<!doctype html|<html' /tmp/topkey-v4-preview.html
-          echo "PASS: V4 preview is served at ${base}/v4-preview/ for commit ${GITHUB_SHA}."
-          curl --fail --silent --show-error --location --max-time 30 "${base}/v4-preview/assets/js/smart-scheduler-h97.js?verify=${GITHUB_SHA}" -o /tmp/topkey-v4-h97.js
-          grep -Fq 'V4-H97-TK9' /tmp/topkey-v4-h97.js
-          curl --fail --silent --show-error --location --max-time 30 "${base}/v4-preview/assets/js/app.js?verify=${GITHUB_SHA}" -o /tmp/topkey-v4-app.js
-          grep -Fq 'teamDailyLimitsText' /tmp/topkey-v4-app.js
-          curl --fail --silent --show-error --location --max-time 30 "${base}/v4-preview/?verify=${GITHUB_SHA}" -o /tmp/topkey-v4-live.html
-          grep -Fq 'smart-scheduler-h97.js?v=v4-h97-tk9-20261217' /tmp/topkey-v4-live.html
-          grep -Fq 'sch-player-busy' /tmp/topkey-v4-app.js
-          echo "PASS: V4 live page, H97 engine asset, app wiring and player-busy UI are served."
+          curl --fail --silent --show-error --location --max-time 45 "$base/?release=$GITHUB_SHA" -o "$RUNNER_TEMP/topkey-live-index.html"
+          cmp "$CLEAN_V4_PUBLIC/index.html" "$RUNNER_TEMP/topkey-live-index.html"
+          echo "PASS: production index.html byte-matches the Clean v4 package."
+          echo "Deployed commit: $GITHUB_SHA"
 
       - name: Remove temporary Firebase credentials
         if: always()
         shell: bash
-        run: rm -f "${RUNNER_TEMP}/firebase-service-account.json"
+        run: rm -f "$RUNNER_TEMP/firebase-service-account.json"
