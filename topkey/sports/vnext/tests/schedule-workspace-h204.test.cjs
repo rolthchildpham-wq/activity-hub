@@ -3,6 +3,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const css = fs.readFileSync(path.join(root, 'schedule-workspace-h204.css'), 'utf8');
 const runtime = fs.readFileSync(path.join(root, 'src/dashboard-truth-h202.js'), 'utf8');
+const bundle = fs.readFileSync(path.join(root, 'vnext.bundle.css'), 'utf8');
 
 const required = [
   '#app-shell:not(.hidden) #page-schedule .scheduler-grid',
@@ -18,15 +19,19 @@ const required = [
 for (const token of required) {
   if (!css.includes(token)) throw new Error('H204 stylesheet missing responsive/accessibility contract: ' + token);
 }
-if (!runtime.includes('schedule-workspace-h204.css?v=20261224-h204')) {
-  throw new Error('VNext runtime does not load the H204 schedule stylesheet');
+if (!runtime.includes('vnext-bundle-20261224-schedule-h204')) {
+  throw new Error('VNext runtime does not refresh the changed CSS bundle URL');
 }
 if (!runtime.includes('window.__TOPKEY_SCHEDULE_WORKSPACE_H204')) {
-  throw new Error('H204 stylesheet loader is not idempotent');
+  throw new Error('H204 stylesheet cache-buster is not idempotent');
 }
+const marker = '/* Source: topkey/sports/vnext/schedule-workspace-h204.css */';
+if (!bundle.includes(marker)) throw new Error('H204 stylesheet is not included in the served VNext bundle');
+const bundledSource = bundle.slice(bundle.lastIndexOf(marker) + marker.length).trim();
+if (bundledSource !== css.trim()) throw new Error('H204 source and bundled CSS differ');
 for (const forbidden of ['firebase.database', 'queueSet(', 'Auth.login(', 'setRules(']) {
-  if (css.includes(forbidden) || runtime.slice(runtime.indexOf('/* H204: load')).includes(forbidden)) {
+  if (css.includes(forbidden) || runtime.slice(runtime.indexOf('/* H204: rotate')).includes(forbidden)) {
     throw new Error('Presentation-only H204 change must not touch protected data/auth behavior: ' + forbidden);
   }
 }
-console.log('PASS: H204 scheduler layout, responsive breakpoints, focus, reduced motion and presentation-only runtime loader');
+console.log('PASS: H204 source/bundle parity, responsive layout, focus, reduced motion and presentation-only cache refresh');
