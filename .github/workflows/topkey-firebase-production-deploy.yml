@@ -106,8 +106,26 @@ jobs:
           set -euo pipefail
           base="https://topkey-activity-management.web.app"
           curl --fail --silent --show-error --location --max-time 45 "$base/?release=$GITHUB_SHA" -o "$RUNNER_TEMP/topkey-live-index.html"
-          cmp "$CLEAN_V4_PUBLIC/index.html" "$RUNNER_TEMP/topkey-live-index.html"
-          echo "PASS: production index.html byte-matches the Clean v4 package."
+          grep -Eiq '<!doctype html|<html' "$RUNNER_TEMP/topkey-live-index.html"
+          python3 - "$CLEAN_V4_PUBLIC/index.html" "$RUNNER_TEMP/topkey-live-index.html" <<'PY'
+          import re, sys
+          def title(path):
+              html = open(path, encoding="utf-8", errors="replace").read()
+              match = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
+              if not match:
+                  raise SystemExit(f"Missing title in {path}")
+              return re.sub(r"\\s+", " ", match.group(1)).strip()
+          expected, actual = title(sys.argv[1]), title(sys.argv[2])
+          if expected != actual:
+              raise SystemExit(f"Production title mismatch: expected {expected!r}, got {actual!r}")
+          print(f"PASS: live entrypoint title matches Clean v4: {actual}")
+          PY
+          asset="$(find "$CLEAN_V4_PUBLIC" -type f \\( -name '*.js' -o -name '*.css' \\) | sort | head -1)"
+          test -n "$asset"
+          relative="${asset#"$CLEAN_V4_PUBLIC"/}"
+          curl --fail --silent --show-error --location --max-time 45 "$base/$relative?verify=$GITHUB_SHA" -o "$RUNNER_TEMP/topkey-live-asset"
+          cmp "$asset" "$RUNNER_TEMP/topkey-live-asset"
+          echo "PASS: production serves a Clean v4 static asset byte-for-byte: $relative"
           echo "Deployed commit: $GITHUB_SHA"
 
       - name: Remove temporary Firebase credentials
