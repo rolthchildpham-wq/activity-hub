@@ -624,7 +624,7 @@ jobs:
           mcp evaluate_script '() => {
             const app=document.querySelector("#app-shell"),nav=document.querySelector("#app-shell .nav");
             const visible=!!app&&getComputedStyle(app).display!=="none"&&!app.classList.contains("hidden");
-            const css=performance.getEntriesByType("resource").some(x=>x.name.includes("vnext-bundle-20261224-mobilecompact1"));
+            const css=performance.getEntriesByType("resource").some(x=>x.name.includes("vnext-bundle-20261224-redgoldnavy1"));
             return {url:location.href,guestMode:window.__TOPKEY_GUEST_MODE===true,appVisible:visible,
               viewportWidth:innerWidth,documentWidth:document.documentElement.scrollWidth,
               noHorizontalPageOverflow:document.documentElement.scrollWidth<=innerWidth+2,
