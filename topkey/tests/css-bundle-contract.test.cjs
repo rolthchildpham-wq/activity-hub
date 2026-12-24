@@ -48,4 +48,4 @@ function validateBundle(name, htmlPath, bundlePath, expectedModules) {
 }
 
 validateBundle('Hub', 'index.html', 'hub.bundle.css', 18);
-validateBundle('VNext', 'sports/vnext/index.html', 'sports/vnext/vnext.bundle.css', 31);
+validateBundle('VNext', 'sports/vnext/index.html', 'sports/vnext/vnext.bundle.css', 32);

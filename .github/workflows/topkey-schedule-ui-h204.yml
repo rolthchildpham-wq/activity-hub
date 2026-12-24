@@ -1,0 +1,181 @@
+name: TOPKEY VNext schedule workspace UI regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "topkey/sports/vnext/schedule-workspace-h204.css"
+      - "topkey/sports/vnext/src/dashboard-truth-h202.js"
+      - "topkey/sports/vnext/tests/schedule-workspace-h204.test.cjs"
+      - ".github/workflows/topkey-schedule-ui-h204.yml"
+  push:
+    branches: [main]
+    paths:
+      - "topkey/sports/vnext/schedule-workspace-h204.css"
+      - "topkey/sports/vnext/src/dashboard-truth-h202.js"
+      - "topkey/sports/vnext/tests/schedule-workspace-h204.test.cjs"
+      - ".github/workflows/topkey-schedule-ui-h204.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  scheduler-ui-regression:
+    name: H204 scheduler UI source and bundle safety
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate runtime syntax
+        run: node --check topkey/sports/vnext/src/dashboard-truth-h202.js
+      - name: Verify H204 responsive and accessibility contract
+        run: node topkey/sports/vnext/tests/schedule-workspace-h204.test.cjs
+      - name: Verify existing VNext CSS bundle contract
+        run: node topkey/tests/css-bundle-contract.test.cjs
+      - name: Verify patch whitespace
+        run: git diff --check
+
+  scheduler-ui-chrome-mcp:
+    name: H204 scheduler real browser — official Chrome DevTools MCP
+    needs: scheduler-ui-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Start isolated TOPKEY HTTP origin
+        shell: bash
+        run: |
+          set -euo pipefail
+          PORT=4173 node topkey/tests/vnext-static-test-server.mjs > /tmp/topkey-h204-http.log 2>&1 &
+          echo $! > /tmp/topkey-h204-http.pid
+          for attempt in $(seq 1 30); do
+            curl --silent --fail http://127.0.0.1:4173/sports/vnext/index.html >/dev/null && break
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html >/dev/null
+      - name: Build official Chrome DevTools MCP at pinned commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .tools artifacts/chrome-devtools-h204
+          git clone https://github.com/ChromeDevTools/chrome-devtools-mcp.git .tools/chrome-devtools-mcp
+          git -C .tools/chrome-devtools-mcp checkout 8c43179464d368a6a3c7f8ce2ee024e1e736b795
+          test "$(git -C .tools/chrome-devtools-mcp rev-parse HEAD)" = "8c43179464d368a6a3c7f8ce2ee024e1e736b795"
+          npm ci --prefix .tools/chrome-devtools-mcp
+          cd .tools/chrome-devtools-mcp
+          git submodule update --init
+          node scripts/gclient-sync.ts
+          npm run build
+          cd "$GITHUB_WORKSPACE"
+          test -f .tools/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js
+          git -C .tools/chrome-devtools-mcp rev-parse HEAD | tee artifacts/chrome-devtools-h204/mcp-commit.txt
+      - name: Start official MCP client and verify handshake
+        env:
+          TOPKEY_MCP_START_URL: "http://127.0.0.1:4173/"
+          TOPKEY_MCP_BRIDGE_PORT: "4174"
+        shell: bash
+        run: |
+          set -euo pipefail
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-h204-mcp.log 2>&1 &
+          echo $! > /tmp/topkey-h204-mcp.pid
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:4174/health > artifacts/chrome-devtools-h204/mcp-health.json; then break; fi
+            if ! kill -0 "$(cat /tmp/topkey-h204-mcp.pid)" 2>/dev/null; then cat /tmp/topkey-h204-mcp.log; exit 1; fi
+            sleep 1
+          done
+          page_id="$(node -e 'const h=require("./artifacts/chrome-devtools-h204/mcp-health.json");if(!Number.isInteger(h.pageId))process.exit(1);process.stdout.write(String(h.pageId))')"
+          echo "TOPKEY_MCP_PAGE_ID=$page_id" >> "$GITHUB_ENV"
+          cat /tmp/topkey-h204-mcp.log | tee artifacts/chrome-devtools-h204/mcp-bootstrap.log
+      - name: Verify schedule UI at 1440, 1024, 768 and 390 through MCP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          page_id="$TOPKEY_MCP_PAGE_ID"
+          target="http://127.0.0.1:4173/sports/vnext/index.html?sport=volleyball&guest=1&testlab=1&tid=__testlab_u122_20261031_volleyball_demo"
+          mcp navigate_page "$page_id" --url "$target"
+          sleep 8
+          mcp evaluate_script '() => {
+            const app=document.getElementById("app-shell");
+            const result={guest:window.__TOPKEY_GUEST_MODE===true,
+              localOnly:window.Topkey?.Data?.localMode===true,
+              appVisible:!!app&&getComputedStyle(app).display!=="none",
+              cacheKey:[...document.querySelectorAll("link[rel=stylesheet]")].find(x=>x.href.includes("vnext.bundle.css"))?.href||"",
+              sport:window.Topkey?.SPORT?.key||""};
+            if(!result.guest||!result.localOnly||!result.appVisible||result.sport!=="volleyball")
+              throw new Error("Local guest VNext workspace did not boot: "+JSON.stringify(result));
+            return JSON.stringify(result);
+          }' --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools-h204/guest-boot.json
+          mcp evaluate_script '() => {
+            const tab=document.querySelector(".nav [data-tab=schedule]");
+            if(!tab)throw new Error("Lịch & BXH tab missing");
+            tab.click();return {clicked:true};
+          }' --pageId "$page_id" --output-format=json
+          sleep 2
+          for width in 1440 1024 768 390; do
+            if [ "$width" = 390 ]; then height=844; else height=900; fi
+            mcp resize_page "$page_id" "$width" "$height"
+            sleep 1
+            mcp evaluate_script '() => {
+              const page=document.getElementById("page-schedule");
+              const grid=page?.querySelector(".scheduler-grid");
+              const rules=page?.querySelector(".scheduler-rule-stack");
+              const input=page?.querySelector("#auto-date");
+              const label=grid?.querySelector(".field label");
+              const style=input&&getComputedStyle(input),labelStyle=label&&getComputedStyle(label);
+              const columns=grid?getComputedStyle(grid).gridTemplateColumns.split(" ").length:0;
+              const ruleColumns=rules?getComputedStyle(rules).gridTemplateColumns.split(" ").length:0;
+              const result={viewport:innerWidth,visible:!!page&&getComputedStyle(page).display!=="none",
+                controls:!!input&&!!page.querySelector("#schedule-auto"),
+                gridColumns:columns,ruleColumns,
+                inputBackground:style?.backgroundColor||"",
+                labelColor:labelStyle?.color||"",
+                documentWidth:document.documentElement.scrollWidth,
+                horizontalOverflow:document.documentElement.scrollWidth>innerWidth+2,
+                bundle:[...document.querySelectorAll("link[rel=stylesheet]")].find(x=>x.href.includes("vnext.bundle.css"))?.href||""};
+              if(!result.visible||!result.controls||result.horizontalOverflow||
+                 result.inputBackground!=="rgb(247, 251, 250)"||result.labelColor!=="rgb(49, 91, 98)"||
+                 !result.bundle.includes("vnext-bundle-20261224-schedule-h204"))
+                throw new Error("H204 schedule layout contract failed: "+JSON.stringify(result));
+              if(innerWidth<=640&&columns!==1)throw new Error("Mobile scheduler must use one column: "+JSON.stringify(result));
+              if(innerWidth>900&&ruleColumns!==2)throw new Error("Desktop rule groups must use two columns: "+JSON.stringify(result));
+              if(innerWidth<=900&&ruleColumns!==1)throw new Error("Tablet/mobile rule groups must use one column: "+JSON.stringify(result));
+              return JSON.stringify(result);
+            }' --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-h204/layout-$width.json"
+            mcp take_screenshot "$page_id" --filePath "artifacts/chrome-devtools-h204/schedule-$width.png"
+          done
+          mcp list_console_messages --pageId "$page_id" --output-format=json > artifacts/chrome-devtools-h204/console.json
+          mcp list_network_requests --pageId "$page_id" --output-format=json > artifacts/chrome-devtools-h204/network.json
+          if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|UncaughtException' artifacts/chrome-devtools-h204/console.json; then
+            echo "FAIL: fatal browser console error in schedule UI"
+            cat artifacts/chrome-devtools-h204/console.json
+            exit 1
+          fi
+      - name: Upload official MCP browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-scheduler-ui-chrome-devtools-mcp
+          path: |
+            artifacts/chrome-devtools-h204/
+            /tmp/topkey-h204-http.log
+            /tmp/topkey-h204-mcp.log
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Stop MCP and HTTP test servers
+        if: always()
+        shell: bash
+        run: |
+          for pidfile in /tmp/topkey-h204-mcp.pid /tmp/topkey-h204-http.pid; do
+            if [ -s "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
+          done

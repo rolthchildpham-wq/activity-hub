@@ -68,3 +68,14 @@ function install(){
 function boot(){if(install())return;window.__TOPKEY_VNEXT_BOOT?.then(install).catch(()=>{});window.addEventListener('topkey:admin-ready',install,{once:true})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
+
+/* H204: rotate the bundled stylesheet URL so browsers and the service worker
+ * fetch the new, source-verified schedule workspace styles. */
+(()=>{'use strict';
+if(window.__TOPKEY_SCHEDULE_WORKSPACE_H204)return;
+window.__TOPKEY_SCHEDULE_WORKSPACE_H204=true;
+const sheet=[...document.querySelectorAll('link[rel="stylesheet"]')].find(link=>{
+ try{return new URL(link.href,location.href).pathname.endsWith('/vnext.bundle.css')}catch{return false}
+});
+if(sheet){const url=new URL(sheet.href,location.href);url.searchParams.set('v','vnext-bundle-20261224-schedule-h204');sheet.href=url.href}
+})();
