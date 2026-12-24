@@ -11,11 +11,10 @@
  const timeoutMs=20000;
  const connection=W.navigator?.connection;
  const constrainedNetwork=!!connection?.saveData||/^(slow-2g|2g|3g)$/.test(String(connection?.effectiveType||''));
- const batchSize=modules.length;
  const startedAt=Date.now();
  const publishProgress=(loaded,total,path)=>{
   const at=Date.now();
-  W.__TOPKEY_VNEXT_DOMAIN_PROGRESS={loaded,total,path,startedAt,at,elapsedMs:at-startedAt,batchSize};
+  W.__TOPKEY_VNEXT_DOMAIN_PROGRESS={loaded,total,path,startedAt,at,elapsedMs:at-startedAt,concurrency:modules.length};
   try{W.dispatchEvent(new CustomEvent('topkey:vnext-domain-progress',{detail:W.__TOPKEY_VNEXT_DOMAIN_PROGRESS}))}catch{}
  };
  const load=src=>new Promise((resolve,reject)=>{
