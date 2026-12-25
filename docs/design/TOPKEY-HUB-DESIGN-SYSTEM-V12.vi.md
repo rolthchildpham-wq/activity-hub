@@ -38,7 +38,7 @@ Token nằm trong topkey/hub-design-v12.tokens.json. CSS runtime trong topkey/hu
 - Dùng sentence case; tránh uppercase tracking và weight 700–900.
 
 ## Spacing và hình học
-- Theo lưới 4 px: 4, 8, 12, 16, 24, 32.
+- Theo lưới 4 px: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
 - Sidebar desktop 248 px; content fluid, max 1600 px.
 - Card gap 12 px, padding 16 px, radius 12 px.
 - Control radius 8 px; panel radius 16 px.
