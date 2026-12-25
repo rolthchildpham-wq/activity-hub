@@ -10,6 +10,12 @@ on:
       - "topkey/tests/vnext-idb-no-downgrade.test.cjs"
       - "topkey/tests/vnext-match-status-winner.test.cjs"
       - "topkey/index.html"
+      - "topkey/navigation-h146.css"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/sw.js"
+      - "topkey/sports/vnext/vnext.bundle.css"
+      - "topkey/tests/vnext-mobile-compact-ui.test.cjs"
+      - "topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs"
       - "topkey/release-coordinator.js"
       - "topkey/hub-auth-flow.js"
       - "topkey/tests/release-coordinator-pending.test.cjs"
@@ -41,6 +47,12 @@ on:
     branches: [main, agents/topkey-full-site-quality-20261212]
     paths:
       - "topkey/index.html"
+      - "topkey/navigation-h146.css"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/sw.js"
+      - "topkey/sports/vnext/vnext.bundle.css"
+      - "topkey/tests/vnext-mobile-compact-ui.test.cjs"
+      - "topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs"
       - "topkey/release-coordinator.js"
       - "topkey/hub-auth-flow.js"
       - "topkey/tests/release-coordinator-pending.test.cjs"
@@ -160,6 +172,8 @@ jobs:
           node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
           node topkey/tests/release-coordinator-pending.test.cjs
           node topkey/tests/hub-auth-flow-release-fallback.test.cjs
+          node topkey/tests/vnext-mobile-compact-ui.test.cjs
+          node topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
           node topkey/tests/vnext-domain-loader-performance.test.cjs
           node topkey/tests/vnext-mobile-compact-ui.test.cjs
@@ -639,7 +653,7 @@ jobs:
           mcp evaluate_script '() => {
             const app=document.querySelector("#app-shell"),nav=document.querySelector("#app-shell .nav");
             const visible=!!app&&getComputedStyle(app).display!=="none"&&!app.classList.contains("hidden");
-            const css=performance.getEntriesByType("resource").some(x=>x.name.includes("vnext-bundle-20261224-redgoldnavy1"));
+            const css=performance.getEntriesByType("resource").some(x=>x.name.includes("vnext-bundle-20261225-mobilewrap1"));
             return {url:location.href,guestMode:window.__TOPKEY_GUEST_MODE===true,appVisible:visible,
               viewportWidth:innerWidth,documentWidth:document.documentElement.scrollWidth,
               noHorizontalPageOverflow:document.documentElement.scrollWidth<=innerWidth+2,
