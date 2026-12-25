@@ -7,6 +7,10 @@ on:
       - "TOPKEY-Activity-Hub-c79049c-VN-Clean-v12.zip"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
       - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
+      - "topkey/mobile-compact-ui-20261225.css"
+      - "topkey/index.html"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/tests/mobile-compact-ui-20261225.test.cjs"
   workflow_dispatch:
 
 permissions:
@@ -71,6 +75,23 @@ jobs:
           cp topkey/release.json "$CLEAN_V12_PUBLIC/release.json"
           cp topkey/sports/vnext/build.json "$CLEAN_V12_PUBLIC/sports/vnext/build.json"
           cp topkey/sports/badminton/build.json "$CLEAN_V12_PUBLIC/sports/badminton/build.json"
+          cp topkey/mobile-compact-ui-20261225.css "$CLEAN_V12_PUBLIC/mobile-compact-ui-20261225.css"
+          python - "$CLEAN_V12_PUBLIC/index.html" "$CLEAN_V12_PUBLIC/sports/vnext/index.html" <<'PY'
+          from pathlib import Path
+          import sys
+          for filename, anchor, href in [
+              (sys.argv[1], '<link rel="stylesheet" href="./vn-clean-ui.css?v=vn-v3-20261224">', './mobile-compact-ui-20261225.css?v=1'),
+              (sys.argv[2], '<link rel="stylesheet" href="../../vn-clean-ui.css?v=vn-v3-20261224">', '../../mobile-compact-ui-20261225.css?v=1'),
+          ]:
+              path = Path(filename)
+              html = path.read_text(encoding="utf-8")
+              tag = f'<link rel="stylesheet" href="{href}">'
+              if tag not in html:
+                  if anchor not in html:
+                      raise SystemExit(f"Missing stylesheet insertion anchor in {path}")
+                  html = html.replace(anchor, anchor + tag, 1)
+              path.write_text(html, encoding="utf-8")
+          PY
           sed -i \
             -e 's/release-runtime.js?v=[^"]*/release-runtime.js?v=hub-entry-20261225-r3/g' \
             -e 's/release-coordinator.js?v=[^"]*/release-coordinator.js?v=hub-entry-20261225-r3/g' \
@@ -79,11 +100,17 @@ jobs:
           node --check "$CLEAN_V12_PUBLIC/hub-auth-flow.js"
           node --check "$CLEAN_V12_PUBLIC/release-coordinator.js"
           grep -q 'hub-entry-20261225-r3' "$CLEAN_V12_PUBLIC/index.html"
+          grep -q 'mobile-compact-ui-20261225.css?v=1' "$CLEAN_V12_PUBLIC/index.html"
+          grep -q 'mobile-compact-ui-20261225.css?v=1' "$CLEAN_V12_PUBLIC/sports/vnext/index.html"
+          test -s "$CLEAN_V12_PUBLIC/mobile-compact-ui-20261225.css"
           test -s "$CLEAN_V12_PUBLIC/sports/vnext/build.json"
           echo "PASS: current Hub handoff + aligned release guards staged."
 
       - name: Test Hub sport selection handoff
         run: node topkey/tests/hub-auth-flow-release-fallback.test.cjs
+
+      - name: Test compact mobile layouts
+        run: node topkey/tests/mobile-compact-ui-20261225.test.cjs
 
       - name: Configure isolated Firebase Hosting-only target
         shell: bash
@@ -146,6 +173,12 @@ jobs:
             -o "$RUNNER_TEMP/live-clean-v12-index.html"
           cmp "$CLEAN_V12_PUBLIC/index.html" "$RUNNER_TEMP/live-clean-v12-index.html"
           echo "PASS: production root index.html matches the complete TOPKEY hub root from Clean v12 ZIP byte-for-byte."
+          curl --fail --silent --show-error --location --max-time 45 \
+            -H "Cache-Control: no-cache" \
+            "https://topkey-activity-management.web.app/mobile-compact-ui-20261225.css?release=$GITHUB_SHA" \
+            -o "$RUNNER_TEMP/live-mobile-compact.css"
+          cmp "$CLEAN_V12_PUBLIC/mobile-compact-ui-20261225.css" "$RUNNER_TEMP/live-mobile-compact.css"
+          echo "PASS: production compact mobile stylesheet matches reviewed source."
           echo "Release commit: $GITHUB_SHA"
 
       - name: Remove temporary Firebase credentials
