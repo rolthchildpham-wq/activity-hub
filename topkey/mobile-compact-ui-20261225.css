@@ -54,7 +54,7 @@
     font-weight:800!important; white-space:nowrap!important;
   }
   #app-shell > .topbar > .nav {
-    display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    display:grid!important; flex-wrap:wrap!important; grid-template-columns:repeat(3,minmax(0,1fr))!important;
     gap:6px!important; width:100%!important; height:auto!important; max-height:none!important;
     overflow:visible!important; padding:8px 10px 10px!important; margin:0!important;
     background:#f7f9fc!important; border-top:1px solid #dce3ee!important;
