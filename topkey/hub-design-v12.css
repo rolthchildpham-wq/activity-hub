@@ -539,3 +539,249 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
     line-height: 1.25;
   }
 }
+
+/* Dynamic Hub chrome: PWA, focus controls and launch panels share the V12 system. */
+body.tk-bi-hub.tk-architect-ui header.top .brand-title h1 {
+  font-size: clamp(18px, 1.55vw, 22px);
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+body.tk-bi-hub.tk-architect-ui header.top .status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+body.tk-bi-hub.tk-architect-ui header.top .status .pill {
+  padding: 4px 8px;
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+  background: var(--hub-raised);
+  color: var(--hub-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui #tk53-install {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+  background: var(--hub-raised);
+  color: var(--hub-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  box-shadow: none;
+  cursor: pointer;
+}
+body.tk-bi-hub.tk-architect-ui #tk53-install:hover:not(:disabled) {
+  background: var(--hub-raised-2);
+  border-color: #596a78;
+}
+body.tk-bi-hub.tk-architect-ui #tk53-install:disabled {
+  color: var(--hub-muted);
+  opacity: .8;
+  cursor: default;
+}
+body.tk-bi-hub.tk-architect-ui .hub-header-toggle {
+  display: none !important;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+  background: var(--hub-surface);
+  color: var(--hub-secondary);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui .hub-header-toggle:hover {
+  background: var(--hub-raised);
+  color: var(--hub-text);
+}
+body.tk-bi-hub.tk-architect-ui #tk-vn-focus-toggle {
+  top: 16px;
+  left: calc(248px - 12px);
+  width: 28px;
+  height: 36px;
+  border: 1px solid var(--hub-line);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  background: var(--hub-surface);
+  color: var(--hub-secondary);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui #tk-vn-focus-toggle:hover {
+  background: var(--hub-raised);
+  color: var(--hub-text);
+}
+body.tk-bi-hub.tk-architect-ui.tk-vn-focus #tk-vn-focus-toggle {
+  left: 0;
+  top: 10px;
+}
+body.tk-bi-hub.tk-architect-ui .hub-launch-panel {
+  margin-top: 16px !important;
+  padding: 20px !important;
+  border: 1px solid var(--hub-line) !important;
+  border-radius: 16px !important;
+  background: var(--hub-surface) !important;
+  color: var(--hub-text);
+  box-shadow: none !important;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-content > div {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-content h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-icon {
+  display: inline-flex;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  color: var(--hub-muted);
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-description {
+  margin: 0;
+  color: var(--hub-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+body.tk-bi-hub.tk-architect-ui .hub-admin-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+  color: var(--hub-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+  background: var(--hub-raised);
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+  box-shadow: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-action:hover {
+  border-color: #596a78;
+  background: var(--hub-raised-2);
+  color: var(--hub-text);
+}
+body.tk-bi-hub.tk-architect-ui .footer {
+  color: var(--hub-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+body.tk-bi-hub.tk-architect-ui :is(.hub-header-toggle, #tk-vn-focus-toggle, #tk53-install, .hub-panel-action):focus-visible {
+  outline: 3px solid var(--hub-accent-soft);
+  outline-offset: 2px;
+}
+@media (max-width: 980px) {
+  body.tk-bi-hub.tk-architect-ui #tk-vn-focus-toggle {
+    display: none !important;
+  }
+}
+@media (max-width: 650px) {
+  body.tk-bi-hub.tk-architect-ui header.top {
+    padding: 12px 56px 12px 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-main {
+    gap: 8px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title h1 {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title .eyebrow {
+    display: none;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .status {
+    display: flex !important;
+    justify-content: flex-start;
+    margin-top: 8px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .status .pill {
+    display: none;
+  }
+  body.tk-bi-hub.tk-architect-ui .hub-header-toggle {
+    display: inline-flex !important;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top.hub-header-collapsed .brand-title .eyebrow,
+  body.tk-bi-hub.tk-architect-ui header.top.hub-header-collapsed .status {
+    display: none !important;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top.hub-header-collapsed .brand-title h1 {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  body.tk-bi-hub.tk-architect-ui .hub-launch-panel {
+    padding: 16px !important;
+  }
+  body.tk-bi-hub.tk-architect-ui .hub-panel-content {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui .hub-panel-action {
+    width: 100%;
+  }
+}
