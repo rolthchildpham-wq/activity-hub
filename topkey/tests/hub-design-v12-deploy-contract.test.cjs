@@ -21,9 +21,8 @@ const required=[
   'node topkey/tests/hub-design-v12-tokens.test.cjs',
   'cmp "$CLEAN_V12_PUBLIC/index.html"',
   'cmp "$CLEAN_V12_PUBLIC/hub-design-v12.css"',
-  'cmp "$CLEAN_V12_PUBLIC/upgrade53.js"',
-  'cmp "$CLEAN_V12_PUBLIC/hub-compact-h130.js"',
-  'cmp "$CLEAN_V12_PUBLIC/hub-layout94.js"',
+  'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js; do',
+  'cmp "$CLEAN_V12_PUBLIC/$asset" "$RUNNER_TEMP/live-$asset"',
   'firebase deploy --only hosting'
 ];
 for(const token of required)assert(workflow.includes(token),'Production deploy contract missing: '+token);
