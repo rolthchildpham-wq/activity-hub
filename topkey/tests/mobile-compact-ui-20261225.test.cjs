@@ -18,6 +18,8 @@ assert.match(css, /background:#fff!important/);
 assert.match(css, /\.security-banner/);
 assert.match(css, /body\.tk-bi-hub header\.top \.brand-title/);
 assert.match(css, /#login-screen #login-title/);
+assert.ok(css.includes('#login-screen #topkey-auth-hint { display:block!important;'));
+assert.ok(css.includes('p.muted:not([role="status"])'));
 assert.match(css, /#app-shell #tk152-panel/);
 assert.match(hub, /mobile-compact-ui-20261225\.css\?v=1/);
 assert.match(sport, /mobile-compact-ui-20261225\.css\?v=1/);
