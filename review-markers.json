@@ -1,0 +1,2867 @@
+[
+  {
+    "path": "scripts/test_vlog_scan_full_errors.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "scripts/test_vlog_3language.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "scripts/test_vlog_retry_failed_once.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "scripts/integrate-legacy-modules.py",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "scripts/test_vlog_one_click_1000.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "scripts/test_vlog_batches.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "scripts/test_vlog_concurrency.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "scripts/test_vlog_testlab_visibility.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "scripts/test_vlog_translate_titles.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "scripts/test_vlog_scan_stop.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "scripts/patch-v9-preview.py",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "scripts/test_vlog_permission_parity.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "docs/FIREBASE_PRODUCTION_SECURITY_MIGRATION.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/system-admin.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/system-admin.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/system-admin.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/hub-auth-flow.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/hub-auth-flow.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/UPGRADE122_HOTFIX74_PASSWORD_CHANGE.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/topkey-shared-auth.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/topkey-shared-auth.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/UPGRADE122_HOTFIX76_FINAL_REPORT_IMAGES.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H104_TEST_REPORT.json",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/index.html",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/index.html",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/index.html",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/h112-testlab-export-check.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/h114-runtime-fixes.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/UPGRADE122_HOTFIX37_MOBILE_TESTLAB.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H88_ACCEPTANCE_REPORT.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H105_STATIC_TEST_REPORT.json",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/system-admin.html",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/upgrade29.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/upgrade29.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/upgrade29.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H106_STATIC_TEST_REPORT.json",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/h116-custom-ppt.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/topkey-dynamic-i18n.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/UPGRADE122_HOTFIX35_CANONICAL_DAY_ORDER.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/h113-finance-report.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/h113-finance-report.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/firebase.vlog-emulator.json",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/executive-dashboard.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/executive-dashboard.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H104R1_ACCEPTANCE_REPORT.json",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H108_READ_ME_FIRST.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/upgrade30.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/upgrade30.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/upgrade30.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/UPGRADE122_HOTFIX88_REPORT_JUDGING_PUBLIC.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/UPGRADE122_HOTFIX2_PRODUCTION_TID_RECOVERY.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/UPGRADE122_HOTFIX90_REFEREE_AUTH_STABILITY.md",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/change-password.html",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/change-password.html",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H118_READ_ME_FIRST.md",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H118_READ_ME_FIRST.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sport-management-launch.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/PATCH_REVIEW_LOGIN_OPTIMIZATION.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H104_READ_ME_FIRST.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/hub-layout94.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/collapsible-panels-h141.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/topkey-firebase-identity.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H117_RELEASE_TEST_MATRIX.json",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/topkey-platform-core.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/topkey-platform-core.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/topkey-platform-core.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/topkey-hub-guard-core.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H119_READ_ME_FIRST.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/UPGRADE122_HOTFIX92_CLUB_PLAN_DASHBOARD.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/UPGRADE122_HOTFIX1_TESTLAB_ISOLATION.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/upgrade28.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/upgrade28.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/UPGRADE122_HOTFIX64_BTC_SPORT_SCOPE_ADMIN_DASHBOARD.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/UPGRADE91_PUBLIC_VIEWER_NO_LOGIN.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/topkey-admin-copilot.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/topkey-admin-copilot.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/navigation-h146.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/club-planning.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/club-planning.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/club-planning.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/firebase.json",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/UPGRADE122_HOTFIX83_FULL_WEB_CONSOLIDATION.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H117_LEGACY_TEST_INVENTORY.json",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/ppt-report-wizard.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H111_RELEASE_TEST_MATRIX.json",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/CHANGELOG.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/CHANGELOG.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/vn-clean-ui.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/H115_TEST_MATRIX.json",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/h104-migration-ui.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/vn-national-theme.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/UPGRADE122_HOTFIX82_HUB_SESSION_GUARD.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/btc-scope-hub.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/btc-scope-hub.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sport-dashboard-h201.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/release-coordinator.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "docs/audits/2026-12-22-v9-agency-audit.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": ".github/workflows/inspect-h139-archive.yml",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": ".github/workflows/topkey-edgeone-preview.yml",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": ".github/workflows/vlog-main-isolated-gate.yml",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": ".github/workflows/h136-qr-auth-shortlinks.yml",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": ".github/workflows/topkey-vnext-login-boot-mcp.yml",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": ".github/workflows/topkey-production-safety.yml",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": ".github/workflows/h139-archive-regression.yml",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": ".github/workflows/topkey-firebase-hosting-preview.yml",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": ".github/skills/vercel-react-best-practices/REFERENCE.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": ".github/skills/vercel-react-best-practices/SKILL.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": ".github/agency-agents/engineering/devops-automator.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h88.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h88.py",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/guest-mode.test.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/club_plan_rules_h93.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h83.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/vnext-vlog-auth-flow.test.cjs",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/update_authority_h84.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h108_release_parity.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/hub-sidebar-full-patch-h130.test.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h86.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/run_judging_setcontent_h88.py",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/auth_bootstrap_h93.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/auth_bootstrap_h93.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h141-collapsible-panels.test.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/vlog-create-entry-save.test.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h108_auth_security_regression.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h108_auth_security_regression.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/auth_integration_h83.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/auth_integration_h83.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/update_authority_h85.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/club_plan_rules_h92.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/hub_guard_h87.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_interface_i18n_h89.py",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/update_authority_h88.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/run_judging_setcontent_h93.py",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/hub_guard_h85.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/rules-legacy-emulator.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/security_contract_h85.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h85.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h87.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/club_plan_h93.py",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/club_plan_h93.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_interface_i18n_h91.py",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_interface_i18n_h91.py",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h145-single-sidebar-icon.test.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/shared-firebase-identity.test.cjs",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/render_club_plan_h92.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h157-youtube-live.test.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/security_contract_h88.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/club_plan_h92.py",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/club_plan_h92.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/referee_console_h90.py",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h84.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h135_sharing_contract.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/update_authority_h86.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/update_authority_h92.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/vlog-emulator.firebase.json",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/short-public-links-h136.test.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h153-smart-commentary-score-order.test.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/judging_contract_h88.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/report-admin-review.cjs",
+    "marker": "dynamic code execution",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/report-admin-review.cjs",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/security_contract_h86.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/hub_guard_h84.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/update_authority_h87.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/badminton-no-autoheal-h128.test.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h120_auth_connection_p2.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/firebase-ready-fastpath-recovers-stale-promise.test.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/auth_bootstrap_h90.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/auth_bootstrap_h90.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/hub_guard_h88.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/ppt-upload-wizard.cjs",
+    "marker": "dynamic code execution",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/hub_guard_h92.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/vlog-rules-emulator.test.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/security_contract_h87.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h92.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h92.py",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h109_release_architecture.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/auth_matrix_h83.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/hub_guard_h93.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/executive-sport-insights.test.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h89.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h89.py",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/auth-profile-pending.test.cjs",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h90.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h90.py",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h93.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h93.py",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/auth_bootstrap_h92.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/auth_bootstrap_h92.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/hub_guard_h86.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/update_authority_h93.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/runtime-order.cjs",
+    "marker": "dynamic code execution",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/vlog-main-isolation.test.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/scale-1000.cjs",
+    "marker": "dynamic code execution",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/scale-1000.cjs",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h91.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/full_web_acceptance_h91.py",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/schedule-format-h139.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tools/build_release.py",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/h104-tests/acceptance.py",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/h105-tests/acceptance.py",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/h106-tests/acceptance.py",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/vendor/pptxgen.bundle.js",
+    "marker": "dynamic code execution",
+    "review_required": true
+  },
+  {
+    "path": "topkey/vendor/qrcode.min.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/vendor/jszip.min.js",
+    "marker": "dynamic code execution",
+    "review_required": true
+  },
+  {
+    "path": "topkey/h105-tools/test_report_ui.py",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/docs/REPORT_ADMIN_ENTRY_2026-11-17.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h115/dynamic_i18n_firebase_fallback.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h115/club_crud.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h115/dynamic_i18n.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h120/mobile_header_toggle.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h120/unified_auth_shell.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h120/unified_auth_shell.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h117/production_entry_smoke.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h117/production_entry_smoke.cjs",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h117/auth_session_restore.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h117/auth_session_restore.cjs",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h117/browser_smoke.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h117/club_plan_conflicts.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h117/release_integrity.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h119/platform_bootstrap.cjs",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h119/platform_bootstrap.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h119/auth_state_machine.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h119/auth_state_machine.cjs",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h119/policy_rules_parity.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h118/browser_auth_smoke.py",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h118/browser_auth_smoke.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h118/shared_auth_vm.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h118/shared_auth_vm.cjs",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h118/unified_rules_and_assets.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/tests/h118/dom_auth_smoke.py",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/services/live-gateway/server.cjs",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/vnext-vlog-auth.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/vnext-vlog-auth.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/h98-focus.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/index.html",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/h97-vnext.bundle.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/h97-vnext.bundle.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/h97-vnext.bundle.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/h97-vnext.bundle.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix40.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix15.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix15.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix65.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix65.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/reset-u93.html",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix51.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix51.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/h98-focus.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/UPGRADE103_FULL_AUDIT.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix79.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix79.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix79.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/testlab-preboot122-hotfix.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix20.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/SOURCE_UPGRADE_INDEX.json",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/SOURCE_UPGRADE_INDEX.json",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/reset-u92.html",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix14.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/UPGRADE105_FULL_AUDIT.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix3.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/testlab122.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/testlab122.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix85.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix68.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix18.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/UPGRADE116_FULL_AUDIT.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix11.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix42.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/UPGRADE112_FULL_AUDIT.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix30.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix30.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/testlab120.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/testlab120.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix16.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix60.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix27.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix13.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix13.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix64.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix28.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix28.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/FEATURE_REGISTRY.json",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/sidebar-collapse-h130.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix84.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/UPGRADE106_FULL_AUDIT.md",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix12.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/reset-u94.html",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix6.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix80.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix80.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix80.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix52.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix52.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade121.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix53.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix53.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix44.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix29.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix63.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix57.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix76.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix38.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/UPGRADE102_FULL_AUDIT.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix32.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix55.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix55.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/UPGRADE88_FIREBASE_RULES.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix10.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix31.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix66.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/upgrade122-hotfix43.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/diy-vlog/vlog-i18n.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/diy-vlog/index.html",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/diy-vlog/index.html",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/diy-vlog/index.html",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/diy-vlog/index.html",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/diy-vlog/tiktok-automation.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/diy-vlog/tiktok-automation.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/tests/h95_queue_singleflight_vm.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/tests/h95_large_data_render_vm.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade11.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix65.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix65.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade9.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade9.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade9.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/dashboard-truth-h202.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/dashboard-truth-h202.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/commentary-audio-h160.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/commentary-audio-h160.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix58.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix58.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/guest-mode.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix79.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix79.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix79.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/testlab-preboot122-hotfix.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/testlab122.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/testlab122.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/testlab122.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/testlab122.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix85.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix68.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/smart-commentary-h153.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade14.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/app.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/app.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/app.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade29.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade29.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade29.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/config.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade21.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/live-publisher-h154.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/youtube-live-h157.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade30.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade30.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade30.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/testlab120.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/testlab120.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/testlab120.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/schedule-date-h134.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix60.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/firebase.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/firebase.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade27.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix64.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade119.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix84.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/commentary-pronunciation-h152.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/twitch-mobile-live-h161.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade28.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade28.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix86.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix86.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade16.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix80.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix80.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix80.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/score-audio-auto-h162.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix88-officials.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix88-officials.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix63.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix76.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade17.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade17.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade12.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix88-judging.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix88-judging.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade122-hotfix66.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade93_public_bootstrap_vm.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/tournament_lifecycle_20261117.test.cjs",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade122_hotfix33_early_submit_vm.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade75_pinyin_regression.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade92_full_regression.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade92_full_regression.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade112_viewer_firebase_window_regression.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade78_blv_gate_regression.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade95_performance_safe_regression.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade111_lazy_storage_init_vm.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade105_scoring_fast_lane_vm.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade122_hotfix33_bootstrap_vm.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade93_reset_vm.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade102_firebase_latency_regression.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade88_viewer_umpire_audio_regression.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/tests/upgrade122_hotfix32_auth_readiness_vm.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade49.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade49.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade11.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade11.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade69.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade9.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade9.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade9.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade93.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade80.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade52.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade52.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade67.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade87.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade87.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade32.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade40.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade40.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade92.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade19.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade33.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade33.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade33.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade50.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade50.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade51.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade37.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade14.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/app.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/app.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/app.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade29.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade29.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade29.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/config.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade56.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade56.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade88.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade36.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade36.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade18.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade18.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade72.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade72.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade21.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade13.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade13.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade30.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade30.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade30.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade47.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade47.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade41.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/firebase.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/firebase.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade27.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade113.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade62.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade105.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade105.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade20.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade20.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade39.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade39.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade48.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade48.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade48.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade15.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade25.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade25.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade25.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade71.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade71.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade22.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade111.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade43.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade28.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade28.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade78.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade78.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade16.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade65.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade65.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade64.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade55.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade55.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade103.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade44.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade44.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade57.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade76.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade76.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade75.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade75.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade46.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade46.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade46.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade77.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade77.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade17.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade17.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade82.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade12.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade23.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade45.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/upgrade45.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/core/data-runtime.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/core/runtime-authority.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/core/production-hardening.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/src/features/live/runtime.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/admin-core.84141db02605.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/admin-core.84141db02605.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/admin-core.84141db02605.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/admin-core.84141db02605.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/admin-core.24b593ff0271.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/admin-core.24b593ff0271.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/admin-core.24b593ff0271.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/admin-core.24b593ff0271.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/feature-replay.fe7f71fb1812.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/feature-replay.fe7f71fb1812.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/viewer.efcea4228988.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/viewer.efcea4228988.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/viewer.efcea4228988.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/viewer.efcea4228988.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h71authflow.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h71authflow.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h71authflow.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h71authflow.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.0e31b106ebee.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.0e31b106ebee.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.0e31b106ebee.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.0e31b106ebee.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/viewer.56627d273293.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/viewer.56627d273293.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/viewer.56627d273293.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/viewer.56627d273293.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/viewer.30de6cfa506e.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/viewer.30de6cfa506e.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/viewer.30de6cfa506e.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/viewer.30de6cfa506e.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.01369a4334cb.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.01369a4334cb.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.01369a4334cb.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.01369a4334cb.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h83full.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h83full.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h83full.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h83full.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h84full.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h84full.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h84full.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h84full.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/feature-replay.fe7f71fb1812.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/feature-replay.fe7f71fb1812.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.5516aff5b239.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.5516aff5b239.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.5516aff5b239.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.5516aff5b239.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/register-public.h88.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/register-public.h88.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h85full.js",
+    "marker": "HTML injection sink",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h85full.js",
+    "marker": "browser storage/session state",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h85full.js",
+    "marker": "Firebase auth/session integration",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h85full.js",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/sports/diy-vlog/reader-worker/api.py",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  },
+  {
+    "path": "topkey/docs/superpowers/specs/2026-11-09-h119-unified-platform-auth-design.md",
+    "marker": "Firebase rules/config reference",
+    "review_required": true
+  }
+]

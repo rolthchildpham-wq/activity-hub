@@ -1,0 +1,70 @@
+[
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h85full.js",
+    "bytes": 1257584
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h84full.js",
+    "bytes": 1206839
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h71authflow.js",
+    "bytes": 1206836
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.h83full.js",
+    "bytes": 1206832
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.0e31b106ebee.js",
+    "bytes": 1204469
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.5516aff5b239.js",
+    "bytes": 1204469
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u122/admin-core.01369a4334cb.js",
+    "bytes": 1204142
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/admin-core.24b593ff0271.js",
+    "bytes": 1190378
+  },
+  {
+    "path": "topkey/sports/badminton/assets/u118/admin-core.84141db02605.js",
+    "bytes": 1189385
+  },
+  {
+    "path": "topkey/sports/vnext/h97-vnext.bundle.js",
+    "bytes": 772480
+  },
+  {
+    "path": "topkey/assets/topkey-logo-4k.png",
+    "bytes": 695473
+  },
+  {
+    "path": "topkey/vendor/pptxgen.bundle.js",
+    "bytes": 460216
+  },
+  {
+    "path": "topkey/firebase.database.rules.json",
+    "bytes": 293689
+  },
+  {
+    "path": "topkey/sports/badminton/firebase.database.rules.json",
+    "bytes": 293689
+  },
+  {
+    "path": "topkey/tests/h117/H117_club_plan_browser_smoke.png",
+    "bytes": 283831
+  },
+  {
+    "path": "topkey/upgrade30.js",
+    "bytes": 227937
+  },
+  {
+    "path": "topkey/sports/vnext/src/upgrade30.js",
+    "bytes": 223759
+  }
+]
