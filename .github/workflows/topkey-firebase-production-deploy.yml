@@ -146,7 +146,7 @@ jobs:
           set -euo pipefail
           firebase deploy --only hosting --project topkey-activity-management --config firebase-clean-v12-deploy/firebase.json --non-interactive
 
-      - name: Verify production entrypoint matches Clean v12 ZIP
+      - name: Verify production Hub entrypoint and design CSS
         shell: bash
         run: |
           set -euo pipefail
@@ -156,9 +156,9 @@ jobs:
             -o "$RUNNER_TEMP/live-clean-v12-index.html"
           cmp "$CLEAN_V12_PUBLIC/index.html" "$RUNNER_TEMP/live-clean-v12-index.html"
           echo "PASS: production root index.html matches the staged V12 Hub entry byte-for-byte."
-          curl --fail --silent --show-error --location --max-time 45 \\
-            -H "Cache-Control: no-cache" \\
-            "https://topkey-activity-management.web.app/hub-design-v12.css?release=$GITHUB_SHA" \\
+          curl --fail --silent --show-error --location --max-time 45 \
+            -H "Cache-Control: no-cache" \
+            "https://topkey-activity-management.web.app/hub-design-v12.css?release=$GITHUB_SHA" \
             -o "$RUNNER_TEMP/live-hub-design-v12.css"
           cmp "$CLEAN_V12_PUBLIC/hub-design-v12.css" "$RUNNER_TEMP/live-hub-design-v12.css"
           echo "PASS: production Hub design CSS matches the reviewed release byte-for-byte."
