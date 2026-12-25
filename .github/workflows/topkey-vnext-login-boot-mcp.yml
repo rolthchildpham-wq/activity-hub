@@ -630,11 +630,18 @@ jobs:
             const app=document.querySelector("#app-shell"),nav=document.querySelector("#app-shell .nav");
             const visible=!!app&&getComputedStyle(app).display!=="none"&&!app.classList.contains("hidden");
             const css=performance.getEntriesByType("resource").some(x=>x.name.includes("vnext-bundle-20261224-redgoldnavy1"));
+            const title=app?.querySelector(".topbar .brand h1");
+            const note=app?.querySelector(".page .muted");
+            const bodyBackground=getComputedStyle(document.body).backgroundColor;
+            const cardBackground=app?getComputedStyle(app.querySelector(".card")).backgroundColor:"";
             return {url:location.href,guestMode:window.__TOPKEY_GUEST_MODE===true,appVisible:visible,
               viewportWidth:innerWidth,documentWidth:document.documentElement.scrollWidth,
               noHorizontalPageOverflow:document.documentElement.scrollWidth<=innerWidth+2,
               navWrap:nav?getComputedStyle(nav).flexWrap:"missing",navFits:!!nav&&nav.scrollWidth<=nav.clientWidth+1,
-              cardBackground:app?getComputedStyle(app.querySelector(".card")).backgroundColor:"",
+              bodyBackground,cardBackground,
+              whiteCanvas:bodyBackground==="rgb(255, 255, 255)"&&cardBackground==="rgb(255, 255, 255)",
+              titleHidden:!!title&&getComputedStyle(title).display==="none",
+              notesHidden:!!note&&getComputedStyle(note).display==="none",
               cssBundleLoaded:css,navCount:nav?.querySelectorAll("[data-tab]").length||0};
           }' --pageId "$page_id" --output-format=json --timeout-ms 25000 > artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
           cat artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
@@ -643,6 +650,9 @@ jobs:
           grep -q '"navWrap":"wrap"' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
           grep -q '"navFits":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
           grep -q '"cssBundleLoaded":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"whiteCanvas":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"titleHidden":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"notesHidden":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
           mcp take_screenshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/mobile-ui.png --timeout-ms 25000
           mcp take_snapshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/mobile-ui-snapshot.txt --timeout-ms 25000
           mcp list_console_messages --pageId "$page_id" --output-format=json --timeout-ms 20000 > artifacts/chrome-devtools-vnext-login/mobile-ui-console.json
