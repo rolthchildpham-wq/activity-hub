@@ -7,6 +7,8 @@ on:
       - "TOPKEY-Activity-Hub-c79049c-VN-Clean-v12.zip"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
       - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
+      - "topkey/index.html"
+      - "topkey/hub-design-v12.css"
   workflow_dispatch:
 
 permissions:
@@ -24,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract the complete user-specified ZIP as the only deploy source
+      - name: Extract the complete Clean V12 ZIP as the release baseline
         shell: bash
         run: |
           set -euo pipefail
@@ -59,12 +61,14 @@ jobs:
             exit 1
           fi
 
-      - name: Overlay current Hub entry guard and refresh browser cache keys
+      - name: Overlay reviewed Hub HTML/CSS and entry guard; refresh browser cache keys
         shell: bash
         run: |
           set -euo pipefail
-          # The ZIP remains the release baseline; overlay only the current, reviewed
-          # Hub entry/auth handoff and matching release-integrity manifests.
+          # Keep the complete ZIP as the release baseline, then overlay the reviewed Hub
+          # HTML/CSS and current auth handoff. No sport workspace or data is migrated.
+          cp topkey/index.html "$CLEAN_V12_PUBLIC/index.html"
+          cp topkey/hub-design-v12.css "$CLEAN_V12_PUBLIC/hub-design-v12.css"
           cp topkey/hub-auth-flow.js "$CLEAN_V12_PUBLIC/hub-auth-flow.js"
           cp topkey/release-runtime.js "$CLEAN_V12_PUBLIC/release-runtime.js"
           cp topkey/release-coordinator.js "$CLEAN_V12_PUBLIC/release-coordinator.js"
@@ -79,11 +83,17 @@ jobs:
           node --check "$CLEAN_V12_PUBLIC/hub-auth-flow.js"
           node --check "$CLEAN_V12_PUBLIC/release-coordinator.js"
           grep -q 'hub-entry-20261225-r3' "$CLEAN_V12_PUBLIC/index.html"
+          grep -q 'hub-design-v12.css?v=v12-navy-unslop-20261225' "$CLEAN_V12_PUBLIC/index.html"
+          test -s "$CLEAN_V12_PUBLIC/hub-design-v12.css"
           test -s "$CLEAN_V12_PUBLIC/sports/vnext/build.json"
           echo "PASS: current Hub handoff + aligned release guards staged."
 
-      - name: Test Hub sport selection handoff
-        run: node topkey/tests/hub-auth-flow-release-fallback.test.cjs
+      - name: Test Hub sport selection handoff and design tokens
+        run: |
+          set -euo pipefail
+          node topkey/tests/hub-auth-flow-release-fallback.test.cjs
+          node topkey/tests/hub-design-v12-tokens.test.cjs
+          node topkey/tests/hub-design-v12-deploy-contract.test.cjs
 
       - name: Configure isolated Firebase Hosting-only target
         shell: bash
@@ -145,7 +155,13 @@ jobs:
             "https://topkey-activity-management.web.app/?release=$GITHUB_SHA" \
             -o "$RUNNER_TEMP/live-clean-v12-index.html"
           cmp "$CLEAN_V12_PUBLIC/index.html" "$RUNNER_TEMP/live-clean-v12-index.html"
-          echo "PASS: production root index.html matches the complete TOPKEY hub root from Clean v12 ZIP byte-for-byte."
+          echo "PASS: production root index.html matches the staged V12 Hub entry byte-for-byte."
+          curl --fail --silent --show-error --location --max-time 45 \\
+            -H "Cache-Control: no-cache" \\
+            "https://topkey-activity-management.web.app/hub-design-v12.css?release=$GITHUB_SHA" \\
+            -o "$RUNNER_TEMP/live-hub-design-v12.css"
+          cmp "$CLEAN_V12_PUBLIC/hub-design-v12.css" "$RUNNER_TEMP/live-hub-design-v12.css"
+          echo "PASS: production Hub design CSS matches the reviewed release byte-for-byte."
           echo "Release commit: $GITHUB_SHA"
 
       - name: Remove temporary Firebase credentials
