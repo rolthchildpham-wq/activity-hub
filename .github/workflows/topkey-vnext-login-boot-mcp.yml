@@ -154,6 +154,7 @@ jobs:
           node topkey/tests/vnext-domain-loader-performance.test.cjs
           node topkey/tests/vnext-mobile-compact-ui.test.cjs
           node topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs
+          node topkey/tests/hub-design-v12-tokens.test.cjs
           node topkey/tests/vnext-post-auth-nonblocking.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
@@ -694,7 +695,7 @@ jobs:
                 documentWidth:document.documentElement.scrollWidth,
                 noHorizontalOverflow:document.documentElement.scrollWidth<=innerWidth+2,
                 strayMobileControls:[...document.querySelectorAll('.hub-header-toggle,#tk-vn-focus-toggle')].filter(el=>getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().width>0).length};
-              if(!result.stylesheetLoaded||result.background!=='rgb(7, 20, 38)'||result.cardCount!==8||
+              if(!result.stylesheetLoaded||result.background!=='rgb(13, 23, 34)'||result.cardCount!==8||
                 !result.allCardsHaveLinks||result.gridDisplay!=='grid'||result.gridColumns!==$columns||
                 !result.cardsVisible||!result.noHorizontalOverflow||result.strayMobileControls!==0)
                 throw new Error('V12 Hub $label acceptance failed: '+JSON.stringify(result));
