@@ -1,10 +1,10 @@
-name: TOPKEY H123 atomic full-package Firebase Hosting deploy
+name: TOPKEY Clean v7 full ZIP Firebase Hosting deploy
 
 on:
   push:
     branches: [main]
     paths:
-      - "topkey/**"
+      - "TOPKEY-Activity-Hub-c79049c-VN-Clean-v7.zip"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
   workflow_dispatch:
 
@@ -17,88 +17,44 @@ concurrency:
 
 jobs:
   deploy:
-    name: Build and deploy the complete H123 ZIP release
+    name: Deploy complete Clean v7 ZIP to Firebase Hosting
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate one release authority before packaging
+      - name: Extract the complete user-specified ZIP as the only deploy source
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-
-          root = Path("topkey")
-          release = json.loads((root / "release.json").read_text(encoding="utf-8"))
-          expected = {
-              "releaseId": "H123",
-              "build": release.get("build"),
-              "cacheTag": release.get("cacheTag"),
-              "version": release.get("version"),
-          }
-          if release.get("releaseId") != "H123":
-              raise SystemExit(f"Refusing deploy: expected H123, got {release.get('releaseId')!r}")
-          if not all(expected[k] for k in ("build", "cacheTag", "version")):
-              raise SystemExit("Refusing deploy: release.json is missing build/cacheTag/version")
-          for name, path in (
-              ("Hub/root", root / "build.json"),
-              ("Cầu lông", root / "sports/badminton/build.json"),
-              ("VNext", root / "sports/vnext/build.json"),
-          ):
-              data = json.loads(path.read_text(encoding="utf-8"))
-              actual = {k: data.get(k) for k in ("build", "cacheTag", "version")}
-              if actual != {k: expected[k] for k in actual}:
-                  raise SystemExit(f"Release mismatch in {name}: {actual!r} != {expected!r}")
-          for name, field in (("Hub/root", "hub"), ("Cầu lông", "badminton"), ("VNext", "vnext")):
-              if release.get(field) != release.get("build"):
-                  raise SystemExit(f"Release manifest mismatch: {name}={release.get(field)!r}, build={release.get('build')!r}")
-          for path in (
-              root / "index.html",
-              root / "sports/badminton/index.html",
-              root / "sports/vnext/index.html",
-              root / "release-runtime.js",
-          ):
-              if not path.is_file() or path.stat().st_size == 0:
-                  raise SystemExit(f"Refusing deploy: missing required release file {path}")
-          runtime = (root / "release-runtime.js").read_text(encoding="utf-8")
-          for value in (release["releaseId"], release["build"], release["cacheTag"], release["version"]):
-              if value not in runtime:
-                  raise SystemExit(f"release-runtime.js does not contain authoritative value {value!r}")
-          print("PASS: H123 manifest, all three build.json files, runtime authority and entrypoints agree.")
-          PY
-
-      - name: Build and extract one complete application ZIP
-        shell: bash
-        run: |
-          set -euo pipefail
-          archive="$RUNNER_TEMP/topkey-h123-full-release.zip"
-          rm -rf firebase-h123-deploy
-          mkdir -p firebase-h123-deploy/public
-          (cd topkey && zip -q -r "$archive" .)
+          archive="TOPKEY-Activity-Hub-c79049c-VN-Clean-v7.zip"
           test -s "$archive"
-          unzip -q "$archive" -d firebase-h123-deploy/public
-          test -s firebase-h123-deploy/public/index.html
-          echo "H123 full-package ZIP SHA256:"
+          rm -rf firebase-clean-v7-deploy
+          mkdir -p firebase-clean-v7-deploy/extracted firebase-clean-v7-deploy/public
+          unzip -q "$archive" -d firebase-clean-v7-deploy/extracted
+          index_file="$(find firebase-clean-v7-deploy/extracted -type f -name index.html -print -quit)"
+          test -n "$index_file"
+          source_root="$(dirname "$index_file")"
+          cp -a "$source_root/." firebase-clean-v7-deploy/public/
+          test -s firebase-clean-v7-deploy/public/index.html
+          echo "CLEAN_V7_PUBLIC=$GITHUB_WORKSPACE/firebase-clean-v7-deploy/public" >> "$GITHUB_ENV"
+          echo "ZIP_SHA256:"
           sha256sum "$archive"
-          echo "H123 ZIP file count: $(unzip -Z1 "$archive" | wc -l)"
-          echo "Extracted Hosting file count: $(find firebase-h123-deploy/public -type f | wc -l)"
-          suspicious="$(find firebase-h123-deploy/public -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' \) -o -name '*.pem' -o -name '*.key' -o -iname '*service-account*.json' -o -iname '*credentials*.json' -o -iname 'secrets.json' \) -print)"
+          echo "ZIP_ENTRIES=$(unzip -Z1 "$archive" | wc -l)"
+          echo "DEPLOY_FILES=$(find firebase-clean-v7-deploy/public -type f | wc -l)"
+          echo "DEPLOY_ROOT=$source_root"
+          suspicious="$(find firebase-clean-v7-deploy/public -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' \) -o -name '*.pem' -o -name '*.key' -o -iname '*service-account*.json' -o -iname '*credentials*.json' -o -iname 'secrets.json' \) -print)"
           if [ -n "$suspicious" ]; then
-            printf '%s\n' "$suspicious"
-            echo "::error::Potential secret/private file found in release ZIP; refusing deploy."
+            printf '%s\\n' "$suspicious"
+            echo "::error::Potential secret/private file found; refusing deploy."
             exit 1
           fi
-          echo "H123_PUBLIC=$GITHUB_WORKSPACE/firebase-h123-deploy/public" >> "$GITHUB_ENV"
-          echo "H123_ARCHIVE=$archive" >> "$GITHUB_ENV"
 
-      - name: Configure isolated Hosting-only Firebase target
+      - name: Configure isolated Firebase Hosting-only target
         shell: bash
         run: |
           set -euo pipefail
-          cat > firebase-h123-deploy/firebase.json <<'JSON'
+          cat > firebase-clean-v7-deploy/firebase.json <<'JSON'
           {
             "hosting": {
               "public": "public",
@@ -139,36 +95,22 @@ jobs:
           printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "$RUNNER_TEMP/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
 
-      - name: Deploy the complete H123 release to Hosting only
+      - name: Deploy complete Clean v7 package to Hosting only
         shell: bash
         run: |
           set -euo pipefail
-          firebase deploy --only hosting --project topkey-activity-management --config firebase-h123-deploy/firebase.json --non-interactive
+          firebase deploy --only hosting --project topkey-activity-management --config firebase-clean-v7-deploy/firebase.json --non-interactive
 
-      - name: Verify production serves the exact same H123 release across Hub, Badminton and VNext
+      - name: Verify production entrypoint matches Clean v7 ZIP
         shell: bash
         run: |
           set -euo pipefail
-          base="https://topkey-activity-management.web.app"
-          verify_file() {
-            local relative="$1"
-            local expected="$H123_PUBLIC/$relative"
-            local actual="$RUNNER_TEMP/live-$(echo "$relative" | tr '/' '_')"
-            curl --fail --silent --show-error --location --max-time 45 \
-              -H "Cache-Control: no-cache" \
-              "$base/$relative?release=$GITHUB_SHA" -o "$actual"
-            cmp "$expected" "$actual"
-            echo "PASS: $relative is byte-for-byte identical to the H123 ZIP."
-          }
-          verify_file "release.json"
-          verify_file "release-runtime.js"
-          verify_file "build.json"
-          verify_file "sports/badminton/build.json"
-          verify_file "sports/vnext/build.json"
-          verify_file "index.html"
-          verify_file "sports/badminton/index.html"
-          verify_file "sports/vnext/index.html"
-          echo "PASS: Hub/root + Badminton + VNext are served from one atomic H123 ZIP."
+          curl --fail --silent --show-error --location --max-time 45 \
+            -H "Cache-Control: no-cache" \
+            "https://topkey-activity-management.web.app/?release=$GITHUB_SHA" \
+            -o "$RUNNER_TEMP/live-clean-v7-index.html"
+          cmp "$CLEAN_V7_PUBLIC/index.html" "$RUNNER_TEMP/live-clean-v7-index.html"
+          echo "PASS: production root index.html matches Clean v7 ZIP byte-for-byte."
           echo "Release commit: $GITHUB_SHA"
 
       - name: Remove temporary Firebase credentials
