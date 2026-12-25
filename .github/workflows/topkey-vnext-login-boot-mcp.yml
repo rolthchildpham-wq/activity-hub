@@ -611,11 +611,16 @@ jobs:
       - name: Capture mobile VNext app UI through official Chrome DevTools MCP
         if: github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_run'
         env:
-          TOPKEY_MCP_START_URL: http://127.0.0.1:4173/
           TOPKEY_MCP_BRIDGE_PORT: "4174"
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
+            base="https://topkey-activity-management.web.app"
+          else
+            base="http://127.0.0.1:4173"
+          fi
+          export TOPKEY_MCP_START_URL="$base/"
           mkdir -p artifacts/chrome-devtools-vnext-login
           node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-vnext-mobile-ui-mcp.log 2>&1 &
           mcp_pid=$!
@@ -629,7 +634,7 @@ jobs:
           test "$page_id" -gt 0
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           mcp emulate --pageId "$page_id" --viewport "390x844x3,mobile,touch" --timeout-ms 20000
-          mcp evaluate_script '() => { location.href="http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton&guest=1&testlab=1"; return {navigating:true}; }' --pageId "$page_id" --timeout-ms 20000
+          mcp evaluate_script "() => { location.href='${base}/sports/vnext/index.html?sport=badminton&guest=1&testlab=1'; return {navigating:true}; }" --pageId "$page_id" --timeout-ms 20000
           sleep 10
           mcp evaluate_script '() => {
             const app=document.querySelector("#app-shell"),nav=document.querySelector("#app-shell .nav");
