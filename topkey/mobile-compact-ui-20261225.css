@@ -163,9 +163,9 @@
   #app-shell > .topbar > .brand small,
   #app-shell > .topbar > .brand .home-row .hub-link,
   #app-shell .security-banner,
-  #app-shell .page .muted,
-  #app-shell .page .note,
-  #app-shell .page .split > div > p,
+  #app-shell .page p.muted:not([role="status"]),
+  #app-shell .page p.note:not([role="status"]),
+  #app-shell .page .split > div > p:not([role="status"]),
   #app-shell .page .field > small { display:none!important; }
   #app-shell #user-label { color:#243b53!important; background:#f1f5f9!important; border-color:#d6e0e8!important; }
   #app-shell #logout-btn { background:#eef3f8!important; color:#23384d!important; border:1px solid #cbd5e1!important; }
@@ -228,9 +228,10 @@
   #app-shell .modal-box {
     background:#fff!important; color:#172b3a!important; border-color:#dce4eb!important;
   }
-  #login-screen #login-title, #login-screen .muted,
+  #login-screen #login-title, #login-screen > .card > p.muted,
   #login-screen .security-banner { display:none!important; }
   #login-screen .field label { color:#53677a!important; }
+  #login-screen #topkey-auth-hint { display:block!important; color:#9b2c2c!important; font-size:12px!important; }
   #login-screen input { color:#172b3a!important; background:#fff!important; border:1px solid #cbd5e1!important; }
   #app-shell #tk152-panel small { color:#53677a!important; }
 }
