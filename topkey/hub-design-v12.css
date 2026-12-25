@@ -509,3 +509,25 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Final MCP review corrections: remove duplicate mobile chrome and stray controls. */
+@media (max-width: 650px) {
+  body.tk-bi-hub.tk-architect-ui .hub-header-toggle,
+  body.tk-bi-hub.tk-architect-ui #tk-vn-focus-toggle {
+    display: none !important;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top {
+    min-height: 0;
+    padding: 10px 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand {
+    min-height: 0;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-main {
+    align-items: center;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title h1 {
+    line-height: 1.25;
+  }
+}
