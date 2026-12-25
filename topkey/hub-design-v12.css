@@ -1,0 +1,511 @@
+/* TOPKEY Hub V12 design pass
+ * Direction: operational, precise, calm; dark navy surfaces with restrained TOPKEY red.
+ * Scope: Hub landing only. No sport workspace, auth, Firebase or business rules.
+ * Adapted from Unslop (Damir Sokolovsky, CC BY 4.0): spacing, neutral surfaces,
+ * quiet chrome, restrained accents and purposeful hierarchy.
+ */
+body.tk-bi-hub.tk-architect-ui {
+  --hub-bg: #071426;
+  --hub-surface: #0d2033;
+  --hub-raised: #132a3e;
+  --hub-raised-2: #18344a;
+  --hub-line: #294258;
+  --hub-text: #eaf1f6;
+  --hub-secondary: #bdcbd6;
+  --hub-muted: #9aabba;
+  --hub-accent: #d94b4b;
+  --hub-positive: #4cc38a;
+  margin: 0;
+  min-height: 100vh;
+  background: var(--hub-bg);
+  color: var(--hub-text);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0;
+}
+
+/* Navigation: compact, aligned and quiet. */
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar {
+  width: 248px;
+  padding: 16px 12px;
+  background: #091a2b;
+  border-right: 1px solid var(--hub-line);
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui .tk-side-caption {
+  padding: 20px 10px 8px;
+  color: var(--hub-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a {
+  min-height: 36px;
+  gap: 10px;
+  margin: 2px 0;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--hub-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  box-shadow: none;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a:hover {
+  background: #12283b;
+  color: var(--hub-text);
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a.active,
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a[aria-current="page"] {
+  background: #182b3d;
+  border-color: #34495b;
+  border-left: 2px solid var(--hub-accent);
+  color: #fff;
+  font-weight: 500;
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui .tk-side-icon {
+  display: inline-flex;
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  color: var(--hub-muted);
+  font-size: 15px;
+  line-height: 1;
+  filter: grayscale(1);
+}
+
+/* Header and page frame. */
+body.tk-bi-hub.tk-architect-ui header.top {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  min-height: 72px;
+  padding: 12px 28px;
+  background: #091a2b;
+  border: 0;
+  border-bottom: 1px solid var(--hub-line);
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand {
+  max-width: 1600px;
+  min-height: 48px;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 20px;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-main {
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  gap: 14px;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-logo-wrap {
+  width: 112px;
+  min-width: 112px;
+  height: 44px;
+  padding: 4px 8px;
+  border: 1px solid #dce3e9;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-title {
+  min-width: 0;
+  padding-left: 14px;
+  border-left: 1px solid var(--hub-line);
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-title h1 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: clamp(16px, 1.3vw, 20px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-title .hub-title-line {
+  display: inline;
+  white-space: normal;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-title .eyebrow {
+  margin-top: 3px;
+  color: var(--hub-muted);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+body.tk-bi-hub.tk-architect-ui header.top .status {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0;
+}
+body.tk-bi-hub.tk-architect-ui header.top .pill {
+  padding: 5px 8px;
+  border: 1px solid var(--hub-line);
+  border-radius: 7px;
+  background: #102438;
+  color: var(--hub-secondary);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* The legacy hero is intentionally hidden by H130's aria-hidden state. */
+body.tk-bi-hub.tk-architect-ui .tk-bi-hero[aria-hidden="true"] {
+  display: none !important;
+}
+body.tk-bi-hub.tk-architect-ui main.wrap {
+  width: auto;
+  max-width: 1600px;
+  min-height: calc(100vh - 72px);
+  padding: 28px clamp(20px, 2.4vw, 36px) 64px;
+}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading {
+  align-items: center;
+  margin: 4px 0 16px;
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--hub-line);
+}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading h2 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Sport directory: actual #topkey-sports grid (not the unused .compact-sports selector). */
+body.tk-bi-hub.tk-architect-ui #topkey-sports.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 184px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18px;
+  border: 1px solid var(--hub-line);
+  border-radius: 12px;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  box-shadow: none;
+  text-decoration: none;
+  transform: none;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport::before {
+  position: absolute;
+  top: 0;
+  right: 18px;
+  left: 18px;
+  height: 2px;
+  background: #38546a;
+  content: "";
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:hover {
+  border-color: #587084;
+  background: var(--hub-raised);
+  box-shadow: none;
+  transform: none;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:active {
+  background: var(--hub-raised-2);
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:focus-visible {
+  outline: 3px solid #f08b8b;
+  outline-offset: 3px;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji {
+  display: none !important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .badge {
+  position: static;
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--hub-muted);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3 {
+  margin: 0 0 8px;
+  color: var(--hub-text);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport p {
+  display: block;
+  margin: 0 0 14px;
+  color: var(--hub-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .open {
+  margin-top: auto;
+  color: #f08b8b;
+  font-size: 12px;
+  font-weight: 500;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport.badminton {
+  border-color: #4c756d;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport.badminton::before {
+  background: var(--hub-positive);
+}
+
+/* Data panels: quiet surfaces; semantic colors remain reserved for meaning. */
+body.tk-bi-hub.tk-architect-ui .panel,
+body.tk-bi-hub.tk-architect-ui .feature,
+body.tk-bi-hub.tk-architect-ui .exec-card {
+  border: 1px solid var(--hub-line);
+  border-radius: 12px;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui .panel {
+  padding: 20px;
+}
+body.tk-bi-hub.tk-architect-ui .panel h2,
+body.tk-bi-hub.tk-architect-ui .panel h3,
+body.tk-bi-hub.tk-architect-ui .exec-head h2,
+body.tk-bi-hub.tk-architect-ui .exec-card h3 {
+  color: var(--hub-text);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+body.tk-bi-hub.tk-architect-ui .panel p,
+body.tk-bi-hub.tk-architect-ui .feature p,
+body.tk-bi-hub.tk-architect-ui .exec-head .muted {
+  color: var(--hub-secondary);
+}
+body.tk-bi-hub.tk-architect-ui .feature b {
+  color: var(--hub-text);
+  font-weight: 500;
+}
+body.tk-bi-hub.tk-architect-ui .exec-kpi {
+  border: 1px solid var(--hub-line);
+  border-radius: 10px;
+  background: var(--hub-surface);
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui .exec-kpi::before {
+  height: 2px;
+  background: var(--hub-accent);
+}
+body.tk-bi-hub.tk-architect-ui .exec-kpi::after {
+  display: none;
+}
+body.tk-bi-hub.tk-architect-ui .exec-kpi:nth-child(n) {
+  --kpi-accent: var(--hub-text);
+}
+body.tk-bi-hub.tk-architect-ui .exec-kpi strong {
+  color: var(--hub-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+body.tk-bi-hub.tk-architect-ui .exec-btn,
+body.tk-bi-hub.tk-architect-ui .exec-btn.primary {
+  min-height: 42px;
+  border: 1px solid #40566a;
+  border-radius: 8px;
+  background: var(--hub-raised);
+  color: var(--hub-text);
+  box-shadow: none;
+  font-weight: 500;
+}
+body.tk-bi-hub.tk-architect-ui .exec-btn.primary {
+  border-color: var(--hub-accent);
+  background: var(--hub-accent);
+  color: #fff;
+}
+body.tk-bi-hub.tk-architect-ui .exec-bar {
+  background: #20394e;
+}
+body.tk-bi-hub.tk-architect-ui .exec-bar i {
+  background: #4a9eaa;
+}
+body.tk-bi-hub.tk-architect-ui .exec-alert {
+  border-color: #80602f;
+  background: #302817;
+}
+body.tk-bi-hub.tk-architect-ui .exec-alert.bad {
+  border-color: #85434a;
+  background: #321e27;
+}
+body.tk-bi-hub.tk-architect-ui .exec-good { color: var(--hub-positive); }
+body.tk-bi-hub.tk-architect-ui .exec-bad { color: #f08b8b; }
+body.tk-bi-hub.tk-architect-ui .exec-warn { color: #e5bd72; }
+body.tk-bi-hub.tk-architect-ui .footer {
+  padding-top: 18px;
+  border-top: 1px solid var(--hub-line);
+  color: var(--hub-muted);
+  line-height: 1.6;
+}
+
+/* Keep existing role gates: this sheet never changes display permissions. */
+body.tk-bi-hub.tk-architect-ui .hub-admin-only {
+  /* Visibility remains owned by the existing role/auth scripts. */
+}
+body.tk-bi-hub.tk-architect-ui :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid #f08b8b;
+  outline-offset: 2px;
+}
+body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
+  scroll-margin-top: 84px;
+}
+@media (max-width: 1180px) {
+  body.tk-bi-hub.tk-architect-ui #topkey-sports.cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 980px) {
+  body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar {
+    width: 100%;
+    height: auto;
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 8px 10px;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--hub-line);
+  }
+  body.tk-bi-hub.tk-architect-ui .tk-side-caption {
+    display: none;
+  }
+  body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 7px 10px;
+    white-space: nowrap;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top,
+  body.tk-bi-hub.tk-architect-ui main.wrap {
+    margin-left: 0;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top {
+    position: relative;
+  }
+  body.tk-bi-hub.tk-architect-ui main.wrap {
+    padding: 22px 18px 48px;
+  }
+}
+@media (max-width: 700px) {
+  body.tk-bi-hub.tk-architect-ui #topkey-sports.cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  body.tk-bi-hub.tk-architect-ui #topkey-sports .sport {
+    min-height: 172px;
+    padding: 14px;
+  }
+  body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3 {
+    font-size: 15px;
+  }
+  body.tk-bi-hub.tk-architect-ui #topkey-sports .sport p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top {
+    padding: 10px 12px;
+  }
+  body.tk-bi-bi-hub.tk-architect-ui header.top .brand {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-main {
+    width: 100%;
+    gap: 10px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-logo-wrap {
+    width: 82px;
+    min-width: 82px;
+    height: 36px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title {
+    padding-left: 10px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title h1 {
+    font-size: 14px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title .eyebrow {
+    display: none;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .status {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  body.tk-bi-hub.tk-architect-ui main.wrap {
+    padding: 18px 12px 40px;
+  }
+  body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  body.tk-bi-hub.tk-architect-ui .panel {
+    padding: 14px;
+  }
+  body.tk-bi-hub.tk-architect-ui .feature-grid {
+    grid-template-columns: 1fr !important;
+  }
+  body.tk-bi-hub.tk-architect-ui .exec-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  body.tk-bi-hub.tk-architect-ui .exec-kpi {
+    min-height: 92px;
+    padding: 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui #password-change-launch,
+  body.tk-bi-hub.tk-architect-ui #system-admin-launch {
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.tk-bi-hub.tk-architect-ui *,
+  body.tk-bi-hub.tk-architect-ui *::before,
+  body.tk-bi-hub.tk-architect-ui *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
