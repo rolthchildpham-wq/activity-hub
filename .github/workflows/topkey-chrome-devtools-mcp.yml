@@ -2,8 +2,6 @@ name: TOPKEY Chrome DevTools MCP backup QA
 
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [main]
   workflow_run:
     workflows: ["TOPKEY backup 2026-11-23 restore deploy"]
     types: [completed]
@@ -321,12 +319,12 @@ jobs:
           grep -q 'hubTicket=' artifacts/chrome-devtools/badminton-pages-after-retry.txt
           echo "PASS: Hub badminton click/redirect route and Hub ticket query are present in the active Chrome page."
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton -o /tmp/topkey-vnext-badminton.html
-grep -q 'id="login-screen"' /tmp/topkey-vnext-badminton.html
+          grep -q 'id="login-screen"' /tmp/topkey-vnext-badminton.html
           grep -q 'id="login-form"' /tmp/topkey-vnext-badminton.html
           curl --silent --show-error --fail http://127.0.0.1:4173/sports/vnext/hub-entry-guard.js -o /tmp/topkey-hub-entry-guard.js
-grep -q 'TopkeyHubEntryGuard' /tmp/topkey-hub-entry-guard.js
+          grep -q 'TopkeyHubEntryGuard' /tmp/topkey-hub-entry-guard.js
           curl --silent --show-error --fail http://127.0.0.1:4173/topkey-hub-guard-core.js -o /tmp/topkey-hub-guard-core.js
-grep -q 'hub-ticket-mismatch' /tmp/topkey-hub-guard-core.js
+          grep -q 'hub-ticket-mismatch' /tmp/topkey-hub-guard-core.js
           mcp list_console_messages --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/console-messages.txt
           mcp list_network_requests --pageId "$page_id" --output-format=json | tee artifacts/chrome-devtools/network-requests.txt
           if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|404 \(Not Found\)|net::ERR_(ABORTED|CONNECTION|NAME_NOT_RESOLVED|TIMED_OUT|CERT|SSL)' artifacts/chrome-devtools/console-messages.txt artifacts/chrome-devtools/network-requests.txt; then
