@@ -9,7 +9,7 @@ const sport = fs.readFileSync(path.join(root, 'sports/vnext/index.html'), 'utf8'
 assert.match(css, /@media\s*\(max-width:\s*700px\)/);
 assert.match(css, /overflow-x:\s*clip/);
 assert.match(css, /grid-template-columns:\s*repeat\(3,minmax\(0,1fr\)\)/);
-assert.match(css, /body\.tk141-nav-collapsed[^}]*display:none/s);
+assert.match(css, /body\.tk146-nav-collapsed[^}]*display:none/s);
 assert.match(css, /#app-shell[^}]*min-width:\s*0/s);
 assert.match(css, /grid-template-columns:\s*repeat\(2,minmax\(0,1fr\)\)/);
 assert.match(css, /safe-area-inset-bottom/);
