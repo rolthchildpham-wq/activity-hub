@@ -19,6 +19,8 @@ on:
       - "topkey/sports/vnext/vnext.bundle.css"
       - "topkey/tests/vnext-mobile-compact-ui.test.cjs"
       - "topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs"
+      - "topkey/tests/auth-p5-cache.test.cjs"
+      - "topkey/tests/vnext-post-auth-nonblocking.test.cjs"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
       - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
   workflow_dispatch:
@@ -117,6 +119,8 @@ jobs:
           node topkey/tests/hub-auth-flow-release-fallback.test.cjs
           node topkey/tests/vnext-mobile-compact-ui.test.cjs
           node topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs
+          node topkey/tests/auth-p5-cache.test.cjs
+          node topkey/tests/vnext-post-auth-nonblocking.test.cjs
 
       - name: Configure isolated Firebase Hosting-only target
         shell: bash
