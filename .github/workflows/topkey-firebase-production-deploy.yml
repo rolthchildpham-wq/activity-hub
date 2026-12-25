@@ -204,6 +204,15 @@ jobs:
           curl --fail --silent --show-error --location --max-time 45 -H "Cache-Control: no-cache" "https://topkey-activity-management.web.app/mobile-compact-ui-20261225.css?release=$GITHUB_SHA" -o "$RUNNER_TEMP/live-mobile-compact.css"
           cmp "$CLEAN_V12_PUBLIC/mobile-compact-ui-20261225.css" "$RUNNER_TEMP/live-mobile-compact.css"
           echo "PASS: production VNext entry/auth adapter and compact mobile CSS match reviewed source."
+          for asset in topkey-platform-core.js topkey-hub-guard-core.js topkey-firebase-identity.js topkey-shared-auth.js; do
+            curl --fail --silent --show-error --location --max-time 45 -H "Cache-Control: no-cache" "https://topkey-activity-management.web.app/$asset?release=$GITHUB_SHA" -o "$RUNNER_TEMP/live-$asset"
+            cmp "topkey/$asset" "$RUNNER_TEMP/live-$asset"
+          done
+          for asset in production-loader.js runtime-contract.js src/config.js src/auth.js; do
+            curl --fail --silent --show-error --location --max-time 45 -H "Cache-Control: no-cache" "https://topkey-activity-management.web.app/sports/vnext/$asset?release=$GITHUB_SHA" -o "$RUNNER_TEMP/live-vnext-$(basename "$asset")"
+            cmp "topkey/sports/vnext/$asset" "$RUNNER_TEMP/live-vnext-$(basename "$asset")"
+          done
+          echo "PASS: production shared Auth, Firebase identity, Hub guard and VNext boot dependencies match reviewed source."
           echo "Release commit: $GITHUB_SHA"
 
       - name: Remove temporary Firebase credentials
