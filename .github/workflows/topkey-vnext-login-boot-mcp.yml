@@ -670,7 +670,7 @@ jobs:
             const cardBg=cards[0]?getComputedStyle(cards[0]).backgroundColor:"";
             return {url:location.href,viewport:[innerWidth,innerHeight],bodyBackground:bodyBg,cardBackground:cardBg,
               whiteCanvas:bodyBg==="rgb(255, 255, 255)"&&cardBg==="rgb(255, 255, 255)",
-              cardCount:cards.length,gridColumns:grid?getComputedStyle(grid).gridTemplateColumns.split(/\\s+/).length:0,
+              cardCount:cards.length,gridColumns:grid?getComputedStyle(grid).gridTemplateColumns.split(/\s+/).length:0,
               descriptionsHidden:cards.every(x=>{const p=x.querySelector("p");return !p||getComputedStyle(p).display==="none"}),
               titleHidden:!!title&&getComputedStyle(title).display==="none",
               navHidden:navs.every(x=>getComputedStyle(x).display==="none"),
