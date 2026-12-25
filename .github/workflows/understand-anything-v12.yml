@@ -1,0 +1,73 @@
+name: Understand Anything V12 knowledge pack
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/understand_anything_v12.py"
+      - ".github/workflows/understand-anything-v12.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: understand-anything-v12
+  cancel-in-progress: false
+
+jobs:
+  analyze-and-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout V12 source repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate analyzer syntax
+        run: python -m py_compile scripts/understand_anything_v12.py
+
+      - name: Generate knowledge graph and combined V12 package
+        run: python scripts/understand_anything_v12.py
+
+      - name: Upload analysis outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: TOPKEY-V12-Understand-Anything-Analysis
+          path: |
+            dist/TOPKEY-Activity-Hub-V12-Understand-Anything-Full.zip
+            dist/UNDERSTAND_ANYTHING_V12.vi.md
+            dist/UNDERSTAND_ANYTHING_V12_TOURS.vi.md
+            dist/knowledge-graph.json
+            dist/domain-map.json
+            dist/review-markers.json
+            dist/large-files.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish downloadable deliverable branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/topkey-v12-deliverable
+          cp dist/TOPKEY-Activity-Hub-V12-Understand-Anything-Full.zip /tmp/topkey-v12-deliverable/
+          cp dist/UNDERSTAND_ANYTHING_V12.vi.md /tmp/topkey-v12-deliverable/
+          cp dist/UNDERSTAND_ANYTHING_V12_TOURS.vi.md /tmp/topkey-v12-deliverable/
+          cp dist/knowledge-graph.json /tmp/topkey-v12-deliverable/
+          cp dist/domain-map.json /tmp/topkey-v12-deliverable/
+          cp dist/review-markers.json /tmp/topkey-v12-deliverable/
+          cp dist/large-files.json /tmp/topkey-v12-deliverable/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan deliverables/understand-anything-v12-20261225
+          git rm -rf . || true
+          cp /tmp/topkey-v12-deliverable/* .
+          git add .
+          git commit -m "Publish TOPKEY V12 Understand Anything analysis package"
+          git push origin HEAD:refs/heads/deliverables/understand-anything-v12-20261225 --force
