@@ -32,12 +32,20 @@ jobs:
           rm -rf firebase-clean-v12-deploy
           mkdir -p firebase-clean-v12-deploy/extracted firebase-clean-v12-deploy/public
           unzip -q "$archive" -d firebase-clean-v12-deploy/extracted
-          index_file="$(find firebase-clean-v12-deploy/extracted -type f -name index.html -print -quit)"
-          test -n "$index_file"
-          source_root="$(dirname "$index_file")"
+          # The ZIP contains several index.html files. Always deploy the complete
+          # TOPKEY hub root, never the nested VNext sport app as the Hosting root.
+          hub_index="$(find firebase-clean-v12-deploy/extracted -type f -path '*/topkey/index.html' -print -quit)"
+          test -n "$hub_index"
+          source_root="$(dirname "$hub_index")"
+          test -s "$source_root/topkey-shared-auth.js"
+          test -s "$source_root/runtime-lifecycle.js"
+          test -s "$source_root/sports/vnext/index.html"
           cp -a "$source_root/." firebase-clean-v12-deploy/public/
           test -s firebase-clean-v12-deploy/public/index.html
-          echo "CLEAN_V11_PUBLIC=$GITHUB_WORKSPACE/firebase-clean-v12-deploy/public" >> "$GITHUB_ENV"
+          test -s firebase-clean-v12-deploy/public/topkey-shared-auth.js
+          test -s firebase-clean-v12-deploy/public/runtime-lifecycle.js
+          test -s firebase-clean-v12-deploy/public/sports/vnext/index.html
+          echo "CLEAN_V12_PUBLIC=$GITHUB_WORKSPACE/firebase-clean-v12-deploy/public" >> "$GITHUB_ENV"
           echo "ZIP_SHA256:"
           sha256sum "$archive"
           echo "ZIP_ENTRIES=$(unzip -Z1 "$archive" | wc -l)"
@@ -109,8 +117,8 @@ jobs:
             -H "Cache-Control: no-cache" \
             "https://topkey-activity-management.web.app/?release=$GITHUB_SHA" \
             -o "$RUNNER_TEMP/live-clean-v12-index.html"
-          cmp "$CLEAN_V11_PUBLIC/index.html" "$RUNNER_TEMP/live-clean-v12-index.html"
-          echo "PASS: production root index.html matches Clean v12 ZIP byte-for-byte."
+          cmp "$CLEAN_V12_PUBLIC/index.html" "$RUNNER_TEMP/live-clean-v12-index.html"
+          echo "PASS: production root index.html matches the complete TOPKEY hub root from Clean v12 ZIP byte-for-byte."
           echo "Release commit: $GITHUB_SHA"
 
       - name: Remove temporary Firebase credentials
