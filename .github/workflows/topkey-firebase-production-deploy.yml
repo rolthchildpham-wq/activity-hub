@@ -87,6 +87,9 @@ jobs:
             -e 's/hub-auth-flow.js?v=[^"]*/hub-auth-flow.js?v=hub-entry-20261225-r3/g' \
             "$CLEAN_V12_PUBLIC/index.html"
           node --check "$CLEAN_V12_PUBLIC/hub-auth-flow.js"
+          node --check "$CLEAN_V12_PUBLIC/upgrade53.js"
+          node --check "$CLEAN_V12_PUBLIC/hub-compact-h130.js"
+          node --check "$CLEAN_V12_PUBLIC/hub-layout94.js"
           node --check "$CLEAN_V12_PUBLIC/release-coordinator.js"
           grep -q 'hub-entry-20261225-r3' "$CLEAN_V12_PUBLIC/index.html"
           grep -q 'hub-design-v12.css?v=v12-navy-unslop-20261225' "$CLEAN_V12_PUBLIC/index.html"
