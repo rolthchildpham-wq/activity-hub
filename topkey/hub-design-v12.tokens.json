@@ -169,6 +169,26 @@
         "name": "space-8",
         "value": "32px",
         "usage": "Khoảng cách giữa các vùng lớn."
+      },
+      {
+        "name": "space-5",
+        "value": "20px",
+        "usage": "Padding panel và khoảng cách nhóm."
+      },
+      {
+        "name": "space-10",
+        "value": "40px",
+        "usage": "Khoảng đệm cuối vùng nội dung mobile/tablet."
+      },
+      {
+        "name": "space-12",
+        "value": "48px",
+        "usage": "Khoảng cách cuối trang và giữa section."
+      },
+      {
+        "name": "space-16",
+        "value": "64px",
+        "usage": "Khoảng cách section lớn."
       }
     ]
   },
