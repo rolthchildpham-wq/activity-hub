@@ -27,6 +27,8 @@ assert(css.includes('.hub-launch-panel')&&css.includes('.hub-panel-action'),'Pas
 assert(css.includes('.hub-header-toggle')&&css.includes('#tk-vn-focus-toggle')&&css.includes('#tk53-install'),'Dynamic Hub controls must use the V12 component styles');
 assert((html.match(/class="hub-panel-icon"/g)||[]).length===2,'Password and Admin panels must use SVG icons');
 assert(!/[\u{1F300}-\u{1FAFF}]/u.test(pwa),'PWA install control must not use emoji');
+assert(!/[\u{1F300}-\u{1FAFF}]/u.test(compact),'Hub status must not use emoji');
+assert(!/[\u{1F300}-\u{1FAFF}]/u.test(layout),'Hub layout notices must not use emoji');
 assert(compact.includes('Hub công khai')&&compact.includes('Dữ liệu theo quyền')&&compact.includes("status.querySelector('#tk53-install')"),'Hub status must preserve install control and show useful states');
 assert(layout.includes("replace(/\\s*&\\s*/g,' & ')"),'Dynamic Hub title must normalize spacing around ampersands');
 assert(!/(linear|radial)-gradient/i.test(css),'Hub chrome must not use gradients');
