@@ -47,7 +47,9 @@ Token nằm trong topkey/hub-design-v12.tokens.json. CSS runtime trong topkey/hu
 ## Component
 - Sidebar: icon SVG nét 1.6 px, 18 px, cùng màu vai trò chữ; không dùng emoji.
 - Sport card: tên môn, mô tả ngắn, một hành động; bỏ badge release kỹ thuật và emoji trang trí.
-- Header: chỉ giữ hai trạng thái hữu ích; release/build metadata nằm ở trang Health/Audit.
+- Header: hai trạng thái hữu ích và nút cài PWA; release/build metadata nằm ở trang Health/Audit.
+- Dynamic controls: nút thu gọn header chỉ hiện trên mobile; nút focus sidebar chỉ hiện trên desktop; cả hai dùng cùng focus ring và bề mặt Hub.
+- Launch panel: Đổi mật khẩu và Quản trị dùng panel trung tính, icon SVG, CTA cùng hệ thống; role gate giữ nguyên.
 - Panel và KPI: nền trung tính, không glow, không gradient; số liệu lấy từ nguồn thật.
 - Focus: outline 3 px màu hub-accent-soft, offset 2 px.
 
