@@ -1,6 +1,8 @@
 /* TOPKEY Hub V12 design pass
  * Direction: operational, precise, calm; dark navy surfaces with restrained TOPKEY red.
  * Scope: Hub landing only. No sport workspace, auth, Firebase or business rules.
+ * Token source: hub-design-v12.tokens.json; brand rules: docs/design/TOPKEY-HUB-DESIGN-SYSTEM-V12.vi.md.
+ * Token/contrast/spacing drift is guarded by tests/hub-design-v12-tokens.test.cjs.
  * Adapted from Unslop (Damir Sokolovsky, CC BY 4.0): spacing, neutral surfaces,
  * quiet chrome, restrained accents and purposeful hierarchy.
  */
@@ -304,6 +306,7 @@ body.tk-bi-hub.tk-architect-ui .exec-card {
 }
 body.tk-bi-hub.tk-architect-ui .panel {
   padding: 20px;
+  border-radius: 16px;
 }
 body.tk-bi-hub.tk-architect-ui .panel h2,
 body.tk-bi-hub.tk-architect-ui .panel h3,
