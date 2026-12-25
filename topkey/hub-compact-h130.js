@@ -7,11 +7,15 @@ const init=()=>{
  const status=top.querySelector('.status');
  if(status){
    // Replace static explanatory badges only. Runtime warnings live elsewhere.
+   const install=status.querySelector('#tk53-install');
    status.replaceChildren();
-   const pill=document.createElement('span');
-   pill.className='pill';
-   pill.textContent='TOPKEY VNext 2026 · Đang hoạt động';
-   status.appendChild(pill);
+   for(const label of ['Hub công khai','Dữ liệu theo quyền']){
+     const pill=document.createElement('span');
+     pill.className='pill';
+     pill.textContent=label;
+     status.appendChild(pill);
+   }
+   if(install)status.appendChild(install);
  }
  const footer=document.querySelector('main.wrap>.footer');
  if(footer&&!footer.querySelector('.tk-h130-credit')){
