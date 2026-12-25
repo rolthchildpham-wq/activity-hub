@@ -161,7 +161,7 @@ body.tk-bi-hub.tk-architect-ui header.top .status {
 body.tk-bi-hub.tk-architect-ui header.top .pill {
   padding: 4px 8px;
   border: 1px solid var(--hub-line);
-  border-radius: 7px;
+  border-radius: 8px;
   background: #172431;
   color: var(--hub-secondary);
   font-size: 11px;
@@ -225,8 +225,8 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport {
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport::before {
   position: absolute;
   top: 0;
-  right: 18px;
-  left: 18px;
+  right: 16px;
+  left: 16px;
   height: 2px;
   background: #38546a;
   content: "";
@@ -267,7 +267,7 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .badge {
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3 {
   margin: 0 0 8px;
   color: var(--hub-text);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 1.35;
 }
@@ -376,7 +376,7 @@ body.tk-bi-hub.tk-architect-ui .exec-good { color: var(--hub-positive); }
 body.tk-bi-hub.tk-architect-ui .exec-bad { color: var(--hub-accent-soft); }
 body.tk-bi-hub.tk-architect-ui .exec-warn { color: #e5bd72; }
 body.tk-bi-hub.tk-architect-ui .footer {
-  padding-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--hub-line);
   color: var(--hub-muted);
   line-height: 1.6;
@@ -457,7 +457,7 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
   }
   body.tk-bi-hub.tk-architect-ui header.top .brand-main {
     width: 100%;
-    gap: 10px;
+    gap: 12px;
   }
   body.tk-bi-hub.tk-architect-ui header.top .brand-logo-wrap {
     width: 82px;
@@ -465,7 +465,7 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
     height: 36px;
   }
   body.tk-bi-hub.tk-architect-ui header.top .brand-title {
-    padding-left: 10px;
+    padding-left: 12px;
   }
   body.tk-bi-hub.tk-architect-ui header.top .brand-title h1 {
     font-size: 14px;
