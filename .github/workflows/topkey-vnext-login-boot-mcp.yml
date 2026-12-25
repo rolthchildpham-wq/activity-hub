@@ -696,13 +696,20 @@ jobs:
                 documentWidth:document.documentElement.scrollWidth,
                 noHorizontalOverflow:document.documentElement.scrollWidth<=innerWidth+2,
                 headerToggleVisible:(()=>{const el=document.querySelector('.hub-header-toggle');return !!el&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().width>0;})(),
-                focusToggleVisible:(()=>{const el=document.querySelector('#tk-vn-focus-toggle');return !!el&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().width>0;})()};
+                focusToggleVisible:(()=>{const el=document.querySelector('#tk-vn-focus-toggle');return !!el&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().width>0;})(),
+                panelBackground:getComputedStyle(document.querySelector('#password-change-launch')).backgroundColor,
+                panelRadius:getComputedStyle(document.querySelector('#password-change-launch')).borderRadius,
+                panelIcons:document.querySelectorAll('.hub-panel-icon svg').length,
+                panelActions:document.querySelectorAll('.hub-panel-action').length,
+                titleText:document.querySelector('.brand-title h1')?.textContent?.replace(/\\s+/g,' ').trim()||''};
               const controlsOk=innerWidth<=650?result.headerToggleVisible&&!result.focusToggleVisible:
                 innerWidth<=980?!result.headerToggleVisible&&!result.focusToggleVisible:
                 !result.headerToggleVisible&&result.focusToggleVisible;
+              const panelsOk=result.panelBackground==='rgb(20, 31, 43)'&&result.panelRadius==='16px'&&result.panelIcons===2&&result.panelActions===2;
+              const titleOk=!/&(?=\\S)/.test(result.titleText);
               if(!result.stylesheetLoaded||result.background!=='rgb(13, 23, 34)'||result.cardCount!==8||
                 !result.allCardsHaveLinks||result.gridDisplay!=='grid'||result.gridColumns!==$columns||
-                !result.cardsVisible||!result.noHorizontalOverflow||!controlsOk)
+                !result.cardsVisible||!result.noHorizontalOverflow||!controlsOk||!panelsOk||!titleOk)
                 throw new Error('V12 Hub $label acceptance failed: '+JSON.stringify(result));
               return JSON.stringify(result);
             }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/hub-$label.json"
