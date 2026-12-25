@@ -5,6 +5,8 @@ on:
     branches: [main, fix/v11-mcp-output-parse-20261223]
     paths:
       - "topkey/sports/vnext/index.html"
+      - "topkey/mobile-compact-ui-20261225.css"
+      - "topkey/tests/mobile-compact-ui-20261225.test.cjs"
       - "topkey/sports/vnext/src/**"
       - "topkey/tests/vnext-backup-import.test.cjs"
       - "topkey/tests/vnext-idb-no-downgrade.test.cjs"
@@ -43,6 +45,8 @@ on:
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
       - ".github/workflows/deploy-topkey-auth-fix.yml"
       - "topkey/sports/vnext/index.html"
+      - "topkey/mobile-compact-ui-20261225.css"
+      - "topkey/tests/mobile-compact-ui-20261225.test.cjs"
       - "topkey/sports/vnext/src/**"
       - "topkey/tests/vnext-backup-import.test.cjs"
       - "topkey/tests/vnext-idb-no-downgrade.test.cjs"
@@ -153,6 +157,7 @@ jobs:
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
           node topkey/tests/vnext-domain-loader-performance.test.cjs
           node topkey/tests/vnext-mobile-compact-ui.test.cjs
+          node topkey/tests/mobile-compact-ui-20261225.test.cjs
           node topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs
           node topkey/tests/vnext-post-auth-nonblocking.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
