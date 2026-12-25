@@ -20,6 +20,17 @@ assert.ok(diagnosticStep.includes('for profile in minimal sport runtime i18n nav
 assert.ok(diagnosticStep.includes("__qa_profile"),'each diagnostic must use the real Hub click and the static server QA profile');
 assert.ok(diagnosticStep.includes('profile-')&&diagnosticStep.includes('-network.json'),'capture network evidence for each isolated script group');
 assert.ok(step.includes("if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'"),'full seven-sport acceptance must run on PRs and manual dispatches');
+assert.ok(step.includes("|| github.event_name == 'workflow_run'"),'full seven-sport acceptance must run against production after deploy');
+assert.ok(workflow.includes('topkey/tests/release-coordinator-pending.test.cjs'),'release pending-click regression must run in the MCP workflow');
+assert.ok(workflow.includes('topkey/tests/hub-auth-flow-release-fallback.test.cjs'),'Hub handoff fallback regression must run in the MCP workflow');
+const mobileMarker='- name: Capture mobile VNext app UI through official Chrome DevTools MCP';
+const mobileStart=workflow.indexOf(mobileMarker);
+const mobileEnd=workflow.indexOf('\n      - name:',mobileStart+mobileMarker.length);
+const mobileStep=workflow.slice(mobileStart,mobileEnd<0?workflow.length:mobileEnd);
+assert.ok(mobileStep.includes("|| github.event_name == 'workflow_run'"),'post-deploy production run must capture mobile VNext UI through official MCP');
+assert.ok(mobileStep.includes('base="https://topkey-activity-management.web.app"'),'post-deploy mobile screenshot must start on Firebase Hosting');
+assert.ok(mobileStep.includes("location.href='${base}/sports/vnext/index.html?sport=badminton&guest=1&testlab=1'"),'mobile MCP must navigate to deployed Firebase rather than localhost');
+assert.ok(!mobileStep.includes('location.href="http://127.0.0.1:4173/sports/vnext/index.html'),'post-deploy mobile MCP must not hardcode the local preview origin');
 assert.ok(step.includes("page_id=\"$(jq -r '.pageId'"),'use the page created by the official MCP daemon for each isolated browser session');
 assert.ok(step.includes('start_mcp()')&&step.includes('stop_mcp()'),'restart the official MCP browser after each sport so a hung renderer cannot poison the next test');
 assert.ok(step.includes('for sport in football volleyball running handmade shuttle cooking badminton'),'run all seven sport journeys independently');
@@ -61,7 +72,7 @@ assert.ok(workflow.includes("github.event_name == 'workflow_run' && 'https://top
 assert.ok(!step.includes('topkey-activity-management.edgeone.dev'),'legacy EdgeOne must not block candidate-only runtime acceptance');
 assert.ok(!workflow.includes('edgeone.dev'),'EdgeOne must not appear in any current Chrome DevTools acceptance target');
 assert.ok(!workflow.includes('chrome-devtools-production'),'legacy EdgeOne production acceptance job must be removed');
-assert.ok(workflow.includes('workflows: ["Deploy TOPKEY shared Firebase login fix"]'),'run browser acceptance after the Firebase Hosting deploy workflow');
+assert.ok(workflow.includes('workflows: ["Deploy TOPKEY shared Firebase login fix", "TOPKEY Clean v12 full ZIP Firebase Hosting deploy"]'),'run browser acceptance after the Firebase Hosting deploy workflow');
 assert.ok(workflow.includes("github.event.workflow_run.conclusion == 'success'"),'skip post-deploy browser acceptance when Hosting deploy fails');
 assert.ok(workflow.includes('github.event.workflow_run.head_sha'),'test the exact commit that was deployed');
 assert.ok(workflow.includes('PORT=4173 node topkey/tests/vnext-static-test-server.mjs'),'serve the exact PR source for pre-deploy live-backend testing');

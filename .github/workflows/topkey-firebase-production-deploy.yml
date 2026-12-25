@@ -5,6 +5,22 @@ on:
     branches: [main]
     paths:
       - "TOPKEY-Activity-Hub-c79049c-VN-Clean-v12.zip"
+      - "topkey/index.html"
+      - "topkey/hub-auth-flow.js"
+      - "topkey/release-coordinator.js"
+      - "topkey/release-runtime.js"
+      - "topkey/release.json"
+      - "topkey/sports/vnext/build.json"
+      - "topkey/sports/badminton/build.json"
+      - "topkey/tests/release-coordinator-pending.test.cjs"
+      - "topkey/navigation-h146.css"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/sw.js"
+      - "topkey/sports/vnext/vnext.bundle.css"
+      - "topkey/tests/vnext-mobile-compact-ui.test.cjs"
+      - "topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs"
+      - "topkey/tests/auth-p5-cache.test.cjs"
+      - "topkey/tests/vnext-post-auth-nonblocking.test.cjs"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
       - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
   workflow_dispatch:
@@ -23,6 +39,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
 
       - name: Extract the complete user-specified ZIP as the only deploy source
         shell: bash
@@ -72,18 +92,35 @@ jobs:
           cp topkey/sports/vnext/build.json "$CLEAN_V12_PUBLIC/sports/vnext/build.json"
           cp topkey/sports/badminton/build.json "$CLEAN_V12_PUBLIC/sports/badminton/build.json"
           sed -i \
-            -e 's/release-runtime.js?v=[^"]*/release-runtime.js?v=hub-entry-20261225-r3/g' \
-            -e 's/release-coordinator.js?v=[^"]*/release-coordinator.js?v=hub-entry-20261225-r3/g' \
-            -e 's/hub-auth-flow.js?v=[^"]*/hub-auth-flow.js?v=hub-entry-20261225-r3/g' \
+            -e 's/release-runtime.js?v=[^"]*/release-runtime.js?v=hub-entry-20261225-r4/g' \
+            -e 's/release-coordinator.js?v=[^"]*/release-coordinator.js?v=hub-entry-20261225-r4/g' \
+            -e 's/hub-auth-flow.js?v=[^"]*/hub-auth-flow.js?v=hub-entry-20261225-r4/g' \
             "$CLEAN_V12_PUBLIC/index.html"
           node --check "$CLEAN_V12_PUBLIC/hub-auth-flow.js"
           node --check "$CLEAN_V12_PUBLIC/release-coordinator.js"
-          grep -q 'hub-entry-20261225-r3' "$CLEAN_V12_PUBLIC/index.html"
+          grep -q 'hub-entry-20261225-r4' "$CLEAN_V12_PUBLIC/index.html"
           test -s "$CLEAN_V12_PUBLIC/sports/vnext/build.json"
-          echo "PASS: current Hub handoff + aligned release guards staged."
+          cp topkey/navigation-h146.css "$CLEAN_V12_PUBLIC/navigation-h146.css"
+          for file in index.html sw.js vnext.bundle.css; do
+            test -s "topkey/sports/vnext/$file"
+            cp "topkey/sports/vnext/$file" "$CLEAN_V12_PUBLIC/sports/vnext/$file"
+          done
+          node --check topkey/sports/vnext/sw.js
+          echo "PASS: current Hub handoff, aligned release guards and VNext mobile navigation staged."
 
       - name: Test Hub sport selection handoff
-        run: node topkey/tests/hub-auth-flow-release-fallback.test.cjs
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check topkey/release-coordinator.js
+          node --check topkey/hub-auth-flow.js
+          node --check topkey/release-runtime.js
+          node topkey/tests/release-coordinator-pending.test.cjs
+          node topkey/tests/hub-auth-flow-release-fallback.test.cjs
+          node topkey/tests/vnext-mobile-compact-ui.test.cjs
+          node topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs
+          node topkey/tests/auth-p5-cache.test.cjs
+          node topkey/tests/vnext-post-auth-nonblocking.test.cjs
 
       - name: Configure isolated Firebase Hosting-only target
         shell: bash
@@ -145,7 +182,23 @@ jobs:
             "https://topkey-activity-management.web.app/?release=$GITHUB_SHA" \
             -o "$RUNNER_TEMP/live-clean-v12-index.html"
           cmp "$CLEAN_V12_PUBLIC/index.html" "$RUNNER_TEMP/live-clean-v12-index.html"
-          echo "PASS: production root index.html matches the complete TOPKEY hub root from Clean v12 ZIP byte-for-byte."
+          echo "PASS: production root index.html matches Clean v12 with audited Hub and VNext mobile cache-busters."
+          for file in release-runtime.js release-coordinator.js hub-auth-flow.js navigation-h146.css; do
+            curl --fail --silent --show-error --location --max-time 45 \
+              -H "Cache-Control: no-cache" \
+              "https://topkey-activity-management.web.app/$file?release=$GITHUB_SHA" \
+              -o "$RUNNER_TEMP/live-$file"
+            cmp "$CLEAN_V12_PUBLIC/$file" "$RUNNER_TEMP/live-$file"
+            echo "PASS: production $file matches the staged Hub release."
+          done
+          for file in index.html sw.js vnext.bundle.css; do
+            curl --fail --silent --show-error --location --max-time 45 \
+              -H "Cache-Control: no-cache" \
+              "https://topkey-activity-management.web.app/sports/vnext/$file?release=$GITHUB_SHA" \
+              -o "$RUNNER_TEMP/live-vnext-$file"
+            cmp "$CLEAN_V12_PUBLIC/sports/vnext/$file" "$RUNNER_TEMP/live-vnext-$file"
+            echo "PASS: production VNext $file matches the staged release."
+          done
           echo "Release commit: $GITHUB_SHA"
 
       - name: Remove temporary Firebase credentials

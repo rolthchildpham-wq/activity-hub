@@ -36,6 +36,6 @@ vm.runInNewContext(source,context);
  const hub=fs.readFileSync('topkey/hub-auth-flow.js','utf8');
  assert.ok(hub.includes("u.searchParams.delete('guest')"),'Hub production entry must remove the guest-mode flag');
  const index=fs.readFileSync('topkey/index.html','utf8');
- assert.ok(index.includes('hub-auth-flow.js?v=guest-local-20261216'));
+ assert.ok(index.includes('hub-auth-flow.js?v=hub-entry-20261225-r4'));
  console.log('PASS: guest mode boots without Firebase Auth, persists CRUD locally, supports listeners/pagination, and Hub launches it.');
 })().catch(error=>{console.error(error);process.exitCode=1});

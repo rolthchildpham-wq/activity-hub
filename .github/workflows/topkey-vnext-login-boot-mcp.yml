@@ -2,7 +2,7 @@ name: TOPKEY VNext login boot — official Chrome DevTools MCP
 
 on:
   push:
-    branches: [main, fix/v11-mcp-output-parse-20261223]
+    branches: [main, fix/v11-mcp-output-parse-20261223, fix/hub-sport-first-click-release-gate-20261225]
     paths:
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/src/**"
@@ -10,6 +10,17 @@ on:
       - "topkey/tests/vnext-idb-no-downgrade.test.cjs"
       - "topkey/tests/vnext-match-status-winner.test.cjs"
       - "topkey/index.html"
+      - "topkey/navigation-h146.css"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/sw.js"
+      - "topkey/sports/vnext/vnext.bundle.css"
+      - "topkey/tests/vnext-mobile-compact-ui.test.cjs"
+      - "topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs"
+      - "topkey/tests/auth-p5-cache.test.cjs"
+      - "topkey/release-coordinator.js"
+      - "topkey/hub-auth-flow.js"
+      - "topkey/tests/release-coordinator-pending.test.cjs"
+      - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
       - ".github/workflows/deploy-topkey-auth-fix.yml"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
       - "topkey/sports/vnext/src/guest-mode.js"
@@ -30,6 +41,7 @@ on:
       - "topkey/tests/vnext-domain-loader-performance.test.cjs"
       - "topkey/tests/vnext-mobile-compact-ui.test.cjs"
       - "topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs"
+      - "topkey/tests/auth-p5-cache.test.cjs"
       - "topkey/tests/h136_qr_shortlink_regression.cjs"
       - "topkey/tests/h137_public_viewer.test.cjs"
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
@@ -37,6 +49,17 @@ on:
     branches: [main, agents/topkey-full-site-quality-20261212]
     paths:
       - "topkey/index.html"
+      - "topkey/navigation-h146.css"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/sw.js"
+      - "topkey/sports/vnext/vnext.bundle.css"
+      - "topkey/tests/vnext-mobile-compact-ui.test.cjs"
+      - "topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs"
+      - "topkey/tests/auth-p5-cache.test.cjs"
+      - "topkey/release-coordinator.js"
+      - "topkey/hub-auth-flow.js"
+      - "topkey/tests/release-coordinator-pending.test.cjs"
+      - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
       - "topkey/hub.bundle.css"
       - "topkey/hub-liberty-theme.css"
       - ".github/workflows/topkey-chrome-devtools-mcp.yml"
@@ -80,7 +103,7 @@ on:
       - ".github/TOPKEY-UI-DESIGN-QUALITY.md"
   workflow_dispatch:
   workflow_run:
-    workflows: ["Deploy TOPKEY shared Firebase login fix"]
+    workflows: ["Deploy TOPKEY shared Firebase login fix", "TOPKEY Clean v12 full ZIP Firebase Hosting deploy"]
     types: [completed]
 
 permissions:
@@ -150,11 +173,16 @@ jobs:
           node --check topkey/topkey-hub-guard-core.js
           node --check topkey/sports/vnext/hub-entry-guard.js
           node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
+          node topkey/tests/release-coordinator-pending.test.cjs
+          node topkey/tests/hub-auth-flow-release-fallback.test.cjs
+          node topkey/tests/vnext-mobile-compact-ui.test.cjs
+          node topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
           node topkey/tests/vnext-domain-loader-performance.test.cjs
           node topkey/tests/vnext-mobile-compact-ui.test.cjs
           node topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs
           node topkey/tests/vnext-post-auth-nonblocking.test.cjs
+          node topkey/tests/auth-p5-cache.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
           node topkey/tests/guest-mode.test.cjs
@@ -389,7 +417,7 @@ jobs:
           echo "PASS: all isolated optional script groups boot independently; compare against full-page interaction to identify cross-group conflict"
 
       - name: Verify shared VLog login boot for all seven sports through MCP
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || github.event_name == 'push'
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_run'
         shell: bash
         run: |
           set -euo pipefail
@@ -599,13 +627,18 @@ jobs:
           fi
 
       - name: Capture mobile VNext app UI through official Chrome DevTools MCP
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_run'
         env:
-          TOPKEY_MCP_START_URL: http://127.0.0.1:4173/
           TOPKEY_MCP_BRIDGE_PORT: "4174"
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
+            base="https://topkey-activity-management.web.app"
+          else
+            base="http://127.0.0.1:4173"
+          fi
+          export TOPKEY_MCP_START_URL="$base/"
           mkdir -p artifacts/chrome-devtools-vnext-login
           node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-vnext-mobile-ui-mcp.log 2>&1 &
           mcp_pid=$!
@@ -619,12 +652,12 @@ jobs:
           test "$page_id" -gt 0
           mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
           mcp emulate --pageId "$page_id" --viewport "390x844x3,mobile,touch" --timeout-ms 20000
-          mcp evaluate_script '() => { location.href="http://127.0.0.1:4173/sports/vnext/index.html?sport=badminton&guest=1&testlab=1"; return {navigating:true}; }' --pageId "$page_id" --timeout-ms 20000
+          mcp evaluate_script "() => { location.href='${base}/sports/vnext/index.html?sport=badminton&guest=1&testlab=1'; return {navigating:true}; }" --pageId "$page_id" --timeout-ms 20000
           sleep 10
           mcp evaluate_script '() => {
             const app=document.querySelector("#app-shell"),nav=document.querySelector("#app-shell .nav");
             const visible=!!app&&getComputedStyle(app).display!=="none"&&!app.classList.contains("hidden");
-            const css=performance.getEntriesByType("resource").some(x=>x.name.includes("vnext-bundle-20261224-redgoldnavy1"));
+            const css=performance.getEntriesByType("resource").some(x=>x.name.includes("vnext-bundle-20261225-mobilewrap1"));
             return {url:location.href,guestMode:window.__TOPKEY_GUEST_MODE===true,appVisible:visible,
               viewportWidth:innerWidth,documentWidth:document.documentElement.scrollWidth,
               noHorizontalPageOverflow:document.documentElement.scrollWidth<=innerWidth+2,
