@@ -24,7 +24,7 @@ for(const [name,css] of [['source',source],['production bundle',bundle]]){
 if(!html.includes('vnext.bundle.css?v=vnext-bundle-20261225-mobilewrap1'))throw new Error('VNext production HTML must load the cache-busted compact CSS bundle');
 if(!sw.includes("'./vnext.bundle.css?v=vnext-bundle-20261225-mobilewrap1'"))throw new Error('VNext service worker must precache the fixed mobile CSS bundle');
 if(!sw.includes("topkey-vnext-modules-20261225-mobilewrap1-shell"))throw new Error('VNext service worker must rotate the shell cache for mobile CSS');
-const sportNavStart=bundle.lastIndexOf('html[data-tk-sport] body:not(.tk146-nav-collapsed) #app-shell .topbar>.nav');
+const sportNavStart=bundle.lastIndexOf('html[data-tk-sport] body:not(.tk146-nav-collapsed) #app-shell .topbar>.nav,');
 if(sportNavStart<0)throw new Error('Production bundle is missing the sport-scoped mobile navigation override');
 const sportNavBlock=bundle.slice(sportNavStart,bundle.indexOf('}',sportNavStart)+1);
 if(!sportNavBlock.includes('flex-wrap:wrap!important')||!sportNavBlock.includes('overflow:visible!important')||sportNavBlock.includes('flex-wrap:nowrap!important'))throw new Error('Final production mobile navigation cascade must wrap tabs without horizontal scrolling');
