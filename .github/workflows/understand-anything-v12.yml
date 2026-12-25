@@ -67,6 +67,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --orphan deliverables/understand-anything-v12-20261225
           git rm -rf . || true
+          git clean -fdx
           cp /tmp/topkey-v12-deliverable/* .
           git add .
           git commit -m "Publish TOPKEY V12 Understand Anything analysis package"
