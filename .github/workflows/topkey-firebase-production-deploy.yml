@@ -1,10 +1,10 @@
-name: TOPKEY Clean v8 full ZIP Firebase Hosting deploy
+name: TOPKEY Clean v10 full ZIP Firebase Hosting deploy
 
 on:
   push:
     branches: [main]
     paths:
-      - "TOPKEY-Activity-Hub-c79049c-VN-Clean-v8.zip"
+      - "TOPKEY-Activity-Hub-c79049c-VN-Clean-v10.zip"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
   workflow_dispatch:
 
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy complete Clean v8 ZIP to Firebase Hosting
+    name: Deploy complete Clean v10 ZIP to Firebase Hosting
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -27,23 +27,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          archive="TOPKEY-Activity-Hub-c79049c-VN-Clean-v8.zip"
+          archive="TOPKEY-Activity-Hub-c79049c-VN-Clean-v10.zip"
           test -s "$archive"
-          rm -rf firebase-clean-v8-deploy
-          mkdir -p firebase-clean-v8-deploy/extracted firebase-clean-v8-deploy/public
-          unzip -q "$archive" -d firebase-clean-v8-deploy/extracted
-          index_file="$(find firebase-clean-v8-deploy/extracted -type f -name index.html -print -quit)"
+          rm -rf firebase-clean-v10-deploy
+          mkdir -p firebase-clean-v10-deploy/extracted firebase-clean-v10-deploy/public
+          unzip -q "$archive" -d firebase-clean-v10-deploy/extracted
+          index_file="$(find firebase-clean-v10-deploy/extracted -type f -name index.html -print -quit)"
           test -n "$index_file"
           source_root="$(dirname "$index_file")"
-          cp -a "$source_root/." firebase-clean-v8-deploy/public/
-          test -s firebase-clean-v8-deploy/public/index.html
-          echo "CLEAN_V8_PUBLIC=$GITHUB_WORKSPACE/firebase-clean-v8-deploy/public" >> "$GITHUB_ENV"
+          cp -a "$source_root/." firebase-clean-v10-deploy/public/
+          test -s firebase-clean-v10-deploy/public/index.html
+          echo "CLEAN_V10_PUBLIC=$GITHUB_WORKSPACE/firebase-clean-v10-deploy/public" >> "$GITHUB_ENV"
           echo "ZIP_SHA256:"
           sha256sum "$archive"
           echo "ZIP_ENTRIES=$(unzip -Z1 "$archive" | wc -l)"
-          echo "DEPLOY_FILES=$(find firebase-clean-v8-deploy/public -type f | wc -l)"
+          echo "DEPLOY_FILES=$(find firebase-clean-v10-deploy/public -type f | wc -l)"
           echo "DEPLOY_ROOT=$source_root"
-          suspicious="$(find firebase-clean-v8-deploy/public -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' \) -o -name '*.pem' -o -name '*.key' -o -iname '*service-account*.json' -o -iname '*credentials*.json' -o -iname 'secrets.json' \) -print)"
+          suspicious="$(find firebase-clean-v10-deploy/public -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' \) -o -name '*.pem' -o -name '*.key' -o -iname '*service-account*.json' -o -iname '*credentials*.json' -o -iname 'secrets.json' \) -print)"
           if [ -n "$suspicious" ]; then
             printf '%s\\n' "$suspicious"
             echo "::error::Potential secret/private file found; refusing deploy."
@@ -54,7 +54,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat > firebase-clean-v8-deploy/firebase.json <<'JSON'
+          cat > firebase-clean-v10-deploy/firebase.json <<'JSON'
           {
             "hosting": {
               "public": "public",
@@ -95,22 +95,22 @@ jobs:
           printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "$RUNNER_TEMP/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
 
-      - name: Deploy complete Clean v8 package to Hosting only
+      - name: Deploy complete Clean v10 package to Hosting only
         shell: bash
         run: |
           set -euo pipefail
-          firebase deploy --only hosting --project topkey-activity-management --config firebase-clean-v8-deploy/firebase.json --non-interactive
+          firebase deploy --only hosting --project topkey-activity-management --config firebase-clean-v10-deploy/firebase.json --non-interactive
 
-      - name: Verify production entrypoint matches Clean v8 ZIP
+      - name: Verify production entrypoint matches Clean v10 ZIP
         shell: bash
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location --max-time 45 \
             -H "Cache-Control: no-cache" \
             "https://topkey-activity-management.web.app/?release=$GITHUB_SHA" \
-            -o "$RUNNER_TEMP/live-clean-v8-index.html"
-          cmp "$CLEAN_V8_PUBLIC/index.html" "$RUNNER_TEMP/live-clean-v8-index.html"
-          echo "PASS: production root index.html matches Clean v8 ZIP byte-for-byte."
+            -o "$RUNNER_TEMP/live-clean-v10-index.html"
+          cmp "$CLEAN_V10_PUBLIC/index.html" "$RUNNER_TEMP/live-clean-v10-index.html"
+          echo "PASS: production root index.html matches Clean v10 ZIP byte-for-byte."
           echo "Release commit: $GITHUB_SHA"
 
       - name: Remove temporary Firebase credentials
