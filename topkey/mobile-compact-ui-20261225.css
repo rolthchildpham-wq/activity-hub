@@ -149,3 +149,75 @@
 @media (prefers-reduced-motion: reduce) {
   #app-shell *, body.tk-bi-hub * { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
 }
+
+/* Screenshot-driven mobile simplification: white canvas, readable contrast, less chrome. */
+@media (max-width:700px) {
+  html, body, body.tk-bi-hub, #app-shell, #app-shell > .topbar,
+  #app-shell > .topbar > .brand, #app-shell > .topbar > .nav,
+  #app-shell > .shell, #app-shell .page {
+    background:#fff!important; color:#172b3a!important;
+  }
+  #app-shell > .topbar { border-bottom:1px solid #dce4eb!important; }
+  #app-shell > .topbar > .brand { min-height:42px!important; padding:5px 9px!important; }
+  #app-shell > .topbar > .brand h1,
+  #app-shell > .topbar > .brand small,
+  #app-shell > .topbar > .brand .home-row .hub-link,
+  #app-shell .security-banner,
+  #app-shell .page .muted,
+  #app-shell .page .note,
+  #app-shell .page .split > div > p,
+  #app-shell .page .field > small { display:none!important; }
+  #app-shell #user-label { color:#243b53!important; background:#f1f5f9!important; border-color:#d6e0e8!important; }
+  #app-shell #logout-btn { background:#eef3f8!important; color:#23384d!important; border:1px solid #cbd5e1!important; }
+  #app-shell > .topbar > .nav { gap:5px!important; padding:6px 8px!important; }
+  #app-shell > .topbar > .nav > [data-tab] {
+    color:#23384d!important; background:#f3f6f9!important; border:1px solid #d5dee7!important;
+    box-shadow:none!important; font-weight:700!important;
+  }
+  #app-shell > .topbar > .nav > [data-tab].active,
+  #app-shell > .topbar > .nav > [data-tab][aria-selected="true"] {
+    color:#fff!important; background:#2456a6!important; border-color:#2456a6!important;
+  }
+  #app-shell .card, #app-shell .subcard, #app-shell .kpi {
+    background:#fff!important; color:#172b3a!important; border:1px solid #dce4eb!important;
+    box-shadow:0 1px 3px rgba(15,35,55,.06)!important;
+  }
+  #app-shell .page h2, #app-shell .page h3,
+  #app-shell .page label, #app-shell .page p,
+  #app-shell .page small, #app-shell .page span { color:#263b4d; }
+  #app-shell .page h2 { font-size:14px!important; margin:0 0 6px!important; }
+  #app-shell .page h3 { font-size:13px!important; }
+  #app-shell input, #app-shell select, #app-shell textarea,
+  #app-shell .field input, #app-shell .field select, #app-shell .field textarea {
+    color:#172b3a!important; background:#fff!important; border:1px solid #cbd5e1!important;
+  }
+  #app-shell .field label { color:#53677a!important; font-size:11px!important; }
+  #app-shell .btn { box-shadow:none!important; }
+  #app-shell .page .card { padding:9px!important; margin-top:6px!important; }
+  body.tk-bi-hub { background:#fff!important; color:#172b3a!important; }
+  body.tk-bi-hub header.top { background:#fff!important; border-bottom:1px solid #dce4eb!important; }
+  body.tk-bi-hub header.top .brand-title,
+  body.tk-bi-hub header.top h1,
+  body.tk-bi-hub header.top .eyebrow,
+  body.tk-bi-hub header.top .status,
+  body.tk-bi-hub .tk-bi-hero,
+  body.tk-bi-hub .tk-bi-section-heading small,
+  body.tk-bi-hub #topkey-sports .sport p { display:none!important; }
+  body.tk-bi-hub header.top .brand { min-height:42px!important; padding:6px 10px!important; }
+  body.tk-bi-hub header.top .brand-logo { height:28px!important; width:auto!important; }
+  body.tk-bi-hub main.wrap { background:#fff!important; color:#172b3a!important; }
+  body.tk-bi-hub .tk-bi-section-heading { margin:5px 0 7px!important; }
+  body.tk-bi-hub .tk-bi-section-heading h2 { font-size:15px!important; color:#172b3a!important; }
+  body.tk-bi-hub #topkey-sports, body.tk-bi-hub .cards {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:7px!important;
+  }
+  body.tk-bi-hub #topkey-sports .sport {
+    background:#fff!important; color:#172b3a!important; border:1px solid #dce4eb!important;
+    box-shadow:0 1px 3px rgba(15,35,55,.06)!important; padding:9px!important;
+  }
+  body.tk-bi-hub #topkey-sports .sport h3 { color:#172b3a!important; font-size:13px!important; margin:5px 0!important; }
+  body.tk-bi-hub #topkey-sports .sport .badge { background:#eef5ff!important; color:#28538a!important; }
+  body.tk-bi-hub #topkey-sports .sport .open { display:inline-block!important; color:#2456a6!important; background:#f3f7fc!important; padding:6px!important; }
+  body.tk-bi-hub nav, body.tk-bi-hub .tk-mobile-nav, body.tk-bi-hub .tk-hub-nav,
+  body.tk-bi-hub .tk-architect-nav, body.tk-bi-hub .tk-topnav { display:none!important; }
+}
