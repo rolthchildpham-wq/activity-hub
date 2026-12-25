@@ -2,7 +2,7 @@ name: TOPKEY VNext login boot — official Chrome DevTools MCP
 
 on:
   push:
-    branches: [main, fix/v11-mcp-output-parse-20261223]
+    branches: [main, fix/v11-mcp-output-parse-20261223, fix/hub-sport-first-click-release-gate-20261225]
     paths:
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/src/**"
@@ -10,6 +10,10 @@ on:
       - "topkey/tests/vnext-idb-no-downgrade.test.cjs"
       - "topkey/tests/vnext-match-status-winner.test.cjs"
       - "topkey/index.html"
+      - "topkey/release-coordinator.js"
+      - "topkey/hub-auth-flow.js"
+      - "topkey/tests/release-coordinator-pending.test.cjs"
+      - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
       - ".github/workflows/deploy-topkey-auth-fix.yml"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
       - "topkey/sports/vnext/src/guest-mode.js"
@@ -37,6 +41,10 @@ on:
     branches: [main, agents/topkey-full-site-quality-20261212]
     paths:
       - "topkey/index.html"
+      - "topkey/release-coordinator.js"
+      - "topkey/hub-auth-flow.js"
+      - "topkey/tests/release-coordinator-pending.test.cjs"
+      - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
       - "topkey/hub.bundle.css"
       - "topkey/hub-liberty-theme.css"
       - ".github/workflows/topkey-chrome-devtools-mcp.yml"
@@ -80,7 +88,7 @@ on:
       - ".github/TOPKEY-UI-DESIGN-QUALITY.md"
   workflow_dispatch:
   workflow_run:
-    workflows: ["Deploy TOPKEY shared Firebase login fix"]
+    workflows: ["Deploy TOPKEY shared Firebase login fix", "TOPKEY Clean v12 full ZIP Firebase Hosting deploy"]
     types: [completed]
 
 permissions:
@@ -150,6 +158,8 @@ jobs:
           node --check topkey/topkey-hub-guard-core.js
           node --check topkey/sports/vnext/hub-entry-guard.js
           node topkey/tests/chrome-devtools-mcp-workflow.test.cjs
+          node topkey/tests/release-coordinator-pending.test.cjs
+          node topkey/tests/hub-auth-flow-release-fallback.test.cjs
           node topkey/tests/vnext-firebase-sdk-order.test.cjs
           node topkey/tests/vnext-domain-loader-performance.test.cjs
           node topkey/tests/vnext-mobile-compact-ui.test.cjs
@@ -389,7 +399,7 @@ jobs:
           echo "PASS: all isolated optional script groups boot independently; compare against full-page interaction to identify cross-group conflict"
 
       - name: Verify shared VLog login boot for all seven sports through MCP
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || github.event_name == 'push'
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_run'
         shell: bash
         run: |
           set -euo pipefail
@@ -599,7 +609,7 @@ jobs:
           fi
 
       - name: Capture mobile VNext app UI through official Chrome DevTools MCP
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_run'
         env:
           TOPKEY_MCP_START_URL: http://127.0.0.1:4173/
           TOPKEY_MCP_BRIDGE_PORT: "4174"
