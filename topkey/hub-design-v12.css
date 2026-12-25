@@ -5,16 +5,17 @@
  * quiet chrome, restrained accents and purposeful hierarchy.
  */
 body.tk-bi-hub.tk-architect-ui {
-  --hub-bg: #071426;
-  --hub-surface: #0d2033;
-  --hub-raised: #132a3e;
-  --hub-raised-2: #18344a;
-  --hub-line: #294258;
-  --hub-text: #eaf1f6;
-  --hub-secondary: #bdcbd6;
-  --hub-muted: #9aabba;
-  --hub-accent: #d94b4b;
+  --hub-bg: #0d1722;
+  --hub-surface: #141f2b;
+  --hub-raised: #1c2a37;
+  --hub-raised-2: #263746;
+  --hub-line: #354554;
+  --hub-text: #edf2f5;
+  --hub-secondary: #bdc8d1;
+  --hub-muted: #98a6b2;
+  --hub-accent: #c23b3b;
   --hub-positive: #4cc38a;
+  --hub-accent-soft: #e68b8b;
   margin: 0;
   min-height: 100vh;
   background: var(--hub-bg);
@@ -27,12 +28,12 @@ body.tk-bi-hub.tk-architect-ui {
 body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar {
   width: 248px;
   padding: 16px 12px;
-  background: #091a2b;
+  background: #101a25;
   border-right: 1px solid var(--hub-line);
   box-shadow: none;
 }
 body.tk-bi-hub.tk-architect-ui .tk-side-caption {
-  padding: 20px 10px 8px;
+  padding: 20px 12px 8px;
   color: var(--hub-muted);
   font-size: 11px;
   font-weight: 500;
@@ -41,9 +42,9 @@ body.tk-bi-hub.tk-architect-ui .tk-side-caption {
 }
 body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a {
   min-height: 36px;
-  gap: 10px;
+  gap: 8px;
   margin: 2px 0;
-  padding: 7px 10px;
+  padding: 8px 12px;
   border: 1px solid transparent;
   border-radius: 8px;
   color: var(--hub-secondary);
@@ -53,13 +54,13 @@ body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a {
   transition: background-color .16s ease, color .16s ease, border-color .16s ease;
 }
 body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a:hover {
-  background: #12283b;
+  background: #182633;
   color: var(--hub-text);
 }
 body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a.active,
 body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a[aria-current="page"] {
-  background: #182b3d;
-  border-color: #34495b;
+  background: #1c2a37;
+  border-color: #3b4d5b;
   border-left: 2px solid var(--hub-accent);
   color: #fff;
   font-weight: 500;
@@ -67,15 +68,22 @@ body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a[aria-current="page"] {
 }
 body.tk-bi-hub.tk-architect-ui .tk-side-icon {
   display: inline-flex;
-  width: 22px;
-  min-width: 22px;
-  height: 22px;
+  width: 18px;
+  min-width: 18px;
+  height: 18px;
   align-items: center;
   justify-content: center;
   color: var(--hub-muted);
-  font-size: 15px;
-  line-height: 1;
-  filter: grayscale(1);
+}
+body.tk-bi-hub.tk-architect-ui .tk-side-icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Header and page frame. */
@@ -84,8 +92,8 @@ body.tk-bi-hub.tk-architect-ui header.top {
   top: 0;
   z-index: 100;
   min-height: 72px;
-  padding: 12px 28px;
-  background: #091a2b;
+  padding: 12px 24px;
+  background: #101a25;
   border: 0;
   border-bottom: 1px solid var(--hub-line);
   box-shadow: none;
@@ -95,7 +103,7 @@ body.tk-bi-hub.tk-architect-ui header.top .brand {
   min-height: 48px;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 20px;
+  gap: 16px;
 }
 body.tk-bi-hub.tk-architect-ui header.top .brand-main {
   min-width: 0;
@@ -120,7 +128,7 @@ body.tk-bi-hub.tk-architect-ui header.top .brand-logo {
 }
 body.tk-bi-hub.tk-architect-ui header.top .brand-title {
   min-width: 0;
-  padding-left: 14px;
+  padding-left: 12px;
   border-left: 1px solid var(--hub-line);
 }
 body.tk-bi-hub.tk-architect-ui header.top .brand-title h1 {
@@ -137,7 +145,7 @@ body.tk-bi-hub.tk-architect-ui header.top .brand-title .hub-title-line {
   white-space: normal;
 }
 body.tk-bi-hub.tk-architect-ui header.top .brand-title .eyebrow {
-  margin-top: 3px;
+  margin-top: 4px;
   color: var(--hub-muted);
   font-size: 11px;
   font-weight: 400;
@@ -151,10 +159,10 @@ body.tk-bi-hub.tk-architect-ui header.top .status {
   margin: 0;
 }
 body.tk-bi-hub.tk-architect-ui header.top .pill {
-  padding: 5px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--hub-line);
   border-radius: 7px;
-  background: #102438;
+  background: #172431;
   color: var(--hub-secondary);
   font-size: 11px;
   font-weight: 400;
@@ -168,7 +176,7 @@ body.tk-bi-hub.tk-architect-ui main.wrap {
   width: auto;
   max-width: 1600px;
   min-height: calc(100vh - 72px);
-  padding: 28px clamp(20px, 2.4vw, 36px) 64px;
+  padding: 24px clamp(20px, 2.4vw, 32px) 48px;
 }
 body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading {
   align-items: center;
@@ -201,10 +209,10 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport {
   position: relative;
   display: flex;
   min-width: 0;
-  min-height: 184px;
+  min-height: 176px;
   flex-direction: column;
   align-items: flex-start;
-  padding: 18px;
+  padding: 16px;
   border: 1px solid var(--hub-line);
   border-radius: 12px;
   background: var(--hub-surface);
@@ -233,7 +241,7 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:active {
   background: var(--hub-raised-2);
 }
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:focus-visible {
-  outline: 3px solid #f08b8b;
+  outline: 3px solid var(--hub-accent-soft);
   outline-offset: 3px;
 }
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji {
@@ -241,7 +249,7 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji {
 }
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .badge {
   position: static;
-  display: inline-block;
+  display: none !important;
   max-width: 100%;
   margin: 0 0 12px;
   padding: 0;
@@ -273,12 +281,12 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport p {
 }
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .open {
   margin-top: auto;
-  color: #f08b8b;
+  color: var(--hub-accent-soft);
   font-size: 12px;
   font-weight: 500;
 }
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport.badminton {
-  border-color: #4c756d;
+  border-color: #3f675f;
 }
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport.badminton::before {
   background: var(--hub-positive);
@@ -351,7 +359,7 @@ body.tk-bi-hub.tk-architect-ui .exec-btn.primary {
   color: #fff;
 }
 body.tk-bi-hub.tk-architect-ui .exec-bar {
-  background: #20394e;
+  background: #263746;
 }
 body.tk-bi-hub.tk-architect-ui .exec-bar i {
   background: #4a9eaa;
@@ -365,7 +373,7 @@ body.tk-bi-hub.tk-architect-ui .exec-alert.bad {
   background: #321e27;
 }
 body.tk-bi-hub.tk-architect-ui .exec-good { color: var(--hub-positive); }
-body.tk-bi-hub.tk-architect-ui .exec-bad { color: #f08b8b; }
+body.tk-bi-hub.tk-architect-ui .exec-bad { color: var(--hub-accent-soft); }
 body.tk-bi-hub.tk-architect-ui .exec-warn { color: #e5bd72; }
 body.tk-bi-hub.tk-architect-ui .footer {
   padding-top: 18px;
@@ -375,11 +383,8 @@ body.tk-bi-hub.tk-architect-ui .footer {
 }
 
 /* Keep existing role gates: this sheet never changes display permissions. */
-body.tk-bi-hub.tk-architect-ui .hub-admin-only {
-  /* Visibility remains owned by the existing role/auth scripts. */
-}
 body.tk-bi-hub.tk-architect-ui :is(a, button, input, select, textarea):focus-visible {
-  outline: 3px solid #f08b8b;
+  outline: 3px solid var(--hub-accent-soft);
   outline-offset: 2px;
 }
 body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
@@ -432,8 +437,8 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
     gap: 8px;
   }
   body.tk-bi-hub.tk-architect-ui #topkey-sports .sport {
-    min-height: 172px;
-    padding: 14px;
+    min-height: 168px;
+    padding: 12px;
   }
   body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3 {
     font-size: 15px;
@@ -443,7 +448,7 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
     line-height: 1.5;
   }
   body.tk-bi-hub.tk-architect-ui header.top {
-    padding: 10px 12px;
+    padding: 8px 12px;
   }
   body.tk-bi-hub.tk-architect-ui header.top .brand {
     align-items: flex-start;
@@ -473,7 +478,7 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
     justify-content: flex-start;
   }
   body.tk-bi-hub.tk-architect-ui main.wrap {
-    padding: 18px 12px 40px;
+    padding: 16px 12px 32px;
   }
   body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading {
     align-items: flex-start;
@@ -481,7 +486,7 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
     gap: 4px;
   }
   body.tk-bi-hub.tk-architect-ui .panel {
-    padding: 14px;
+    padding: 12px;
   }
   body.tk-bi-hub.tk-architect-ui .feature-grid {
     grid-template-columns: 1fr !important;
