@@ -79,17 +79,18 @@ jobs:
           python - "$CLEAN_V12_PUBLIC/index.html" "$CLEAN_V12_PUBLIC/sports/vnext/index.html" <<'PY'
           from pathlib import Path
           import sys
-          for filename, anchor, href in [
-              (sys.argv[1], '<link rel="stylesheet" href="./vn-clean-ui.css?v=vn-v3-20261224">', './mobile-compact-ui-20261225.css?v=1'),
-              (sys.argv[2], '<link rel="stylesheet" href="../../vn-clean-ui.css?v=vn-v3-20261224">', '../../mobile-compact-ui-20261225.css?v=1'),
+          for filename, href in [
+              (sys.argv[1], './mobile-compact-ui-20261225.css?v=1'),
+              (sys.argv[2], '../../mobile-compact-ui-20261225.css?v=1'),
           ]:
               path = Path(filename)
               html = path.read_text(encoding="utf-8")
               tag = f'<link rel="stylesheet" href="{href}">'
               if tag not in html:
-                  if anchor not in html:
-                      raise SystemExit(f"Missing stylesheet insertion anchor in {path}")
-                  html = html.replace(anchor, anchor + tag, 1)
+                  if '</head>' not in html.lower():
+                      raise SystemExit(f"Missing closing head tag in {path}")
+                  index = html.lower().rfind('</head>')
+                  html = html[:index] + tag + html[index:]
               path.write_text(html, encoding="utf-8")
           PY
           sed -i \
