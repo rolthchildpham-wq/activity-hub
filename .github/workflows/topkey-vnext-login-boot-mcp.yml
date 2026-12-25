@@ -5,6 +5,8 @@ on:
     branches: [main, fix/v11-mcp-output-parse-20261223]
     paths:
       - "topkey/sports/vnext/index.html"
+      - "topkey/mobile-compact-ui-20261225.css"
+      - "topkey/tests/mobile-compact-ui-20261225.test.cjs"
       - "topkey/sports/vnext/src/**"
       - "topkey/tests/vnext-backup-import.test.cjs"
       - "topkey/tests/vnext-idb-no-downgrade.test.cjs"
@@ -37,6 +39,8 @@ on:
     branches: [main, agents/topkey-full-site-quality-20261212]
     paths:
       - "topkey/index.html"
+      - "topkey/mobile-compact-ui-20261225.css"
+      - "topkey/tests/mobile-compact-ui-20261225.test.cjs"
       - "topkey/hub.bundle.css"
       - "topkey/hub-liberty-theme.css"
       - ".github/workflows/topkey-chrome-devtools-mcp.yml"
@@ -154,6 +158,7 @@ jobs:
           node topkey/tests/vnext-domain-loader-performance.test.cjs
           node topkey/tests/vnext-mobile-compact-ui.test.cjs
           node topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs
+          node topkey/tests/mobile-compact-ui-20261225.test.cjs
           node topkey/tests/vnext-post-auth-nonblocking.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
@@ -625,11 +630,18 @@ jobs:
             const app=document.querySelector("#app-shell"),nav=document.querySelector("#app-shell .nav");
             const visible=!!app&&getComputedStyle(app).display!=="none"&&!app.classList.contains("hidden");
             const css=performance.getEntriesByType("resource").some(x=>x.name.includes("vnext-bundle-20261224-redgoldnavy1"));
+            const title=app?.querySelector(".topbar .brand h1");
+            const note=app?.querySelector(".page p.muted:not([role=status])");
+            const bodyBackground=getComputedStyle(document.body).backgroundColor;
+            const cardBackground=app?getComputedStyle(app.querySelector(".card")).backgroundColor:"";
             return {url:location.href,guestMode:window.__TOPKEY_GUEST_MODE===true,appVisible:visible,
               viewportWidth:innerWidth,documentWidth:document.documentElement.scrollWidth,
               noHorizontalPageOverflow:document.documentElement.scrollWidth<=innerWidth+2,
               navWrap:nav?getComputedStyle(nav).flexWrap:"missing",navFits:!!nav&&nav.scrollWidth<=nav.clientWidth+1,
-              cardBackground:app?getComputedStyle(app.querySelector(".card")).backgroundColor:"",
+              bodyBackground,cardBackground,
+              whiteCanvas:bodyBackground==="rgb(255, 255, 255)"&&cardBackground==="rgb(255, 255, 255)",
+              titleHidden:!!title&&getComputedStyle(title).display==="none",
+              notesHidden:!!note&&getComputedStyle(note).display==="none",
               cssBundleLoaded:css,navCount:nav?.querySelectorAll("[data-tab]").length||0};
           }' --pageId "$page_id" --output-format=json --timeout-ms 25000 > artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
           cat artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
@@ -638,11 +650,42 @@ jobs:
           grep -q '"navWrap":"wrap"' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
           grep -q '"navFits":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
           grep -q '"cssBundleLoaded":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"whiteCanvas":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"titleHidden":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"notesHidden":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
           mcp take_screenshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/mobile-ui.png --timeout-ms 25000
           mcp take_snapshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/mobile-ui-snapshot.txt --timeout-ms 25000
           mcp list_console_messages --pageId "$page_id" --output-format=json --timeout-ms 20000 > artifacts/chrome-devtools-vnext-login/mobile-ui-console.json
           mcp list_network_requests --pageId "$page_id" --output-format=json --timeout-ms 20000 > artifacts/chrome-devtools-vnext-login/mobile-ui-network.json
           echo "PASS: real VNext app shell rendered at 390x844 through official MCP; wrapped tabs, cache-busted CSS and no horizontal page overflow verified"
+
+          mcp evaluate_script '() => { location.href="http://127.0.0.1:4173/"; return {navigating:true}; }' --pageId "$page_id" --timeout-ms 20000
+          sleep 4
+          mcp evaluate_script '() => {
+            const grid=document.querySelector("#topkey-sports");
+            const cards=[...document.querySelectorAll("#topkey-sports .sport")];
+            const navs=[...document.querySelectorAll("body.tk-bi-hub nav,body.tk-bi-hub .tk-mobile-nav,body.tk-bi-hub .tk-hub-nav,body.tk-bi-hub .tk-architect-nav,body.tk-bi-hub .tk-topnav")];
+            const title=document.querySelector("body.tk-bi-hub header.top .brand-title");
+            const bodyBg=getComputedStyle(document.body).backgroundColor;
+            const cardBg=cards[0]?getComputedStyle(cards[0]).backgroundColor:"";
+            return {url:location.href,viewport:[innerWidth,innerHeight],bodyBackground:bodyBg,cardBackground:cardBg,
+              whiteCanvas:bodyBg==="rgb(255, 255, 255)"&&cardBg==="rgb(255, 255, 255)",
+              cardCount:cards.length,gridColumns:grid?getComputedStyle(grid).gridTemplateColumns.split(/\s+/).length:0,
+              descriptionsHidden:cards.every(x=>{const p=x.querySelector("p");return !p||getComputedStyle(p).display==="none"}),
+              titleHidden:!!title&&getComputedStyle(title).display==="none",
+              navHidden:navs.every(x=>getComputedStyle(x).display==="none"),
+              noHorizontalPageOverflow:document.documentElement.scrollWidth<=innerWidth+2};
+          }' --pageId "$page_id" --output-format=json --timeout-ms 25000 > artifacts/chrome-devtools-vnext-login/hub-mobile-dom.json
+          cat artifacts/chrome-devtools-vnext-login/hub-mobile-dom.json
+          grep -q '"whiteCanvas":true' artifacts/chrome-devtools-vnext-login/hub-mobile-dom.json
+          grep -q '"cardCount":8' artifacts/chrome-devtools-vnext-login/hub-mobile-dom.json
+          grep -q '"gridColumns":2' artifacts/chrome-devtools-vnext-login/hub-mobile-dom.json
+          grep -q '"descriptionsHidden":true' artifacts/chrome-devtools-vnext-login/hub-mobile-dom.json
+          grep -q '"titleHidden":true' artifacts/chrome-devtools-vnext-login/hub-mobile-dom.json
+          grep -q '"navHidden":true' artifacts/chrome-devtools-vnext-login/hub-mobile-dom.json
+          grep -q '"noHorizontalPageOverflow":true' artifacts/chrome-devtools-vnext-login/hub-mobile-dom.json
+          mcp take_screenshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/hub-mobile.png --timeout-ms 25000
+          mcp take_snapshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/hub-mobile-snapshot.txt --timeout-ms 25000
 
       - name: Capture MCP browser evidence and assert fatal errors
         if: always()
