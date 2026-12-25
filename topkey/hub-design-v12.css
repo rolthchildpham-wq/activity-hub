@@ -445,7 +445,7 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
   body.tk-bi-hub.tk-architect-ui header.top {
     padding: 10px 12px;
   }
-  body.tk-bi-bi-hub.tk-architect-ui header.top .brand {
+  body.tk-bi-hub.tk-architect-ui header.top .brand {
     align-items: flex-start;
     flex-direction: column;
     gap: 10px;
