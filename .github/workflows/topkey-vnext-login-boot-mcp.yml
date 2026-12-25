@@ -16,6 +16,7 @@ on:
       - "topkey/sports/vnext/vnext.bundle.css"
       - "topkey/tests/vnext-mobile-compact-ui.test.cjs"
       - "topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs"
+      - "topkey/tests/auth-p5-cache.test.cjs"
       - "topkey/release-coordinator.js"
       - "topkey/hub-auth-flow.js"
       - "topkey/tests/release-coordinator-pending.test.cjs"
@@ -40,6 +41,7 @@ on:
       - "topkey/tests/vnext-domain-loader-performance.test.cjs"
       - "topkey/tests/vnext-mobile-compact-ui.test.cjs"
       - "topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs"
+      - "topkey/tests/auth-p5-cache.test.cjs"
       - "topkey/tests/h136_qr_shortlink_regression.cjs"
       - "topkey/tests/h137_public_viewer.test.cjs"
       - ".github/workflows/topkey-vnext-login-boot-mcp.yml"
@@ -53,6 +55,7 @@ on:
       - "topkey/sports/vnext/vnext.bundle.css"
       - "topkey/tests/vnext-mobile-compact-ui.test.cjs"
       - "topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs"
+      - "topkey/tests/auth-p5-cache.test.cjs"
       - "topkey/release-coordinator.js"
       - "topkey/hub-auth-flow.js"
       - "topkey/tests/release-coordinator-pending.test.cjs"
@@ -179,6 +182,7 @@ jobs:
           node topkey/tests/vnext-mobile-compact-ui.test.cjs
           node topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs
           node topkey/tests/vnext-post-auth-nonblocking.test.cjs
+          node topkey/tests/auth-p5-cache.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
           node topkey/tests/guest-mode.test.cjs
