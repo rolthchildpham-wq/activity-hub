@@ -109,7 +109,7 @@ body.tk-bi-hub.tk-architect-ui header.top .brand-main {
   min-width: 0;
   flex: 1 1 auto;
   flex-wrap: nowrap;
-  gap: 14px;
+  gap: 12px;
 }
 body.tk-bi-hub.tk-architect-ui header.top .brand-logo-wrap {
   width: 112px;
@@ -155,7 +155,7 @@ body.tk-bi-hub.tk-architect-ui header.top .brand-title .eyebrow {
 body.tk-bi-hub.tk-architect-ui header.top .status {
   flex: 0 1 auto;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
 }
 body.tk-bi-hub.tk-architect-ui header.top .pill {
@@ -258,7 +258,7 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .badge {
   border-radius: 0;
   background: transparent;
   color: var(--hub-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
   line-height: 1.4;
   text-overflow: ellipsis;
@@ -273,7 +273,7 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3 {
 }
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport p {
   display: block;
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   color: var(--hub-secondary);
   font-size: 13px;
   font-weight: 400;
@@ -406,7 +406,7 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
     flex-direction: row;
     flex-wrap: nowrap;
     gap: 4px;
-    padding: 8px 10px;
+    padding: 8px 12px;
     overflow-x: auto;
     border-right: 0;
     border-bottom: 1px solid var(--hub-line);
@@ -417,7 +417,7 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
   body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a {
     flex: 0 0 auto;
     min-height: 36px;
-    padding: 7px 10px;
+    padding: 8px 12px;
     white-space: nowrap;
   }
   body.tk-bi-hub.tk-architect-ui header.top,
@@ -428,7 +428,7 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
     position: relative;
   }
   body.tk-bi-hub.tk-architect-ui main.wrap {
-    padding: 22px 18px 48px;
+    padding: 24px 16px 48px;
   }
 }
 @media (max-width: 700px) {
@@ -453,7 +453,7 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
   body.tk-bi-hub.tk-architect-ui header.top .brand {
     align-items: flex-start;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
   body.tk-bi-hub.tk-architect-ui header.top .brand-main {
     width: 100%;
@@ -501,7 +501,7 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
   }
   body.tk-bi-hub.tk-architect-ui #password-change-launch,
   body.tk-bi-hub.tk-architect-ui #system-admin-launch {
-    padding: 14px;
+    padding: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -524,7 +524,7 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
   }
   body.tk-bi-hub.tk-architect-ui header.top {
     min-height: 0;
-    padding: 10px 12px;
+    padding: 8px 12px;
   }
   body.tk-bi-hub.tk-architect-ui header.top .brand {
     min-height: 0;
