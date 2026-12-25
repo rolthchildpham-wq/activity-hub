@@ -15,6 +15,12 @@ const required=[
   'vnext-bundle-20261224-redgoldnavy1',
   'Capture TOPKEY V12 Hub desktop, tablet and mobile through official Chrome DevTools MCP',
   'hub-$label.png',
+  'panelBackground',
+  "panelRadius==='16px'",
+  'panelIcons===2',
+  'panelActions===2',
+  'controlsOk',
+  'titleOk',
   "result.background!=='rgb(13, 23, 34)'"
 ];
 for(const token of required)if(!workflow.includes(token))throw new Error('Missing official MCP mobile visual acceptance step: '+token);
