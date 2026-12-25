@@ -22,7 +22,6 @@ for(const [name,css] of [['source',source],['production bundle',bundle]]){
   if(!css.includes('grid-template-columns:repeat(2,minmax(0,1fr))!important'))throw new Error(name+' must use compact two-column mobile forms and cards');
 }
 if(!html.includes('vnext.bundle.css?v=vnext-bundle-20261225-mobilewrap1'))throw new Error('VNext production HTML must load the cache-busted compact CSS bundle');
-if(!sw.includes("'./vnext.bundle.css?v=vnext-bundle-20261225-mobilewrap1'"))throw new Error('VNext service worker must precache the compact CSS bundle');
 if(!sw.includes("'./vnext.bundle.css?v=vnext-bundle-20261225-mobilewrap1'"))throw new Error('VNext service worker must precache the fixed mobile CSS bundle');
 if(!sw.includes("topkey-vnext-modules-20261225-mobilewrap1-shell"))throw new Error('VNext service worker must rotate the shell cache for mobile CSS');
 const sportNavStart=bundle.lastIndexOf('html[data-tk-sport] body:not(.tk146-nav-collapsed) #app-shell .topbar>.nav');
