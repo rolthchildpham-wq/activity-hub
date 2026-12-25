@@ -695,10 +695,14 @@ jobs:
                 cardsVisible:cards.every(card=>card.getBoundingClientRect().width>0),
                 documentWidth:document.documentElement.scrollWidth,
                 noHorizontalOverflow:document.documentElement.scrollWidth<=innerWidth+2,
-                strayMobileControls:[...document.querySelectorAll('.hub-header-toggle,#tk-vn-focus-toggle')].filter(el=>getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().width>0).length};
+                headerToggleVisible:(()=>{const el=document.querySelector('.hub-header-toggle');return !!el&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().width>0;})(),
+                focusToggleVisible:(()=>{const el=document.querySelector('#tk-vn-focus-toggle');return !!el&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().width>0;})()};
+              const controlsOk=innerWidth<=650?result.headerToggleVisible&&!result.focusToggleVisible:
+                innerWidth<=980?!result.headerToggleVisible&&!result.focusToggleVisible:
+                !result.headerToggleVisible&&result.focusToggleVisible;
               if(!result.stylesheetLoaded||result.background!=='rgb(13, 23, 34)'||result.cardCount!==8||
                 !result.allCardsHaveLinks||result.gridDisplay!=='grid'||result.gridColumns!==$columns||
-                !result.cardsVisible||!result.noHorizontalOverflow||result.strayMobileControls!==0)
+                !result.cardsVisible||!result.noHorizontalOverflow||!controlsOk)
                 throw new Error('V12 Hub $label acceptance failed: '+JSON.stringify(result));
               return JSON.stringify(result);
             }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/hub-$label.json"
