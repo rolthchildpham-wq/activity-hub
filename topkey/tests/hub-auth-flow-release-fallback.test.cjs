@@ -9,7 +9,7 @@ function setup({build='release-1',health=null}={}){
   let click;
   const values=new Map();
   const anchor={getAttribute(name){return name==='href'?'./sports/vnext/index.html?sport=football':''}};
-  const banner={id:'topkey-release-health',className:'panel hidden',style:{},innerHTML:'',classList:{remove(){},add(){}},scrollIntoView(){}};
+  const banner={id:'topkey-release-health',className:'panel hidden',style:{},innerHTML:'',classList:{remove(){},add(){}},append(){},scrollIntoView(){}};
   const document={
     readyState:'complete',
     addEventListener(type,fn){if(type==='click')click=fn},
