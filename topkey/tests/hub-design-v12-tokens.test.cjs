@@ -6,6 +6,9 @@ const root=path.resolve(__dirname,'..');
 const tokens=JSON.parse(fs.readFileSync(path.join(root,'hub-design-v12.tokens.json'),'utf8'));
 const css=fs.readFileSync(path.join(root,'hub-design-v12.css'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const pwa=fs.readFileSync(path.join(root,'upgrade53.js'),'utf8');
+const compact=fs.readFileSync(path.join(root,'hub-compact-h130.js'),'utf8');
+const layout=fs.readFileSync(path.join(root,'hub-layout94.js'),'utf8');
 const colors=Object.fromEntries(tokens.color.tokens.map(x=>[x.name,x.value.dark]));
 for(const [name,value] of Object.entries(colors)){
   assert(css.includes('--'+name+': '+value+';'),'CSS token mismatch: '+name+' expected '+value);
@@ -20,6 +23,12 @@ assert(contrast('#ffffff',colors['hub-accent'])>=4.5,'White text on primary red 
 assert(contrast(colors['hub-muted'],colors['hub-raised'])>=4.5,'Muted text on raised surface must meet WCAG AA');
 assert(contrast(colors['hub-accent-soft'],colors['hub-bg'])>=4.5,'Accent text on page background must meet WCAG AA');
 assert(css.includes('.tk-side-icon svg'),'Hub sidebar must use SVG line icons');
+assert(css.includes('.hub-launch-panel')&&css.includes('.hub-panel-action'),'Password/Admin launch panels must use neutral Hub components');
+assert(css.includes('.hub-header-toggle')&&css.includes('#tk-vn-focus-toggle')&&css.includes('#tk53-install'),'Dynamic Hub controls must use the V12 component styles');
+assert((html.match(/class="hub-panel-icon"/g)||[]).length===2,'Password and Admin panels must use SVG icons');
+assert(!/[\u{1F300}-\u{1FAFF}]/u.test(pwa),'PWA install control must not use emoji');
+assert(compact.includes('Hub công khai')&&compact.includes('Dữ liệu theo quyền')&&compact.includes("status.querySelector('#tk53-install')"),'Hub status must preserve install control and show useful states');
+assert(layout.includes("replace(/\\s*&\\s*/g,' & ')"),'Dynamic Hub title must normalize spacing around ampersands');
 assert(!/(linear|radial)-gradient/i.test(css),'Hub chrome must not use gradients');
 assert(!/transition\s*:\s*all/i.test(css),'Hub must not use transition-all');
 assert(css.includes('prefers-reduced-motion'),'Hub must respect reduced motion');
