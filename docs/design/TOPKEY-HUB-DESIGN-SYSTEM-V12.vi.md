@@ -41,7 +41,7 @@ Token nằm trong topkey/hub-design-v12.tokens.json. CSS runtime trong topkey/hu
 - Theo lưới 4 px: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
 - Sidebar desktop 248 px; content fluid, max 1600 px.
 - Card gap 12 px, padding 16 px, radius 12 px.
-- Control radius 8 px; panel radius 16 px.
+- Control radius 8 px; KPI radius 10 px; card radius 12 px; panel radius 16 px.
 - Header tối thiểu 72 px; navigation item cao tối thiểu 36 px.
 
 ## Component
