@@ -631,7 +631,7 @@ jobs:
             const visible=!!app&&getComputedStyle(app).display!=="none"&&!app.classList.contains("hidden");
             const css=performance.getEntriesByType("resource").some(x=>x.name.includes("vnext-bundle-20261224-redgoldnavy1"));
             const title=app?.querySelector(".topbar .brand h1");
-            const note=app?.querySelector(".page .muted");
+            const note=app?.querySelector(".page p.muted:not([role=status])");
             const bodyBackground=getComputedStyle(document.body).backgroundColor;
             const cardBackground=app?getComputedStyle(app.querySelector(".card")).backgroundColor:"";
             return {url:location.href,guestMode:window.__TOPKEY_GUEST_MODE===true,appVisible:visible,
