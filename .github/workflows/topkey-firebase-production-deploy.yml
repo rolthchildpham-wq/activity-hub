@@ -9,6 +9,9 @@ on:
       - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
       - "topkey/index.html"
       - "topkey/hub-design-v12.css"
+      - "topkey/upgrade53.js"
+      - "topkey/hub-compact-h130.js"
+      - "topkey/hub-layout94.js"
   workflow_dispatch:
 
 permissions:
@@ -61,7 +64,7 @@ jobs:
             exit 1
           fi
 
-      - name: Overlay reviewed Hub HTML/CSS and entry guard; refresh browser cache keys
+      - name: Overlay reviewed Hub HTML/CSS, dynamic controls and entry guard
         shell: bash
         run: |
           set -euo pipefail
@@ -69,6 +72,9 @@ jobs:
           # HTML/CSS and current auth handoff. No sport workspace or data is migrated.
           cp topkey/index.html "$CLEAN_V12_PUBLIC/index.html"
           cp topkey/hub-design-v12.css "$CLEAN_V12_PUBLIC/hub-design-v12.css"
+          cp topkey/upgrade53.js "$CLEAN_V12_PUBLIC/upgrade53.js"
+          cp topkey/hub-compact-h130.js "$CLEAN_V12_PUBLIC/hub-compact-h130.js"
+          cp topkey/hub-layout94.js "$CLEAN_V12_PUBLIC/hub-layout94.js"
           cp topkey/hub-auth-flow.js "$CLEAN_V12_PUBLIC/hub-auth-flow.js"
           cp topkey/release-runtime.js "$CLEAN_V12_PUBLIC/release-runtime.js"
           cp topkey/release-coordinator.js "$CLEAN_V12_PUBLIC/release-coordinator.js"
@@ -84,6 +90,9 @@ jobs:
           node --check "$CLEAN_V12_PUBLIC/release-coordinator.js"
           grep -q 'hub-entry-20261225-r3' "$CLEAN_V12_PUBLIC/index.html"
           grep -q 'hub-design-v12.css?v=v12-navy-unslop-20261225' "$CLEAN_V12_PUBLIC/index.html"
+          grep -q 'upgrade53.js?v=v12-navy-unslop-20261225' "$CLEAN_V12_PUBLIC/index.html"
+          grep -q 'hub-compact-h130.js?v=v12-navy-unslop-20261225' "$CLEAN_V12_PUBLIC/index.html"
+          grep -q 'hub-layout94.js?v=v12-navy-unslop-20261225' "$CLEAN_V12_PUBLIC/index.html"
           test -s "$CLEAN_V12_PUBLIC/hub-design-v12.css"
           test -s "$CLEAN_V12_PUBLIC/sports/vnext/build.json"
           echo "PASS: current Hub handoff + aligned release guards staged."
@@ -162,6 +171,14 @@ jobs:
             -o "$RUNNER_TEMP/live-hub-design-v12.css"
           cmp "$CLEAN_V12_PUBLIC/hub-design-v12.css" "$RUNNER_TEMP/live-hub-design-v12.css"
           echo "PASS: production Hub design CSS matches the reviewed release byte-for-byte."
+          for asset in upgrade53.js hub-compact-h130.js hub-layout94.js; do
+            curl --fail --silent --show-error --location --max-time 45 \
+              -H "Cache-Control: no-cache" \
+              "https://topkey-activity-management.web.app/$asset?release=$GITHUB_SHA" \
+              -o "$RUNNER_TEMP/live-$asset"
+            cmp "$CLEAN_V12_PUBLIC/$asset" "$RUNNER_TEMP/live-$asset"
+          done
+          echo "PASS: production PWA/status/header scripts match the reviewed release byte-for-byte."
           echo "Release commit: $GITHUB_SHA"
 
       - name: Remove temporary Firebase credentials
