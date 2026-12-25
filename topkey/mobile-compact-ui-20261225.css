@@ -221,3 +221,16 @@
   body.tk-bi-hub nav, body.tk-bi-hub .tk-mobile-nav, body.tk-bi-hub .tk-hub-nav,
   body.tk-bi-hub .tk-architect-nav, body.tk-bi-hub .tk-topnav { display:none!important; }
 }
+
+@media (max-width:700px) {
+  #login-screen, #login-screen .card, #app-shell #tk152-panel,
+  #app-shell .page .panel, #app-shell .page .feature, #app-shell .page .feature-card,
+  #app-shell .modal-box {
+    background:#fff!important; color:#172b3a!important; border-color:#dce4eb!important;
+  }
+  #login-screen #login-title, #login-screen .muted,
+  #login-screen .security-banner { display:none!important; }
+  #login-screen .field label { color:#53677a!important; }
+  #login-screen input { color:#172b3a!important; background:#fff!important; border:1px solid #cbd5e1!important; }
+  #app-shell #tk152-panel small { color:#53677a!important; }
+}
