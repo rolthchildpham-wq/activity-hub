@@ -9,7 +9,7 @@ function targetFor(a,sport,s){const u=new URL(a.getAttribute('href')||'',locatio
 function showLaunchError(message){
  let el=document.getElementById('topkey-release-health');
  if(!el){el=document.createElement('section');el.id='topkey-release-health';el.className='panel';el.style.cssText='margin-bottom:18px;border-color:#ef4444';(document.querySelector('main.wrap')||document.body).prepend(el)}
- el.classList.remove('hidden');el.innerHTML='<b>⚠️ Không thể mở phân hệ</b><div class="muted" style="margin-top:6px">'+message+'</div>';el.scrollIntoView?.({behavior:'smooth',block:'center'});
+ el.classList.remove('hidden');el.innerHTML='<b>⚠️ Không thể mở phân hệ</b>';const detail=document.createElement('div');detail.className='muted';detail.style.marginTop='6px';detail.textContent=message;el.append(detail);el.scrollIntoView?.({behavior:'smooth',block:'center'});
 }
 function boot(){
  let navigating=false;
