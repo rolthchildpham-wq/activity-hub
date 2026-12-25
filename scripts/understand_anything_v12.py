@@ -28,8 +28,8 @@ def layer_for(path):
         ("Hub / Navigation", ("hub","index","navigation","shell","route")),
         ("Authentication / Authorization", ("auth","login","session","role","permission","identity")),
         ("Firebase / Data", ("firebase","database","firestore","storage","rules","config")),
-        ("Sport Operations", ("sport","badminton","football","volleyball","basketball","vlog")),
         ("Tournament / Scheduling", ("tournament","match","schedule","score","ranking","standings","referee","court")),
+        ("Sport Operations", ("sport","badminton","football","volleyball","basketball","vlog")),
         ("UI / Styles / Assets", (".css","component","theme","style","icon","asset")),
         ("CI/CD / Quality", (".github","workflow","test","spec","audit","script")),
     ]
