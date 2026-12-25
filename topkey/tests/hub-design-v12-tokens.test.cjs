@@ -27,7 +27,7 @@ assert(css.includes('grid-template-columns: repeat(4, minmax(0, 1fr))'),'Desktop
 assert(css.includes('grid-template-columns: repeat(3, minmax(0, 1fr))'),'Tablet card grid must be three columns');
 assert(css.includes('grid-template-columns: repeat(2, minmax(0, 1fr))'),'Mobile card grid must be two columns');
 const icons=[...html.matchAll(/<span class="tk-side-icon" aria-hidden="true">([\s\S]*?)<\/span>/g)].map(x=>x[1]);
-assert.equal(icons.length,13,'All 13 sidebar navigation icons must remain');
+assert.equal(icons.length,14,'All 13 sidebar navigation icons must remain');
 assert(icons.every(x=>x.includes('<svg')),'Every sidebar icon must be inline SVG');
 assert(!icons.some(x=>/[\u{1F300}-\u{1FAFF}]/u.test(x)),'Sidebar must not contain emoji icons');
 const cards=[...html.matchAll(/<a class="sport(?: badminton)?"[^>]*>[\s\S]*?<h3>/g)];
