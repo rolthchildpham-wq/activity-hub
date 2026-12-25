@@ -6,6 +6,7 @@ on:
     paths:
       - "TOPKEY-Activity-Hub-c79049c-VN-Clean-v12.zip"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
+      - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
   workflow_dispatch:
 
 permissions:
