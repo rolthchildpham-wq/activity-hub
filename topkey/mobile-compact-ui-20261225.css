@@ -39,7 +39,21 @@
   #app-shell #user-label { max-width:74px!important; overflow:hidden!important;
     text-overflow:ellipsis!important; font-size:9px!important; padding:4px 6px!important; }
   #app-shell #logout-btn { min-height:30px!important; padding:5px 7px!important; font-size:10px!important; }
-  #app-shell #tk141-nav-toggle {
+  #app-shell #tk146-nav-toggle {
+    display:inline-flex!important; flex:0 0 auto!important; align-items:center!important;
+    justify-content:center!important; min-height:32px!important; margin:0!important;
+    padding:6px 9px!important; border:1px solid #66809d!important; border-radius:8px!important;
+    background:#203d5f!important; color:#fff!important; font-size:11px!important;
+    font-weight:800!important; white-space:nowrap!important;
+  }
+  #app-shell .tk146-nav-toggle {
+    display:inline-flex!important; flex:0 0 auto!important; align-items:center!important;
+    justify-content:center!important; min-height:32px!important; margin-left:auto!important;
+    padding:6px 10px!important; border:1px solid #66809d!important; border-radius:8px!important;
+    background:#203d5f!important; color:#fff!important; font-size:12px!important;
+    font-weight:800!important; white-space:nowrap!important;
+  }
+  #app-shell > .topbar > .nav { 
     display:inline-flex!important; flex:0 0 auto!important; align-items:center!important;
     justify-content:center!important; min-height:32px!important; margin:0!important;
     padding:6px 9px!important; border:1px solid #66809d!important; border-radius:8px!important;
@@ -52,7 +66,7 @@
     overflow:visible!important; padding:8px 10px 10px!important; margin:0!important;
     background:#f7f9fc!important; border-top:1px solid #dce3ee!important;
   }
-  body.tk141-nav-collapsed #app-shell > .topbar > .nav { display:none!important; }
+  body.tk146-nav-collapsed #app-shell > .topbar > .nav { display:none!important; }
   #app-shell > .topbar > .nav > [data-tab] {
     display:flex!important; align-items:center!important; justify-content:center!important;
     width:100%!important; min-width:0!important; min-height:38px!important; height:auto!important;
@@ -113,7 +127,7 @@
   #app-shell > .topbar > .brand h1 { font-size:12px!important; }
   #app-shell #user-label { max-width:58px!important; }
   #app-shell #logout-btn { font-size:9px!important; padding:4px 5px!important; }
-  #app-shell #tk141-nav-toggle { font-size:10px!important; padding:5px 7px!important; }
+  #app-shell #tk146-nav-toggle { font-size:10px!important; padding:5px 7px!important; }
   #app-shell > .topbar > .nav { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
 }
 @media (max-width: 700px) {
