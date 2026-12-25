@@ -23,11 +23,11 @@ assert(css.includes('.tk-side-icon svg'),'Hub sidebar must use SVG line icons');
 assert(!/(linear|radial)-gradient/i.test(css),'Hub chrome must not use gradients');
 assert(!/transition\s*:\s*all/i.test(css),'Hub must not use transition-all');
 assert(css.includes('prefers-reduced-motion'),'Hub must respect reduced motion');
-for(const match of css.matchAll(/^\\s*(padding|margin|gap|row-gap|column-gap)\\s*:\\s*([^;]+);/gm)){
-  for(const value of [...match[2].matchAll(/(\\d+(?:\\.\\d+)?)px/g)].map(x=>Number(x[1])))
+for(const match of css.matchAll(/^\s*(padding|margin|gap|row-gap|column-gap)\s*:\s*([^;]+);/gm)){
+  for(const value of [...match[2].matchAll(/(\d+(?:\.\d+)?)px/g)].map(x=>Number(x[1])))
     assert(value%4===0||value===2,'Hub spacing must follow the 4px grid (2px optical nudges allowed): '+match[0]);
 }
-assert(!/font-size:\\s*10px/.test(css),'Visible Hub labels must not use 10px text');
+assert(!/font-size:\s*10px/.test(css),'Visible Hub labels must not use 10px text');
 assert(css.includes('grid-template-columns: repeat(4, minmax(0, 1fr))'),'Desktop card grid must be four columns');
 assert(css.includes('grid-template-columns: repeat(3, minmax(0, 1fr))'),'Tablet card grid must be three columns');
 assert(css.includes('grid-template-columns: repeat(2, minmax(0, 1fr))'),'Mobile card grid must be two columns');
