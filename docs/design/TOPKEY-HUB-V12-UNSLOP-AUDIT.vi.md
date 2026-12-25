@@ -12,6 +12,13 @@
 - Motion: giữ transition màu/viền ngắn và prefers-reduced-motion; không thêm animation hoặc glow.
 - Accessibility: màu chữ trắng trên nút đỏ cũ #d94b4b chỉ đạt khoảng 4,15:1; đổi accent thành #c23b3b, chữ trắng đạt trên 5:1.
 
+## Hậu kiểm bằng ảnh MCP thật
+- Ảnh desktop/mobile cho thấy hai panel cuối trang vẫn giữ inline border cyan/purple và CTA màu xanh/tím; đã bỏ inline styling, chuyển về surface/line/CTA trung tính.
+- PWA install control và status/header được tạo lại bởi JavaScript runtime, không chịu tác động của thay đổi HTML tĩnh; đã cập nhật nguồn tạo button, giữ lại nút PWA khi status render lại, và bỏ emoji.
+- Nút focus sidebar giữ chức năng trên desktop nhưng dùng màu/viền trung tính; nút thu gọn header chỉ hiển thị trên mobile và có trạng thái rõ.
+- Tiêu đề Hub có thể được đọc từ Firebase; chuẩn hóa khoảng trắng quanh dấu & khi render, không ghi thay đổi về dữ liệu.
+- Footer được rút gọn để bỏ chi tiết hạ tầng không cần thiết đối với người xem.
+
 ## Direction
 - Product: Hub điều hành hoạt động thể thao TOPKEY cho ban tổ chức, quản trị viên, trọng tài và người xem.
 - Character: kỷ luật, chính xác, gần gũi.
