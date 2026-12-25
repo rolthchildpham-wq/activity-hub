@@ -58,6 +58,32 @@ jobs:
             exit 1
           fi
 
+      - name: Overlay current Hub entry guard and refresh browser cache keys
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The ZIP remains the release baseline; overlay only the current, reviewed
+          # Hub entry/auth handoff and matching release-integrity manifests.
+          cp topkey/hub-auth-flow.js "$CLEAN_V12_PUBLIC/hub-auth-flow.js"
+          cp topkey/release-runtime.js "$CLEAN_V12_PUBLIC/release-runtime.js"
+          cp topkey/release-coordinator.js "$CLEAN_V12_PUBLIC/release-coordinator.js"
+          cp topkey/release.json "$CLEAN_V12_PUBLIC/release.json"
+          cp topkey/sports/vnext/build.json "$CLEAN_V12_PUBLIC/sports/vnext/build.json"
+          cp topkey/sports/badminton/build.json "$CLEAN_V12_PUBLIC/sports/badminton/build.json"
+          sed -i \
+            -e 's/release-runtime.js?v=[^"]*/release-runtime.js?v=hub-entry-20261225-r3/g' \
+            -e 's/release-coordinator.js?v=[^"]*/release-coordinator.js?v=hub-entry-20261225-r3/g' \
+            -e 's/hub-auth-flow.js?v=[^"]*/hub-auth-flow.js?v=hub-entry-20261225-r3/g' \
+            "$CLEAN_V12_PUBLIC/index.html"
+          node --check "$CLEAN_V12_PUBLIC/hub-auth-flow.js"
+          node --check "$CLEAN_V12_PUBLIC/release-coordinator.js"
+          grep -q 'hub-entry-20261225-r3' "$CLEAN_V12_PUBLIC/index.html"
+          test -s "$CLEAN_V12_PUBLIC/sports/vnext/build.json"
+          echo "PASS: current Hub handoff + aligned release guards staged."
+
+      - name: Test Hub sport selection handoff
+        run: node topkey/tests/hub-auth-flow-release-fallback.test.cjs
+
       - name: Configure isolated Firebase Hosting-only target
         shell: bash
         run: |
