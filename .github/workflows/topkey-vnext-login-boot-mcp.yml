@@ -155,6 +155,7 @@ jobs:
           node topkey/tests/vnext-mobile-compact-ui.test.cjs
           node topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs
           node topkey/tests/hub-design-v12-tokens.test.cjs
+          node topkey/tests/hub-design-v12-deploy-contract.test.cjs
           node topkey/tests/vnext-post-auth-nonblocking.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
