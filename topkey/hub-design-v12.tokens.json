@@ -208,6 +208,11 @@
         "name": "radius-panel",
         "value": "16px",
         "usage": "Panel lớn hoặc cửa sổ."
+      },
+      {
+        "name": "radius-stat",
+        "value": "10px",
+        "usage": "KPI tile và card số liệu."
       }
     ]
   }
