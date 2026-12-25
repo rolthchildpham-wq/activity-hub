@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const tokens=JSON.parse(fs.readFileSync(path.join(root,'hub-design-v12.tokens.json'),'utf8'));
 const css=fs.readFileSync(path.join(root,'hub-design-v12.css'),'utf8');
@@ -9,6 +10,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const pwa=fs.readFileSync(path.join(root,'upgrade53.js'),'utf8');
 const compact=fs.readFileSync(path.join(root,'hub-compact-h130.js'),'utf8');
 const layout=fs.readFileSync(path.join(root,'hub-layout94.js'),'utf8');
+for(const [name,source] of [['upgrade53.js',pwa],['hub-compact-h130.js',compact],['hub-layout94.js',layout]])new vm.Script(source,{filename:name});
 const colors=Object.fromEntries(tokens.color.tokens.map(x=>[x.name,x.value.dark]));
 for(const [name,value] of Object.entries(colors)){
   assert(css.includes('--'+name+': '+value+';'),'CSS token mismatch: '+name+' expected '+value);
