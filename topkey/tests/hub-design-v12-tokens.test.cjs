@@ -28,7 +28,7 @@ assert(css.includes('.tk-side-icon svg'),'Hub sidebar must use SVG line icons');
 assert(!html.includes('vn-clean-ui.css'),'Hub must not load the competing global Vietnam theme stylesheet');
 assert(!html.includes('vn-national-theme.js'),'Hub must not load duplicate focus-toggle scripts');
 assert(!html.includes('#f59e0b')&&!html.includes('#b45309')&&!html.includes('#a7f3d0'),'Hub must not retain conflicting inline accent colors');
-assert(css.includes('.testlab-panel')&&css.includes('.testlab-run'),'Test Lab must use neutral Hub components');
+assert(css.includes('.testlab-panel')&&css.includes('#testlab-run'),'Test Lab must use neutral Hub components');
 assert(css.includes('.hub-launch-panel')&&css.includes('.hub-panel-action'),'Password/Admin launch panels must use neutral Hub components');
 assert(css.includes('.hub-header-toggle')&&css.includes('#tk-vn-focus-toggle')&&css.includes('#tk53-install'),'Dynamic Hub controls must use the V12 component styles');
 assert(css.includes(':has(#executive-dashboard.hidden)'),'Dashboard navigation must follow the existing dashboard visibility permission gate');
