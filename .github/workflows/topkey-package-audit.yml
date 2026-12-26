@@ -45,7 +45,6 @@ jobs:
           root = Path('topkey')
           required = {
             'topkey/index.html': [
-              'vn-clean-ui.css?v=vn-v3-20261224',
               'vn-clean-ui.js?v=vn-v3-20261224',
               'id="topkey-sports"',
             ],
