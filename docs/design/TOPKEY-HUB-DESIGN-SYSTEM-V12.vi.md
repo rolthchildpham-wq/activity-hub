@@ -3,7 +3,7 @@
 ## Định hướng
 - Sản phẩm: Trung tâm điều hành hoạt động và thể thao TOPKEY cho ban tổ chức, quản trị viên, trọng tài và người xem.
 - Tính cách: kỷ luật, chính xác, gần gũi.
-- Thế giới: phòng điều hành giải đấu; nền xanh than trung tính, bảng điều khiển và trạng thái sân.
+- Thế giới: phòng điều hành giải đấu; thanh điều hướng xanh than, vùng làm việc sáng trung tính, bảng điều khiển và trạng thái sân.
 - Điểm nhấn: danh mục 7 môn thể thao và cuộc thi VLog; dữ liệu vận hành là nội dung chính.
 - Dấu ấn: vạch đỏ TOPKEY mảnh ở trạng thái đang chọn, không dùng màu đỏ để trang trí tràn lan.
 
@@ -13,19 +13,19 @@ Token nằm trong topkey/hub-design-v12.tokens.json. CSS runtime trong topkey/hu
 ## Màu sắc
 | Token | Giá trị | Vai trò |
 |---|---|---|
-| hub-bg | #0d1722 | Nền chính xanh than trung tính |
-| hub-surface | #141f2b | Card và panel |
-| hub-raised | #1c2a37 | Hover và vùng nâng |
-| hub-raised-2 | #263746 | Active |
-| hub-line | #354554 | Viền mảnh |
-| hub-text | #edf2f5 | Chữ chính |
-| hub-secondary | #bdc8d1 | Chữ phụ |
-| hub-muted | #98a6b2 | Meta và icon |
-| hub-accent | #c23b3b | Đỏ TOPKEY cho CTA/selection |
-| hub-accent-soft | #e68b8b | Chữ nhấn đỏ trên nền tối |
-| hub-positive | #4cc38a | Trạng thái thành công |
+| hub-bg | #eef2f5 | Nền làm việc sáng, trung tính |
+| hub-surface | #ffffff | Card và panel |
+| hub-raised | #f3f6f8 | Hover và vùng nâng |
+| hub-raised-2 | #e7edf2 | Active |
+| hub-line | #d5dee6 | Viền mảnh |
+| hub-text | #202b36 | Chữ chính |
+| hub-secondary | #435363 | Chữ phụ |
+| hub-muted | #586a79 | Meta và icon |
+| hub-accent | #b83232 | Đỏ TOPKEY cho CTA/selection |
+| hub-accent-soft | #9f2929 | Chữ nhấn đỏ trên nền sáng |
+| hub-positive | #16794b | Trạng thái thành công |
 
-Đỏ TOPKEY trên nút có chữ trắng đạt tương phản tối thiểu 4,5:1. Không dùng đỏ đậm làm chữ trên nền tối; dùng hub-accent-soft cho liên kết hoặc nhãn.
+Đỏ TOPKEY trên nút chữ trắng và chữ nhấn trên nền sáng đạt WCAG AA. Sidebar/header giữ nền navy; canvas, card, panel và biểu mẫu dùng nền sáng để tránh cảm giác tối đặc.
 
 ## Typography
 - Font: Inter, sau đó fallback system-ui, Segoe UI.
@@ -64,6 +64,8 @@ Token nằm trong topkey/hub-design-v12.tokens.json. CSS runtime trong topkey/hu
 - Icon trang trí aria-hidden; tên liên kết vẫn có text.
 - Có :focus-visible và prefers-reduced-motion.
 - Chỉ transition màu, nền, viền; không transition-all, glow, parallax hoặc pulse không mang nghĩa.
+
+Hub chỉ nạp một stylesheet thiết kế có thẩm quyền; không nạp theme VN Clean toàn cục hoặc theme restore/H200 song song. Test Lab và điều khiển động dùng class/token thay vì inline màu.
 
 ## Phạm vi và bảo toàn
 - Design system này chỉ áp dụng Hub landing.
