@@ -875,3 +875,34 @@ body.tk-bi-hub.tk-architect-ui .testlab-plan-link { color:var(--hub-accent); fon
   body.tk-bi-hub.tk-architect-ui .tk-bi-hero { align-items:flex-start; flex-direction:column; padding:16px; }
   body.tk-bi-hub.tk-architect-ui .testlab-grid { grid-template-columns:1fr; }
 }
+
+/* Tablet/mobile shell: reserve a compact icon rail so the content never exceeds the viewport. */
+@media (max-width: 980px) {
+  html, body.tk-bi-hub.tk-architect-ui { width:100%; max-width:100%; overflow-x:clip; }
+  body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar {
+    box-sizing:border-box; width:64px; min-width:64px; padding:12px 6px;
+  }
+  body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar .tk-side-caption {
+    padding:12px 0 8px; text-align:center; font-size:0;
+  }
+  body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a {
+    box-sizing:border-box; width:48px; min-width:48px; justify-content:center;
+    gap:0; padding:10px 0; overflow:hidden; font-size:0;
+  }
+  body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a .tk-side-icon { margin:0; }
+  body.tk-bi-hub.tk-architect-ui main.wrap {
+    box-sizing:border-box; width:calc(100% - 64px); min-width:0;
+    max-width:calc(100% - 64px); margin-left:64px; padding:20px 16px 40px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top {
+    box-sizing:border-box; width:calc(100% - 64px); max-width:calc(100% - 64px);
+    margin-left:64px; min-width:0;
+  }
+}
+@media (max-width: 650px) {
+  body.tk-bi-hub.tk-architect-ui main.wrap { padding:16px 12px 32px; }
+  body.tk-bi-hub.tk-architect-ui #topkey-sports.cards {
+    grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
+  }
+  body.tk-bi-hub.tk-architect-ui #topkey-sports .sport { min-width:0; padding:12px; }
+}
