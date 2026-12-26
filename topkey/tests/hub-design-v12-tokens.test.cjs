@@ -27,6 +27,8 @@ assert(contrast(colors['hub-accent-soft'],colors['hub-bg'])>=4.5,'Accent text on
 assert(css.includes('.tk-side-icon svg'),'Hub sidebar must use SVG line icons');
 assert(css.includes('.hub-launch-panel')&&css.includes('.hub-panel-action'),'Password/Admin launch panels must use neutral Hub components');
 assert(css.includes('.hub-header-toggle')&&css.includes('#tk-vn-focus-toggle')&&css.includes('#tk53-install'),'Dynamic Hub controls must use the V12 component styles');
+assert(css.includes(':has(#executive-dashboard.hidden)'),'Dashboard navigation must follow the existing dashboard visibility permission gate');
+assert(html.includes('id="system-admin-launch" class="panel hub-launch-panel hub-admin-only"'),'System Admin launch panel must use the existing ADMIN visibility gate');
 assert((html.match(/class="hub-panel-icon"/g)||[]).length===2,'Password and Admin panels must use SVG icons');
 assert(!/[\u{1F300}-\u{1FAFF}]/u.test(pwa),'PWA install control must not use emoji');
 assert(!/[\u{1F300}-\u{1FAFF}]/u.test(compact),'Hub status must not use emoji');
