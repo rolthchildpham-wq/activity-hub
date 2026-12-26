@@ -53,7 +53,8 @@ jobs:
               grep -Eq 'sports/vnext/(badminton\.html|index\.html\?sport=badminton)' /tmp/hub.html &&
               grep -q 'runtime-contract.js?v=shared-vnext-20261209' /tmp/vnext.html &&
               grep -q 'production-loader.js?v=shared-vnext-20261209' /tmp/vnext.html &&
-              grep -q 'sport=badminton' /tmp/badminton-entry.html; then
+              grep -q 'id="login-screen"' /tmp/badminton-entry.html &&
+              grep -q 'id="login-form"' /tmp/badminton-entry.html; then
               ready=1
               break
             fi
