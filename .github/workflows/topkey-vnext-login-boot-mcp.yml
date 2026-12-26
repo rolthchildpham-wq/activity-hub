@@ -701,7 +701,7 @@ jobs:
                 panelRadius:getComputedStyle(document.querySelector('#password-change-launch')).borderRadius,
                 panelIcons:document.querySelectorAll('.hub-panel-icon svg').length,
                 panelActions:document.querySelectorAll('.hub-panel-action').length,
-                dashboardNavVisible:(()=>{const el=document.querySelector('.tk-architect-sidebar a[href="#executive-dashboard"]');return !!el&&getComputedStyle(el).display!=='none';})(),
+                dashboardNavVisible:(()=>{const el=[...document.querySelectorAll('.tk-architect-sidebar a')].find(a=>a.getAttribute('href')==='#executive-dashboard');return !!el&&getComputedStyle(el).display!=='none';})(),
                 adminPanelVisible:getComputedStyle(document.querySelector('#system-admin-launch')).display!=='none',
                 passwordPanelVisible:getComputedStyle(document.querySelector('#password-change-launch')).display!=='none',
                 titleText:document.querySelector('.brand-title h1')?.textContent?.replace(/\\s+/g,' ').trim()||''};
