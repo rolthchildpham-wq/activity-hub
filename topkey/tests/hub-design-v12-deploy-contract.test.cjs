@@ -17,7 +17,7 @@ const required=[
   'node --check "$CLEAN_V12_PUBLIC/upgrade53.js"',
   'node --check "$CLEAN_V12_PUBLIC/hub-compact-h130.js"',
   'node --check "$CLEAN_V12_PUBLIC/hub-layout94.js"',
-  "grep -q 'hub-design-v12.css?v=v12-navy-unslop-20261226-r3'",
+  "grep -q 'hub-design-v12.css?v=v12-navy-unslop-20261226-r4'",
   "grep -q 'upgrade53.js?v=v12-navy-unslop-20261226-r2'",
   "grep -q 'hub-compact-h130.js?v=v12-navy-unslop-20261226-r2'",
   "grep -q 'hub-layout94.js?v=v12-navy-unslop-20261226-r2'",
