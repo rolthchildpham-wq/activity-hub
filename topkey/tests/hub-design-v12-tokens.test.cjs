@@ -25,6 +25,10 @@ assert(contrast('#ffffff',colors['hub-accent'])>=4.5,'White text on primary red 
 assert(contrast(colors['hub-muted'],colors['hub-surface'])>=4.5,'Muted text on raised surface must meet WCAG AA');
 assert(contrast(colors['hub-accent-soft'],colors['hub-surface'])>=4.5,'Accent text on page background must meet WCAG AA');
 assert(css.includes('.tk-side-icon svg'),'Hub sidebar must use SVG line icons');
+assert(css.includes('position: fixed;')&&css.includes('height: 100vh;')&&css.includes('margin-left: 248px;'),'Desktop sidebar must be anchored beside header and content');
+assert(css.includes('position: sticky;')&&css.includes('width: 100%'),'Tablet/mobile sidebar must return to the horizontal navigation rail');
+assert(html.includes('id="topkey-sports"')&&!html.includes('vn-clean-ui.js'),'Hub entry must not inject the obsolete focus-toggle control');
+assert(css.includes('text-decoration: none;'),'Hub navigation links must not fall back to browser underlines');
 assert(!html.includes('vn-clean-ui.css'),'Hub must not load the competing global Vietnam theme stylesheet');
 assert(!html.includes('vn-national-theme.js'),'Hub must not load duplicate focus-toggle scripts');
 assert(!html.includes('#f59e0b')&&!html.includes('#b45309')&&!html.includes('#a7f3d0'),'Hub must not retain conflicting inline accent colors');
