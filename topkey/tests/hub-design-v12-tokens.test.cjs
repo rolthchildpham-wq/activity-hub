@@ -22,9 +22,13 @@ function luminance(hex){
 }
 function contrast(a,b){const pair=[luminance(a),luminance(b)].sort((x,y)=>y-x);return (pair[0]+0.05)/(pair[1]+0.05);}
 assert(contrast('#ffffff',colors['hub-accent'])>=4.5,'White text on primary red must meet WCAG AA');
-assert(contrast(colors['hub-muted'],colors['hub-raised'])>=4.5,'Muted text on raised surface must meet WCAG AA');
-assert(contrast(colors['hub-accent-soft'],colors['hub-bg'])>=4.5,'Accent text on page background must meet WCAG AA');
+assert(contrast(colors['hub-muted'],colors['hub-surface'])>=4.5,'Muted text on raised surface must meet WCAG AA');
+assert(contrast(colors['hub-accent-soft'],colors['hub-surface'])>=4.5,'Accent text on page background must meet WCAG AA');
 assert(css.includes('.tk-side-icon svg'),'Hub sidebar must use SVG line icons');
+assert(!html.includes('vn-clean-ui.css'),'Hub must not load the competing global Vietnam theme stylesheet');
+assert(!html.includes('vn-national-theme.js'),'Hub must not load duplicate focus-toggle scripts');
+assert(!html.includes('#f59e0b')&&!html.includes('#b45309')&&!html.includes('#a7f3d0'),'Hub must not retain conflicting inline accent colors');
+assert(css.includes('.testlab-panel')&&css.includes('.testlab-run'),'Test Lab must use neutral Hub components');
 assert(css.includes('.hub-launch-panel')&&css.includes('.hub-panel-action'),'Password/Admin launch panels must use neutral Hub components');
 assert(css.includes('.hub-header-toggle')&&css.includes('#tk-vn-focus-toggle')&&css.includes('#tk53-install'),'Dynamic Hub controls must use the V12 component styles');
 assert(css.includes(':has(#executive-dashboard.hidden)'),'Dashboard navigation must follow the existing dashboard visibility permission gate');
@@ -55,4 +59,5 @@ assert(icons.every(x=>x.includes('<svg')),'Every sidebar icon must be inline SVG
 assert(!icons.some(x=>/[\u{1F300}-\u{1FAFF}]/u.test(x)),'Sidebar must not contain emoji icons');
 const cards=[...html.matchAll(/<a class="sport(?: badminton)?"[^>]*>[\s\S]*?<h3>/g)];
 assert.equal(cards.length,8,'Keep all 8 Hub sport/competition cards');
+assert(html.includes('hub-design-v12.css')&&!html.includes('vn-clean-ui.css'),'Hub must have one authoritative visual stylesheet');
 console.log('PASS TOPKEY Hub V12 tokens, WCAG contrast, SVG iconography, Unslop and responsive layout contracts');
