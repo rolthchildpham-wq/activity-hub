@@ -50,7 +50,7 @@ jobs:
             if curl --silent --show-error --fail --location --max-time 30 "$base/" -o /tmp/hub.html &&
               curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/index.html" -o /tmp/vnext.html &&
               curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/index.html?sport=badminton&diag=$GITHUB_SHA" -o /tmp/badminton-entry.html &&
-              grep -q 'sports/vnext/index.html?sport=badminton' /tmp/hub.html &&
+              grep -Eq 'sports/vnext/(badminton\\.html|index\\.html\\?sport=badminton)' /tmp/hub.html &&
               grep -q 'runtime-contract.js?v=shared-vnext-20261209' /tmp/vnext.html &&
               grep -q 'production-loader.js?v=shared-vnext-20261209' /tmp/vnext.html &&
               grep -q 'sport=badminton' /tmp/badminton-entry.html; then
