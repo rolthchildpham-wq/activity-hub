@@ -701,15 +701,19 @@ jobs:
                 panelRadius:getComputedStyle(document.querySelector('#password-change-launch')).borderRadius,
                 panelIcons:document.querySelectorAll('.hub-panel-icon svg').length,
                 panelActions:document.querySelectorAll('.hub-panel-action').length,
+                dashboardNavVisible:(()=>{const el=document.querySelector('.tk-architect-sidebar a[href="#executive-dashboard"]');return !!el&&getComputedStyle(el).display!=='none';})(),
+                adminPanelVisible:getComputedStyle(document.querySelector('#system-admin-launch')).display!=='none',
+                passwordPanelVisible:getComputedStyle(document.querySelector('#password-change-launch')).display!=='none',
                 titleText:document.querySelector('.brand-title h1')?.textContent?.replace(/\\s+/g,' ').trim()||''};
               const controlsOk=innerWidth<=650?result.headerToggleVisible&&!result.focusToggleVisible:
                 innerWidth<=980?!result.headerToggleVisible&&!result.focusToggleVisible:
                 !result.headerToggleVisible&&result.focusToggleVisible;
               const panelsOk=result.panelBackground==='rgb(20, 31, 43)'&&result.panelRadius==='16px'&&result.panelIcons===2&&result.panelActions===2;
               const titleOk=!/&(?=\\S)/.test(result.titleText);
+              const permissionsOk=!result.dashboardNavVisible&&!result.adminPanelVisible&&result.passwordPanelVisible;
               if(!result.stylesheetLoaded||result.background!=='rgb(13, 23, 34)'||result.cardCount!==8||
                 !result.allCardsHaveLinks||result.gridDisplay!=='grid'||result.gridColumns!==$columns||
-                !result.cardsVisible||!result.noHorizontalOverflow||!controlsOk||!panelsOk||!titleOk)
+                !result.cardsVisible||!result.noHorizontalOverflow||!controlsOk||!panelsOk||!titleOk||!permissionsOk)
                 throw new Error('V12 Hub $label acceptance failed: '+JSON.stringify(result));
               return JSON.stringify(result);
             }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/hub-$label.json"
