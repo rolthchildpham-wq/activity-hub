@@ -411,6 +411,11 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
     gap: 4px;
     padding: 8px 12px;
     overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--hub-line) transparent;
     border-right: 0;
     border-bottom: 1px solid var(--hub-line);
   }
@@ -422,6 +427,14 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
     min-height: 36px;
     padding: 8px 12px;
     white-space: nowrap;
+    scroll-snap-align: start;
+  }
+  body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar::-webkit-scrollbar {
+    height: 4px;
+  }
+  body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background: var(--hub-line);
   }
   body.tk-bi-hub.tk-architect-ui header.top,
   body.tk-bi-hub.tk-architect-ui main.wrap {
@@ -519,9 +532,8 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
 }
 
 
-/* Final MCP review corrections: remove duplicate mobile chrome and stray controls. */
+/* Keep the sidebar focus toggle off tablet/mobile; the header toggle is mobile-only. */
 @media (max-width: 650px) {
-  body.tk-bi-hub.tk-architect-ui .hub-header-toggle,
   body.tk-bi-hub.tk-architect-ui #tk-vn-focus-toggle {
     display: none !important;
   }
@@ -595,15 +607,16 @@ body.tk-bi-hub.tk-architect-ui #tk53-install:disabled {
 }
 body.tk-bi-hub.tk-architect-ui .hub-header-toggle {
   display: none !important;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 1px solid var(--hub-line);
   border-radius: 8px;
   background: var(--hub-surface);
   color: var(--hub-secondary);
-  font-size: 16px;
-  font-weight: 500;
+  font-family: system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
   line-height: 1;
   box-shadow: none;
 }
