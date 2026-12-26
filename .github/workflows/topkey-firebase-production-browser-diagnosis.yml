@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: topkey-firebase-production-browser-diagnosis
+  group: topkey-firebase-production-browser-diagnosis-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
