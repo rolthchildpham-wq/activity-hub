@@ -19,6 +19,10 @@ const required=[
   "panelRadius==='16px'",
   'panelIcons===2',
   'panelActions===2',
+  'dashboardNavVisible',
+  'adminPanelVisible',
+  'passwordPanelVisible',
+  'permissionsOk',
   'controlsOk',
   'titleOk',
   "result.background!=='rgb(13, 23, 34)'"
