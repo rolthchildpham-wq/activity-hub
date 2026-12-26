@@ -1,5 +1,7 @@
 name: TOPKEY Clean v12 full ZIP Firebase Hosting deploy
 
+# Deployment contract: the CSS cache tag is r3; JS cache tags remain r2.
+
 on:
   push:
     branches: [main]
