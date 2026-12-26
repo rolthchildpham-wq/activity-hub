@@ -10,7 +10,7 @@ function setHeaderCollapsed(value,{persist=true}={}){
  const header=document.querySelector('.top');if(!header)return false;
  const collapsed=!!mobileHeader?.matches&&!!value;
  header.classList.toggle('hub-header-collapsed',collapsed);
- if(headerToggle){headerToggle.setAttribute('aria-expanded',String(!collapsed));headerToggle.textContent=collapsed?'＋':'−';headerToggle.title=collapsed?'Mở rộng phần đầu trang':'Thu gọn phần đầu trang'}
+ if(headerToggle){headerToggle.setAttribute('aria-expanded',String(!collapsed));headerToggle.textContent=collapsed?'+':'−';headerToggle.setAttribute('aria-label',collapsed?'Mở rộng phần đầu trang':'Thu gọn phần đầu trang');headerToggle.title=collapsed?'Mở rộng phần đầu trang':'Thu gọn phần đầu trang'}
  if(persist&&mobileHeader?.matches)try{localStorage.setItem(HEADER_KEY,collapsed?'1':'0')}catch{}
  return collapsed;
 }
