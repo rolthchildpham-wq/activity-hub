@@ -421,6 +421,10 @@ body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
 }
 @media (max-width: 980px) {
   body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     position: sticky;
     left: auto;
     bottom: auto;
