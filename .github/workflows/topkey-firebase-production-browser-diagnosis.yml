@@ -49,11 +49,11 @@ jobs:
           for attempt in $(seq 1 90); do
             if curl --silent --show-error --fail --location --max-time 30 "$base/" -o /tmp/hub.html &&
               curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/index.html" -o /tmp/vnext.html &&
-              curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/badminton.html" -o /tmp/badminton-entry.html &&
-              grep -q 'sports/vnext/badminton.html' /tmp/hub.html &&
+              curl --silent --show-error --fail --location --max-time 30 "$base/sports/vnext/index.html?sport=badminton&diag=$GITHUB_SHA" -o /tmp/badminton-entry.html &&
+              grep -q 'sports/vnext/index.html?sport=badminton' /tmp/hub.html &&
               grep -q 'runtime-contract.js?v=shared-vnext-20261209' /tmp/vnext.html &&
               grep -q 'production-loader.js?v=shared-vnext-20261209' /tmp/vnext.html &&
-              grep -q 'query.set.*sport.*badminton' /tmp/badminton-entry.html; then
+              grep -q 'sport=badminton' /tmp/badminton-entry.html; then
               ready=1
               break
             fi
