@@ -42,6 +42,9 @@ assert(layout.includes("replace(/\\s*&\\s*/g,' & ')"),'Dynamic Hub title must no
 assert(layout.includes("headerToggle.textContent=collapsed?'+':'−'"),'Mobile header toggle must use supported text glyphs');
 assert(layout.includes("setAttribute('aria-label',collapsed?'Mở rộng phần đầu trang':'Thu gọn phần đầu trang')"),'Mobile header toggle must expose its current action to assistive technology');
 assert(css.includes('scroll-snap-type: x proximity')&&css.includes('scrollbar-width: thin'),'Mobile sidebar rail must expose controlled horizontal scrolling');
+assert(css.includes('flex-direction: row')&&css.includes('width: 100%')&&css.includes('margin-left: 0'),'Tablet navigation must remain a horizontal scroll rail above content');
+assert(!css.includes('reserve a compact icon rail'),'Do not append a second tablet layout that conflicts with the horizontal rail');
+assert(!/main\\.wrap\\s*\\{[^}]*margin-left:\\s*64px/s.test(css),'Tablet content must not be offset by the duplicate compact rail');
 assert(!/(linear|radial)-gradient/i.test(css),'Hub chrome must not use gradients');
 assert(!/transition\s*:\s*all/i.test(css),'Hub must not use transition-all');
 assert(css.includes('prefers-reduced-motion'),'Hub must respect reduced motion');
