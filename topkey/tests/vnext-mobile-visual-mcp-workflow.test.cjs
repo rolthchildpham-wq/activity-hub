@@ -25,7 +25,7 @@ const required=[
   'permissionsOk',
   'controlsOk',
   'titleOk',
-  "result.background!=='rgb(13, 23, 34)'"
+  "result.background!=='rgb(238, 242, 245)'"
 ];
 for(const token of required)if(!workflow.includes(token))throw new Error('Missing official MCP mobile visual acceptance step: '+token);
 console.log('PASS mobile visual QA contract: 390x844 MCP viewport, guest app shell, contained horizontal tab rail, no page overflow and screenshot evidence');

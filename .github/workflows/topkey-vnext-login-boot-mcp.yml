@@ -708,10 +708,10 @@ jobs:
               const controlsOk=innerWidth<=650?result.headerToggleVisible&&!result.focusToggleVisible:
                 innerWidth<=980?!result.headerToggleVisible&&!result.focusToggleVisible:
                 !result.headerToggleVisible&&result.focusToggleVisible;
-              const panelsOk=result.panelBackground==='rgb(20, 31, 43)'&&result.panelRadius==='16px'&&result.panelIcons===2&&result.panelActions===2;
+              const panelsOk=result.panelBackground==='rgb(255, 255, 255)'&&result.panelRadius==='16px'&&result.panelIcons===2&&result.panelActions===2;
               const titleOk=!/&(?=\\S)/.test(result.titleText);
               const permissionsOk=!result.dashboardNavVisible&&!result.adminPanelVisible&&result.passwordPanelVisible;
-              if(!result.stylesheetLoaded||result.background!=='rgb(13, 23, 34)'||result.cardCount!==8||
+              if(!result.stylesheetLoaded||result.background!=='rgb(238, 242, 245)'||result.cardCount!==8||
                 !result.allCardsHaveLinks||result.gridDisplay!=='grid'||result.gridColumns!==$columns||
                 !result.cardsVisible||!result.noHorizontalOverflow||!controlsOk||!panelsOk||!titleOk||!permissionsOk)
                 throw new Error('V12 Hub $label acceptance failed: '+JSON.stringify(result));

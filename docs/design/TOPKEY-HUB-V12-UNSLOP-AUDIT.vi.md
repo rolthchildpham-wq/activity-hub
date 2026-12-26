@@ -12,6 +12,12 @@
 - Motion: giữ transition màu/viền ngắn và prefers-reduced-motion; không thêm animation hoặc glow.
 - Accessibility: màu chữ trắng trên nút đỏ cũ #d94b4b chỉ đạt khoảng 4,15:1; đổi accent thành #c23b3b, chữ trắng đạt trên 5:1.
 
+## Hậu kiểm vòng hai — loại bỏ xung đột cascade
+- Gỡ `vn-clean-ui.css` khỏi Hub vì stylesheet này khai báo lại toàn cục body, header, sidebar, hero, card, panel, button, tab, input và table; đồng thời gỡ script focus-toggle trùng lặp.
+- Chuyển sang shell navy có kiểm soát (header/sidebar) và vùng làm việc sáng (canvas/card/panel/form), giữ đỏ TOPKEY cho CTA/selection và màu trạng thái chỉ dùng theo ngữ nghĩa.
+- Chuẩn hóa Test Lab và liên kết động khỏi inline màu cam/xanh ngọc/xanh dương; chuyển sang class dùng token Hub.
+- Tăng độ rõ chữ phụ bằng màu trung tính đậm hơn; kiểm thử tương phản trên bề mặt sáng.
+
 ## Hậu kiểm bằng ảnh MCP thật
 - Ảnh desktop/mobile cho thấy hai panel cuối trang vẫn giữ inline border cyan/purple và CTA màu xanh/tím; đã bỏ inline styling, chuyển về surface/line/CTA trung tính.
 - PWA install control và status/header được tạo lại bởi JavaScript runtime, không chịu tác động của thay đổi HTML tĩnh; đã cập nhật nguồn tạo button, giữ lại nút PWA khi status render lại, và bỏ emoji.

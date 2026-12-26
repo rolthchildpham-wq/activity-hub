@@ -1,5 +1,5 @@
 {
-  "name": "TOPKEY Hub Navy",
+  "name": "TOPKEY Hub Navy + Neutral Workspace",
   "version": 12,
   "color": {
     "themes": [
@@ -12,77 +12,77 @@
       {
         "name": "hub-bg",
         "value": {
-          "dark": "#0d1722"
+          "dark": "#eef2f5"
         },
         "usage": "Nền chính Hub, xanh than trung tính độ bão hòa thấp."
       },
       {
         "name": "hub-surface",
         "value": {
-          "dark": "#141f2b"
+          "dark": "#ffffff"
         },
         "usage": "Bề mặt card và panel."
       },
       {
         "name": "hub-raised",
         "value": {
-          "dark": "#1c2a37"
+          "dark": "#f3f6f8"
         },
         "usage": "Bề mặt hover và vùng tương tác nâng."
       },
       {
         "name": "hub-raised-2",
         "value": {
-          "dark": "#263746"
+          "dark": "#e7edf2"
         },
         "usage": "Bề mặt nhấn khi active."
       },
       {
         "name": "hub-line",
         "value": {
-          "dark": "#354554"
+          "dark": "#d5dee6"
         },
         "usage": "Đường phân cách và viền mảnh."
       },
       {
         "name": "hub-text",
         "value": {
-          "dark": "#edf2f5"
+          "dark": "#202b36"
         },
         "usage": "Nội dung chính."
       },
       {
         "name": "hub-secondary",
         "value": {
-          "dark": "#bdc8d1"
+          "dark": "#435363"
         },
         "usage": "Mô tả và nội dung phụ."
       },
       {
         "name": "hub-muted",
         "value": {
-          "dark": "#98a6b2"
+          "dark": "#586a79"
         },
         "usage": "Nhãn phụ, meta và icon."
       },
       {
         "name": "hub-accent",
         "value": {
-          "dark": "#c23b3b"
+          "dark": "#b83232"
         },
         "usage": "Đỏ TOPKEY cho hành động chính và trạng thái được chọn."
       },
       {
         "name": "hub-accent-soft",
         "value": {
-          "dark": "#e68b8b"
+          "dark": "#9f2929"
         },
         "usage": "Màu chữ nhấn đỏ trên nền tối, đạt tương phản."
       },
       {
         "name": "hub-positive",
         "value": {
-          "dark": "#4cc38a"
+          "dark": "#16794b"
         },
         "usage": "Trạng thái thành công."
       }
