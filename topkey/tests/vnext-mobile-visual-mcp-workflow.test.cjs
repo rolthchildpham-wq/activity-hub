@@ -10,7 +10,22 @@ const required=[
   'mobile-ui.png',
   'document.documentElement.scrollWidth<=innerWidth+2',
   'navWrap:nav?getComputedStyle(nav).flexWrap',
-  'vnext-bundle-20261224-redgoldnavy1'
+  'navOverflowX:nav?getComputedStyle(nav).overflowX',
+  'navScrollEnabled:!!nav&&nav.scrollWidth>nav.clientWidth+1',
+  'vnext-bundle-20261224-redgoldnavy1',
+  'Capture TOPKEY V12 Hub desktop, tablet and mobile through official Chrome DevTools MCP',
+  'hub-$label.png',
+  'panelBackground',
+  "panelRadius==='16px'",
+  'panelIcons===2',
+  'panelActions===2',
+  'dashboardNavVisible',
+  'adminPanelVisible',
+  'passwordPanelVisible',
+  'permissionsOk',
+  'controlsOk',
+  'titleOk',
+  "result.background!=='rgb(13, 23, 34)'"
 ];
 for(const token of required)if(!workflow.includes(token))throw new Error('Missing official MCP mobile visual acceptance step: '+token);
-console.log('PASS mobile visual QA contract: 390x844 MCP viewport, guest app shell, wrapped tabs, no page overflow and screenshot evidence');
+console.log('PASS mobile visual QA contract: 390x844 MCP viewport, guest app shell, contained horizontal tab rail, no page overflow and screenshot evidence');

@@ -1,0 +1,219 @@
+{
+  "name": "TOPKEY Hub Navy",
+  "version": 12,
+  "color": {
+    "themes": [
+      {
+        "id": "dark",
+        "name": "TOPKEY Navy"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "hub-bg",
+        "value": {
+          "dark": "#0d1722"
+        },
+        "usage": "Nền chính Hub, xanh than trung tính độ bão hòa thấp."
+      },
+      {
+        "name": "hub-surface",
+        "value": {
+          "dark": "#141f2b"
+        },
+        "usage": "Bề mặt card và panel."
+      },
+      {
+        "name": "hub-raised",
+        "value": {
+          "dark": "#1c2a37"
+        },
+        "usage": "Bề mặt hover và vùng tương tác nâng."
+      },
+      {
+        "name": "hub-raised-2",
+        "value": {
+          "dark": "#263746"
+        },
+        "usage": "Bề mặt nhấn khi active."
+      },
+      {
+        "name": "hub-line",
+        "value": {
+          "dark": "#354554"
+        },
+        "usage": "Đường phân cách và viền mảnh."
+      },
+      {
+        "name": "hub-text",
+        "value": {
+          "dark": "#edf2f5"
+        },
+        "usage": "Nội dung chính."
+      },
+      {
+        "name": "hub-secondary",
+        "value": {
+          "dark": "#bdc8d1"
+        },
+        "usage": "Mô tả và nội dung phụ."
+      },
+      {
+        "name": "hub-muted",
+        "value": {
+          "dark": "#98a6b2"
+        },
+        "usage": "Nhãn phụ, meta và icon."
+      },
+      {
+        "name": "hub-accent",
+        "value": {
+          "dark": "#c23b3b"
+        },
+        "usage": "Đỏ TOPKEY cho hành động chính và trạng thái được chọn."
+      },
+      {
+        "name": "hub-accent-soft",
+        "value": {
+          "dark": "#e68b8b"
+        },
+        "usage": "Màu chữ nhấn đỏ trên nền tối, đạt tương phản."
+      },
+      {
+        "name": "hub-positive",
+        "value": {
+          "dark": "#4cc38a"
+        },
+        "usage": "Trạng thái thành công."
+      }
+    ]
+  },
+  "type": {
+    "fonts": [],
+    "families": {
+      "sans": "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    },
+    "groups": [
+      {
+        "name": "Interface",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "page-title",
+            "fontSize": "20px",
+            "lineHeight": "28px",
+            "fontWeight": 500
+          },
+          {
+            "name": "section-title",
+            "fontSize": "19px",
+            "lineHeight": "24px",
+            "fontWeight": 500
+          },
+          {
+            "name": "card-title",
+            "fontSize": "16px",
+            "lineHeight": "22px",
+            "fontWeight": 500
+          },
+          {
+            "name": "body",
+            "fontSize": "13px",
+            "lineHeight": "20px",
+            "fontWeight": 400
+          },
+          {
+            "name": "navigation",
+            "fontSize": "13px",
+            "lineHeight": "20px",
+            "fontWeight": 400
+          },
+          {
+            "name": "meta",
+            "fontSize": "11px",
+            "lineHeight": "16px",
+            "fontWeight": 400
+          }
+        ]
+      }
+    ]
+  },
+  "spacing": {
+    "tokens": [
+      {
+        "name": "space-1",
+        "value": "4px",
+        "usage": "Nudge và khoảng cách tối thiểu."
+      },
+      {
+        "name": "space-2",
+        "value": "8px",
+        "usage": "Khoảng cách control và nhóm nhỏ."
+      },
+      {
+        "name": "space-3",
+        "value": "12px",
+        "usage": "Gap giữa card và điều hướng."
+      },
+      {
+        "name": "space-4",
+        "value": "16px",
+        "usage": "Padding card và nhóm nội dung."
+      },
+      {
+        "name": "space-6",
+        "value": "24px",
+        "usage": "Padding vùng nội dung."
+      },
+      {
+        "name": "space-8",
+        "value": "32px",
+        "usage": "Khoảng cách giữa các vùng lớn."
+      },
+      {
+        "name": "space-5",
+        "value": "20px",
+        "usage": "Padding panel và khoảng cách nhóm."
+      },
+      {
+        "name": "space-10",
+        "value": "40px",
+        "usage": "Khoảng đệm cuối vùng nội dung mobile/tablet."
+      },
+      {
+        "name": "space-12",
+        "value": "48px",
+        "usage": "Khoảng cách cuối trang và giữa section."
+      },
+      {
+        "name": "space-16",
+        "value": "64px",
+        "usage": "Khoảng cách section lớn."
+      }
+    ]
+  },
+  "radius": {
+    "tokens": [
+      {
+        "name": "radius-control",
+        "value": "8px",
+        "usage": "Nút, input, nav item."
+      },
+      {
+        "name": "radius-card",
+        "value": "12px",
+        "usage": "Card bộ môn và panel."
+      },
+      {
+        "name": "radius-panel",
+        "value": "16px",
+        "usage": "Panel lớn hoặc cửa sổ."
+      },
+      {
+        "name": "radius-stat",
+        "value": "10px",
+        "usage": "KPI tile và card số liệu."
+      }
+    ]
+  }
+}

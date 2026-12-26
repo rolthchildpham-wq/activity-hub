@@ -154,6 +154,8 @@ jobs:
           node topkey/tests/vnext-domain-loader-performance.test.cjs
           node topkey/tests/vnext-mobile-compact-ui.test.cjs
           node topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs
+          node topkey/tests/hub-design-v12-tokens.test.cjs
+          node topkey/tests/hub-design-v12-deploy-contract.test.cjs
           node topkey/tests/vnext-post-auth-nonblocking.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
           node topkey/tests/vnext-vlog-auth-flow.test.cjs
@@ -628,21 +630,106 @@ jobs:
             return {url:location.href,guestMode:window.__TOPKEY_GUEST_MODE===true,appVisible:visible,
               viewportWidth:innerWidth,documentWidth:document.documentElement.scrollWidth,
               noHorizontalPageOverflow:document.documentElement.scrollWidth<=innerWidth+2,
-              navWrap:nav?getComputedStyle(nav).flexWrap:"missing",navFits:!!nav&&nav.scrollWidth<=nav.clientWidth+1,
+              navWrap:nav?getComputedStyle(nav).flexWrap:"missing",
+              navOverflowX:nav?getComputedStyle(nav).overflowX:"missing",
+              navScrollEnabled:!!nav&&nav.scrollWidth>nav.clientWidth+1,
               cardBackground:app?getComputedStyle(app.querySelector(".card")).backgroundColor:"",
               cssBundleLoaded:css,navCount:nav?.querySelectorAll("[data-tab]").length||0};
           }' --pageId "$page_id" --output-format=json --timeout-ms 25000 > artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
           cat artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
           grep -q '"appVisible":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
           grep -q '"noHorizontalPageOverflow":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
-          grep -q '"navWrap":"wrap"' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
-          grep -q '"navFits":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"navWrap":"nowrap"' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"navOverflowX":"auto"' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
+          grep -q '"navScrollEnabled":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
           grep -q '"cssBundleLoaded":true' artifacts/chrome-devtools-vnext-login/mobile-ui-dom.json
           mcp take_screenshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/mobile-ui.png --timeout-ms 25000
           mcp take_snapshot --pageId "$page_id" --filePath artifacts/chrome-devtools-vnext-login/mobile-ui-snapshot.txt --timeout-ms 25000
           mcp list_console_messages --pageId "$page_id" --output-format=json --timeout-ms 20000 > artifacts/chrome-devtools-vnext-login/mobile-ui-console.json
           mcp list_network_requests --pageId "$page_id" --output-format=json --timeout-ms 20000 > artifacts/chrome-devtools-vnext-login/mobile-ui-network.json
-          echo "PASS: real VNext app shell rendered at 390x844 through official MCP; wrapped tabs, cache-busted CSS and no horizontal page overflow verified"
+          echo "PASS: real VNext app shell rendered at 390x844 through official MCP; contained horizontal tab rail, cache-busted CSS and no horizontal page overflow verified"
+
+
+      - name: Capture TOPKEY V12 Hub desktop, tablet and mobile through official Chrome DevTools MCP
+        if: github.event_name == 'pull_request'
+        env:
+          TOPKEY_MCP_START_URL: http://127.0.0.1:4173/
+          TOPKEY_MCP_BRIDGE_PORT: "4174"
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/chrome-devtools-vnext-login
+          node topkey/tests/chrome-devtools-mcp-client.mjs daemon > /tmp/topkey-hub-design-mcp.log 2>&1 &
+          mcp_pid=$!
+          trap 'kill -TERM "$mcp_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:4174/health > /tmp/topkey-hub-design-health.json; then break; fi
+            if ! kill -0 "$mcp_pid" 2>/dev/null; then cat /tmp/topkey-hub-design-mcp.log; exit 1; fi
+            sleep 1
+          done
+          page_id="$(jq -r '.pageId' /tmp/topkey-hub-design-health.json)"
+          test "$page_id" -gt 0
+          mcp() { node topkey/tests/chrome-devtools-mcp-client.mjs call "$@"; }
+          mcp navigate_page "$page_id" --url "http://127.0.0.1:4173/"
+          sleep 2
+          mcp evaluate_script '() => {
+            const button=[...document.querySelectorAll("button")].find(x=>/Tiếng Việt/.test(x.textContent||"")&&x.getBoundingClientRect().width>0);
+            if(button){button.click();return {languagePrompt:true,selected:"vi"};}
+            return {languagePrompt:false,selected:"already-set"};
+          }' --pageId "$page_id" --output-format=json > artifacts/chrome-devtools-vnext-login/hub-language.json
+          sleep 1
+          verify_hub() {
+            local label="$1" width="$2" height="$3" columns="$4"
+            mcp resize_page "$page_id" "$width" "$height"
+            sleep 1
+            mcp evaluate_script "() => {
+              const grid=document.querySelector('#topkey-sports');
+              const cards=[...document.querySelectorAll('#topkey-sports .sport')];
+              const style=grid&&getComputedStyle(grid);
+              const result={viewport:[innerWidth,innerHeight],title:document.title,
+                stylesheetLoaded:[...document.styleSheets].some(sheet=>sheet.href&&sheet.href.includes('hub-design-v12.css')),
+                background:getComputedStyle(document.body).backgroundColor,
+                cardCount:cards.length,cardNames:cards.map(card=>card.querySelector('h3')?.textContent?.trim()),
+                allCardsHaveLinks:cards.every(card=>!!card.getAttribute('href')),
+                gridDisplay:style?.display,gridColumns:style?.gridTemplateColumns.split(/\\s+/).length,
+                cardsVisible:cards.every(card=>card.getBoundingClientRect().width>0),
+                documentWidth:document.documentElement.scrollWidth,
+                noHorizontalOverflow:document.documentElement.scrollWidth<=innerWidth+2,
+                headerToggleVisible:(()=>{const el=document.querySelector('.hub-header-toggle');return !!el&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().width>0;})(),
+                focusToggleVisible:(()=>{const el=document.querySelector('#tk-vn-focus-toggle');return !!el&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().width>0;})(),
+                panelBackground:getComputedStyle(document.querySelector('#password-change-launch')).backgroundColor,
+                panelRadius:getComputedStyle(document.querySelector('#password-change-launch')).borderRadius,
+                panelIcons:document.querySelectorAll('.hub-panel-icon svg').length,
+                panelActions:document.querySelectorAll('.hub-panel-action').length,
+                dashboardNavVisible:(()=>{const el=[...document.querySelectorAll('.tk-architect-sidebar a')].find(a=>a.getAttribute('href')==='#executive-dashboard');return !!el&&getComputedStyle(el).display!=='none';})(),
+                adminPanelVisible:getComputedStyle(document.querySelector('#system-admin-launch')).display!=='none',
+                passwordPanelVisible:getComputedStyle(document.querySelector('#password-change-launch')).display!=='none',
+                titleText:document.querySelector('.brand-title h1')?.textContent?.replace(/\\s+/g,' ').trim()||''};
+              const controlsOk=innerWidth<=650?result.headerToggleVisible&&!result.focusToggleVisible:
+                innerWidth<=980?!result.headerToggleVisible&&!result.focusToggleVisible:
+                !result.headerToggleVisible&&result.focusToggleVisible;
+              const panelsOk=result.panelBackground==='rgb(20, 31, 43)'&&result.panelRadius==='16px'&&result.panelIcons===2&&result.panelActions===2;
+              const titleOk=!/&(?=\\S)/.test(result.titleText);
+              const permissionsOk=!result.dashboardNavVisible&&!result.adminPanelVisible&&result.passwordPanelVisible;
+              if(!result.stylesheetLoaded||result.background!=='rgb(13, 23, 34)'||result.cardCount!==8||
+                !result.allCardsHaveLinks||result.gridDisplay!=='grid'||result.gridColumns!==$columns||
+                !result.cardsVisible||!result.noHorizontalOverflow||!controlsOk||!panelsOk||!titleOk||!permissionsOk)
+                throw new Error('V12 Hub $label acceptance failed: '+JSON.stringify(result));
+              return JSON.stringify(result);
+            }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/hub-$label.json"
+            mcp take_screenshot "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/hub-$label.png"
+            mcp take_snapshot "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/hub-$label.txt"
+          }
+          verify_hub desktop 1440 1000 4
+          verify_hub tablet 820 1180 3
+          verify_hub mobile 390 844 2
+          mcp list_console_messages --pageId "$page_id" --output-format=json > artifacts/chrome-devtools-vnext-login/hub-console.json
+          mcp list_network_requests --pageId "$page_id" --output-format=json > artifacts/chrome-devtools-vnext-login/hub-network.json
+          if grep -Eiq 'Uncaught (Error|TypeError|ReferenceError|SyntaxError)|404 \\(Not Found\\)|net::ERR_(ABORTED|CONNECTION|NAME_NOT_RESOLVED|TIMED_OUT|CERT|SSL)' artifacts/chrome-devtools-vnext-login/hub-console.json artifacts/chrome-devtools-vnext-login/hub-network.json; then
+            echo "Hub browser console/network reported an uncaught runtime or missing asset" >&2
+            exit 1
+          fi
+          echo "PASS: V12 Hub desktop/tablet/mobile screenshots and DOM acceptance captured through official Chrome DevTools MCP."
 
       - name: Capture MCP browser evidence and assert fatal errors
         if: always()

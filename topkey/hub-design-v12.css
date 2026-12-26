@@ -1,0 +1,806 @@
+/* TOPKEY Hub V12 design pass
+ * Direction: operational, precise, calm; dark navy surfaces with restrained TOPKEY red.
+ * Scope: Hub landing only. No sport workspace, auth, Firebase or business rules.
+ * Token source: hub-design-v12.tokens.json; brand rules: docs/design/TOPKEY-HUB-DESIGN-SYSTEM-V12.vi.md.
+ * Token/contrast/spacing drift is guarded by tests/hub-design-v12-tokens.test.cjs.
+ * Adapted from Unslop (Damir Sokolovsky, CC BY 4.0): spacing, neutral surfaces,
+ * quiet chrome, restrained accents and purposeful hierarchy.
+ */
+body.tk-bi-hub.tk-architect-ui {
+  --hub-bg: #0d1722;
+  --hub-surface: #141f2b;
+  --hub-raised: #1c2a37;
+  --hub-raised-2: #263746;
+  --hub-line: #354554;
+  --hub-text: #edf2f5;
+  --hub-secondary: #bdc8d1;
+  --hub-muted: #98a6b2;
+  --hub-accent: #c23b3b;
+  --hub-positive: #4cc38a;
+  --hub-accent-soft: #e68b8b;
+  margin: 0;
+  min-height: 100vh;
+  background: var(--hub-bg);
+  color: var(--hub-text);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0;
+}
+
+/* Navigation: compact, aligned and quiet. */
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar {
+  width: 248px;
+  padding: 16px 12px;
+  background: #101a25;
+  border-right: 1px solid var(--hub-line);
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui .tk-side-caption {
+  padding: 20px 12px 8px;
+  color: var(--hub-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a {
+  min-height: 36px;
+  gap: 8px;
+  margin: 2px 0;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--hub-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  box-shadow: none;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a:hover {
+  background: #182633;
+  color: var(--hub-text);
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a.active,
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a[aria-current="page"] {
+  background: #1c2a37;
+  border-color: #3b4d5b;
+  border-left: 2px solid var(--hub-accent);
+  color: #fff;
+  font-weight: 500;
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui .tk-side-icon {
+  display: inline-flex;
+  width: 18px;
+  min-width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  color: var(--hub-muted);
+}
+body.tk-bi-hub.tk-architect-ui .tk-side-icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Header and page frame. */
+body.tk-bi-hub.tk-architect-ui header.top {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  min-height: 72px;
+  padding: 12px 24px;
+  background: #101a25;
+  border: 0;
+  border-bottom: 1px solid var(--hub-line);
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand {
+  max-width: 1600px;
+  min-height: 48px;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 16px;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-main {
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-logo-wrap {
+  width: 112px;
+  min-width: 112px;
+  height: 44px;
+  padding: 4px 8px;
+  border: 1px solid #dce3e9;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-title {
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--hub-line);
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-title h1 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: clamp(16px, 1.3vw, 20px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-title .hub-title-line {
+  display: inline;
+  white-space: normal;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-title .eyebrow {
+  margin-top: 4px;
+  color: var(--hub-muted);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+body.tk-bi-hub.tk-architect-ui header.top .status {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+}
+body.tk-bi-hub.tk-architect-ui header.top .pill {
+  padding: 4px 8px;
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+  background: #172431;
+  color: var(--hub-secondary);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* The legacy hero is intentionally hidden by H130's aria-hidden state. */
+body.tk-bi-hub.tk-architect-ui .tk-bi-hero[aria-hidden="true"] {
+  display: none !important;
+}
+body.tk-bi-hub.tk-architect-ui main.wrap {
+  width: auto;
+  max-width: 1600px;
+  min-height: calc(100vh - 72px);
+  padding: 24px clamp(20px, 2.4vw, 32px) 48px;
+}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading {
+  align-items: center;
+  margin: 4px 0 16px;
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--hub-line);
+}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading h2 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Sport directory: actual #topkey-sports grid (not the unused .compact-sports selector). */
+body.tk-bi-hub.tk-architect-ui #topkey-sports.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 176px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px;
+  border: 1px solid var(--hub-line);
+  border-radius: 12px;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  box-shadow: none;
+  text-decoration: none;
+  transform: none;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport::before {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  left: 16px;
+  height: 2px;
+  background: #38546a;
+  content: "";
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:hover {
+  border-color: #587084;
+  background: var(--hub-raised);
+  box-shadow: none;
+  transform: none;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:active {
+  background: var(--hub-raised-2);
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:focus-visible {
+  outline: 3px solid var(--hub-accent-soft);
+  outline-offset: 3px;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji {
+  display: none !important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .badge {
+  position: static;
+  display: none !important;
+  max-width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--hub-muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3 {
+  margin: 0 0 8px;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport p {
+  display: block;
+  margin: 0 0 16px;
+  color: var(--hub-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .open {
+  margin-top: auto;
+  color: var(--hub-accent-soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport.badminton {
+  border-color: #3f675f;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport.badminton::before {
+  background: var(--hub-positive);
+}
+
+/* Data panels: quiet surfaces; semantic colors remain reserved for meaning. */
+body.tk-bi-hub.tk-architect-ui .panel,
+body.tk-bi-hub.tk-architect-ui .feature,
+body.tk-bi-hub.tk-architect-ui .exec-card {
+  border: 1px solid var(--hub-line);
+  border-radius: 12px;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui .panel {
+  padding: 20px;
+  border-radius: 16px;
+}
+body.tk-bi-hub.tk-architect-ui .panel h2,
+body.tk-bi-hub.tk-architect-ui .panel h3,
+body.tk-bi-hub.tk-architect-ui .exec-head h2,
+body.tk-bi-hub.tk-architect-ui .exec-card h3 {
+  color: var(--hub-text);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+body.tk-bi-hub.tk-architect-ui .panel p,
+body.tk-bi-hub.tk-architect-ui .feature p,
+body.tk-bi-hub.tk-architect-ui .exec-head .muted {
+  color: var(--hub-secondary);
+}
+body.tk-bi-hub.tk-architect-ui .feature b {
+  color: var(--hub-text);
+  font-weight: 500;
+}
+body.tk-bi-hub.tk-architect-ui .exec-kpi {
+  border: 1px solid var(--hub-line);
+  border-radius: 10px;
+  background: var(--hub-surface);
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui .exec-kpi::before {
+  height: 2px;
+  background: var(--hub-accent);
+}
+body.tk-bi-hub.tk-architect-ui .exec-kpi::after {
+  display: none;
+}
+body.tk-bi-hub.tk-architect-ui .exec-kpi:nth-child(n) {
+  --kpi-accent: var(--hub-text);
+}
+body.tk-bi-hub.tk-architect-ui .exec-kpi strong {
+  color: var(--hub-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+body.tk-bi-hub.tk-architect-ui .exec-btn,
+body.tk-bi-hub.tk-architect-ui .exec-btn.primary {
+  min-height: 42px;
+  border: 1px solid #40566a;
+  border-radius: 8px;
+  background: var(--hub-raised);
+  color: var(--hub-text);
+  box-shadow: none;
+  font-weight: 500;
+}
+body.tk-bi-hub.tk-architect-ui .exec-btn.primary {
+  border-color: var(--hub-accent);
+  background: var(--hub-accent);
+  color: #fff;
+}
+body.tk-bi-hub.tk-architect-ui .exec-bar {
+  background: #263746;
+}
+body.tk-bi-hub.tk-architect-ui .exec-bar i {
+  background: #4a9eaa;
+}
+body.tk-bi-hub.tk-architect-ui .exec-alert {
+  border-color: #80602f;
+  background: #302817;
+}
+body.tk-bi-hub.tk-architect-ui .exec-alert.bad {
+  border-color: #85434a;
+  background: #321e27;
+}
+body.tk-bi-hub.tk-architect-ui .exec-good { color: var(--hub-positive); }
+body.tk-bi-hub.tk-architect-ui .exec-bad { color: var(--hub-accent-soft); }
+body.tk-bi-hub.tk-architect-ui .exec-warn { color: #e5bd72; }
+body.tk-bi-hub.tk-architect-ui .footer {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hub-line);
+  color: var(--hub-muted);
+  line-height: 1.6;
+}
+
+/* Reflect the existing dashboard permission gate in its navigation entry. */
+body.tk-bi-hub.tk-architect-ui:has(#executive-dashboard.hidden) .tk-architect-sidebar a[href="#executive-dashboard"] {
+  display: none !important;
+}
+
+/* Keep existing role gates: this sheet never changes display permissions. */
+body.tk-bi-hub.tk-architect-ui :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--hub-accent-soft);
+  outline-offset: 2px;
+}
+body.tk-bi-hub.tk-architect-ui :is(button, a, select, input) {
+  scroll-margin-top: 84px;
+}
+@media (max-width: 1180px) {
+  body.tk-bi-hub.tk-architect-ui #topkey-sports.cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 980px) {
+  body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar {
+    width: 100%;
+    height: auto;
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 8px 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--hub-line) transparent;
+    border-right: 0;
+    border-bottom: 1px solid var(--hub-line);
+  }
+  body.tk-bi-hub.tk-architect-ui .tk-side-caption {
+    display: none;
+  }
+  body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 8px 12px;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+  body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar::-webkit-scrollbar {
+    height: 4px;
+  }
+  body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background: var(--hub-line);
+  }
+  body.tk-bi-hub.tk-architect-ui header.top,
+  body.tk-bi-hub.tk-architect-ui main.wrap {
+    margin-left: 0;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top {
+    position: relative;
+  }
+  body.tk-bi-hub.tk-architect-ui main.wrap {
+    padding: 24px 16px 48px;
+  }
+}
+@media (max-width: 700px) {
+  body.tk-bi-hub.tk-architect-ui #topkey-sports.cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  body.tk-bi-hub.tk-architect-ui #topkey-sports .sport {
+    min-height: 168px;
+    padding: 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3 {
+    font-size: 15px;
+  }
+  body.tk-bi-hub.tk-architect-ui #topkey-sports .sport p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top {
+    padding: 8px 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-main {
+    width: 100%;
+    gap: 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-logo-wrap {
+    width: 82px;
+    min-width: 82px;
+    height: 36px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title {
+    padding-left: 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title h1 {
+    font-size: 14px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title .eyebrow {
+    display: none;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .status {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  body.tk-bi-hub.tk-architect-ui main.wrap {
+    padding: 16px 12px 32px;
+  }
+  body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  body.tk-bi-hub.tk-architect-ui .panel {
+    padding: 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui .feature-grid {
+    grid-template-columns: 1fr !important;
+  }
+  body.tk-bi-hub.tk-architect-ui .exec-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  body.tk-bi-hub.tk-architect-ui .exec-kpi {
+    min-height: 92px;
+    padding: 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui #password-change-launch,
+  body.tk-bi-hub.tk-architect-ui #system-admin-launch {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.tk-bi-hub.tk-architect-ui *,
+  body.tk-bi-hub.tk-architect-ui *::before,
+  body.tk-bi-hub.tk-architect-ui *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* Keep the sidebar focus toggle off tablet/mobile; the header toggle is mobile-only. */
+@media (max-width: 650px) {
+  body.tk-bi-hub.tk-architect-ui #tk-vn-focus-toggle {
+    display: none !important;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top {
+    min-height: 0;
+    padding: 8px 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand {
+    min-height: 0;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-main {
+    align-items: center;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title h1 {
+    line-height: 1.25;
+  }
+}
+
+/* Dynamic Hub chrome: PWA, focus controls and launch panels share the V12 system. */
+body.tk-bi-hub.tk-architect-ui header.top .brand-title h1 {
+  font-size: clamp(18px, 1.55vw, 22px);
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+body.tk-bi-hub.tk-architect-ui header.top .status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+body.tk-bi-hub.tk-architect-ui header.top .status .pill {
+  padding: 4px 8px;
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+  background: var(--hub-raised);
+  color: var(--hub-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui #tk53-install {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+  background: var(--hub-raised);
+  color: var(--hub-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  box-shadow: none;
+  cursor: pointer;
+}
+body.tk-bi-hub.tk-architect-ui #tk53-install:hover:not(:disabled) {
+  background: var(--hub-raised-2);
+  border-color: #596a78;
+}
+body.tk-bi-hub.tk-architect-ui #tk53-install:disabled {
+  color: var(--hub-muted);
+  opacity: .8;
+  cursor: default;
+}
+body.tk-bi-hub.tk-architect-ui .hub-header-toggle {
+  display: none !important;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+  background: var(--hub-surface);
+  color: var(--hub-secondary);
+  font-family: system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui .hub-header-toggle:hover {
+  background: var(--hub-raised);
+  color: var(--hub-text);
+}
+body.tk-bi-hub.tk-architect-ui #tk-vn-focus-toggle {
+  top: 16px;
+  left: calc(248px - 12px);
+  width: 28px;
+  height: 36px;
+  border: 1px solid var(--hub-line);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  background: var(--hub-surface);
+  color: var(--hub-secondary);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none;
+}
+body.tk-bi-hub.tk-architect-ui #tk-vn-focus-toggle:hover {
+  background: var(--hub-raised);
+  color: var(--hub-text);
+}
+body.tk-bi-hub.tk-architect-ui.tk-vn-focus #tk-vn-focus-toggle {
+  left: 0;
+  top: 10px;
+}
+body.tk-bi-hub.tk-architect-ui .hub-launch-panel {
+  margin-top: 16px !important;
+  padding: 20px !important;
+  border: 1px solid var(--hub-line) !important;
+  border-radius: 16px !important;
+  background: var(--hub-surface) !important;
+  color: var(--hub-text);
+  box-shadow: none !important;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-content > div {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-content h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-icon {
+  display: inline-flex;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  color: var(--hub-muted);
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-description {
+  margin: 0;
+  color: var(--hub-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+body.tk-bi-hub.tk-architect-ui .hub-admin-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+  color: var(--hub-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+  background: var(--hub-raised);
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+  box-shadow: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-action:hover {
+  border-color: #596a78;
+  background: var(--hub-raised-2);
+  color: var(--hub-text);
+}
+body.tk-bi-hub.tk-architect-ui .footer {
+  color: var(--hub-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+body.tk-bi-hub.tk-architect-ui :is(.hub-header-toggle, #tk-vn-focus-toggle, #tk53-install, .hub-panel-action):focus-visible {
+  outline: 3px solid var(--hub-accent-soft);
+  outline-offset: 2px;
+}
+@media (max-width: 980px) {
+  body.tk-bi-hub.tk-architect-ui #tk-vn-focus-toggle {
+    display: none !important;
+  }
+}
+@media (max-width: 650px) {
+  body.tk-bi-hub.tk-architect-ui header.top {
+    padding: 12px 56px 12px 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-main {
+    gap: 8px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title h1 {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title .eyebrow {
+    display: none;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .status {
+    display: flex !important;
+    justify-content: flex-start;
+    margin-top: 8px;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .status .pill {
+    display: none;
+  }
+  body.tk-bi-hub.tk-architect-ui .hub-header-toggle {
+    display: inline-flex !important;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top.hub-header-collapsed .brand-title .eyebrow,
+  body.tk-bi-hub.tk-architect-ui header.top.hub-header-collapsed .status {
+    display: none !important;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top.hub-header-collapsed .brand-title h1 {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  body.tk-bi-hub.tk-architect-ui .hub-launch-panel {
+    padding: 16px !important;
+  }
+  body.tk-bi-hub.tk-architect-ui .hub-panel-content {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  body.tk-bi-hub.tk-architect-ui .hub-panel-action {
+    width: 100%;
+  }
+}
