@@ -379,10 +379,16 @@ body.tk-bi-hub.tk-architect-ui .exec-good { color: var(--hub-positive); }
 body.tk-bi-hub.tk-architect-ui .exec-bad { color: var(--hub-accent-soft); }
 body.tk-bi-hub.tk-architect-ui .exec-warn { color: #e5bd72; }
 body.tk-bi-hub.tk-architect-ui .footer {
+  margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--hub-line);
   color: var(--hub-muted);
   line-height: 1.6;
+}
+
+/* Reflect the existing dashboard permission gate in its navigation entry. */
+body.tk-bi-hub.tk-architect-ui:has(#executive-dashboard.hidden) .tk-architect-sidebar a[href="#executive-dashboard"] {
+  display: none !important;
 }
 
 /* Keep existing role gates: this sheet never changes display permissions. */
