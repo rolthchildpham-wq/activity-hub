@@ -1,3 +1,12 @@
+/* Global sizing contract: prevent width:100% controls and padded cards from
+   exceeding the mobile viewport. Scoped to Hub only; does not hide overflow. */
+body.tk-bi-hub.tk-architect-ui,
+body.tk-bi-hub.tk-architect-ui *,
+body.tk-bi-hub.tk-architect-ui *::before,
+body.tk-bi-hub.tk-architect-ui *::after {
+  box-sizing: border-box;
+}
+
 /* TOPKEY Hub V12 design pass
  * Direction: operational, precise, calm; dark navy surfaces with restrained TOPKEY red.
  * Scope: Hub landing only. No sport workspace, auth, Firebase or business rules.
