@@ -906,3 +906,30 @@ body.tk-bi-hub.tk-architect-ui .testlab-plan-link { color:var(--hub-accent); fon
   body.tk-bi-hub.tk-architect-ui .tk-bi-hero { align-items:flex-start; flex-direction:column; padding:16px; }
   body.tk-bi-hub.tk-architect-ui .testlab-grid { grid-template-columns:1fr; }
 }
+
+/* Compact Hub: minimal header, no intro copy, no explanatory card text. */
+body.tk-bi-hub.tk-architect-ui .tk-bi-hero{display:none!important}
+body.tk-bi-hub.tk-architect-ui header.top{padding:10px 16px!important;min-height:58px!important}
+body.tk-bi-hub.tk-architect-ui header.top .brand-main{gap:10px!important}
+body.tk-bi-hub.tk-architect-ui header.top .brand-logo-wrap{width:50px!important;height:40px!important;padding:3px!important}
+body.tk-bi-hub.tk-architect-ui header.top .brand-logo{max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+body.tk-bi-hub.tk-architect-ui header.top .brand-title h1{margin:0!important;font-size:16px!important;line-height:1.2!important}
+body.tk-bi-hub.tk-architect-ui header.top .eyebrow,body.tk-bi-hub.tk-architect-ui header.top .status{display:none!important}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading{margin:12px 0 10px!important;padding:0!important}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading h2{margin:0!important;font-size:18px!important}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading small{display:none!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport{min-height:104px!important;padding:13px!important;border-radius:12px!important;gap:6px!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .badge,body.tk-bi-hub.tk-architect-ui #topkey-sports .sport p{display:none!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji{margin:0 0 2px!important;font-size:21px!important;line-height:1!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3{margin:0!important;font-size:16px!important;line-height:1.25!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .open{margin-top:auto!important;padding-top:6px!important;font-size:13px!important}
+body.tk-bi-hub.tk-architect-ui .wrap{padding-top:8px!important}
+@media(max-width:700px){
+ body.tk-bi-hub.tk-architect-ui header.top{padding:8px 12px!important}
+ body.tk-bi-hub.tk-architect-ui header.top .brand-logo-wrap{width:44px!important;height:36px!important}
+ body.tk-bi-hub.tk-architect-ui header.top .brand-title h1{font-size:15px!important}
+ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport{min-height:92px!important;padding:11px!important}
+ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji{font-size:19px!important}
+ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3{font-size:15px!important}
+ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .open{font-size:12px!important}
+}
