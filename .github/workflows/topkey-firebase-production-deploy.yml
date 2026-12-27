@@ -1,6 +1,6 @@
 name: TOPKEY Clean v12 full ZIP Firebase Hosting deploy
 
-# Deployment contract: the CSS cache tag is r3; JS cache tags remain r2.
+# Deployment contract: the CSS cache tag is r4; JS cache tags remain r2.
 
 on:
   push:
@@ -11,6 +11,7 @@ on:
       - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
       - "topkey/index.html"
       - "topkey/hub-design-v12.css"
+      - "topkey/tests/hub-design-v12-tokens.test.cjs"
       - "topkey/upgrade53.js"
       - "topkey/hub-compact-h130.js"
       - "topkey/hub-layout94.js"
@@ -94,7 +95,7 @@ jobs:
           node --check "$CLEAN_V12_PUBLIC/hub-layout94.js"
           node --check "$CLEAN_V12_PUBLIC/release-coordinator.js"
           grep -q 'hub-entry-20261225-r3' "$CLEAN_V12_PUBLIC/index.html"
-          grep -q 'hub-design-v12.css?v=v12-navy-unslop-20261226-r3' "$CLEAN_V12_PUBLIC/index.html"
+          grep -q 'hub-design-v12.css?v=v12-navy-unslop-20261226-r4' "$CLEAN_V12_PUBLIC/index.html"
           grep -q 'upgrade53.js?v=v12-navy-unslop-20261226-r2' "$CLEAN_V12_PUBLIC/index.html"
           grep -q 'hub-compact-h130.js?v=v12-navy-unslop-20261226-r2' "$CLEAN_V12_PUBLIC/index.html"
           grep -q 'hub-layout94.js?v=v12-navy-unslop-20261226-r2' "$CLEAN_V12_PUBLIC/index.html"
