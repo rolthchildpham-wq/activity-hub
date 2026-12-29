@@ -693,6 +693,7 @@ jobs:
               const style=grid&&getComputedStyle(grid);
               const result={viewport:[innerWidth,innerHeight],title:document.title,
                 stylesheetLoaded:[...document.styleSheets].some(sheet=>sheet.href&&sheet.href.includes('hub-refined-h140.css')),
+                overviewStylesheetLoaded:[...document.styleSheets].some(sheet=>sheet.href&&sheet.href.includes('hub-overview-h141.css')),
                 background:getComputedStyle(document.body).backgroundColor,
                 cardCount:cards.length,cardNames:cards.map(card=>card.querySelector('h3')?.textContent?.trim()),
                 allCardsHaveLinks:cards.every(card=>!!card.getAttribute('href')),
@@ -702,17 +703,23 @@ jobs:
                 badgesHidden:cards.every(card=>getComputedStyle(card.querySelector('.badge')).display==='none'),
                 cardBackground:cards[0]&&getComputedStyle(cards[0]).backgroundColor,
                 cardTextColor:cards[0]&&getComputedStyle(cards[0]).color,
+                cardBackgroundImage:cards[0]&&getComputedStyle(cards[0]).backgroundImage,
+                sportIconSize:cards[0]&&getComputedStyle(cards[0].querySelector('.emoji')).fontSize,
+                overviewMetricCount:document.querySelectorAll('.hub-overview-metric').length,
+                overviewValues:[...document.querySelectorAll('.hub-overview-value')].map(node=>node.textContent.trim()),
                 compactHeader:document.querySelector('header.top')?.getBoundingClientRect().height<=76,
                 documentWidth:document.documentElement.scrollWidth,
                 noHorizontalOverflow:document.documentElement.scrollWidth<=innerWidth+2,
                 passwordPanelVisible:getComputedStyle(document.querySelector('#password-change-launch')).display!=='none',
                 titleText:document.querySelector('.brand-title h1')?.textContent?.replace(/\\s+/g,' ').trim()||''};
-              const contrastSurface=result.cardBackground==='rgb(255, 255, 255)'&&result.cardTextColor==='rgb(29, 43, 59)';
-              if(!result.stylesheetLoaded||result.background!=='rgb(233, 238, 243)'||result.cardCount!==8||
+              const contrastSurface=result.cardBackgroundImage.includes('linear-gradient')&&result.cardTextColor==='rgb(29, 43, 59)';
+              const iconSize=parseFloat(result.sportIconSize||'0');
+              const expectedIconSize=$label==='desktop'?38:($label==='tablet'?33:27);
+              if(!result.stylesheetLoaded||!result.overviewStylesheetLoaded||result.background!=='rgb(233, 238, 243)'||result.cardCount!==8||
                 !result.allCardsHaveLinks||result.gridDisplay!=='grid'||result.gridColumns!==$columns||
                 !result.cardsVisible||!result.descriptionsHidden||!result.badgesHidden||!contrastSurface||
-                !result.compactHeader||!result.noHorizontalOverflow||!result.passwordPanelVisible)
-                throw new Error('H140 Hub $label acceptance failed: '+JSON.stringify(result));
+                !result.compactHeader||!result.noHorizontalOverflow||!result.passwordPanelVisible||iconSize!==expectedIconSize||result.overviewMetricCount!==4||JSON.stringify(result.overviewValues)!==JSON.stringify(['08','07','01','01']))
+                throw new Error('H141 Hub $label acceptance failed: '+JSON.stringify(result));
               return JSON.stringify(result);
             }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/hub-$label.json"
             mcp take_screenshot "$page_id" --filePath "artifacts/chrome-devtools-vnext-login/hub-$label.png"
@@ -727,7 +734,7 @@ jobs:
             echo "Hub browser console/network reported an uncaught runtime or missing asset" >&2
             exit 1
           fi
-          echo "PASS: H140 Hub desktop/tablet/mobile screenshots and DOM acceptance captured through official Chrome DevTools MCP."
+          echo "PASS: H141 Hub desktop/tablet/mobile screenshots and DOM acceptance captured through official Chrome DevTools MCP."
 
       - name: Capture MCP browser evidence and assert fatal errors
         if: always()
