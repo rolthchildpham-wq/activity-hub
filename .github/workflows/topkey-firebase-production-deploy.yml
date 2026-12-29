@@ -181,7 +181,7 @@ jobs:
             -o "$RUNNER_TEMP/live-hub-design-v12.css"
           cmp "$CLEAN_V12_PUBLIC/hub-design-v12.css" "$RUNNER_TEMP/live-hub-design-v12.css"
           echo "PASS: production V12 Hub design CSS matches the reviewed release byte-for-byte."
-          curl --fail --silent --show-error --location --max-time 45 \\
+          curl --fail --silent --show-error --location --max-time 45 \
             -H "Cache-Control: no-cache" \
             "https://topkey-activity-management.web.app/hub-clean-light-h139.css?release=$GITHUB_SHA" \
             -o "$RUNNER_TEMP/live-hub-clean-light-h139.css"
