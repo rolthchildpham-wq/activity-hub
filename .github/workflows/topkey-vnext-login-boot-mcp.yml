@@ -684,7 +684,8 @@ jobs:
           }' --pageId "$page_id" --output-format=json > artifacts/chrome-devtools-vnext-login/hub-language.json
           sleep 1
           verify_hub() {
-            local label="$1" width="$2" height="$3" columns="$4"
+            local label="$1" width="$2" height="$3" columns="$4" expected_icon_size
+            case "$label" in desktop) expected_icon_size=38 ;; tablet) expected_icon_size=33 ;; mobile) expected_icon_size=27 ;; esac
             mcp resize_page "$page_id" "$width" "$height"
             sleep 1
             mcp evaluate_script "() => {
@@ -714,7 +715,7 @@ jobs:
                 titleText:document.querySelector('.brand-title h1')?.textContent?.replace(/\\s+/g,' ').trim()||''};
               const contrastSurface=result.cardBackgroundImage.includes('linear-gradient')&&result.cardTextColor==='rgb(29, 43, 59)';
               const iconSize=parseFloat(result.sportIconSize||'0');
-              const expectedIconSize=$label==='desktop'?38:($label==='tablet'?33:27);
+              const expectedIconSize=${expected_icon_size};
               if(!result.stylesheetLoaded||!result.overviewStylesheetLoaded||result.background!=='rgb(233, 238, 243)'||result.cardCount!==8||
                 !result.allCardsHaveLinks||result.gridDisplay!=='grid'||result.gridColumns!==$columns||
                 !result.cardsVisible||!result.descriptionsHidden||!result.badgesHidden||!contrastSurface||
