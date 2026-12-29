@@ -12,6 +12,8 @@ on:
       - "topkey/index.html"
       - "topkey/hub-design-v12.css"
       - "topkey/hub-clean-light-h139.css"
+      - "topkey/hub-refined-h140.css"
+      - "topkey/tests/hub-refined-h140-contract.test.cjs"
       - "topkey/tests/hub-design-v12-tokens.test.cjs"
       - "topkey/upgrade53.js"
       - "topkey/hub-compact-h130.js"
@@ -77,6 +79,7 @@ jobs:
           cp topkey/index.html "$CLEAN_V12_PUBLIC/index.html"
           cp topkey/hub-design-v12.css "$CLEAN_V12_PUBLIC/hub-design-v12.css"
           cp topkey/hub-clean-light-h139.css "$CLEAN_V12_PUBLIC/hub-clean-light-h139.css"
+          cp topkey/hub-refined-h140.css "$CLEAN_V12_PUBLIC/hub-refined-h140.css"
           cp topkey/upgrade53.js "$CLEAN_V12_PUBLIC/upgrade53.js"
           cp topkey/hub-compact-h130.js "$CLEAN_V12_PUBLIC/hub-compact-h130.js"
           cp topkey/hub-layout94.js "$CLEAN_V12_PUBLIC/hub-layout94.js"
@@ -99,6 +102,7 @@ jobs:
           grep -q 'hub-entry-20261225-r3' "$CLEAN_V12_PUBLIC/index.html"
           grep -q 'hub-design-v12.css?v=v12-navy-unslop-20261226-r4' "$CLEAN_V12_PUBLIC/index.html"
           grep -q 'hub-clean-light-h139.css?v=h139-20261229' "$CLEAN_V12_PUBLIC/index.html"
+          grep -q 'hub-refined-h140.css?v=h140-20261229' "$CLEAN_V12_PUBLIC/index.html"
           grep -q 'upgrade53.js?v=v12-navy-unslop-20261226-r2' "$CLEAN_V12_PUBLIC/index.html"
           grep -q 'hub-compact-h130.js?v=v12-navy-unslop-20261226-r2' "$CLEAN_V12_PUBLIC/index.html"
           grep -q 'hub-layout94.js?v=v12-navy-unslop-20261226-r2' "$CLEAN_V12_PUBLIC/index.html"
@@ -113,6 +117,7 @@ jobs:
           node topkey/tests/hub-auth-flow-release-fallback.test.cjs
           node topkey/tests/hub-design-v12-tokens.test.cjs
           node topkey/tests/hub-design-v12-deploy-contract.test.cjs
+          node topkey/tests/hub-refined-h140-contract.test.cjs
 
       - name: Configure isolated Firebase Hosting-only target
         shell: bash
@@ -187,6 +192,12 @@ jobs:
             -o "$RUNNER_TEMP/live-hub-clean-light-h139.css"
           cmp "$CLEAN_V12_PUBLIC/hub-clean-light-h139.css" "$RUNNER_TEMP/live-hub-clean-light-h139.css"
           echo "PASS: production H139 light CSS matches the reviewed release byte-for-byte."
+          curl --fail --silent --show-error --location --max-time 45 \\
+            -H "Cache-Control: no-cache" \\
+            "https://topkey-activity-management.web.app/hub-refined-h140.css?release=$GITHUB_SHA" \\
+            -o "$RUNNER_TEMP/live-hub-refined-h140.css"
+          cmp "$CLEAN_V12_PUBLIC/hub-refined-h140.css" "$RUNNER_TEMP/live-hub-refined-h140.css"
+          echo "PASS: production H140 responsive CSS matches the reviewed release byte-for-byte."
           for asset in upgrade53.js hub-compact-h130.js hub-layout94.js; do
             curl --fail --silent --show-error --location --max-time 45 \
               -H "Cache-Control: no-cache" \
