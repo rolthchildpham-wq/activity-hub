@@ -1,0 +1,415 @@
+/* H140 — responsive desktop workspace refinement. Presentation only; preserve all Hub routes and runtime behavior. */
+:root{
+  --h140-page:#e9eef3;
+  --h140-surface:#ffffff;
+  --h140-soft:#f4f7fa;
+  --h140-soft-warm:#f7f6f2;
+  --h140-line:#d4dde6;
+  --h140-ink:#1d2b3b;
+  --h140-muted:#596a7d;
+  --h140-navy:#203b56;
+  --h140-teal:#167f78;
+  --h140-teal-soft:#e7f2f0;
+  --h140-shadow:0 4px 16px rgba(28,47,68,.065);
+}
+html,body.tk-bi-hub.tk-architect-ui{
+  min-height:100%;
+  background:var(--h140-page)!important;
+  color:var(--h140-ink)!important;
+}
+body.tk-bi-hub.tk-architect-ui{
+  min-width:320px;
+  overflow-x:hidden;
+  font-family:Inter,"Segoe UI",Arial,sans-serif!important;
+  font-size:14px;
+  line-height:1.45;
+  letter-spacing:0;
+}
+body.tk-bi-hub.tk-architect-ui :is(h1,h2,h3,h4,p,small,label,button,a){
+  font-family:inherit;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar{
+  width:220px!important;
+  padding:14px 10px!important;
+  background:#f7f8fa!important;
+  border-right:1px solid var(--h140-line)!important;
+  box-shadow:2px 0 12px rgba(28,47,68,.035)!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar .tk-side-caption{
+  padding:14px 10px 6px!important;
+  color:#748295!important;
+  font-size:11px!important;
+  font-weight:650!important;
+  letter-spacing:.025em!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a{
+  min-height:38px!important;
+  margin:2px 0!important;
+  padding:7px 10px!important;
+  gap:9px!important;
+  border-radius:8px!important;
+  color:#46576b!important;
+  font-size:13px!important;
+  font-weight:550!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a.active,
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a[aria-current="page"]{
+  background:#e4edf4!important;
+  border-color:#c7d6e3!important;
+  border-left:3px solid var(--h140-teal)!important;
+  color:var(--h140-navy)!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar .tk-side-icon{
+  color:#74869a!important;
+}
+body.tk-bi-hub.tk-architect-ui header.top{
+  box-sizing:border-box!important;
+  width:calc(100% - 220px)!important;
+  margin-left:220px!important;
+  min-height:66px!important;
+  padding:10px clamp(20px,2.2vw,38px)!important;
+  background:#f9fafb!important;
+  border-bottom:1px solid var(--h140-line)!important;
+  box-shadow:0 2px 10px rgba(28,47,68,.045)!important;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand{
+  width:100%!important;
+  max-width:none!important;
+  min-height:44px!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:16px!important;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-main{
+  min-width:0!important;
+  align-items:center!important;
+  gap:14px!important;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-logo-wrap{
+  flex:0 0 108px!important;
+  width:108px!important;
+  min-width:108px!important;
+  height:38px!important;
+  padding:2px 5px!important;
+  border:0!important;
+  border-radius:6px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-logo{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-title{
+  min-width:0!important;
+  padding-left:14px!important;
+  border-left:1px solid #d5dee7!important;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-title h1{
+  max-width:min(760px,65vw)!important;
+  margin:0!important;
+  color:var(--h140-navy)!important;
+  font-size:clamp(17px,1.15vw,20px)!important;
+  font-weight:750!important;
+  line-height:1.25!important;
+  letter-spacing:-.2px!important;
+  text-transform:none!important;
+}
+body.tk-bi-hub.tk-architect-ui header.top .brand-title .eyebrow{
+  margin-top:3px!important;
+  color:#748295!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+  font-weight:550!important;
+}
+body.tk-bi-hub.tk-architect-ui header.top .status{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:8px!important;
+  margin:0!important;
+}
+body.tk-bi-hub.tk-architect-ui header.top .status .pill:not(#tk53-install){
+  display:none!important;
+}
+body.tk-bi-hub.tk-architect-ui header.top #tk53-install{
+  min-height:34px!important;
+  padding:6px 11px!important;
+  border:1px solid #cbd8e2!important;
+  border-radius:8px!important;
+  background:#edf3f7!important;
+  color:var(--h140-navy)!important;
+  font-size:12px!important;
+  font-weight:650!important;
+}
+body.tk-bi-hub.tk-architect-ui main.wrap{
+  box-sizing:border-box!important;
+  width:calc(100% - 220px)!important;
+  max-width:none!important;
+  min-height:calc(100vh - 66px)!important;
+  margin:0 0 0 220px!important;
+  padding:24px clamp(22px,2.2vw,40px) 36px!important;
+}
+body.tk-bi-hub.tk-architect-ui main.wrap>.tk-bi-hero,
+body.tk-bi-hub.tk-architect-ui main.wrap>#executive-dashboard.hidden,
+body.tk-bi-hub.tk-architect-ui #executive-dashboard.hidden:empty{
+  display:none!important;
+  width:0!important;
+  height:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading{
+  display:flex!important;
+  align-items:center!important;
+  margin:0 0 14px!important;
+  padding:0 0 10px!important;
+  border-bottom:1px solid #cfd9e3!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading h2{
+  margin:0!important;
+  color:var(--h140-ink)!important;
+  font-size:18px!important;
+  line-height:1.3!important;
+  font-weight:750!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports.cards{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:14px!important;
+  width:100%!important;
+  margin:0 0 18px!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport{
+  display:flex!important;
+  position:relative!important;
+  min-width:0!important;
+  min-height:124px!important;
+  padding:16px 18px!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:7px!important;
+  overflow:hidden!important;
+  border:1px solid #d4dee7!important;
+  border-top:2px solid #6eaaa4!important;
+  border-radius:12px!important;
+  background:var(--h140-surface)!important;
+  color:var(--h140-ink)!important;
+  box-shadow:var(--h140-shadow)!important;
+  text-decoration:none!important;
+  transform:none!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport:nth-child(4n+2){
+  background:#f7faf9!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport:nth-child(4n+3){
+  border-top-color:#9baec0!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport:nth-child(4n){
+  background:#f8f8f5!important;
+  border-top-color:#b5a98f!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport:hover{
+  border-color:#9fbab8!important;
+  box-shadow:0 8px 20px rgba(28,47,68,.09)!important;
+  transform:translateY(-1px)!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .badge,
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport p{
+  display:none!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji{
+  display:block!important;
+  margin:0!important;
+  font-size:24px!important;
+  line-height:1!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3{
+  margin:0!important;
+  color:var(--h140-ink)!important;
+  font-size:15px!important;
+  line-height:1.3!important;
+  font-weight:750!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .open{
+  margin:0!important;
+  color:var(--h140-teal)!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+  font-weight:700!important;
+}
+body.tk-bi-hub.tk-architect-ui :is(.panel,.exec-dashboard,.exec-card,.exec-kpi,.feature){
+  border:1px solid var(--h140-line)!important;
+  border-radius:12px!important;
+  background:var(--h140-surface)!important;
+  color:var(--h140-ink)!important;
+  box-shadow:var(--h140-shadow)!important;
+}
+body.tk-bi-hub.tk-architect-ui .panel{
+  padding:16px 18px!important;
+}
+body.tk-bi-hub.tk-architect-ui .panel :is(h2,h3,b,strong,label),
+body.tk-bi-hub.tk-architect-ui .exec-head h2,
+body.tk-bi-hub.tk-architect-ui .exec-card h3{
+  color:var(--h140-ink)!important;
+}
+body.tk-bi-hub.tk-architect-ui .panel :is(p,.muted,small),
+body.tk-bi-hub.tk-architect-ui .exec-head .muted{
+  color:var(--h140-muted)!important;
+}
+body.tk-bi-hub.tk-architect-ui .exec-dashboard{
+  padding:16px 18px!important;
+}
+body.tk-bi-hub.tk-architect-ui .exec-head{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:14px!important;
+}
+body.tk-bi-hub.tk-architect-ui .exec-head h2{
+  margin:0!important;
+  font-size:17px!important;
+  line-height:1.3!important;
+  font-weight:750!important;
+}
+body.tk-bi-hub.tk-architect-ui .exec-head .muted{
+  display:none!important;
+}
+body.tk-bi-hub.tk-architect-ui .exec-footer-note{
+  display:none!important;
+}
+body.tk-bi-hub.tk-architect-ui .exec-kpi{
+  background:var(--h140-soft)!important;
+  box-shadow:none!important;
+}
+body.tk-bi-hub.tk-architect-ui .feature{
+  background:var(--h140-soft)!important;
+  box-shadow:none!important;
+}
+body.tk-bi-hub.tk-architect-ui .hub-launch-panel{
+  display:inline-flex!important;
+  width:calc(50% - 8px)!important;
+  min-height:72px!important;
+  margin:12px 8px 0 0!important;
+  padding:12px 14px!important;
+  vertical-align:top!important;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-content{
+  width:100%!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-content h2{
+  margin:0!important;
+  color:var(--h140-ink)!important;
+  font-size:14px!important;
+  font-weight:750!important;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-description{
+  display:none!important;
+}
+body.tk-bi-hub.tk-architect-ui .hub-panel-action{
+  min-height:34px!important;
+  padding:6px 10px!important;
+  border:1px solid #c9d7e2!important;
+  border-radius:8px!important;
+  background:#edf3f7!important;
+  color:var(--h140-navy)!important;
+  font-size:12px!important;
+  font-weight:700!important;
+}
+body.tk-bi-hub.tk-architect-ui .testlab-panel{
+  margin-top:12px!important;
+  padding:14px 16px!important;
+  background:#f7f8fa!important;
+}
+body.tk-bi-hub.tk-architect-ui .testlab-heading{
+  align-items:center!important;
+  gap:8px!important;
+}
+body.tk-bi-hub.tk-architect-ui .testlab-heading h2{
+  margin:0!important;
+  font-size:14px!important;
+}
+body.tk-bi-hub.tk-architect-ui .testlab-heading p,
+body.tk-bi-hub.tk-architect-ui .testlab-grid .muted{
+  display:none!important;
+}
+body.tk-bi-hub.tk-architect-ui .testlab-grid{
+  grid-template-columns:1fr 1fr 1fr!important;
+  gap:10px!important;
+  margin-top:10px!important;
+}
+body.tk-bi-hub.tk-architect-ui .testlab-grid .feature{
+  padding:10px!important;
+}
+body.tk-bi-hub.tk-architect-ui :is(button,a,input,select):focus-visible{
+  outline:3px solid #167f78!important;
+  outline-offset:2px!important;
+}
+@media(max-width:1050px){
+  body.tk-bi-hub.tk-architect-ui header.top,
+  body.tk-bi-hub.tk-architect-ui main.wrap{
+    width:100%!important;
+    margin-left:0!important;
+  }
+  body.tk-bi-hub.tk-architect-ui #topkey-sports.cards{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  }
+  body.tk-bi-hub.tk-architect-ui .hub-launch-panel{
+    width:calc(50% - 8px)!important;
+  }
+}
+@media(max-width:700px){
+  body.tk-bi-hub.tk-architect-ui main.wrap{
+    padding:14px 12px 24px!important;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top{
+    padding:8px 12px!important;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-logo-wrap{
+    flex-basis:72px!important;
+    width:72px!important;
+    min-width:72px!important;
+    height:32px!important;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title{
+    padding-left:9px!important;
+  }
+  body.tk-bi-hub.tk-architect-ui header.top .brand-title h1{
+    max-width:calc(100vw - 130px)!important;
+    font-size:14px!important;
+  }
+  body.tk-bi-hub.tk-architect-ui #topkey-sports.cards{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important;
+  }
+  body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport{
+    min-height:98px!important;
+    padding:12px!important;
+  }
+  body.tk-bi-hub.tk-architect-ui .hub-launch-panel{
+    display:flex!important;
+    width:100%!important;
+    margin:8px 0 0!important;
+  }
+  body.tk-bi-hub.tk-architect-ui .testlab-grid{
+    grid-template-columns:1fr!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.tk-bi-hub.tk-architect-ui *,
+  body.tk-bi-hub.tk-architect-ui *::before,
+  body.tk-bi-hub.tk-architect-ui *::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
