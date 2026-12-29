@@ -655,7 +655,7 @@ jobs:
           echo "PASS: real VNext app shell rendered at 390x844 through official MCP; contained horizontal tab rail, cache-busted CSS and no horizontal page overflow verified"
 
 
-      - name: Capture TOPKEY V12 Hub desktop, tablet and mobile through official Chrome DevTools MCP
+      - name: Capture TOPKEY H141 Hub desktop, tablet and mobile through official Chrome DevTools MCP
         if: github.event_name == 'pull_request'
         env:
           TOPKEY_MCP_START_URL: http://127.0.0.1:4173/
