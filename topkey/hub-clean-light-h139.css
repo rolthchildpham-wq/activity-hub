@@ -57,3 +57,73 @@ body.tk-bi-hub.tk-architect-ui :is(button,a,input,select):focus-visible{outline:
  body.tk-bi-hub.tk-architect-ui .hub-launch-panel{padding:10px 12px!important}
  body.tk-bi-hub.tk-architect-ui .hub-panel-content h2{font-size:13px!important}
 }
+
+
+/* H142 — clearer sport identity and less empty card space; Hub only. */
+body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport{
+  min-height:154px!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+  padding:16px!important;
+  overflow:hidden!important;
+  background-color:#fff!important;
+  background-color:#f4f8fc!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport::after{
+  content:"";
+  position:absolute;
+  right:-24px;
+  bottom:-34px;
+  width:104px;
+  height:104px;
+  border:1px solid rgba(42,91,130,.09);
+  border-radius:50%;
+  pointer-events:none;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji{
+  display:grid!important;
+  place-items:center!important;
+  width:52px!important;
+  height:52px!important;
+  flex:0 0 52px!important;
+  margin:0 0 2px!important;
+  border:1px solid rgba(42,91,130,.10)!important;
+  border-radius:15px!important;
+  background:#edf4fa!important;
+  font-size:36px!important;
+  line-height:1!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3{
+  position:relative!important;
+  z-index:1!important;
+  margin:0!important;
+  font-size:17px!important;
+  line-height:1.25!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .open{
+  position:relative!important;
+  z-index:1!important;
+  margin-top:auto!important;
+  padding-top:2px!important;
+}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(1){background-color:#f1f8f3!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(1) .emoji{background:#eaf5ee!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(2){background-color:#f1f5fc!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(2) .emoji{background:#edf3fc!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(3){background-color:#fcf6ee!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(3) .emoji{background:#fbf2e8!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(4){background-color:#eff8f7!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(4) .emoji{background:#e8f6f4!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(5){background-color:#f5f2fb!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(5) .emoji{background:#f2eefb!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(6){background-color:#eff8f7!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(6) .emoji{background:#e9f6f4!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(7){background-color:#f1f5fc!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(7) .emoji{background:#edf3fc!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(8){background-color:#fcf1ef!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(8) .emoji{background:#fbefed!important}
+@media(max-width:700px){
+ body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport{min-height:112px!important;padding:12px!important;gap:7px!important}
+ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji{width:42px!important;height:42px!important;flex-basis:42px!important;border-radius:12px!important;font-size:29px!important}
+ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3{font-size:14px!important}
+}
