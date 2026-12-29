@@ -11,6 +11,8 @@ on:
       - "topkey/tests/vnext-match-status-winner.test.cjs"
       - "topkey/index.html"
       - "topkey/hub-refined-h140.css"
+      - "topkey/hub-overview-h141.css"
+      - "topkey/tests/hub-overview-h141-contract.test.cjs"
       - "topkey/tests/hub-refined-h140-contract.test.cjs"
       - ".github/workflows/deploy-topkey-auth-fix.yml"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
