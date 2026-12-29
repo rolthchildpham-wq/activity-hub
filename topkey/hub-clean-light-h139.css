@@ -67,7 +67,7 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport{
   padding:16px!important;
   overflow:hidden!important;
   background-color:#fff!important;
-  background-image:radial-gradient(ellipse at 100% 0%,rgba(45,110,155,.10),transparent 58%)!important;
+  background-color:#f4f8fc!important;
 }
 body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport::after{
   content:"";
