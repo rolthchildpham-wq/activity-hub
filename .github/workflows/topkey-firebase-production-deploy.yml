@@ -122,6 +122,7 @@ jobs:
           node topkey/tests/hub-design-v12-tokens.test.cjs
           node topkey/tests/hub-design-v12-deploy-contract.test.cjs
           node topkey/tests/hub-refined-h140-contract.test.cjs
+          node topkey/tests/hub-overview-h141-contract.test.cjs
 
       - name: Configure isolated Firebase Hosting-only target
         shell: bash
