@@ -15,7 +15,7 @@ const required=[
   'vnext-bundle-20261224-redgoldnavy1',
   'Capture TOPKEY V12 Hub desktop, tablet and mobile through official Chrome DevTools MCP',
   'hub-$label.png',
-  'hub-clean-light-h139.css',
+  'hub-refined-h140.css',
   'descriptionsHidden',
   'badgesHidden',
   'cardBackground',
@@ -24,7 +24,7 @@ const required=[
   'noHorizontalOverflow',
   'contrastSurface',
   'gridColumns',
-  "result.background!=='rgb(244, 247, 251)'"
+  "result.background!=='rgb(233, 238, 243)'"
 ];
 for(const token of required)if(!workflow.includes(token))throw new Error('Missing official MCP mobile visual acceptance step: '+token);
 console.log('PASS mobile visual QA contract: 390x844 MCP viewport, guest app shell, contained horizontal tab rail, no page overflow and screenshot evidence');
