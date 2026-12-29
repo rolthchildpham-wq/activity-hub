@@ -1,0 +1,88 @@
+name: Inspect TOPKEY H138 package inventory
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/inspect-h138-package.yml'
+      - 'TOPKEY-VNext-Clean-UI-H138.zip'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: topkey-h138-package-inspection
+  cancel-in-progress: false
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact reviewed source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify H138 archive identity and inspect without modifying source
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive='TOPKEY-VNext-Clean-UI-H138.zip'
+          test -s "$archive"
+          actual_blob="$(git hash-object "$archive")"
+          expected_blob='cf32c7d917b3098dda5b7f84b043eba920f2e3de'
+          test "$actual_blob" = "$expected_blob" || { echo "::error::H138 archive blob mismatch: $actual_blob"; exit 1; }
+          echo "Verified Git blob: $actual_blob"
+          sha256sum "$archive"
+          mkdir -p "$RUNNER_TEMP/h138" evidence
+          unzip -q "$archive" -d "$RUNNER_TEMP/h138"
+          python3 - "$RUNNER_TEMP/h138" evidence/H138-INVENTORY.md <<'PY'
+          import sys, re, hashlib, pathlib
+          root=pathlib.Path(sys.argv[1]); report=pathlib.Path(sys.argv[2])
+          files=[p for p in root.rglob('*') if p.is_file()]
+          rel=lambda p: p.relative_to(root).as_posix()
+          lines=['# H138 package inventory','',f'- Extracted files: {len(files)}',
+                 f'- HTML: {sum(p.suffix.lower()==".html" for p in files)}',
+                 f'- CSS: {sum(p.suffix.lower()==".css" for p in files)}',
+                 f'- JS/CJS/MJS: {sum(p.suffix.lower() in (".js",".cjs",".mjs") for p in files)}','']
+          wanted=['topkey/index.html','activity-hub-main/topkey/index.html',
+                  'sports/badminton/index.html','topkey/sports/badminton/index.html',
+                  'activity-hub-main/topkey/sports/badminton/index.html']
+          entries=[]
+          for name in wanted:
+              for p in files:
+                  if rel(p).endswith(name) and p not in entries: entries.append(p)
+          lines += ['## Entrypoints and ordered asset loading','']
+          for p in entries:
+              data=p.read_text(encoding='utf-8',errors='replace')
+              lines += [f'### {rel(p)}','']
+              tags=re.findall(r'<(?:link|script)\b[^>]*>',data,re.I|re.S)
+              for i,tag in enumerate(tags,1):
+                  attr='href' if tag.lower().startswith('<link') else 'src'
+                  m=re.search(r'\b'+attr+r'\s*=\s*["\']([^"\']+)["\']',tag,re.I)
+                  if m: lines.append(f'{i:03d} {tag.split()[0]} {m.group(1)}')
+              lines += ['']
+          if not entries: lines += ['WARNING: requested Hub/Badminton entrypoint paths not found by exact suffix.','']
+          lines += ['## CSS / JS assets and likely legacy/duplicate candidates','']
+          assets=[p for p in files if p.suffix.lower() in ('.css','.js','.cjs','.mjs')]
+          for p in sorted(assets,key=lambda x:rel(x).lower()):
+              n=rel(p)
+              if re.search(r'(upgrade\d+|hub-layout\d+|hub-compact|hotfix|header_layout|mobile_header_toggle|sidebar-full|visual-regression)',n,re.I):
+                  lines.append(f'- {n} ({p.stat().st_size} bytes)')
+          lines += ['', '## CSS/JS file inventory','']
+          for p in sorted(assets,key=lambda x:rel(x).lower()):
+              lines.append(f'- {rel(p)} ({p.stat().st_size} bytes; sha256 {hashlib.sha256(p.read_bytes()).hexdigest()[:16]})')
+          lines += ['', '## Matching test and script files','']
+          for p in sorted(files,key=lambda x:rel(x).lower()):
+              n=rel(p)
+              if re.search(r'(hub-sidebar-full-patch-h130|hub-bi-visual-regression|header_layout_h96|mobile_header_toggle)',n,re.I):
+                  lines.append(f'- {n}')
+          report.write_text('\n'.join(lines)+'\n',encoding='utf-8')
+          print('\n'.join(lines[:180]))
+          PY
+          cat evidence/H138-INVENTORY.md >> "$GITHUB_STEP_SUMMARY"
+          cp "$archive" evidence/
+      - name: Upload verified H138 archive and inventory evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TOPKEY-H138-inventory
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
