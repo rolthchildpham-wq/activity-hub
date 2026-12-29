@@ -64,7 +64,7 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport{
   min-height:154px!important;
   justify-content:flex-start!important;
   gap:10px!important;
-  padding:17px!important;
+  padding:16px!important;
   overflow:hidden!important;
   background-color:#fff!important;
   background-image:radial-gradient(ellipse at 100% 0%,rgba(45,110,155,.10),transparent 58%)!important;
@@ -106,24 +106,24 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .open{
   margin-top:auto!important;
   padding-top:2px!important;
 }
-body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(1){background-image:radial-gradient(ellipse at 100% 0%,rgba(34,139,94,.12),transparent 60%)!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(1){background-color:#f1f8f3!important}
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(1) .emoji{background:#eaf5ee!important}
-body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(2){background-image:radial-gradient(ellipse at 100% 0%,rgba(45,105,180,.13),transparent 60%)!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(2){background-color:#f1f5fc!important}
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(2) .emoji{background:#edf3fc!important}
-body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(3){background-image:radial-gradient(ellipse at 100% 0%,rgba(202,125,45,.13),transparent 60%)!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(3){background-color:#fcf6ee!important}
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(3) .emoji{background:#fbf2e8!important}
-body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(4){background-image:radial-gradient(ellipse at 100% 0%,rgba(13,148,136,.13),transparent 60%)!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(4){background-color:#eff8f7!important}
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(4) .emoji{background:#e8f6f4!important}
-body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(5){background-image:radial-gradient(ellipse at 100% 0%,rgba(126,87,194,.12),transparent 60%)!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(5){background-color:#f5f2fb!important}
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(5) .emoji{background:#f2eefb!important}
-body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(6){background-image:radial-gradient(ellipse at 100% 0%,rgba(13,148,136,.12),transparent 60%)!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(6){background-color:#eff8f7!important}
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(6) .emoji{background:#e9f6f4!important}
-body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(7){background-image:radial-gradient(ellipse at 100% 0%,rgba(45,105,180,.11),transparent 60%)!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(7){background-color:#f1f5fc!important}
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(7) .emoji{background:#edf3fc!important}
-body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(8){background-image:radial-gradient(ellipse at 100% 0%,rgba(194,83,65,.12),transparent 60%)!important}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(8){background-color:#fcf1ef!important}
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport:nth-child(8) .emoji{background:#fbefed!important}
 @media(max-width:700px){
- body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport{min-height:112px!important;padding:11px!important;gap:7px!important}
+ body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport{min-height:112px!important;padding:12px!important;gap:7px!important}
  body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji{width:42px!important;height:42px!important;flex-basis:42px!important;border-radius:12px!important;font-size:29px!important}
  body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3{font-size:14px!important}
 }
