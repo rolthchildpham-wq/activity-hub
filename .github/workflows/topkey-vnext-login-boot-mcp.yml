@@ -10,6 +10,8 @@ on:
       - "topkey/tests/vnext-idb-no-downgrade.test.cjs"
       - "topkey/tests/vnext-match-status-winner.test.cjs"
       - "topkey/index.html"
+      - "topkey/hub-refined-h140.css"
+      - "topkey/tests/hub-refined-h140-contract.test.cjs"
       - ".github/workflows/deploy-topkey-auth-fix.yml"
       - "topkey/sports/vnext/vnext-vlog-auth.js"
       - "topkey/sports/vnext/src/guest-mode.js"
@@ -155,6 +157,7 @@ jobs:
           node topkey/tests/vnext-mobile-compact-ui.test.cjs
           node topkey/tests/vnext-mobile-visual-mcp-workflow.test.cjs
           node topkey/tests/hub-design-v12-tokens.test.cjs
+          node topkey/tests/hub-refined-h140-contract.test.cjs
           node topkey/tests/hub-design-v12-deploy-contract.test.cjs
           node topkey/tests/vnext-post-auth-nonblocking.test.cjs
           node topkey/tests/vnext-static-profile-sdk.test.cjs
