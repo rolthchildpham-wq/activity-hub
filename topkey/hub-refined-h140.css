@@ -66,8 +66,10 @@ body.tk-bi-hub.tk-architect-ui header.top{
   box-sizing:border-box!important;
   width:calc(100% - 220px)!important;
   margin-left:220px!important;
+  height:66px!important;
   min-height:66px!important;
-  padding:10px clamp(20px,2.2vw,38px)!important;
+  max-height:66px!important;
+  padding:8px clamp(20px,2.2vw,38px)!important;
   background:#f9fafb!important;
   border-bottom:1px solid var(--h140-line)!important;
   box-shadow:0 2px 10px rgba(28,47,68,.045)!important;
