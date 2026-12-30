@@ -1,0 +1,89 @@
+/* TOPKEY scoped final overrides — Hub only. Presentation-only; no auth/data rules. */
+body.tk-bi-hub.tk-architect-ui{
+  --hub-text:#0f172a!important;
+  --hub-secondary:#334155!important;
+  --hub-muted:#475569!important;
+  --h139-ink:#0f172a!important;
+  --h139-muted:#475569!important;
+  color:#0f172a!important;
+}
+body.tk-bi-hub.tk-architect-ui :is(
+  .sport,.panel,.exec-dashboard,.exec-card,.hub-launch-panel,.hub-panel,
+  .testlab-card,.testlab-grid,.exec-kpi,.feature,.tk-bi-section-heading
+){
+  color:#0f172a!important;
+}
+body.tk-bi-hub.tk-architect-ui :is(
+  .sport,.panel,.exec-dashboard,.exec-card,.hub-launch-panel,.hub-panel,
+  .testlab-card,.exec-kpi,.feature
+) :is(h1,h2,h3,h4,p,small,span,label,td,th,strong,b,li){
+  color:inherit;
+}
+body.tk-bi-hub.tk-architect-ui :is(.sport,.panel,.exec-dashboard,.exec-card,.hub-launch-panel,.hub-panel,.testlab-card,.exec-kpi,.feature) .muted,
+body.tk-bi-hub.tk-architect-ui :is(.sport,.panel,.exec-dashboard,.exec-card,.hub-launch-panel,.hub-panel,.testlab-card,.exec-kpi,.feature) small{
+  color:#475569!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-bi-hero{
+  display:none!important;
+  height:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+}
+body.tk-bi-hub.tk-architect-ui main.wrap{
+  padding-top:8px!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading{
+  margin:0 0 10px!important;
+  padding:0 0 8px!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading h2{
+  color:#0f172a!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar .tk-side-caption{
+  padding:10px 10px 4px!important;
+  margin:0!important;
+  color:#64748b!important;
+  font-size:10px!important;
+  line-height:1.2!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a.sport{
+  min-height:34px!important;
+  margin:1px 0!important;
+  padding:6px 10px!important;
+  gap:7px!important;
+  font-size:13px!important;
+  line-height:1.2!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a[href="#topkey-sports"]{
+  display:none!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a:not(.sport){
+  min-height:36px!important;
+  padding-top:6px!important;
+  padding-bottom:6px!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a.active{
+  color:#0f172a!important;
+  background:#eaf2f8!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a,
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar .tk-side-icon{
+  color:#334155!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a.active .tk-side-icon{
+  color:#173653!important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar{
+  padding-top:10px!important;
+}
+@media(max-width:700px){
+  body.tk-bi-hub.tk-architect-ui main.wrap{padding-top:8px!important}
+  body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading{margin-bottom:8px!important}
+}
+/* Explicit dark surfaces retain high-contrast light text. */
+body.tk-bi-hub.tk-architect-ui :is(.dark-card,.tk-dark-card,[data-theme="dark-card"]),
+body.tk-bi-hub.tk-architect-ui :is(.dark-card,.tk-dark-card,[data-theme="dark-card"]) *{
+  color:#f8fafc!important;
+}
