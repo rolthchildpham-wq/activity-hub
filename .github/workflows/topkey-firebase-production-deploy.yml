@@ -42,7 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          archive="TOPKEY-VNext-Clean-UI-FINAL.zip"
+          archive="TOPKEY-VNext-Clean-UI-DARK-FINAL.zip"
           test -s "$archive"
           rm -rf firebase-final-deploy
           mkdir -p firebase-final-deploy/extracted firebase-final-deploy/public
