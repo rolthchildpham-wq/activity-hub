@@ -129,6 +129,7 @@ jobs:
           node topkey/tests/hub-design-v12-deploy-contract.test.cjs
           node topkey/tests/sport-branding-contrast.test.cjs
           node topkey/tests/ui-ux-pro-max-hub.test.cjs
+          node --check topkey/tests/chrome-devtools-mcp-smoke.mjs
 
       - name: Configure isolated Firebase Hosting-only target
         shell: bash
@@ -289,6 +290,7 @@ jobs:
           test -s ../out/Default/gen/for_agents/src/bin/chrome-devtools-mcp.js
           echo "CHROME_DEVTOOLS_MCP_SERVER=$GITHUB_WORKSPACE/external/devtools-frontend/out/Default/gen/for_agents/src/bin/chrome-devtools-mcp.js" >> "$GITHUB_ENV"
           echo "CHROME_DEVTOOLS_MCP_NODE_MODULES=$GITHUB_WORKSPACE/external/devtools-frontend/for_agents/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_DEVTOOLS_MCP_WORKDIR=$GITHUB_WORKSPACE/external/devtools-frontend/for_agents" >> "$GITHUB_ENV"
       - name: Install Chrome for Testing and runtime libraries
         shell: bash
         run: |
