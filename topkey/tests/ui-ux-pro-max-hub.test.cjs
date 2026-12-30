@@ -24,8 +24,10 @@ assert(css.includes('min-height: 44px'), 'Sidebar links must have usable touch t
 assert(css.includes(':focus-visible'), 'Keyboard focus must remain visible');
 assert(css.includes('prefers-reduced-motion'), 'Reduced-motion preference must be respected');
 assert(!/(linear|radial)-gradient/i.test(css), 'Hub UI must not use decorative gradients');
+assert(!/border-radius:\\s*(?:7|9|10|12)px/.test(css), 'Use one consistent 8px radius family');
+assert(css.includes('outline: 3px solid #dc2626'), 'Focus must use the single TOPKEY accent');
 assert(!/transition\s*:\s*all/i.test(css), 'Transitions must be property-specific');
-assert(!/font-size:\s*(?:10|11)px/.test(css), 'Visible labels must not fall below 12px');
+assert(!/font-size:\s*(?:10|11|12)px/.test(css), 'Visible labels must be at least 13px');
 
 function luminance(hex) {
   const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
