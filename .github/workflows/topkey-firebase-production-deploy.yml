@@ -16,6 +16,7 @@ on:
       - "topkey/sports/vnext/ui-system/overrides-scoped.css"
       - "topkey/sports/vnext/dark-theme-h204.css"
       - "topkey/tests/sport-branding-contrast.test.cjs"
+      - "topkey/tests/ui-ux-pro-max-hub.test.cjs"
       - "topkey/hub-design-v12.css"
       - "topkey/hub-clean-light-h139.css"
       - "topkey/tests/hub-design-v12-tokens.test.cjs"
@@ -80,8 +81,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # The approved ZIP is the sole source of Hub and sport HTML/CSS.
-          # Only runtime/auth handoff scripts are overlaid; never replace ZIP UI.
+          # The approved ZIP remains the HTML and sport-workspace baseline.
+          # Overlay runtime/auth scripts plus the reviewed, scoped Hub-only UI layer.
           for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json; do
             test -s "topkey/$asset"
             cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
@@ -90,6 +91,12 @@ jobs:
             test -s "topkey/$asset"
             cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
           done
+          mkdir -p "$FINAL_PUBLIC/ui-system"
+          test -s topkey/ui-system/overrides-scoped.css
+          cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"
+          sed -i 's/overrides-scoped.css?v=contrast-20261230-r1/overrides-scoped.css?v=uipro-sports-20261230-r1/g' "$FINAL_PUBLIC/index.html"
+          grep -Fq 'overrides-scoped.css?v=uipro-sports-20261230-r1' "$FINAL_PUBLIC/index.html"
+          test -s "$FINAL_PUBLIC/ui-system/overrides-scoped.css"
           cp topkey/sports/vnext/build.json "$FINAL_PUBLIC/sports/vnext/build.json"
           cp topkey/sports/badminton/build.json "$FINAL_PUBLIC/sports/badminton/build.json"
           # Intentional presentation-only theme layer shared by all VNext sport modes.
@@ -117,6 +124,7 @@ jobs:
           node topkey/tests/hub-design-v12-tokens.test.cjs
           node topkey/tests/hub-design-v12-deploy-contract.test.cjs
           node topkey/tests/sport-branding-contrast.test.cjs
+          node topkey/tests/ui-ux-pro-max-hub.test.cjs
 
       - name: Configure isolated Firebase Hosting-only target
         shell: bash
