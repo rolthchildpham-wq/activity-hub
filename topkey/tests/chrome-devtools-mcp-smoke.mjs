@@ -27,9 +27,15 @@ function textOf(result) {
   return (result?.content || []).filter(x => x.type === 'text').map(x => x.text).join('\n');
 }
 function value(result) {
-  if (result?.structuredContent !== undefined) return result.structuredContent;
+  if (result?.structuredContent !== undefined) {
+    const structured = result.structuredContent;
+    if (structured && typeof structured === 'object' && structured.result !== undefined && Object.keys(structured).length === 1) return structured.result;
+    return structured;
+  }
   const raw = textOf(result);
-  try { return JSON.parse(raw); } catch { return raw; }
+  const fenced = raw.match(/\x60\x60\x60json\\s*([\\s\\S]*?)\\s*\x60\x60\x60/i);
+  const candidate = fenced ? fenced[1] : raw;
+  try { return JSON.parse(candidate.trim()); } catch { return raw; }
 }
 async function call(name, args = {}, timeout = 60000) {
   const result = await client.callTool({ name, arguments: args }, { timeout });
@@ -60,32 +66,22 @@ try {
   if (missing.length) throw new Error('Missing MCP tools: ' + missing.join(', '));
   report.server.tools = names;
 
-  const opened = value(await call('new_page', { url: baseUrl, timeout: 60000 }));
+  const openedResult = await call('new_page', { url: baseUrl, timeout: 60000 }, 70000);
+  const opened = value(openedResult);
   let pageId = opened?.pageId ?? opened?.id ?? null;
-  if (pageId === null) {
-    const pages = value(await call('list_pages'));
-    const first = Array.isArray(pages) ? pages[0] : pages?.pages?.[0];
-    pageId = first?.pageId ?? first?.id ?? 1;
-  }
+  const pages = value(await call('list_pages'));
+  report.initialPages = pages;
+  const pageList = Array.isArray(pages) ? pages : (pages?.pages || pages?.tabs || []);
+  const targetPage = pageList.find(p => String(p.url || p.href || '').includes(new URL(baseUrl).host) && String(p.url || p.href || '').includes('#topkey-home'));
+  const selectedPage = targetPage || pageList[pageList.length - 1];
+  if (selectedPage?.pageId !== undefined) pageId = selectedPage.pageId;
+  else if (selectedPage?.id !== undefined) pageId = selectedPage.id;
+  if (pageId === null) pageId = 1;
+  pageId = Number(pageId);
   report.server.pageId = pageId;
-  const probeFn = "() => ({title:document.title,url:location.href,readyState:document.readyState,bodyText:(document.body?.innerText||'').slice(0,3500),bodyTextContent:(document.body?.textContent||'').slice(0,3500),bodyHTML:(document.body?.innerHTML||'').slice(0,5000),bodyChildren:document.body?.children?.length||0,scripts:Array.from(document.scripts).map(s=>({src:s.src,type:s.type,async:s.async,defer:s.defer})),styles:Array.from(document.styleSheets).map(s=>s.href).filter(Boolean),visibleNodes:Array.from(document.querySelectorAll('h1,h2,h3,a,button,[role=button]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0}).slice(0,35).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,90))})";
-  let rootProbe = value(await evaluate(pageId, probeFn));
-  report.pages.push({ name: 'hub-root-probe', result: rootProbe });
-  report.screenshots.push(await screenshot(pageId, 'hub-root-probe.png'));
-  if (!rootProbe?.bodyText?.trim() && !rootProbe?.bodyTextContent?.trim()) {
-    const hubHashUrl = new URL('#topkey-home', baseUrl).href;
-    await call('navigate_page', { pageId, url: hubHashUrl, timeout: 45000 }, 50000);
-    await new Promise(resolve => setTimeout(resolve, 1200));
-    const hashProbe = value(await evaluate(pageId, probeFn));
-    report.pages.push({ name: 'hub-hash-probe', result: hashProbe });
-    report.screenshots.push(await screenshot(pageId, 'hub-hash-probe.png'));
-    rootProbe = hashProbe;
-  }
-  if (!rootProbe?.bodyText?.trim() && !rootProbe?.bodyTextContent?.trim()) {
-    report.hubConsole = textOf(await call('list_console_messages', { pageId }));
-    report.hubNetwork = textOf(await call('list_network_requests', { pageId }));
-    throw new Error('Production Hub remains blank at root and #topkey-home: ' + JSON.stringify(rootProbe).slice(0, 4500));
-  }
+  await call('select_page', { pageId });
+  await call('navigate_page', { pageId, url: baseUrl, timeout: 60000 }, 75000);
+  await call('wait_for', { pageId, text: ['Bộ môn & giải đấu', 'Bóng đá'], timeout: 45000, visible: true, includeSnapshot: false }, 60000);
   await call('resize_page', { pageId, width: 1440, height: 1000 });
   const hub = value(await evaluate(pageId, "() => ({title:document.title,url:location.href,readyState:document.readyState,viewport:{width:innerWidth,height:innerHeight},bodyText:(document.body?.innerText||'').slice(0,4000),cards:Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)}).map(e=>{const r=e.getBoundingClientRect();return {label:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,80),href:e.href,x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}}).slice(0,16)})"));
   if (!hub || typeof hub !== 'object' || !hub.bodyText || !hub.bodyText.trim()) throw new Error('Hub desktop did not render visible page content');
