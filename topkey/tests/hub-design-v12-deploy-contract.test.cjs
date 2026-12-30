@@ -2,12 +2,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-
 const workflow = fs.readFileSync(
   path.resolve(__dirname, '../../.github/workflows/topkey-firebase-production-deploy.yml'),
   'utf8'
 );
-
 const required = [
   '- "TOPKEY-VNext-Clean-UI-DARK-FINAL.zip"',
   'archive="TOPKEY-VNext-Clean-UI-DARK-FINAL.zip"',
@@ -20,8 +18,8 @@ const required = [
   'if grep -Fq \'ui-system/overrides-scoped.css\' "$FINAL_PUBLIC/index.html"; then',
   'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r2',
   'sed -i -E',
-  'sed -i \'s#</head>#<link rel=',
-
+  'else',
+  './ui-system/overrides-scoped.css?v=uipro-sports-20261230-r2',
   "sed -i 's#</head>#<link rel=\\"stylesheet\\" href=\\"./ui-system/overrides-scoped.css?v=uipro-sports-20261230-r2\\"></head>#' \"$FINAL_PUBLIC/index.html\"",
   "grep -Fq 'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r2' \"$FINAL_PUBLIC/index.html\"",
   'node topkey/tests/ui-ux-pro-max-hub.test.cjs',
@@ -35,11 +33,9 @@ const required = [
   '"https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&release=$GITHUB_SHA"',
   'cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-$asset"'
 ];
-
 for (const token of required) {
   assert(workflow.includes(token), 'Production ZIP deploy contract missing: ' + token);
 }
-
 for (const token of [
   'cp topkey/index.html "$FINAL_PUBLIC/index.html"',
   'cp topkey/hub-design-v12.css "$FINAL_PUBLIC/hub-design-v12.css"',
@@ -48,7 +44,6 @@ for (const token of [
 ]) {
   assert(!workflow.includes(token), 'Production deploy must not overwrite approved ZIP UI: ' + token);
 }
-
 assert(
   !/firebase deploy --only (database|firestore|storage)/.test(workflow),
   'Production release must deploy Firebase Hosting only'
@@ -57,5 +52,4 @@ assert(
   !/CLEAN_V12_PUBLIC|CLEAN_V12/.test(workflow),
   'Obsolete V12 deployment variables must not remain in the FINAL workflow'
 );
-
 console.log('PASS TOPKEY FINAL ZIP deployment contract: ZIP HTML/CSS preserved, runtime/auth scripts validated, live Hub and sport entrypoints checked, Hosting-only');
