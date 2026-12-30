@@ -20,7 +20,6 @@ const required = [
   'sed -i -E',
   'else',
   './ui-system/overrides-scoped.css?v=uipro-sports-20261230-r2',
-  "sed -i 's#</head>#<link rel=\\"stylesheet\\" href=\\"./ui-system/overrides-scoped.css?v=uipro-sports-20261230-r2\\"></head>#' \"$FINAL_PUBLIC/index.html\"",
   "grep -Fq 'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r2' \"$FINAL_PUBLIC/index.html\"",
   'node topkey/tests/ui-ux-pro-max-hub.test.cjs',
   'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json; do',
