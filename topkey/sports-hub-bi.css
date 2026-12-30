@@ -99,3 +99,15 @@ body.tk-bi-hub .tk-bi-footer{display:flex;align-items:center;justify-content:spa
  body.tk-bi-hub .exec-actions .exec-btn{width:100%;min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){body.tk-bi-hub *,body.tk-bi-hub *::before,body.tk-bi-hub *::after{transition:none!important;scroll-behavior:auto!important}}
+
+/* H139: compact, consistent sport tiles and fixed icon boxes. */
+body.tk-bi-hub .cards.compact-sports{gap:8px;margin-bottom:16px}
+body.tk-bi-hub .cards.compact-sports .sport{min-height:94px;padding:11px 7px!important;gap:6px}
+body.tk-bi-hub .cards.compact-sports .sport .emoji{display:flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;margin:0 auto;font-size:30px;line-height:1;vertical-align:middle}
+body.tk-bi-hub .cards.compact-sports .sport h3{min-height:34px;display:flex;align-items:center;justify-content:center}
+@media(max-width:650px){
+ body.tk-bi-hub .cards.compact-sports{gap:8px!important}
+ body.tk-bi-hub .cards.compact-sports .sport{min-height:82px!important;padding:9px 6px!important}
+ body.tk-bi-hub .cards.compact-sports .sport .emoji{width:36px;height:36px;flex-basis:36px;font-size:26px}
+ body.tk-bi-hub .cards.compact-sports .sport h3{min-height:30px;font-size:12px}
+}
