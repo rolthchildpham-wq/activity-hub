@@ -15,11 +15,12 @@ const workflow = fs.readFileSync(path.resolve(root, '../.github/workflows/topkey
 assert(hub.includes('hub-clean-light-h139.css?v=h139-20261229'));
 assert(hub.includes('ui-system/overrides-scoped.css?v=contrast-20261230-r1'));
 assert(hub.indexOf('ui-system/overrides-scoped.css?v=contrast-20261230-r1') > hub.indexOf('hub-clean-light-h139.css'));
-assert(hubCss.includes('--hub-text:#0f172a'));
-assert(hubCss.includes('--hub-secondary:#334155'));
-assert(hubCss.includes('padding-top:8px!important'));
-assert(hubCss.includes('height:0!important'));
-assert(hubCss.includes('color:#f8fafc!important'));
+assert(hubCss.includes('--tk-uipro-text: #17212f;'));
+assert(hubCss.includes('--tk-uipro-muted: #475569;'));
+assert(hubCss.includes('grid-template-columns: repeat(4, minmax(0, 1fr)) !important;'));
+assert(hubCss.includes('grid-template-columns: repeat(2, minmax(0, 1fr)) !important;'));
+assert(hubCss.includes(':focus-visible'));
+assert(hubCss.includes('prefers-reduced-motion: reduce'));
 
 assert(vnext.includes('ui-clean-h138.css?v=h138-clean-ui-20261228'));
 assert(vnext.includes('ui-system/overrides-scoped.css?v=contrast-20261230-r1'));
