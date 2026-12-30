@@ -1,0 +1,105 @@
+/* TOPKEY H204 — unified dark theme for every VNext sport workspace.
+   Presentation only. Keeps sport routing, auth, Firebase and business logic untouched. */
+:root{
+  color-scheme:dark;
+  --bg:#071321;
+  --panel:#101f31;
+  --panel2:#172a40;
+  --line:#2b4058;
+  --txt:#f3f7fc;
+  --muted:#c0ccda;
+  --green:#39d3a3;
+  --red:#ff727d;
+  --amber:#ffd071;
+  --blue:#82b8ff;
+  --cyan:#74e2ed;
+  --tk-ink:#f3f7fc;
+  --tk-shadow:0 8px 26px rgba(0,0,0,.24);
+}
+html,body{
+  background:#071321!important;
+  color:#f3f7fc!important;
+  color-scheme:dark;
+}
+body{
+  background:radial-gradient(ellipse at 50% -20%,#17304b 0%,#0b1a2b 48%,#071321 100%)!important;
+}
+body :is(.topbar,.nav,.login,.card,.panel,.section-card,.summary-card,.stat-card,
+.metric-card,.match-card,.team-card,.fixture-card,.schedule-card,.table-wrap,
+.form-card,.modal,.dialog,.drawer,.sidebar,.tab-content,.content-section,
+.dashboard-card,.admin-card,.settings-card,.report-card,.list-card,.empty-state,
+.public-register,.public-judge,.viewer-card,.score-card,.tournament-card){
+  background-color:#101f31!important;
+  color:#f3f7fc!important;
+  border-color:#2b4058!important;
+  box-shadow:var(--tk-shadow);
+}
+body :is(.topbar,.nav,.brand,.toolbar,.tabs,.tab-bar,.subnav){
+  background-color:#0b1929!important;
+  color:#f3f7fc!important;
+  border-color:#2b4058!important;
+}
+body :is(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,b,li,dt,dd,
+th,td,caption,legend,summary,.title,.subtitle,.description,.muted,.hint,.help-text){
+  color:#f3f7fc;
+}
+body :is(small,.muted,.hint,.help-text,.subtitle,.description,.text-muted){
+  color:#c0ccda!important;
+}
+body :is(a,.link){color:#9bc8ff}
+body :is(a,.link):hover{color:#d0e5ff}
+body :is(input,select,textarea,.form-control,.input,.select){
+  background:#0a1929!important;
+  color:#f7fbff!important;
+  border:1px solid #49627e!important;
+  caret-color:#fff;
+}
+body :is(input,select,textarea)::placeholder{color:#aebed0!important;opacity:1}
+body select option{background:#101f31!important;color:#f3f7fc!important}
+body :is(button,.btn,[role="button"],.tab,.nav-link){
+  color:#f7fbff;
+  border-color:#49627e;
+}
+body :is(button,.btn):not(.btn-primary):not(.primary):not(.success):not(.danger){
+  background-color:#20364e;
+}
+body :is(button,.btn-primary,.primary,.success,.danger,.warning,.info){
+  color:#fff!important;
+}
+body :is(table,thead,tbody,tfoot,tr,th,td){
+  border-color:#344b65!important;
+}
+body table{background:#101f31!important;color:#f3f7fc!important}
+body thead th{background:#1b3048!important;color:#f7fbff!important}
+body tbody tr:nth-child(even){background:#14263a!important}
+body tbody tr:nth-child(odd){background:#0f1e2f!important}
+body tbody tr:hover{background:#203a55!important}
+body :is(.badge,.chip,.tag,.status,.pill){
+  border-color:#49627e;
+}
+body :is(.hidden,[hidden]){display:none!important}
+body :is(.toast,.toast-box,.notification,.alert){
+  color:#f7fbff!important;
+  border-color:#49627e!important;
+}
+body :is(.modal-backdrop,.overlay){background:rgba(0,0,0,.72)!important}
+body :is(.login .card,#login-screen .card){
+  background:#101f31!important;
+  border:1px solid #344b65!important;
+}
+body :is(.login input,#login-screen input){background:#091827!important;color:#fff!important}
+body :is(.tk9-card,.tk9-podium,.dark-card,.tk-dark-card,[data-theme="dark-card"]),
+body :is(.tk9-card,.tk9-podium,.dark-card,.tk-dark-card,[data-theme="dark-card"]) *{
+  color:#f8fafc!important;
+}
+body #tk152-panel,body #tk152-panel *{color:#f8fafc!important}
+body #tk152-panel :is(input,select,textarea){background:#102f49!important;color:#f8fafc!important}
+body :is(.text-dark,.text-black,.text-body,.text-secondary){color:#f3f7fc!important}
+body :is(.bg-white,.bg-light,.surface-light,.light-card){background:#172a40!important;color:#f3f7fc!important}
+body :is(.bg-white,.bg-light,.surface-light,.light-card) *{color:inherit}
+body :is(.border,.border-bottom,.border-top,.divider,hr){border-color:#344b65!important}
+@media(max-width:700px){
+  body :is(.card,.panel,.section-card,.summary-card,.stat-card,.metric-card,.match-card,.team-card,.fixture-card,.schedule-card,.form-card){
+    box-shadow:0 4px 16px rgba(0,0,0,.2);
+  }
+}
