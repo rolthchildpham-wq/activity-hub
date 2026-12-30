@@ -18,7 +18,10 @@ const required = [
   'mkdir -p "$FINAL_PUBLIC/ui-system"',
   'cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"',
   'if grep -Fq \'ui-system/overrides-scoped.css\' "$FINAL_PUBLIC/index.html"; then',
-  "sed -i -E 's#(ui-system/overrides-scoped\\.css)(\\?[^\\" ]*)?#\\1?v=uipro-sports-20261230-r2#' \"$FINAL_PUBLIC/index.html\"",
+  'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r2',
+  'sed -i -E',
+  'sed -i \'s#</head>#<link rel=',
+
   "sed -i 's#</head>#<link rel=\\"stylesheet\\" href=\\"./ui-system/overrides-scoped.css?v=uipro-sports-20261230-r2\\"></head>#' \"$FINAL_PUBLIC/index.html\"",
   "grep -Fq 'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r2' \"$FINAL_PUBLIC/index.html\"",
   'node topkey/tests/ui-ux-pro-max-hub.test.cjs',
