@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const serverPath = process.env.CHROME_DEVTOOLS_MCP_SERVER;
 const nodeModules = process.env.CHROME_DEVTOOLS_MCP_NODE_MODULES;
-const baseUrl = process.env.TOPKEY_BASE_URL || 'https://topkey-activity-management.web.app/';
+const baseUrl = process.env.TOPKEY_BASE_URL || 'https://topkey-activity-management.web.app/#topkey-home';
 const outDir = process.env.CHROME_MCP_ARTIFACT_DIR || 'artifacts/chrome-devtools-mcp';
 if (!serverPath || !nodeModules) throw new Error('MCP server and node_modules paths are required');
 await mkdir(outDir, { recursive: true });
