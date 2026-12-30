@@ -85,6 +85,14 @@ jobs:
           done
           cp topkey/sports/vnext/build.json "$FINAL_PUBLIC/sports/vnext/build.json"
           cp topkey/sports/badminton/build.json "$FINAL_PUBLIC/sports/badminton/build.json"
+          # Intentional presentation-only theme layer shared by all VNext sport modes.
+          test -s topkey/sports/vnext/dark-theme-h204.css
+          cp topkey/sports/vnext/dark-theme-h204.css "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"
+          if ! grep -q 'dark-theme-h204.css' "$FINAL_PUBLIC/sports/vnext/index.html"; then
+            sed -i 's#</head>#<link rel="stylesheet" href="./dark-theme-h204.css?v=h204-dark-20261230"></head>#' "$FINAL_PUBLIC/sports/vnext/index.html"
+          fi
+          grep -Fq 'dark-theme-h204.css?v=h204-dark-20261230' "$FINAL_PUBLIC/sports/vnext/index.html"
+          test -s "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"
           node --check "$FINAL_PUBLIC/hub-auth-flow.js"
           node --check "$FINAL_PUBLIC/upgrade53.js"
           node --check "$FINAL_PUBLIC/hub-compact-h130.js"
