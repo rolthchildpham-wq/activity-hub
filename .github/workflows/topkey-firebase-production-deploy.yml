@@ -1,4 +1,4 @@
-name: TOPKEY Clean v12 full ZIP Firebase Hosting deploy
+name: TOPKEY FINAL full ZIP Firebase Hosting deploy
 
 # Deployment contract: the CSS cache tag is r4; JS cache tags remain r2.
 
@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "TOPKEY-Activity-Hub-c79049c-VN-Clean-v12.zip"
+      - "TOPKEY-VNext-Clean-UI-FINAL.zip"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
       - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
       - "topkey/index.html"
@@ -27,41 +27,41 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy complete Clean v12 ZIP to Firebase Hosting
+    name: Deploy complete FINAL ZIP to Firebase Hosting
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract the complete Clean V12 ZIP as the release baseline
+      - name: Extract the complete FINAL ZIP as the release baseline
         shell: bash
         run: |
           set -euo pipefail
-          archive="TOPKEY-Activity-Hub-c79049c-VN-Clean-v12.zip"
+          archive="TOPKEY-VNext-Clean-UI-FINAL.zip"
           test -s "$archive"
-          rm -rf firebase-clean-v12-deploy
-          mkdir -p firebase-clean-v12-deploy/extracted firebase-clean-v12-deploy/public
-          unzip -q "$archive" -d firebase-clean-v12-deploy/extracted
+          rm -rf firebase-final-deploy
+          mkdir -p firebase-final-deploy/extracted firebase-final-deploy/public
+          unzip -q "$archive" -d firebase-final-deploy/extracted
           # The ZIP contains several index.html files. Always deploy the complete
           # TOPKEY hub root, never the nested VNext sport app as the Hosting root.
-          hub_index="$(find firebase-clean-v12-deploy/extracted -type f -path '*/topkey/index.html' -print -quit)"
+          hub_index="$(find firebase-final-deploy/extracted -type f -path '*/topkey/index.html' -print -quit)"
           test -n "$hub_index"
           source_root="$(dirname "$hub_index")"
           test -s "$source_root/topkey-shared-auth.js"
           test -s "$source_root/runtime-lifecycle.js"
           test -s "$source_root/sports/vnext/index.html"
-          cp -a "$source_root/." firebase-clean-v12-deploy/public/
-          test -s firebase-clean-v12-deploy/public/index.html
-          test -s firebase-clean-v12-deploy/public/topkey-shared-auth.js
-          test -s firebase-clean-v12-deploy/public/runtime-lifecycle.js
-          test -s firebase-clean-v12-deploy/public/sports/vnext/index.html
-          echo "CLEAN_V12_PUBLIC=$GITHUB_WORKSPACE/firebase-clean-v12-deploy/public" >> "$GITHUB_ENV"
+          cp -a "$source_root/." firebase-final-deploy/public/
+          test -s firebase-final-deploy/public/index.html
+          test -s firebase-final-deploy/public/topkey-shared-auth.js
+          test -s firebase-final-deploy/public/runtime-lifecycle.js
+          test -s firebase-final-deploy/public/sports/vnext/index.html
+          echo "FINAL_PUBLIC=$GITHUB_WORKSPACE/firebase-final-deploy/public" >> "$GITHUB_ENV"
           echo "ZIP_SHA256:"
           sha256sum "$archive"
           echo "ZIP_ENTRIES=$(unzip -Z1 "$archive" | wc -l)"
-          echo "DEPLOY_FILES=$(find firebase-clean-v12-deploy/public -type f | wc -l)"
+          echo "DEPLOY_FILES=$(find firebase-final-deploy/public -type f | wc -l)"
           echo "DEPLOY_ROOT=$source_root"
-          suspicious="$(find firebase-clean-v12-deploy/public -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' \) -o -name '*.pem' -o -name '*.key' -o -iname '*service-account*.json' -o -iname '*credentials*.json' -o -iname 'secrets.json' \) -print)"
+          suspicious="$(find firebase-final-deploy/public -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' \) -o -name '*.pem' -o -name '*.key' -o -iname '*service-account*.json' -o -iname '*credentials*.json' -o -iname 'secrets.json' \) -print)"
           if [ -n "$suspicious" ]; then
             printf '%s\\n' "$suspicious"
             echo "::error::Potential secret/private file found; refusing deploy."
@@ -74,37 +74,37 @@ jobs:
           set -euo pipefail
           # Keep the complete ZIP as the release baseline, then overlay the reviewed Hub
           # HTML/CSS and current auth handoff. No sport workspace or data is migrated.
-          cp topkey/index.html "$CLEAN_V12_PUBLIC/index.html"
-          cp topkey/hub-design-v12.css "$CLEAN_V12_PUBLIC/hub-design-v12.css"
-          cp topkey/hub-clean-light-h139.css "$CLEAN_V12_PUBLIC/hub-clean-light-h139.css"
-          cp topkey/upgrade53.js "$CLEAN_V12_PUBLIC/upgrade53.js"
-          cp topkey/hub-compact-h130.js "$CLEAN_V12_PUBLIC/hub-compact-h130.js"
-          cp topkey/hub-layout94.js "$CLEAN_V12_PUBLIC/hub-layout94.js"
-          cp topkey/hub-auth-flow.js "$CLEAN_V12_PUBLIC/hub-auth-flow.js"
-          cp topkey/release-runtime.js "$CLEAN_V12_PUBLIC/release-runtime.js"
-          cp topkey/release-coordinator.js "$CLEAN_V12_PUBLIC/release-coordinator.js"
-          cp topkey/release.json "$CLEAN_V12_PUBLIC/release.json"
-          cp topkey/sports/vnext/build.json "$CLEAN_V12_PUBLIC/sports/vnext/build.json"
-          cp topkey/sports/badminton/build.json "$CLEAN_V12_PUBLIC/sports/badminton/build.json"
+          cp topkey/index.html "$FINAL_PUBLIC/index.html"
+          cp topkey/hub-design-v12.css "$FINAL_PUBLIC/hub-design-v12.css"
+          cp topkey/hub-clean-light-h139.css "$FINAL_PUBLIC/hub-clean-light-h139.css"
+          cp topkey/upgrade53.js "$FINAL_PUBLIC/upgrade53.js"
+          cp topkey/hub-compact-h130.js "$FINAL_PUBLIC/hub-compact-h130.js"
+          cp topkey/hub-layout94.js "$FINAL_PUBLIC/hub-layout94.js"
+          cp topkey/hub-auth-flow.js "$FINAL_PUBLIC/hub-auth-flow.js"
+          cp topkey/release-runtime.js "$FINAL_PUBLIC/release-runtime.js"
+          cp topkey/release-coordinator.js "$FINAL_PUBLIC/release-coordinator.js"
+          cp topkey/release.json "$FINAL_PUBLIC/release.json"
+          cp topkey/sports/vnext/build.json "$FINAL_PUBLIC/sports/vnext/build.json"
+          cp topkey/sports/badminton/build.json "$FINAL_PUBLIC/sports/badminton/build.json"
           sed -i \
             -e 's/release-runtime.js?v=[^"]*/release-runtime.js?v=hub-entry-20261225-r3/g' \
             -e 's/release-coordinator.js?v=[^"]*/release-coordinator.js?v=hub-entry-20261225-r3/g' \
             -e 's/hub-auth-flow.js?v=[^"]*/hub-auth-flow.js?v=hub-entry-20261225-r3/g' \
-            "$CLEAN_V12_PUBLIC/index.html"
-          node --check "$CLEAN_V12_PUBLIC/hub-auth-flow.js"
-          node --check "$CLEAN_V12_PUBLIC/upgrade53.js"
-          node --check "$CLEAN_V12_PUBLIC/hub-compact-h130.js"
-          node --check "$CLEAN_V12_PUBLIC/hub-layout94.js"
-          node --check "$CLEAN_V12_PUBLIC/release-coordinator.js"
-          grep -q 'hub-entry-20261225-r3' "$CLEAN_V12_PUBLIC/index.html"
-          grep -q 'hub-design-v12.css?v=v12-navy-unslop-20261226-r4' "$CLEAN_V12_PUBLIC/index.html"
-          grep -q 'hub-clean-light-h139.css?v=h139-20261229' "$CLEAN_V12_PUBLIC/index.html"
-          grep -q 'upgrade53.js?v=v12-navy-unslop-20261226-r2' "$CLEAN_V12_PUBLIC/index.html"
-          grep -q 'hub-compact-h130.js?v=v12-navy-unslop-20261226-r2' "$CLEAN_V12_PUBLIC/index.html"
-          grep -q 'hub-layout94.js?v=v12-navy-unslop-20261226-r2' "$CLEAN_V12_PUBLIC/index.html"
-          test -s "$CLEAN_V12_PUBLIC/hub-design-v12.css"
-          test -s "$CLEAN_V12_PUBLIC/hub-clean-light-h139.css"
-          test -s "$CLEAN_V12_PUBLIC/sports/vnext/build.json"
+            "$FINAL_PUBLIC/index.html"
+          node --check "$FINAL_PUBLIC/hub-auth-flow.js"
+          node --check "$FINAL_PUBLIC/upgrade53.js"
+          node --check "$FINAL_PUBLIC/hub-compact-h130.js"
+          node --check "$FINAL_PUBLIC/hub-layout94.js"
+          node --check "$FINAL_PUBLIC/release-coordinator.js"
+          grep -q 'hub-entry-20261225-r3' "$FINAL_PUBLIC/index.html"
+          grep -q 'hub-design-v12.css?v=v12-navy-unslop-20261226-r4' "$FINAL_PUBLIC/index.html"
+          grep -q 'hub-clean-light-h139.css?v=h139-20261229' "$FINAL_PUBLIC/index.html"
+          grep -q 'upgrade53.js?v=v12-navy-unslop-20261226-r2' "$FINAL_PUBLIC/index.html"
+          grep -q 'hub-compact-h130.js?v=v12-navy-unslop-20261226-r2' "$FINAL_PUBLIC/index.html"
+          grep -q 'hub-layout94.js?v=v12-navy-unslop-20261226-r2' "$FINAL_PUBLIC/index.html"
+          test -s "$FINAL_PUBLIC/hub-design-v12.css"
+          test -s "$FINAL_PUBLIC/hub-clean-light-h139.css"
+          test -s "$FINAL_PUBLIC/sports/vnext/build.json"
           echo "PASS: current Hub handoff + aligned release guards staged."
 
       - name: Test Hub sport selection handoff and design tokens
@@ -118,7 +118,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat > firebase-clean-v12-deploy/firebase.json <<'JSON'
+          cat > firebase-final-deploy/firebase.json <<'JSON'
           {
             "hosting": {
               "public": "public",
@@ -159,11 +159,11 @@ jobs:
           printf '%s' "${FIREBASE_SERVICE_ACCOUNT}" > "$RUNNER_TEMP/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
 
-      - name: Deploy complete Clean v12 package to Hosting only
+      - name: Deploy complete FINAL package to Hosting only
         shell: bash
         run: |
           set -euo pipefail
-          firebase deploy --only hosting --project topkey-activity-management --config firebase-clean-v12-deploy/firebase.json --non-interactive
+          firebase deploy --only hosting --project topkey-activity-management --config firebase-final-deploy/firebase.json --non-interactive
 
       - name: Verify production Hub entrypoint and design CSS
         shell: bash
@@ -172,27 +172,27 @@ jobs:
           curl --fail --silent --show-error --location --max-time 45 \
             -H "Cache-Control: no-cache" \
             "https://topkey-activity-management.web.app/?release=$GITHUB_SHA" \
-            -o "$RUNNER_TEMP/live-clean-v12-index.html"
-          cmp "$CLEAN_V12_PUBLIC/index.html" "$RUNNER_TEMP/live-clean-v12-index.html"
+            -o "$RUNNER_TEMP/live-final-index.html"
+          cmp "$FINAL_PUBLIC/index.html" "$RUNNER_TEMP/live-final-index.html"
           echo "PASS: production root index.html matches the staged V12 Hub entry byte-for-byte."
           curl --fail --silent --show-error --location --max-time 45 \
             -H "Cache-Control: no-cache" \
             "https://topkey-activity-management.web.app/hub-design-v12.css?release=$GITHUB_SHA" \
             -o "$RUNNER_TEMP/live-hub-design-v12.css"
-          cmp "$CLEAN_V12_PUBLIC/hub-design-v12.css" "$RUNNER_TEMP/live-hub-design-v12.css"
-          echo "PASS: production V12 Hub design CSS matches the reviewed release byte-for-byte."
+          cmp "$FINAL_PUBLIC/hub-design-v12.css" "$RUNNER_TEMP/live-hub-design-v12.css"
+          echo "PASS: production Hub design CSS matches the reviewed release byte-for-byte."
           curl --fail --silent --show-error --location --max-time 45 \
             -H "Cache-Control: no-cache" \
             "https://topkey-activity-management.web.app/hub-clean-light-h139.css?release=$GITHUB_SHA" \
             -o "$RUNNER_TEMP/live-hub-clean-light-h139.css"
-          cmp "$CLEAN_V12_PUBLIC/hub-clean-light-h139.css" "$RUNNER_TEMP/live-hub-clean-light-h139.css"
+          cmp "$FINAL_PUBLIC/hub-clean-light-h139.css" "$RUNNER_TEMP/live-hub-clean-light-h139.css"
           echo "PASS: production H139 light CSS matches the reviewed release byte-for-byte."
           for asset in upgrade53.js hub-compact-h130.js hub-layout94.js; do
             curl --fail --silent --show-error --location --max-time 45 \
               -H "Cache-Control: no-cache" \
               "https://topkey-activity-management.web.app/$asset?release=$GITHUB_SHA" \
               -o "$RUNNER_TEMP/live-$asset"
-            cmp "$CLEAN_V12_PUBLIC/$asset" "$RUNNER_TEMP/live-$asset"
+            cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-$asset"
           done
           echo "PASS: production PWA/status/header scripts match the reviewed release byte-for-byte."
           echo "Release commit: $GITHUB_SHA"
