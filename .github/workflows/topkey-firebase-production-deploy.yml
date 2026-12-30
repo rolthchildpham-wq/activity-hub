@@ -210,3 +210,103 @@ jobs:
         if: always()
         shell: bash
         run: rm -f "$RUNNER_TEMP/firebase-service-account.json"
+
+  chrome-mcp-audit:
+    name: Build pinned Chrome DevTools MCP and audit live production in Chrome
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MCP_REPOSITORY_COMMIT: c8b74b6ef217e6471ead2cb8eeb490b365ad89ae
+      DEVTOOLS_FRONTEND_COMMIT: 67f4107830e60aeac665a5779d9bf80951502142
+      TOPKEY_BASE_URL: https://topkey-activity-management.web.app/
+      CHROME_MCP_ARTIFACT_DIR: artifacts/chrome-devtools-mcp
+    steps:
+      - name: Checkout TOPKEY test harness
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout official ChromeDevTools MCP repository at pinned commit
+        uses: actions/checkout@v4
+        with:
+          repository: ChromeDevTools/chrome-devtools-mcp
+          ref: c8b74b6ef217e6471ead2cb8eeb490b365ad89ae
+          path: external/chrome-devtools-mcp
+          persist-credentials: false
+      - name: Checkout matching DevTools Frontend source at pinned commit
+        uses: actions/checkout@v4
+        with:
+          repository: ChromeDevTools/devtools-frontend
+          ref: 67f4107830e60aeac665a5779d9bf80951502142
+          path: external/devtools-frontend
+          persist-credentials: false
+      - name: Set up Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: npm
+          cache-dependency-path: external/chrome-devtools-mcp/package-lock.json
+      - name: Install depot_tools and sync pinned DevTools dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth=1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$RUNNER_TEMP/depot_tools"
+          echo "$RUNNER_TEMP/depot_tools" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/depot_tools:$PATH"
+          cat > "$GITHUB_WORKSPACE/external/.gclient" <<'EOF'
+          solutions = [
+            {
+              "url": "https://chromium.googlesource.com/devtools/devtools-frontend",
+              "managed": False,
+              "name": "devtools-frontend",
+              "custom_deps": {},
+              "custom_vars": {},
+            },
+          ]
+          EOF
+          cd "$GITHUB_WORKSPACE/external"
+          gclient sync --no-history --jobs=4
+          cd devtools-frontend
+          git checkout "$DEVTOOLS_FRONTEND_COMMIT"
+          test "$(git rev-parse HEAD)" = "$DEVTOOLS_FRONTEND_COMMIT"
+      - name: Verify pinned MCP mirror and matching source package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C external/chrome-devtools-mcp rev-parse HEAD)" = "$MCP_REPOSITORY_COMMIT"
+          test "$(node -p "require('./external/chrome-devtools-mcp/package.json').version")" = "1.17.0"
+          cmp external/chrome-devtools-mcp/package.json external/devtools-frontend/for_agents/package.json
+          cmp external/chrome-devtools-mcp/package-lock.json external/devtools-frontend/for_agents/package-lock.json
+      - name: Install MCP dependencies and build server from pinned source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd external/devtools-frontend
+          gn gen out/Default --args='is_debug=false symbol_level=0'
+          cd for_agents
+          npm ci
+          npm run build
+          test -s ../out/Default/gen/for_agents/src/bin/chrome-devtools-mcp.js
+          echo "CHROME_DEVTOOLS_MCP_SERVER=$GITHUB_WORKSPACE/external/devtools-frontend/out/Default/gen/for_agents/src/bin/chrome-devtools-mcp.js" >> "$GITHUB_ENV"
+          echo "CHROME_DEVTOOLS_MCP_NODE_MODULES=$GITHUB_WORKSPACE/external/devtools-frontend/for_agents/node_modules" >> "$GITHUB_ENV"
+      - name: Install Chrome for Testing and runtime libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libnss3 libatk1.0-0 libatk-bridge2.0-0 libx11-xcb1 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpangocairo-1.0-0 libpango-1.0-0 libcups2 libdrm2 libxshmfence1 fonts-liberation
+          cd external/devtools-frontend/for_agents
+          npx puppeteer browsers install chrome
+      - name: Connect MCP client and test production through MCP tools only
+        shell: bash
+        run: |
+          set -euo pipefail
+          node topkey/tests/chrome-devtools-mcp-smoke.mjs
+      - name: Upload Chrome MCP screenshots and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topkey-chrome-devtools-mcp-production-audit
+          path: artifacts/chrome-devtools-mcp/
+          if-no-files-found: warn
+          retention-days: 30
