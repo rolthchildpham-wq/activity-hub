@@ -46,7 +46,8 @@ assert(vnextCss.includes('color:#f8fafc!important'));
 assert(vnextCss.includes('color:#0f172a!important'));
 
 for (const token of [
-  '# The approved ZIP is the sole source of Hub and sport HTML/CSS.',
+  '# The approved ZIP remains the HTML and sport-workspace baseline.',
+  '# Overlay runtime/auth scripts plus the reviewed, scoped Hub-only UI layer.',
   'cp topkey/sports/vnext/dark-theme-h204.css "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"',
   'dark-theme-h204.css?v=h204-dark-20261230',
   'test -s "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"',
