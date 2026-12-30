@@ -49,7 +49,7 @@ try {
   report.server = client.getServerVersion?.() || {};
   const { tools = [] } = await client.listTools();
   const names = tools.map(x => x.name);
-  const required = ['new_page', 'navigate_page', 'resize_page', 'evaluate_script', 'take_snapshot', 'take_screenshot', 'list_console_messages', 'list_network_requests', 'click_at'];
+  const required = ['new_page', 'navigate_page', 'resize_page', 'evaluate_script', 'wait_for', 'take_snapshot', 'take_screenshot', 'list_console_messages', 'list_network_requests', 'click_at'];
   const missing = required.filter(x => !names.includes(x));
   if (missing.length) throw new Error('Missing MCP tools: ' + missing.join(', '));
   report.server.tools = names;
@@ -62,12 +62,15 @@ try {
     pageId = first?.pageId ?? first?.id ?? 1;
   }
   report.server.pageId = pageId;
-  await new Promise(resolve => setTimeout(resolve, 2500));
-
+  await call('wait_for', { pageId, text: ['TOPKEY', 'Chọn môn', 'Hoạt động'], timeout: 45000, visible: false }, 50000);
   await call('resize_page', { pageId, width: 1440, height: 1000 });
   const hub = value(await evaluate(pageId, "() => ({title:document.title,url:location.href,readyState:document.readyState,viewport:{width:innerWidth,height:innerHeight},bodyText:(document.body?.innerText||'').slice(0,4000),cards:Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)}).map(e=>{const r=e.getBoundingClientRect();return {label:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,80),href:e.href,x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}}).slice(0,16)})"));
+  if (!hub || typeof hub !== 'object' || !hub.bodyText || !hub.bodyText.trim()) throw new Error('Hub desktop did not render visible page content');
+  if (!Array.isArray(hub.cards) || hub.cards.length === 0) throw new Error('No Hub sport cards were found for MCP click testing');
   report.pages.push({ name: 'hub-desktop', result: hub });
-  await call('take_snapshot', { pageId });
+  report.hubSnapshot = textOf(await call('take_snapshot', { pageId }));
+  report.hubConsole = textOf(await call('list_console_messages', { pageId }));
+  report.hubNetwork = textOf(await call('list_network_requests', { pageId }));
   report.screenshots.push(await screenshot(pageId, 'hub-desktop.png'));
 
   for (let i = 0; i < (hub.cards || []).length; i++) {
@@ -95,7 +98,9 @@ try {
   await new Promise(resolve => setTimeout(resolve, 2500));
   await call('resize_page', { pageId, width: 1440, height: 1000 });
   report.pages.push({ name: 'vnext-desktop', result: value(await evaluate(pageId, "()=>({title:document.title,url:location.href,readyState:document.readyState,text:(document.body?.innerText||'').slice(0,3500),tabs:Array.from(document.querySelectorAll('[role=\"tab\"],[data-tab],.tab-button,nav a')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0}).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(Boolean).slice(0,30)})")) });
-  await call('take_snapshot', { pageId });
+  const vnextDesktop = report.pages[report.pages.length - 1].result;
+  if (!vnextDesktop || typeof vnextDesktop !== 'object' || !vnextDesktop.text || !vnextDesktop.text.trim()) throw new Error('VNext desktop did not render visible page content');
+  report.vnextSnapshot = textOf(await call('take_snapshot', { pageId }));
   report.screenshots.push(await screenshot(pageId, 'vnext-desktop.png'));
 
   report.tabClicks = value(await evaluate(pageId, "async()=>{const visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};const tabs=Array.from(document.querySelectorAll('[role=\"tab\"],[data-tab],.tab-button')).filter(visible).slice(0,30);const out=[];for(const e of tabs){const label=(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80);try{e.click();await new Promise(r=>setTimeout(r,250));out.push({label,selected:e.getAttribute('aria-selected'),active:e.classList.contains('active')||e.classList.contains('selected')})}catch(err){out.push({label,error:String(err)})}}return out}", 60000));
