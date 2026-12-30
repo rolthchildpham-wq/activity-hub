@@ -9,8 +9,8 @@ const workflow = fs.readFileSync(
 );
 
 const required = [
-  '- "TOPKEY-VNext-Clean-UI-FINAL.zip"',
-  'archive="TOPKEY-VNext-Clean-UI-FINAL.zip"',
+  '- "TOPKEY-VNext-Clean-UI-DARK-FINAL.zip"',
+  'archive="TOPKEY-VNext-Clean-UI-DARK-FINAL.zip"',
   "find firebase-final-deploy/extracted -type f -path '*/topkey/index.html'",
   'cp -a "$source_root/." firebase-final-deploy/public/',
   'echo "FINAL_PUBLIC=$GITHUB_WORKSPACE/firebase-final-deploy/public" >> "$GITHUB_ENV"',
