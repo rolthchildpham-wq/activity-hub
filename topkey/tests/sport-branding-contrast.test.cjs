@@ -41,7 +41,10 @@ for (const token of [
   'cp topkey/sports/vnext/index.html "$FINAL_PUBLIC/sports/vnext/index.html"',
   'cp topkey/sports/vnext/ui-system/overrides-scoped.css "$FINAL_PUBLIC/sports/vnext/ui-system/overrides-scoped.css"',
   'node topkey/tests/sport-branding-contrast.test.cjs',
-  'cmp "$FINAL_PUBLIC/sports/vnext/index.html" "$RUNNER_TEMP/live-vnext-index.html"',
+  "'tk132-sport-prepaint'",
+  "'tk132-login-brand'",
+  "'tk132-app-brand'",
+  'grep -Fq "$marker" "$RUNNER_TEMP/live-vnext-index.html"',
   'firebase deploy --only hosting --project topkey-activity-management'
 ]) assert(workflow.includes(token), 'Deploy workflow missing: ' + token);
 
