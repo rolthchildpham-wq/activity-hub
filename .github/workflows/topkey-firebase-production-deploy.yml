@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "TOPKEY-VNext-Clean-UI-FINAL.zip"
+      - "TOPKEY-VNext-Clean-UI-DARK-FINAL.zip"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
       - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
       - "topkey/tests/hub-design-v12-deploy-contract.test.cjs"
