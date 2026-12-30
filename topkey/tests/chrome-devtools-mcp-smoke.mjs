@@ -10,13 +10,14 @@ const outDir = process.env.CHROME_MCP_ARTIFACT_DIR || 'artifacts/chrome-devtools
 if (!serverPath || !nodeModules) throw new Error('MCP server and node_modules paths are required');
 await mkdir(outDir, { recursive: true });
 
-const requireFromMcp = createRequire(path.join(nodeModules, 'package.json'));
+const requireFromMcp = createRequire(path.join(nodeModules, '..', 'package.json'));
 const { Client } = await import(pathToFileURL(requireFromMcp.resolve('@modelcontextprotocol/client')).href);
 const { StdioClientTransport } = await import(pathToFileURL(requireFromMcp.resolve('@modelcontextprotocol/client/stdio')).href);
 const transport = new StdioClientTransport({
   command: process.execPath,
   args: [serverPath, '--headless', '--no-usage-statistics', '--no-performance-crux', '--experimentalVision=true'],
-  env: { ...process.env, CI: '1', CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS: '1' }
+  env: { ...process.env, CI: '1', CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS: '1' },
+  cwd: process.env.CHROME_DEVTOOLS_MCP_WORKDIR
 });
 const client = new Client({ name: 'topkey-activity-hub-ci', version: '1.0.0' });
 const report = { startedAt: new Date().toISOString(), baseUrl, pages: [], cardClicks: [], tabClicks: [], screenshots: [], console: '', network: '' };
