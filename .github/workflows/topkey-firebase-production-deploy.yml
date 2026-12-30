@@ -73,54 +73,28 @@ jobs:
             exit 1
           fi
 
-      - name: Overlay reviewed Hub HTML/CSS, dynamic controls and entry guard
+      - name: Preserve ZIP UI and overlay only current runtime/auth scripts
         shell: bash
         run: |
           set -euo pipefail
-          # Keep the complete ZIP as the release baseline, then overlay the reviewed Hub
-          # HTML/CSS and current auth handoff. No sport workspace or data is migrated.
-          cp topkey/index.html "$FINAL_PUBLIC/index.html"
-          mkdir -p "$FINAL_PUBLIC/ui-system" "$FINAL_PUBLIC/sports/vnext/ui-system"
-          cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"
-          cp topkey/sports/vnext/index.html "$FINAL_PUBLIC/sports/vnext/index.html"
-          cp topkey/sports/vnext/ui-system/overrides-scoped.css "$FINAL_PUBLIC/sports/vnext/ui-system/overrides-scoped.css"
-          cp topkey/hub-design-v12.css "$FINAL_PUBLIC/hub-design-v12.css"
-          cp topkey/hub-clean-light-h139.css "$FINAL_PUBLIC/hub-clean-light-h139.css"
-          cp topkey/upgrade53.js "$FINAL_PUBLIC/upgrade53.js"
-          cp topkey/hub-compact-h130.js "$FINAL_PUBLIC/hub-compact-h130.js"
-          cp topkey/hub-layout94.js "$FINAL_PUBLIC/hub-layout94.js"
-          cp topkey/hub-auth-flow.js "$FINAL_PUBLIC/hub-auth-flow.js"
-          cp topkey/release-runtime.js "$FINAL_PUBLIC/release-runtime.js"
-          cp topkey/release-coordinator.js "$FINAL_PUBLIC/release-coordinator.js"
-          cp topkey/release.json "$FINAL_PUBLIC/release.json"
+          # The approved ZIP is the sole source of Hub and sport HTML/CSS.
+          # Only runtime/auth handoff scripts are overlaid; never replace ZIP UI.
+          for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json; do
+            test -s "topkey/$asset"
+            cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
+          done
           cp topkey/sports/vnext/build.json "$FINAL_PUBLIC/sports/vnext/build.json"
           cp topkey/sports/badminton/build.json "$FINAL_PUBLIC/sports/badminton/build.json"
-          sed -i \
-            -e 's/release-runtime.js?v=[^"]*/release-runtime.js?v=hub-entry-20261225-r3/g' \
-            -e 's/release-coordinator.js?v=[^"]*/release-coordinator.js?v=hub-entry-20261225-r3/g' \
-            -e 's/hub-auth-flow.js?v=[^"]*/hub-auth-flow.js?v=hub-entry-20261225-r3/g' \
-            "$FINAL_PUBLIC/index.html"
           node --check "$FINAL_PUBLIC/hub-auth-flow.js"
           node --check "$FINAL_PUBLIC/upgrade53.js"
           node --check "$FINAL_PUBLIC/hub-compact-h130.js"
           node --check "$FINAL_PUBLIC/hub-layout94.js"
           node --check "$FINAL_PUBLIC/release-coordinator.js"
-          grep -q 'hub-entry-20261225-r3' "$FINAL_PUBLIC/index.html"
-          grep -q 'hub-design-v12.css?v=v12-navy-unslop-20261226-r4' "$FINAL_PUBLIC/index.html"
-          grep -q 'hub-clean-light-h139.css?v=h139-20261229' "$FINAL_PUBLIC/index.html"
-          grep -q 'upgrade53.js?v=v12-navy-unslop-20261226-r2' "$FINAL_PUBLIC/index.html"
-          grep -q 'hub-compact-h130.js?v=v12-navy-unslop-20261226-r2' "$FINAL_PUBLIC/index.html"
-          grep -q 'hub-layout94.js?v=v12-navy-unslop-20261226-r2' "$FINAL_PUBLIC/index.html"
+          test -s "$FINAL_PUBLIC/index.html"
           test -s "$FINAL_PUBLIC/hub-design-v12.css"
-          test -s "$FINAL_PUBLIC/hub-clean-light-h139.css"
-          test -s "$FINAL_PUBLIC/ui-system/overrides-scoped.css"
-          test -s "$FINAL_PUBLIC/sports/vnext/ui-system/overrides-scoped.css"
-          grep -q "ui-system/overrides-scoped.css?v=contrast-20261230-r1" "$FINAL_PUBLIC/index.html"
-          grep -q "ui-system/overrides-scoped.css?v=contrast-20261230-r1" "$FINAL_PUBLIC/sports/vnext/index.html"
-          grep -q "tk132-sport-prepaint" "$FINAL_PUBLIC/sports/vnext/index.html"
-          test -s "$FINAL_PUBLIC/sports/vnext/build.json"
-          echo "PASS: current Hub handoff + aligned release guards staged."
-
+          test -s "$FINAL_PUBLIC/sports/vnext/index.html"
+          echo "PASS: ZIP Hub/sport HTML and CSS preserved; runtime/auth scripts validated."
+          
       - name: Test Hub sport selection handoff and design tokens
         run: |
           set -euo pipefail
