@@ -41,7 +41,7 @@ body :is(.topbar,.nav,.brand,.toolbar,.tabs,.tab-bar,.subnav){
 }
 body :is(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,b,li,dt,dd,
 th,td,caption,legend,summary,.title,.subtitle,.description,.muted,.hint,.help-text){
-  color:#f3f7fc;
+  color:#f3f7fc!important;
 }
 body :is(small,.muted,.hint,.help-text,.subtitle,.description,.text-muted){
   color:#c0ccda!important;
