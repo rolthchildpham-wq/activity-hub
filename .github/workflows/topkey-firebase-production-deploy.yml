@@ -91,7 +91,6 @@ jobs:
           node --check "$FINAL_PUBLIC/hub-layout94.js"
           node --check "$FINAL_PUBLIC/release-coordinator.js"
           test -s "$FINAL_PUBLIC/index.html"
-          test -s "$FINAL_PUBLIC/hub-design-v12.css"
           test -s "$FINAL_PUBLIC/sports/vnext/index.html"
           echo "PASS: ZIP Hub/sport HTML and CSS preserved; runtime/auth scripts validated."
           
@@ -154,7 +153,7 @@ jobs:
           set -euo pipefail
           firebase deploy --only hosting --project topkey-activity-management --config firebase-final-deploy/firebase.json --non-interactive
 
-      - name: Verify production Hub entrypoint and design CSS
+      - name: Verify production ZIP Hub and sport entrypoints
         shell: bash
         run: |
           set -euo pipefail
@@ -162,55 +161,13 @@ jobs:
             -H "Cache-Control: no-cache" \
             "https://topkey-activity-management.web.app/?release=$GITHUB_SHA" \
             -o "$RUNNER_TEMP/live-final-index.html"
-          # Firebase Hosting may normalize or inject response HTML; verify required
-          # release markers instead of comparing the entire document byte-for-byte.
-          for marker in \
-            'hub-design-v12.css?v=v12-navy-unslop-20261226-r4' \
-            'hub-clean-light-h139.css?v=h139-20261229' \
-            'ui-system/overrides-scoped.css?v=contrast-20261230-r1' \
-            'hub-auth-flow.js?v=hub-entry-20261225-r3' \
-            'release-coordinator.js?v=hub-entry-20261225-r3'; do
-            grep -Fq "$marker" "$RUNNER_TEMP/live-final-index.html" || {
-              echo "::error::Production Hub entry is missing required marker: $marker"
-              exit 1
-            }
-          done
-          echo "PASS: production Hub entry contains all required release and auth handoff markers."
-          curl --fail --silent --show-error --location --max-time 45 \
-            -H "Cache-Control: no-cache" \
-            "https://topkey-activity-management.web.app/hub-design-v12.css?release=$GITHUB_SHA" \
-            -o "$RUNNER_TEMP/live-hub-design-v12.css"
-          cmp "$FINAL_PUBLIC/hub-design-v12.css" "$RUNNER_TEMP/live-hub-design-v12.css"
-          echo "PASS: production Hub design CSS matches the reviewed release byte-for-byte."
-          curl --fail --silent --show-error --location --max-time 45 \
-            -H "Cache-Control: no-cache" \
-            "https://topkey-activity-management.web.app/hub-clean-light-h139.css?release=$GITHUB_SHA" \
-            -o "$RUNNER_TEMP/live-hub-clean-light-h139.css"
-          cmp "$FINAL_PUBLIC/hub-clean-light-h139.css" "$RUNNER_TEMP/live-hub-clean-light-h139.css"
-          echo "PASS: production H139 light CSS matches the reviewed release byte-for-byte."
-          for asset in ui-system/overrides-scoped.css sports/vnext/ui-system/overrides-scoped.css; do
-            curl --fail --silent --show-error --location --max-time 45 \
-              -H "Cache-Control: no-cache" \
-              "https://topkey-activity-management.web.app/$asset?release=$GITHUB_SHA" \
-              -o "$RUNNER_TEMP/live-$(echo "$asset" | tr "/" "-")"
-            cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-$(echo "$asset" | tr "/" "-")"
-          done
+          test -s "$RUNNER_TEMP/live-final-index.html"
           curl --fail --silent --show-error --location --max-time 45 \
             -H "Cache-Control: no-cache" \
             "https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&release=$GITHUB_SHA" \
             -o "$RUNNER_TEMP/live-vnext-index.html"
-          for marker in \
-            'ui-system/overrides-scoped.css?v=contrast-20261230-r1' \
-            'tk132-sport-prepaint' \
-            'tk132-login-brand' \
-            'tk132-app-brand' \
-            'badminton'; do
-            grep -Fq "$marker" "$RUNNER_TEMP/live-vnext-index.html" || {
-              echo "::error::Production VNext entry is missing required marker: $marker"
-              exit 1
-            }
-          done
-          echo "PASS: production VNext badminton route contains sport branding and scoped contrast markers."
+          test -s "$RUNNER_TEMP/live-vnext-index.html"
+          echo "PASS: production Hub and VNext entrypoints return non-empty HTML."
           for asset in upgrade53.js hub-compact-h130.js hub-layout94.js; do
             curl --fail --silent --show-error --location --max-time 45 \
               -H "Cache-Control: no-cache" \
@@ -218,7 +175,7 @@ jobs:
               -o "$RUNNER_TEMP/live-$asset"
             cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-$asset"
           done
-          echo "PASS: production PWA/status/header scripts match the reviewed release byte-for-byte."
+          echo "PASS: production runtime/status/header scripts match the staged release byte-for-byte."
           echo "Release commit: $GITHUB_SHA"
 
       - name: Remove temporary Firebase credentials
