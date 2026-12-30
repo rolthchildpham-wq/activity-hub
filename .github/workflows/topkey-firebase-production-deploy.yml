@@ -82,7 +82,11 @@ jobs:
           set -euo pipefail
           # The approved ZIP is the sole source of Hub and sport HTML/CSS.
           # Only runtime/auth handoff scripts are overlaid; never replace ZIP UI.
-          for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sports-hub-bi.css executive-dashboard.js; do
+          for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json; do
+            test -s "topkey/$asset"
+            cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
+          done
+          for asset in sports-hub-bi.css executive-dashboard.js; do
             test -s "topkey/$asset"
             cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
           done
