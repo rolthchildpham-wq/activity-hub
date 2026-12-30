@@ -26,7 +26,8 @@ const required = [
   "grep -q 'hub-clean-light-h139.css?v=h139-20261229'",
   'node topkey/tests/hub-design-v12-tokens.test.cjs',
   'firebase deploy --only hosting --project topkey-activity-management',
-  'cmp "$FINAL_PUBLIC/index.html" "$RUNNER_TEMP/live-final-index.html"',
+  'grep -Fq "$marker" "$RUNNER_TEMP/live-final-index.html"',
+  'grep -Fq "$marker" "$RUNNER_TEMP/live-vnext-index.html"',
   'cmp "$FINAL_PUBLIC/hub-design-v12.css" "$RUNNER_TEMP/live-hub-design-v12.css"',
   'cmp "$FINAL_PUBLIC/hub-clean-light-h139.css" "$RUNNER_TEMP/live-hub-clean-light-h139.css"',
   'cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-$asset"'
@@ -45,4 +46,4 @@ assert(
   'Obsolete V12 deployment variables must not remain in the FINAL workflow'
 );
 
-console.log('PASS TOPKEY FINAL ZIP deployment contract: correct archive root, reviewed Hub overlays, production byte verification, Hosting-only');
+console.log('PASS TOPKEY FINAL ZIP deployment contract: correct archive root, reviewed Hub overlays, production HTML marker and asset byte verification, Hosting-only');
