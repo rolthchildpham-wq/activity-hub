@@ -37,16 +37,22 @@ assert(vnextCss.includes('color:#f8fafc!important'));
 assert(vnextCss.includes('color:#0f172a!important'));
 
 for (const token of [
+  '# The approved ZIP is the sole source of Hub and sport HTML/CSS.',
+  'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json; do',
+  'node topkey/tests/sport-branding-contrast.test.cjs',
+  '"https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&release=$GITHUB_SHA"',
+  'firebase deploy --only hosting --project topkey-activity-management'
+]) assert(workflow.includes(token), 'Deploy workflow missing: ' + token);
+
+for (const token of [
+  'cp topkey/index.html "$FINAL_PUBLIC/index.html"',
   'cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"',
   'cp topkey/sports/vnext/index.html "$FINAL_PUBLIC/sports/vnext/index.html"',
   'cp topkey/sports/vnext/ui-system/overrides-scoped.css "$FINAL_PUBLIC/sports/vnext/ui-system/overrides-scoped.css"',
-  'node topkey/tests/sport-branding-contrast.test.cjs',
   "'tk132-sport-prepaint'",
   "'tk132-login-brand'",
-  "'tk132-app-brand'",
-  'grep -Fq "$marker" "$RUNNER_TEMP/live-vnext-index.html"',
-  'firebase deploy --only hosting --project topkey-activity-management'
-]) assert(workflow.includes(token), 'Deploy workflow missing: ' + token);
+  "'tk132-app-brand'"
+]) assert(!workflow.includes(token), 'ZIP-owned UI must not be replaced by repository overlay: ' + token);
 
 assert(!/firebase deploy --only (database|firestore|storage)/.test(workflow));
 console.log('PASS: Hub/VNext contrast, compact Hub spacing, sport query branding, Firebase auth preservation and Hosting-only deployment contract.');
