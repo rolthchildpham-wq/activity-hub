@@ -26,6 +26,14 @@ const report = { startedAt: new Date().toISOString(), baseUrl, pages: [], cardCl
 function textOf(result) {
   return (result?.content || []).filter(x => x.type === 'text').map(x => x.text).join('\n');
 }
+function pageIdFrom(result) {
+  const structured = result?.structuredContent;
+  if (Number.isInteger(structured?.pageId)) return structured.pageId;
+  if (Number.isInteger(structured?.id)) return structured.id;
+  const raw = textOf(result);
+  const match = raw.match(/(?:pageId|page\\s*id|Page ID)\\s*[:=#]?\\s*(\\d+)/i);
+  return match ? Number(match[1]) : null;
+}
 function value(result) {
   if (result?.structuredContent !== undefined) {
     const structured = result.structuredContent;
@@ -33,7 +41,7 @@ function value(result) {
     return structured;
   }
   const raw = textOf(result);
-  const fenced = raw.match(/\x60\x60\x60json\\s*([\\s\\S]*?)\\s*\x60\x60\x60/i);
+  const fenced = raw.match(/\x60\x60\x60json\s*([\s\S]*?)\s*\x60\x60\x60/i);
   const candidate = fenced ? fenced[1] : raw;
   try { return JSON.parse(candidate.trim()); } catch { return raw; }
 }
@@ -68,7 +76,8 @@ try {
 
   const openedResult = await call('new_page', { url: baseUrl, timeout: 60000 }, 70000);
   const opened = value(openedResult);
-  let pageId = opened?.pageId ?? opened?.id ?? null;
+  report.newPageResult = textOf(openedResult);
+  let pageId = opened?.pageId ?? opened?.id ?? pageIdFrom(openedResult);
   const pages = value(await call('list_pages'));
   report.initialPages = pages;
   const pageList = Array.isArray(pages) ? pages : (pages?.pages || pages?.tabs || []);
