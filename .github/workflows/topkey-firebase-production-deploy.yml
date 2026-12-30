@@ -9,6 +9,7 @@ on:
       - "TOPKEY-VNext-Clean-UI-FINAL.zip"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
       - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
+      - "topkey/tests/hub-design-v12-deploy-contract.test.cjs"
       - "topkey/index.html"
       - "topkey/hub-design-v12.css"
       - "topkey/hub-clean-light-h139.css"
@@ -174,7 +175,7 @@ jobs:
             "https://topkey-activity-management.web.app/?release=$GITHUB_SHA" \
             -o "$RUNNER_TEMP/live-final-index.html"
           cmp "$FINAL_PUBLIC/index.html" "$RUNNER_TEMP/live-final-index.html"
-          echo "PASS: production root index.html matches the staged V12 Hub entry byte-for-byte."
+          echo "PASS: production root index.html matches the staged FINAL Hub entry byte-for-byte."
           curl --fail --silent --show-error --location --max-time 45 \
             -H "Cache-Control: no-cache" \
             "https://topkey-activity-management.web.app/hub-design-v12.css?release=$GITHUB_SHA" \
