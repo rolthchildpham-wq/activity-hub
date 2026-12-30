@@ -203,15 +203,15 @@ jobs:
           cmp "$FINAL_PUBLIC/hub-clean-light-h139.css" "$RUNNER_TEMP/live-hub-clean-light-h139.css"
           echo "PASS: production H139 light CSS matches the reviewed release byte-for-byte."
           for asset in ui-system/overrides-scoped.css sports/vnext/ui-system/overrides-scoped.css; do
-            curl --fail --silent --show-error --location --max-time 45 \\
-              -H "Cache-Control: no-cache" \\
-              "https://topkey-activity-management.web.app/$asset?release=$GITHUB_SHA" \\
+            curl --fail --silent --show-error --location --max-time 45 \
+              -H "Cache-Control: no-cache" \
+              "https://topkey-activity-management.web.app/$asset?release=$GITHUB_SHA" \
               -o "$RUNNER_TEMP/live-$(echo "$asset" | tr "/" "-")"
             cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-$(echo "$asset" | tr "/" "-")"
           done
-          curl --fail --silent --show-error --location --max-time 45 \\
-            -H "Cache-Control: no-cache" \\
-            "https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&release=$GITHUB_SHA" \\
+          curl --fail --silent --show-error --location --max-time 45 \
+            -H "Cache-Control: no-cache" \
+            "https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&release=$GITHUB_SHA" \
             -o "$RUNNER_TEMP/live-vnext-index.html"
           cmp "$FINAL_PUBLIC/sports/vnext/index.html" "$RUNNER_TEMP/live-vnext-index.html"
           echo "PASS: production VNext badminton route HTML and scoped contrast CSS match the staged release byte-for-byte."
