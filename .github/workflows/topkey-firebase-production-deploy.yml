@@ -14,6 +14,7 @@ on:
       - "topkey/ui-system/overrides-scoped.css"
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/ui-system/overrides-scoped.css"
+      - "topkey/sports/vnext/dark-theme-h204.css"
       - "topkey/tests/sport-branding-contrast.test.cjs"
       - "topkey/hub-design-v12.css"
       - "topkey/hub-clean-light-h139.css"
