@@ -1,37 +1,48 @@
 'use strict';
-const assert=require('node:assert/strict');
-const fs=require('node:fs');
-const path=require('node:path');
-const workflow=fs.readFileSync(path.resolve(__dirname,'../../.github/workflows/topkey-firebase-production-deploy.yml'),'utf8');
-const required=[
-  '- "topkey/index.html"',
-  '- "topkey/hub-design-v12.css"',
-  '- "topkey/hub-clean-light-h139.css"',
-  '- "topkey/upgrade53.js"',
-  '- "topkey/hub-compact-h130.js"',
-  '- "topkey/hub-layout94.js"',
-  'cp topkey/index.html "$CLEAN_V12_PUBLIC/index.html"',
-  'cp topkey/hub-design-v12.css "$CLEAN_V12_PUBLIC/hub-design-v12.css"',
-  'cp topkey/hub-clean-light-h139.css "$CLEAN_V12_PUBLIC/hub-clean-light-h139.css"',
-  'cp topkey/upgrade53.js "$CLEAN_V12_PUBLIC/upgrade53.js"',
-  'cp topkey/hub-compact-h130.js "$CLEAN_V12_PUBLIC/hub-compact-h130.js"',
-  'cp topkey/hub-layout94.js "$CLEAN_V12_PUBLIC/hub-layout94.js"',
-  'node --check "$CLEAN_V12_PUBLIC/upgrade53.js"',
-  'node --check "$CLEAN_V12_PUBLIC/hub-compact-h130.js"',
-  'node --check "$CLEAN_V12_PUBLIC/hub-layout94.js"',
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const workflow = fs.readFileSync(
+  path.resolve(__dirname, '../../.github/workflows/topkey-firebase-production-deploy.yml'),
+  'utf8'
+);
+
+const required = [
+  '- "TOPKEY-VNext-Clean-UI-FINAL.zip"',
+  'archive="TOPKEY-VNext-Clean-UI-FINAL.zip"',
+  "find firebase-final-deploy/extracted -type f -path '*/topkey/index.html'",
+  'cp -a "$source_root/." firebase-final-deploy/public/',
+  'echo "FINAL_PUBLIC=$GITHUB_WORKSPACE/firebase-final-deploy/public" >> "$GITHUB_ENV"',
+  'cp topkey/index.html "$FINAL_PUBLIC/index.html"',
+  'cp topkey/hub-design-v12.css "$FINAL_PUBLIC/hub-design-v12.css"',
+  'cp topkey/hub-clean-light-h139.css "$FINAL_PUBLIC/hub-clean-light-h139.css"',
+  'cp topkey/upgrade53.js "$FINAL_PUBLIC/upgrade53.js"',
+  'cp topkey/hub-compact-h130.js "$FINAL_PUBLIC/hub-compact-h130.js"',
+  'cp topkey/hub-layout94.js "$FINAL_PUBLIC/hub-layout94.js"',
+  'node --check "$FINAL_PUBLIC/hub-auth-flow.js"',
+  'node --check "$FINAL_PUBLIC/release-coordinator.js"',
   "grep -q 'hub-design-v12.css?v=v12-navy-unslop-20261226-r4'",
   "grep -q 'hub-clean-light-h139.css?v=h139-20261229'",
-  "grep -q 'upgrade53.js?v=v12-navy-unslop-20261226-r2'",
-  "grep -q 'hub-compact-h130.js?v=v12-navy-unslop-20261226-r2'",
-  "grep -q 'hub-layout94.js?v=v12-navy-unslop-20261226-r2'",
   'node topkey/tests/hub-design-v12-tokens.test.cjs',
-  'cmp "$CLEAN_V12_PUBLIC/index.html"',
-  'cmp "$CLEAN_V12_PUBLIC/hub-design-v12.css"',
-  'cmp "$CLEAN_V12_PUBLIC/hub-clean-light-h139.css" "$RUNNER_TEMP/live-hub-clean-light-h139.css"',
-  'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js; do',
-  'cmp "$CLEAN_V12_PUBLIC/$asset" "$RUNNER_TEMP/live-$asset"',
-  'firebase deploy --only hosting'
+  'firebase deploy --only hosting --project topkey-activity-management',
+  'cmp "$FINAL_PUBLIC/index.html" "$RUNNER_TEMP/live-final-index.html"',
+  'cmp "$FINAL_PUBLIC/hub-design-v12.css" "$RUNNER_TEMP/live-hub-design-v12.css"',
+  'cmp "$FINAL_PUBLIC/hub-clean-light-h139.css" "$RUNNER_TEMP/live-hub-clean-light-h139.css"',
+  'cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-$asset"'
 ];
-for(const token of required)assert(workflow.includes(token),'Production deploy contract missing: '+token);
-assert(!/firebase deploy --only (database|firestore|storage)/.test(workflow),'Production design release must deploy Hosting only');
-console.log('PASS TOPKEY H139 deployment overlays reviewed Hub HTML/CSS and verifies production assets; Hosting-only');
+
+for (const token of required) {
+  assert(workflow.includes(token), 'Production FINAL deploy contract missing: ' + token);
+}
+
+assert(
+  !/firebase deploy --only (database|firestore|storage)/.test(workflow),
+  'Production release must deploy Firebase Hosting only'
+);
+assert(
+  !/CLEAN_V12_PUBLIC|CLEAN_V12/.test(workflow),
+  'Obsolete V12 deployment variables must not remain in the FINAL workflow'
+);
+
+console.log('PASS TOPKEY FINAL ZIP deployment contract: correct archive root, reviewed Hub overlays, production byte verification, Hosting-only');
