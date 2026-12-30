@@ -77,14 +77,9 @@ body.tk-bi-hub.tk-architect-ui :is(button,a,input,select):focus-visible{outline:
  body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading{margin-bottom:10px!important}
  body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading h2{font-size:16px!important}
  body.tk-bi-hub.tk-architect-ui #topkey-sports.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
- body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport{
-min-height:108px!important;padding:10px!important;gap:7px!important;border-radius:10px!important;
+ body.tk-bi-hub.tk-architect-ui #topkey-sports.cards>.sport{min-height:108px!important;padding:10px!important;gap:7px!important;border-radius:10px!important}
+ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji{width:36px!important;height:36px!important;flex-basis:36px!important;font-size:30px!important}
  body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji svg{width:32px!important;height:32px!important}
-
-}
- body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji{
-width:36px!important;height:36px!important;flex-basis:36px!important;font-size:30px!important;
-}
  body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3{
 
   font-size:14px!important;line-height:1.25!important;
