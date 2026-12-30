@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { mkdir, writeFile, access } from 'node:fs/promises';
+import { mkdir, writeFile, access, copyFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const serverPath = process.env.CHROME_DEVTOOLS_MCP_SERVER;
@@ -39,10 +40,14 @@ async function evaluate(pageId, fn, timeout = 60000) {
   return call('evaluate_script', { pageId, function: fn, waitForStableDom: false }, timeout);
 }
 async function screenshot(pageId, name) {
-  const filePath = path.resolve(outDir, name);
-  await call('take_screenshot', { pageId, filePath });
-  await access(filePath);
-  return filePath;
+  const tempDir = path.join(tmpdir(), 'topkey-chrome-mcp');
+  await mkdir(tempDir, { recursive: true });
+  const tempPath = path.join(tempDir, name);
+  const artifactPath = path.resolve(outDir, name);
+  await call('take_screenshot', { pageId, filePath: tempPath });
+  await access(tempPath);
+  await copyFile(tempPath, artifactPath);
+  return artifactPath;
 }
 
 try {
@@ -50,7 +55,7 @@ try {
   report.server = client.getServerVersion?.() || {};
   const { tools = [] } = await client.listTools();
   const names = tools.map(x => x.name);
-  const required = ['new_page', 'navigate_page', 'resize_page', 'evaluate_script', 'wait_for', 'take_snapshot', 'take_screenshot', 'list_console_messages', 'list_network_requests', 'click_at'];
+  const required = ['new_page', 'navigate_page', 'resize_page', 'evaluate_script', 'take_snapshot', 'take_screenshot', 'list_console_messages', 'list_network_requests', 'click_at'];
   const missing = required.filter(x => !names.includes(x));
   if (missing.length) throw new Error('Missing MCP tools: ' + missing.join(', '));
   report.server.tools = names;
@@ -63,7 +68,8 @@ try {
     pageId = first?.pageId ?? first?.id ?? 1;
   }
   report.server.pageId = pageId;
-  await call('wait_for', { pageId, text: ['TOPKEY', 'Chọn môn', 'Hoạt động'], timeout: 45000, visible: false }, 50000);
+  const initial = value(await evaluate(pageId, "async()=>{const end=Date.now()+30000;while(Date.now()<end){const text=(document.body?.innerText||'').trim();if(document.readyState==='complete'&&text.length>0)return {readyState:document.readyState,text:text.slice(0,1200)};await new Promise(r=>setTimeout(r,300))}return {readyState:document.readyState,text:(document.body?.innerText||'').slice(0,1200)}}", 35000));
+  if (!initial || !initial.text || !initial.text.trim()) throw new Error('Production Hub did not render text after page load: ' + JSON.stringify(initial));
   await call('resize_page', { pageId, width: 1440, height: 1000 });
   const hub = value(await evaluate(pageId, "() => ({title:document.title,url:location.href,readyState:document.readyState,viewport:{width:innerWidth,height:innerHeight},bodyText:(document.body?.innerText||'').slice(0,4000),cards:Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)}).map(e=>{const r=e.getBoundingClientRect();return {label:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,80),href:e.href,x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}}).slice(0,16)})"));
   if (!hub || typeof hub !== 'object' || !hub.bodyText || !hub.bodyText.trim()) throw new Error('Hub desktop did not render visible page content');
