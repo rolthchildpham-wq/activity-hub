@@ -1,0 +1,33 @@
+/* TOPKEY VNext scoped final overrides — sport workspace only. Presentation-only. */
+:root{
+  --txt:#0f172a;
+  --muted:#475569;
+  --tk-ink:#0f172a;
+}
+html,body{color:#0f172a}
+body :is(.card,.panel,.section-card,.summary-card,.stat-card,.metric-card,.match-card,.team-card,.fixture-card,.schedule-card,.table-wrap,.form-card){
+  color:#0f172a!important;
+}
+body :is(.card,.panel,.section-card,.summary-card,.stat-card,.metric-card,.match-card,.team-card,.fixture-card,.schedule-card,.table-wrap,.form-card) :is(h1,h2,h3,h4,p,small,span,label,td,th,strong,b,li,div){
+  color:inherit;
+}
+body :is(.card,.panel,.section-card,.summary-card,.stat-card,.metric-card,.match-card,.team-card,.fixture-card,.schedule-card,.table-wrap,.form-card) .muted,
+body :is(.card,.panel,.section-card,.summary-card,.stat-card,.metric-card,.match-card,.team-card,.fixture-card,.schedule-card,.table-wrap,.form-card) small{
+  color:#475569!important;
+}
+/* Dark scoreboards / podium cards are intentionally dark and always use light text. */
+body :is(.tk9-card,.tk9-podium,.dark-card,.tk-dark-card,[data-theme="dark-card"]),
+body :is(.tk9-card,.tk9-podium,.dark-card,.tk-dark-card,[data-theme="dark-card"]) *{
+  color:#f8fafc!important;
+}
+body .tk9-podium h3{color:#f8fafc!important}
+body #tk152-panel,
+body #tk152-panel *{
+  color:#f8fafc!important;
+}
+body #tk152-panel :is(input,select,textarea){
+  color:#f8fafc!important;
+  background:#102f49!important;
+}
+body .tk9-podium .tk9-medal,
+body .tk9-card .tk9-medal{color:#f8fafc!important}
