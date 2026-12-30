@@ -14,7 +14,12 @@ const required = [
   "find firebase-final-deploy/extracted -type f -path '*/topkey/index.html'",
   'cp -a "$source_root/." firebase-final-deploy/public/',
   'echo "FINAL_PUBLIC=$GITHUB_WORKSPACE/firebase-final-deploy/public" >> "$GITHUB_ENV"',
-  '# The approved ZIP is the sole source of Hub and sport HTML/CSS.',
+  '# The approved ZIP remains the HTML and sport-workspace baseline.',
+  'mkdir -p "$FINAL_PUBLIC/ui-system"',
+  'cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"',
+  "sed -i 's/overrides-scoped.css?v=contrast-20261230-r1/overrides-scoped.css?v=uipro-sports-20261230-r1/g' \"$FINAL_PUBLIC/index.html\"",
+  "grep -Fq 'overrides-scoped.css?v=uipro-sports-20261230-r1' \"$FINAL_PUBLIC/index.html\"",
+  'node topkey/tests/ui-ux-pro-max-hub.test.cjs',
   'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json; do',
   'cp "topkey/$asset" "$FINAL_PUBLIC/$asset"',
   'node --check "$FINAL_PUBLIC/hub-auth-flow.js"',
@@ -35,7 +40,6 @@ for (const token of [
   'cp topkey/hub-design-v12.css "$FINAL_PUBLIC/hub-design-v12.css"',
   'cp topkey/hub-clean-light-h139.css "$FINAL_PUBLIC/hub-clean-light-h139.css"',
   'cp topkey/sports/vnext/index.html "$FINAL_PUBLIC/sports/vnext/index.html"',
-  'cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"'
 ]) {
   assert(!workflow.includes(token), 'Production deploy must not overwrite approved ZIP UI: ' + token);
 }
