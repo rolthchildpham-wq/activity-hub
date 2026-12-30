@@ -46,7 +46,9 @@ function value(result) {
   try { return JSON.parse(candidate.trim()); } catch { return raw; }
 }
 async function call(name, args = {}, timeout = 60000) {
-  const result = await client.callTool({ name, arguments: args }, { timeout });
+  let result;
+  try { result = await client.callTool({ name, arguments: args }, { timeout }); }
+  catch (error) { throw new Error('MCP tool ' + name + ' request failed: ' + String(error)); }
   if (result?.isError) throw new Error('MCP tool ' + name + ' failed: ' + textOf(result));
   return result;
 }
@@ -56,9 +58,10 @@ async function evaluate(pageId, fn, timeout = 60000) {
 async function screenshot(pageId, name) {
   const tempDir = path.join(tmpdir(), 'topkey-chrome-mcp');
   await mkdir(tempDir, { recursive: true });
-  const tempPath = path.join(tempDir, name);
-  const artifactPath = path.resolve(outDir, name);
-  await call('take_screenshot', { pageId, filePath: tempPath });
+  const tempName = name.replace(/\.png$/i, '.jpg');
+  const tempPath = path.join(tempDir, tempName);
+  const artifactPath = path.resolve(outDir, tempName);
+  await call('take_screenshot', { pageId, filePath: tempPath, format: 'jpeg', quality: 75, fullPage: false }, 120000);
   await access(tempPath);
   await copyFile(tempPath, artifactPath);
   return artifactPath;
