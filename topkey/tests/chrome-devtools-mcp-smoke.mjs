@@ -68,8 +68,24 @@ try {
     pageId = first?.pageId ?? first?.id ?? 1;
   }
   report.server.pageId = pageId;
-  const initial = value(await evaluate(pageId, "async()=>{const end=Date.now()+30000;while(Date.now()<end){const text=(document.body?.innerText||'').trim();if(document.readyState==='complete'&&text.length>0)return {readyState:document.readyState,text:text.slice(0,1200)};await new Promise(r=>setTimeout(r,300))}return {readyState:document.readyState,text:(document.body?.innerText||'').slice(0,1200)}}", 35000));
-  if (!initial || !initial.text || !initial.text.trim()) throw new Error('Production Hub did not render text after page load: ' + JSON.stringify(initial));
+  const probeFn = "() => ({title:document.title,url:location.href,readyState:document.readyState,bodyText:(document.body?.innerText||'').slice(0,3500),bodyTextContent:(document.body?.textContent||'').slice(0,3500),bodyHTML:(document.body?.innerHTML||'').slice(0,5000),bodyChildren:document.body?.children?.length||0,scripts:Array.from(document.scripts).map(s=>({src:s.src,type:s.type,async:s.async,defer:s.defer})),styles:Array.from(document.styleSheets).map(s=>s.href).filter(Boolean),visibleNodes:Array.from(document.querySelectorAll('h1,h2,h3,a,button,[role=button]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0}).slice(0,35).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,90))})";
+  let rootProbe = value(await evaluate(pageId, probeFn));
+  report.pages.push({ name: 'hub-root-probe', result: rootProbe });
+  report.screenshots.push(await screenshot(pageId, 'hub-root-probe.png'));
+  if (!rootProbe?.bodyText?.trim() && !rootProbe?.bodyTextContent?.trim()) {
+    const hubHashUrl = new URL('#topkey-home', baseUrl).href;
+    await call('navigate_page', { pageId, url: hubHashUrl, timeout: 45000 }, 50000);
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    const hashProbe = value(await evaluate(pageId, probeFn));
+    report.pages.push({ name: 'hub-hash-probe', result: hashProbe });
+    report.screenshots.push(await screenshot(pageId, 'hub-hash-probe.png'));
+    rootProbe = hashProbe;
+  }
+  if (!rootProbe?.bodyText?.trim() && !rootProbe?.bodyTextContent?.trim()) {
+    report.hubConsole = textOf(await call('list_console_messages', { pageId }));
+    report.hubNetwork = textOf(await call('list_network_requests', { pageId }));
+    throw new Error('Production Hub remains blank at root and #topkey-home: ' + JSON.stringify(rootProbe).slice(0, 4500));
+  }
   await call('resize_page', { pageId, width: 1440, height: 1000 });
   const hub = value(await evaluate(pageId, "() => ({title:document.title,url:location.href,readyState:document.readyState,viewport:{width:innerWidth,height:innerHeight},bodyText:(document.body?.innerText||'').slice(0,4000),cards:Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)}).map(e=>{const r=e.getBoundingClientRect();return {label:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,80),href:e.href,x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}}).slice(0,16)})"));
   if (!hub || typeof hub !== 'object' || !hub.bodyText || !hub.bodyText.trim()) throw new Error('Hub desktop did not render visible page content');
