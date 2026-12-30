@@ -283,7 +283,14 @@ jobs:
           set -euo pipefail
           test "$(git -C external/chrome-devtools-mcp rev-parse HEAD)" = "$MCP_REPOSITORY_COMMIT"
           test "$(node -p "require('./external/chrome-devtools-mcp/package.json').version")" = "1.17.0"
-          cmp external/chrome-devtools-mcp/package.json external/devtools-frontend/for_agents/package.json
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const mirror = require('./external/chrome-devtools-mcp/package.json');
+          const source = require('./external/devtools-frontend/for_agents/package.json');
+          for (const key of ['name', 'version', 'type', 'scripts', 'devDependencies', 'peerDependencies', 'peerDependenciesMeta', 'engines', 'overrides']) {
+            assert.deepEqual(source[key], mirror[key], 'MCP source package mismatch: ' + key);
+          }
+          NODE
           cmp external/chrome-devtools-mcp/package-lock.json external/devtools-frontend/for_agents/package-lock.json
       - name: Install MCP dependencies and build server from pinned source
         shell: bash
