@@ -56,6 +56,8 @@ assert(darkTheme.includes('stroke-linecap:round'));
 assert(darkTheme.includes('stroke-linejoin:round'));
 assert(sportIdentity.includes('Extended_Pictographic'));
 assert(sportIdentity.includes('NodeFilter.SHOW_TEXT'));
+assert(workflow.includes('node --check topkey/sports/vnext/sport-identities-h132.js'));
+assert(workflow.includes('node --check "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"'));
 
 for (const token of [
   '# Keep the approved ZIP as the sport-workspace and data baseline.',
