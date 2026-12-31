@@ -414,12 +414,12 @@ jobs:
           echo "CHROME_DEVTOOLS_MCP_SERVER=$GITHUB_WORKSPACE/external/devtools-frontend/out/Default/gen/for_agents/src/bin/chrome-devtools-mcp.js" >> "$GITHUB_ENV"
           echo "CHROME_DEVTOOLS_MCP_NODE_MODULES=$GITHUB_WORKSPACE/external/devtools-frontend/for_agents/node_modules" >> "$GITHUB_ENV"
           echo "CHROME_DEVTOOLS_MCP_WORKDIR=$GITHUB_WORKSPACE/external/devtools-frontend/for_agents" >> "$GITHUB_ENV"
-      - name: Install Chrome for Testing and runtime libraries
+      - name: Install Chrome for Testing, ffmpeg and runtime libraries
         shell: bash
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y libnss3 libatk1.0-0 libatk-bridge2.0-0 libx11-xcb1 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpangocairo-1.0-0 libpango-1.0-0 libcups2 libdrm2 libxshmfence1 fonts-liberation
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libx11-xcb1 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpangocairo-1.0-0 libpango-1.0-0 libcups2 libdrm2 libxshmfence1 fonts-liberation
           cd external/devtools-frontend/for_agents
           npx puppeteer browsers install "chrome@$CHROME_FOR_TESTING_VERSION"
       - name: Connect MCP client and test production through MCP tools only
