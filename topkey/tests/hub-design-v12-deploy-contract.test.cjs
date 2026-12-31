@@ -7,6 +7,11 @@ const workflow = fs.readFileSync(
   'utf8'
 );
 const required = [
+  'pull_request:',
+  'name: Verify current Hub shell without deploying',
+  "if: github.event_name == 'pull_request'",
+  "if: github.event_name != 'pull_request'",
+  'node topkey/tests/hub-design-v12-deploy-contract.test.cjs',
   '- "TOPKEY-VNext-Clean-UI-DARK-FINAL.zip"',
   'archive="TOPKEY-VNext-Clean-UI-DARK-FINAL.zip"',
   "find firebase-final-deploy/extracted -type f -path '*/topkey/index.html'",
