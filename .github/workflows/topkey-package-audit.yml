@@ -117,6 +117,7 @@ jobs:
           node --check topkey/collapsible-panels-h141.js
           node --check topkey/vn-clean-ui.js
           node --check topkey/sw.js
+          node --check topkey/tests/chrome-devtools-mcp-smoke.mjs
           node topkey/tests/hub-auth-flow-release-fallback.test.cjs
           node topkey/tests/hub-design-v12-tokens.test.cjs
           node topkey/tests/hub-design-v12-deploy-contract.test.cjs
