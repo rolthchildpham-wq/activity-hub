@@ -106,7 +106,7 @@ try {
   report.server = client.getServerVersion?.() || {};
   const { tools = [] } = await client.listTools();
   const names = tools.map(x => x.name);
-  const required = ['new_page', 'navigate_page', 'resize_page', 'evaluate_script', 'take_snapshot', 'take_screenshot', 'list_console_messages', 'list_network_requests', 'click', 'click_at'];
+  const required = ['new_page', 'navigate_page', 'resize_page', 'evaluate_script', 'take_snapshot', 'take_screenshot', 'list_console_messages', 'list_network_requests', 'click_at'];
   const missing = required.filter(x => !names.includes(x));
   if (missing.length) throw new Error('Missing MCP tools: ' + missing.join(', '));
   report.server.tools = names;
@@ -130,13 +130,13 @@ try {
   await call('wait_for', { pageId, text: ['Bộ môn', 'Bóng đá'], timeout: 45000, visible: true }, 60000);
   await call('resize_page', { pageId, width: 1365, height: 900 });
   const initialHubSnapshot = textOf(await call('take_snapshot', { pageId }));
-  const languageUid = uidFromSnapshot(initialHubSnapshot, 'Tiếng Việt');
-  if (languageUid) {
-    await call('click', { pageId, uid: languageUid });
+  const languageButton = value(await evaluate(pageId, "()=>{const e=Array.from(document.querySelectorAll('button')).find(e=>(e.innerText||e.getAttribute('aria-label')||'').includes('Tiếng Việt'));if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),visible:r.width>0&&r.height>0}}"));
+  if (languageButton?.visible) {
+    await call('click_at', { pageId, x: languageButton.x, y: languageButton.y, button: 'left' }, 45000);
     await call('wait_for', { pageId, text: 'Bộ môn', timeout: 15000, visible: true }, 20000);
     await new Promise(resolve => setTimeout(resolve, 2000));
   }
-  report.languageModalDismissed = Boolean(languageUid);
+  report.languageModalDismissed = Boolean(languageButton?.visible);
   const languageDialogVisible = value(await evaluate(pageId, "()=>Array.from(document.querySelectorAll('[role=dialog],dialog')).some(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0})"));
   if (languageDialogVisible) throw new Error('Language selection dialog remained open after selecting Tiếng Việt');
   const hub = value(await evaluate(pageId, "() => ({title:document.title,url:location.href,readyState:document.readyState,viewport:{width:innerWidth,height:innerHeight},bodyText:(document.body?.innerText||'').slice(0,4000),cards:Array.from(document.querySelectorAll('main a.sport,main a[href*=\"/sports/\"],main a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)}).map(e=>{const r=e.getBoundingClientRect();return {label:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,80),href:e.href,x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}}).slice(0,16)})"));
