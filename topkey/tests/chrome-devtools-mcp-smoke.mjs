@@ -59,7 +59,7 @@ async function evaluate(pageId, fn, timeout = 60000) {
 async function screenshot(pageId, name) {
   const tempDir = path.join(tmpdir(), 'topkey-chrome-mcp');
   await mkdir(tempDir, { recursive: true });
-  const baseName = name.replace(/\\.png$/i, '');
+  const baseName = name.replace(/\.png$/i, '');
   const videoPath = path.join(tempDir, baseName + '.mp4');
   const artifactVideoPath = path.resolve(outDir, baseName + '.mp4');
   const tempPath = path.join(tempDir, baseName + '.jpg');
