@@ -46,20 +46,23 @@ assert(vnextCss.includes('color:#f8fafc!important'));
 assert(vnextCss.includes('color:#0f172a!important'));
 
 for (const token of [
-  '# The approved ZIP remains the HTML and sport-workspace baseline.',
-  '# Overlay runtime/auth scripts plus the reviewed, scoped Hub-only UI layer.',
+  '# Keep the approved ZIP as the sport-workspace and data baseline.',
+  '# Deploy the reviewed main-branch Hub shell so production cannot remain on stale ZIP HTML.',
+  'cp topkey/index.html "$FINAL_PUBLIC/index.html"',
+  'for asset in hub-design-v12.css hub-clean-light-h139.css; do',
+  'for asset in executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js; do',
   'cp topkey/sports/vnext/dark-theme-h204.css "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"',
   'dark-theme-h204.css?v=h204-dark-20261230',
   'test -s "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"',
-  'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json; do',
+  'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sw.js; do',
   'cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"',
   'node topkey/tests/sport-branding-contrast.test.cjs',
+  'node --check "$FINAL_PUBLIC/sw.js"',
   '"https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&release=$GITHUB_SHA"',
   'firebase deploy --only hosting --project topkey-activity-management'
 ]) assert(workflow.includes(token), 'Deploy workflow missing: ' + token);
 
 for (const token of [
-  'cp topkey/index.html "$FINAL_PUBLIC/index.html"',
   'cp topkey/sports/vnext/index.html "$FINAL_PUBLIC/sports/vnext/index.html"',
   'cp topkey/sports/vnext/ui-system/overrides-scoped.css "$FINAL_PUBLIC/sports/vnext/ui-system/overrides-scoped.css"',
   "'tk132-sport-prepaint'",
