@@ -26,7 +26,7 @@ assert(vnext.includes('ui-clean-h138.css?v=h138-clean-ui-20261228'));
 assert(vnext.includes('ui-system/overrides-scoped.css?v=contrast-20261230-r1'));
 assert(vnext.includes('dark-theme-h204.css?v=h205-design-system-20261231'));
 assert(vnext.includes('sport-identities-h132.js?v=h205-outline-20261231'));
-assert(vnext.indexOf('dark-theme-h204.css?v=h204-dark-20261230') > vnext.indexOf('ui-system/overrides-scoped.css'));
+assert(vnext.indexOf('dark-theme-h204.css?v=h205-design-system-20261231') > vnext.indexOf('ui-system/overrides-scoped.css'));
 assert(darkTheme.includes('--surface:#f4f6f8'));
 assert(darkTheme.includes('--text-primary:#172533'));
 assert(darkTheme.includes('--text-secondary:#5b6875'));
@@ -51,7 +51,9 @@ assert(vnextCss.includes('color:#f8fafc!important'));
 assert(vnextCss.includes('color:#0f172a!important'));
 const sportIdentity = read('sports/vnext/sport-identities-h132.js');
 assert(sportIdentity.includes('24px'));
-assert(sportIdentity.includes('stroke-width','1.5') === false || sportIdentity.includes('24px'));
+assert(darkTheme.includes('stroke-width:1.5'));
+assert(darkTheme.includes('stroke-linecap:round'));
+assert(darkTheme.includes('stroke-linejoin:round'));
 assert(sportIdentity.includes('Extended_Pictographic'));
 assert(sportIdentity.includes('NodeFilter.SHOW_TEXT'));
 
@@ -62,7 +64,6 @@ for (const token of [
   'for asset in hub-design-v12.css hub-clean-light-h139.css; do',
   'for asset in executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js; do',
   'cp topkey/sports/vnext/dark-theme-h204.css "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"',
-  'cp topkey/sports/vnext/sport-identities-h132.js "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"',
   'dark-theme-h204.css?v=h205-design-system-20261231',
   'sport-identities-h132.js?v=h205-outline-20261231',
   'cp topkey/sports/vnext/sport-identities-h132.js "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"',
