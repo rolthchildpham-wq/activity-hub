@@ -24,12 +24,17 @@ assert(hubCss.includes('prefers-reduced-motion: reduce'));
 
 assert(vnext.includes('ui-clean-h138.css?v=h138-clean-ui-20261228'));
 assert(vnext.includes('ui-system/overrides-scoped.css?v=contrast-20261230-r1'));
-assert(vnext.includes('dark-theme-h204.css?v=h204-dark-20261230'));
+assert(vnext.includes('dark-theme-h204.css?v=h205-design-system-20261231'));
+assert(vnext.includes('sport-identities-h132.js?v=h205-outline-20261231'));
 assert(vnext.indexOf('dark-theme-h204.css?v=h204-dark-20261230') > vnext.indexOf('ui-system/overrides-scoped.css'));
-assert(darkTheme.includes('--bg:#071321'));
-assert(darkTheme.includes('--txt:#f3f7fc'));
-assert(darkTheme.includes('color-scheme:dark'));
-assert(darkTheme.includes('body table{background:#101f31!important;color:#f3f7fc!important}'));
+assert(darkTheme.includes('--surface:#f4f6f8'));
+assert(darkTheme.includes('--text-primary:#172533'));
+assert(darkTheme.includes('--text-secondary:#5b6875'));
+assert(darkTheme.includes('--accent:#a32632'));
+assert(darkTheme.includes('color-scheme:light'));
+assert(darkTheme.includes('backdrop-filter:blur(12px)'));
+assert(darkTheme.includes('box-shadow:none'));
+assert(darkTheme.includes('.tk-outline-icon'));
 assert(darkTheme.includes('body :is(input,select,textarea'));
 assert(vnext.indexOf('ui-system/overrides-scoped.css?v=contrast-20261230-r1') > vnext.indexOf('ui-clean-h138.css'));
 assert(vnext.includes("get('sport')||'football'"));
@@ -44,6 +49,11 @@ assert(vnext.includes('topkey-shared-auth.js'));
 assert(vnextCss.includes('.tk9-podium'));
 assert(vnextCss.includes('color:#f8fafc!important'));
 assert(vnextCss.includes('color:#0f172a!important'));
+const sportIdentity = read('sports/vnext/sport-identities-h132.js');
+assert(sportIdentity.includes('24px'));
+assert(sportIdentity.includes('stroke-width','1.5') === false || sportIdentity.includes('24px'));
+assert(sportIdentity.includes('Extended_Pictographic'));
+assert(sportIdentity.includes('NodeFilter.SHOW_TEXT'));
 
 for (const token of [
   '# Keep the approved ZIP as the sport-workspace and data baseline.',
@@ -52,7 +62,11 @@ for (const token of [
   'for asset in hub-design-v12.css hub-clean-light-h139.css; do',
   'for asset in executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js; do',
   'cp topkey/sports/vnext/dark-theme-h204.css "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"',
-  'dark-theme-h204.css?v=h204-dark-20261230',
+  'cp topkey/sports/vnext/sport-identities-h132.js "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"',
+  'dark-theme-h204.css?v=h205-design-system-20261231',
+  'sport-identities-h132.js?v=h205-outline-20261231',
+  'cp topkey/sports/vnext/sport-identities-h132.js "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"',
+  'grep -Fq \'sport-identities-h132.js?v=h205-outline-20261231\' "$FINAL_PUBLIC/sports/vnext/index.html"',
   'test -s "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"',
   'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sw.js club-planning.js topkey-dynamic-i18n.js; do',
   'cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"',
