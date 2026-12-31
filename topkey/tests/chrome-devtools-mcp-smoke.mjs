@@ -133,7 +133,7 @@ try {
   const languageButton = value(await evaluate(pageId, "()=>{const e=Array.from(document.querySelectorAll('button')).find(e=>(e.innerText||e.getAttribute('aria-label')||'').includes('Tiếng Việt'));if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),visible:r.width>0&&r.height>0}}"));
   if (languageButton?.visible) {
     await call('click_at', { pageId, x: languageButton.x, y: languageButton.y }, 45000);
-    await call('wait_for', { pageId, text: 'Bộ môn', timeout: 15000, visible: true }, 20000);
+    await call('wait_for', { pageId, text: ['Bộ môn'], timeout: 15000, visible: true }, 20000);
     await new Promise(resolve => setTimeout(resolve, 2000));
   }
   report.languageModalDismissed = Boolean(languageButton?.visible);
