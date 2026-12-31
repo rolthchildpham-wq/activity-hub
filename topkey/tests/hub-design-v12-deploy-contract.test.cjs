@@ -71,7 +71,12 @@ const required = [
   'grep -Fq \'hub-design-v12.css\' "$RUNNER_TEMP/live-final-index.html"',
   'grep -Fq \'hub-clean-light-h139.css\' "$RUNNER_TEMP/live-final-index.html"',
   'grep -Fq \'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r3\' "$RUNNER_TEMP/live-final-index.html"',
-  'for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js; do',
+  'for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js sports/vnext/dark-theme-h204.css sports/vnext/sport-identities-h132.js; do',
+  'grep -Fq \'dark-theme-h204.css?v=h205-design-system-20261231\' "$RUNNER_TEMP/live-vnext-index.html"',
+  'grep -Fq \'sport-identities-h132.js?v=h205-outline-20261231\' "$RUNNER_TEMP/live-vnext-index.html"',
+  'node --check "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"',
+  'cp topkey/sports/vnext/dark-theme-h204.css "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"',
+  'cp topkey/sports/vnext/sport-identities-h132.js "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"',
   'cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-assets/$asset"'
 ];
 for (const token of required) {
