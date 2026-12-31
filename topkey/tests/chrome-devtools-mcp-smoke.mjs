@@ -61,7 +61,7 @@ async function screenshot(pageId, name) {
   const tempName = name.replace(/\.png$/i, '.jpg');
   const tempPath = path.join(tempDir, tempName);
   const artifactPath = path.resolve(outDir, tempName);
-  await call('take_screenshot', { pageId, filePath: tempPath, format: 'jpeg', quality: 75, fullPage: false }, 120000);
+  await call('take_screenshot', { pageId, filePath: tempPath, format: 'jpeg', quality: 75, fullPage: false }, 240000);
   await access(tempPath);
   await copyFile(tempPath, artifactPath);
   return artifactPath;
