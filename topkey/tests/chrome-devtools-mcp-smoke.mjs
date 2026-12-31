@@ -58,7 +58,7 @@ async function evaluate(pageId, fn, timeout = 60000) {
 async function screenshot(pageId, name) {
   const tempDir = path.join(tmpdir(), 'topkey-chrome-mcp');
   await mkdir(tempDir, { recursive: true });
-  const tempName = name.replace(/\\.png$/i, '.jpg');
+  const tempName = name.replace(/\.png$/i, '.jpg');
   const tempPath = path.join(tempDir, tempName);
   const artifactPath = path.resolve(outDir, tempName);
   await call('take_screenshot', { pageId, filePath: tempPath, format: 'jpeg', quality: 50, fullPage: false }, 360000);
