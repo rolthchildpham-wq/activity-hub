@@ -1,105 +1,50 @@
-/* TOPKEY H204 — unified dark theme for every VNext sport workspace.
-   Presentation only. Keeps sport routing, auth, Firebase and business logic untouched. */
+/* TOPKEY H204 replacement — compact LIGHT theme for every VNext sport.
+   Presentation-only. This file is loaded last to override legacy theme layers.
+   No Firebase, auth, routing, permissions, schema, or business logic changes. */
 :root{
-  color-scheme:dark;
-  --bg:#071321;
-  --panel:#101f31;
-  --panel2:#172a40;
-  --line:#2b4058;
-  --txt:#f3f7fc;
-  --muted:#c0ccda;
-  --green:#39d3a3;
-  --red:#ff727d;
-  --amber:#ffd071;
-  --blue:#82b8ff;
-  --cyan:#74e2ed;
-  --tk-ink:#f3f7fc;
-  --tk-shadow:0 8px 26px rgba(0,0,0,.24);
+  color-scheme:light;
+  --bg:#f5f7fa;--panel:#fff;--panel2:#f8fafc;--line:#dce4ed;
+  --txt:#172b43;--muted:#586b7e;--green:#147d70;--red:#c74343;
+  --amber:#9a681d;--blue:#315f9f;--cyan:#168b91;
+  --tk-ink:#18324b;--tk-shadow:0 2px 10px rgba(25,48,75,.055);
 }
-html,body{
-  background:#071321!important;
-  color:#f3f7fc!important;
-  color-scheme:dark;
+html[data-tk-sport],html[data-tk-sport] body{
+  color-scheme:light!important;background:#f5f7fa!important;color:#172b43!important;
+  font-family:Inter,"Segoe UI",Arial,sans-serif!important;
 }
-body{
-  background:radial-gradient(ellipse at 50% -20%,#17304b 0%,#0b1a2b 48%,#071321 100%)!important;
+html[data-tk-sport] body{min-height:100vh}
+html[data-tk-sport] body :is(.topbar,.nav,.login,.card,.panel,.section-card,.summary-card,.stat-card,.metric-card,.match-card,.team-card,.fixture-card,.schedule-card,.table-wrap,.form-card,.modal,.dialog,.drawer,.sidebar,.tab-content,.content-section,.dashboard-card,.admin-card,.settings-card,.report-card,.list-card,.empty-state,.public-register,.public-judge,.viewer-card,.score-card,.tournament-card){
+ background:#fff!important;color:#172b43!important;border-color:#dce4ed!important;box-shadow:var(--tk-shadow)!important
 }
-body :is(.topbar,.nav,.login,.card,.panel,.section-card,.summary-card,.stat-card,
-.metric-card,.match-card,.team-card,.fixture-card,.schedule-card,.table-wrap,
-.form-card,.modal,.dialog,.drawer,.sidebar,.tab-content,.content-section,
-.dashboard-card,.admin-card,.settings-card,.report-card,.list-card,.empty-state,
-.public-register,.public-judge,.viewer-card,.score-card,.tournament-card){
-  background-color:#101f31!important;
-  color:#f3f7fc!important;
-  border-color:#2b4058!important;
-  box-shadow:var(--tk-shadow);
-}
-body :is(.topbar,.nav,.brand,.toolbar,.tabs,.tab-bar,.subnav){
-  background-color:#0b1929!important;
-  color:#f3f7fc!important;
-  border-color:#2b4058!important;
-}
-body :is(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,b,li,dt,dd,
-th,td,caption,legend,summary,.title,.subtitle,.description,.muted,.hint,.help-text){
-  color:#f3f7fc!important;
-}
-body :is(small,.muted,.hint,.help-text,.subtitle,.description,.text-muted){
-  color:#c0ccda!important;
-}
-body :is(a,.link){color:#9bc8ff}
-body :is(a,.link):hover{color:#d0e5ff}
-body :is(input,select,textarea,.form-control,.input,.select){
-  background:#0a1929!important;
-  color:#f7fbff!important;
-  border:1px solid #49627e!important;
-  caret-color:#fff;
-}
-body :is(input,select,textarea)::placeholder{color:#aebed0!important;opacity:1}
-body select option{background:#101f31!important;color:#f3f7fc!important}
-body :is(button,.btn,[role="button"],.tab,.nav-link){
-  color:#f7fbff;
-  border-color:#49627e;
-}
-body :is(button,.btn):not(.btn-primary):not(.primary):not(.success):not(.danger){
-  background-color:#20364e;
-}
-body :is(button,.btn-primary,.primary,.success,.danger,.warning,.info){
-  color:#fff!important;
-}
-body :is(table,thead,tbody,tfoot,tr,th,td){
-  border-color:#344b65!important;
-}
-body table{background:#101f31!important;color:#f3f7fc!important}
-body thead th{background:#1b3048!important;color:#f7fbff!important}
-body tbody tr:nth-child(even){background:#14263a!important}
-body tbody tr:nth-child(odd){background:#0f1e2f!important}
-body tbody tr:hover{background:#203a55!important}
-body :is(.badge,.chip,.tag,.status,.pill){
-  border-color:#49627e;
-}
-body :is(.hidden,[hidden]){display:none!important}
-body :is(.toast,.toast-box,.notification,.alert){
-  color:#f7fbff!important;
-  border-color:#49627e!important;
-}
-body :is(.modal-backdrop,.overlay){background:rgba(0,0,0,.72)!important}
-body :is(.login .card,#login-screen .card){
-  background:#101f31!important;
-  border:1px solid #344b65!important;
-}
-body :is(.login input,#login-screen input){background:#091827!important;color:#fff!important}
-body :is(.tk9-card,.tk9-podium,.dark-card,.tk-dark-card,[data-theme="dark-card"]),
-body :is(.tk9-card,.tk9-podium,.dark-card,.tk-dark-card,[data-theme="dark-card"]) *{
-  color:#f8fafc!important;
-}
-body #tk152-panel,body #tk152-panel *{color:#f8fafc!important}
-body #tk152-panel :is(input,select,textarea){background:#102f49!important;color:#f8fafc!important}
-body :is(.text-dark,.text-black,.text-body,.text-secondary){color:#f3f7fc!important}
-body :is(.bg-white,.bg-light,.surface-light,.light-card){background:#172a40!important;color:#f3f7fc!important}
-body :is(.bg-white,.bg-light,.surface-light,.light-card) *{color:inherit}
-body :is(.border,.border-bottom,.border-top,.divider,hr){border-color:#344b65!important}
+html[data-tk-sport] body :is(.topbar,.nav,.brand,.toolbar,.tabs,.tab-bar,.subnav){background:#fff!important;color:#18324b!important;border-color:#dce4ed!important}
+html[data-tk-sport] body :is(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,b,li,dt,dd,th,td,caption,legend,summary,.title,.subtitle,.description,.muted,.hint,.help-text){color:inherit}
+html[data-tk-sport] body :is(.muted,small,.hint,.help-text,.subtitle,.description,.text-muted){color:#586b7e!important}
+html[data-tk-sport] body :is(a,.link){color:#315f9f}
+html[data-tk-sport] body :is(input,select,textarea,.form-control,.input,.select){background:#fff!important;color:#1d344b!important;border:1px solid #cbd7e3!important;caret-color:#1d344b}
+html[data-tk-sport] body :is(input,select,textarea)::placeholder{color:#8999a9!important;opacity:1}
+html[data-tk-sport] body select option{background:#fff!important;color:#1d344b!important}
+html[data-tk-sport] body :is(button,.btn,[role="button"],.tab,.nav-link){color:#29445e;border-color:#d5e0ea}
+html[data-tk-sport] body :is(button,.btn):not(.btn-primary):not(.primary):not(.success):not(.danger){background:#edf2f7!important}
+html[data-tk-sport] body :is(button.primary,.btn.primary,.btn-primary){background:#315f9f!important;color:#fff!important;border-color:#315f9f!important}
+html[data-tk-sport] body :is(button.ok,.btn.ok,.success){background:#167e70!important;color:#fff!important;border-color:#167e70!important}
+html[data-tk-sport] body :is(button.danger,.btn.danger,.danger){background:#c74343!important;color:#fff!important;border-color:#c74343!important}
+html[data-tk-sport] body table{background:#fff!important;color:#294158!important}
+html[data-tk-sport] body thead th{background:#f1f5f9!important;color:#3c536a!important}
+html[data-tk-sport] body tbody tr:nth-child(even){background:#f8fafc!important}
+html[data-tk-sport] body tbody tr:nth-child(odd){background:#fff!important}
+html[data-tk-sport] body :is(.badge,.chip,.tag,.status,.pill){border-color:#d5e0ea}
+html[data-tk-sport] body :is(.toast,.toast-box,.notification,.alert){color:#29445e!important;border-color:#dce5ed!important}
+html[data-tk-sport] body :is(.login .card,#login-screen .card){background:#fff!important;border:1px solid #dce4ed!important}
+html[data-tk-sport] body :is(.login input,#login-screen input){background:#fff!important;color:#1d344b!important}
+html[data-tk-sport] body :is(.tk9-card,.tk9-podium,.dark-card,.tk-dark-card,[data-theme="dark-card"]),
+html[data-tk-sport] body :is(.tk9-card,.tk9-podium,.dark-card,.tk-dark-card,[data-theme="dark-card"]) *{color:#f8fafc!important}
+html[data-tk-sport] body #tk152-panel,html[data-tk-sport] body #tk152-panel *{color:#f8fafc!important}
+html[data-tk-sport] body #tk152-panel :is(input,select,textarea){background:#102f49!important;color:#f8fafc!important}
+html[data-tk-sport] body :is(.border,.border-bottom,.border-top,.divider,hr){border-color:#dce4ed!important}
 @media(max-width:700px){
-  body :is(.card,.panel,.section-card,.summary-card,.stat-card,.metric-card,.match-card,.team-card,.fixture-card,.schedule-card,.form-card){
-    box-shadow:0 4px 16px rgba(0,0,0,.2);
-  }
+ html[data-tk-sport] body :is(.card,.panel,.section-card,.summary-card,.stat-card,.metric-card,.match-card,.team-card,.fixture-card,.schedule-card,.form-card){box-shadow:0 2px 8px rgba(25,48,75,.045)!important}
+ html[data-tk-sport] body .shell{padding:9px!important}
+ html[data-tk-sport] body .card{padding:11px!important}
+ html[data-tk-sport] body .nav{gap:5px!important}
+ html[data-tk-sport] body .nav button{font-size:11px!important;padding:7px 9px!important}
 }
