@@ -53,7 +53,7 @@ function pageIdFrom(result) {
   if (Number.isInteger(structured?.pageId)) return structured.pageId;
   if (Number.isInteger(structured?.id)) return structured.id;
   const raw = textOf(result);
-  const match = raw.match(/(?:pageId|page\\s*id|Page ID)\\s*[:=#]?\\s*(\\d+)/i);
+  const match = raw.match(/(?:pageId|page\s*id|Page ID)\s*[:=#]?\s*(\d+)/i);
   return match ? Number(match[1]) : null;
 }
 function value(result) {
@@ -130,7 +130,7 @@ try {
   report.screenshots.push(await screenshot(pageId, 'hub-desktop.png', report.hubSnapshot, 'Bộ môn & giải đấu'));
 
   for (let i = 0; i < (hub.cards || []).length; i++) {
-    const pos = value(await evaluate(pageId, "()=>{const a=Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>e.href.startsWith(location.origin));const e=a[" + i + "];if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),href:e.href,label:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80)}}"));
+    const pos = value(await evaluate(pageId, "()=>{const a=Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)});const e=a[" + i + "];if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),href:e.href,label:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80)}}"));
     if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) continue;
     try {
       await call('click_at', { pageId, x: pos.x, y: pos.y, button: 'left' }, 45000);
@@ -143,6 +143,13 @@ try {
       report.cardClicks.push({ label: pos.label, href: pos.href, error: String(error) });
       try { await call('navigate_page', { pageId, url: baseUrl, timeout: 45000 }, 50000); } catch {}
     }
+  }
+  if (report.cardClicks.length !== hub.cards.length) {
+    throw new Error('Not every visible Hub sport card was clicked: ' + report.cardClicks.length + '/' + hub.cards.length);
+  }
+  const failedCardClicks = report.cardClicks.filter(item => item.error || !item.landed?.url);
+  if (failedCardClicks.length) {
+    throw new Error('Hub sport-card navigation failed: ' + failedCardClicks.map(item => item.label).join(', '));
   }
 
   await call('resize_page', { pageId, width: 390, height: 844 });
