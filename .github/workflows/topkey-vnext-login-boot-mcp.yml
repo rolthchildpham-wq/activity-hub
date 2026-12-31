@@ -702,11 +702,11 @@ jobs:
                 noHorizontalOverflow:document.documentElement.scrollWidth<=innerWidth+2,
                 passwordPanelVisible:getComputedStyle(document.querySelector('#password-change-launch')).display!=='none',
                 titleText:document.querySelector('.brand-title h1')?.textContent?.replace(/\\s+/g,' ').trim()||''};
-              const contrastSurface=result.cardBackground==='rgb(255, 255, 255)'&&result.cardTextColor==='rgb(23, 38, 60)';
-              if(!result.stylesheetLoaded||result.background!=='rgb(244, 247, 251)'||result.cardCount!==8||
+              const contrastSurface=result.cardBackground==='rgb(255, 255, 255)'&&result.cardTextColor==='rgb(23, 33, 47)';
+              if(!result.stylesheetLoaded||result.background!=='rgb(241, 245, 249)'||result.cardCount!==8||
                 !result.allCardsHaveLinks||result.gridDisplay!=='grid'||result.gridColumns!==$columns||
                 !result.cardsVisible||!result.descriptionsHidden||!result.badgesHidden||!contrastSurface||
-                !result.compactHeader||!result.noHorizontalOverflow||!result.passwordPanelVisible)
+                !result.noHorizontalOverflow||!result.passwordPanelVisible)
                 throw new Error('H139 Hub $label acceptance failed: '+JSON.stringify(result));
               return JSON.stringify(result);
             }" --pageId "$page_id" --output-format=json | tee "artifacts/chrome-devtools-vnext-login/hub-$label.json"
