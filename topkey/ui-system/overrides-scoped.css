@@ -460,7 +460,7 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports.cards > .sport {
   align-items: center !important;
   background: #ffffff !important;
   border: 1px solid #dce4ec !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   box-shadow: 0 1px 3px rgba(23,38,60,.035) !important;
 }
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji {
@@ -473,7 +473,7 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji {
   margin: 0 !important;
   padding: 0 !important;
   background: #f3f6f9 !important;
-  border-radius: 9px !important;
+  border-radius: 8px !important;
   color: #173653 !important;
   font-size: 25px !important;
   line-height: 1 !important;
@@ -493,7 +493,7 @@ body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .open {
   grid-row: 2 !important;
   margin: 0 !important;
   color: #a9252d !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   font-weight: 700 !important;
 }
 body.tk-bi-hub.tk-architect-ui #topkey-sports .sport p,
@@ -558,7 +558,7 @@ body.tk-bi-hub.tk-architect-ui .exec-kpi strong {
     padding: 9px !important;
     grid-template-columns: 34px minmax(0, 1fr) !important;
     gap: 4px 8px !important;
-    border-radius: 9px !important;
+    border-radius: 8px !important;
   }
   body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji {
     width: 34px !important;
