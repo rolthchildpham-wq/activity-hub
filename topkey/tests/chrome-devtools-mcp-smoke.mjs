@@ -93,7 +93,7 @@ try {
   report.server.pageId = pageId;
   await call('select_page', { pageId });
   await call('navigate_page', { pageId, url: baseUrl, timeout: 60000 }, 75000);
-  await call('wait_for', { pageId, text: ['Bộ môn & giải đấu', 'Bóng đá'], timeout: 45000, visible: true, includeSnapshot: false }, 60000);
+  await call('wait_for', { pageId, text: ['Bộ môn & giải đấu', 'Bóng đá'], timeout: 45000, visible: true }, 60000);
   await call('resize_page', { pageId, width: 1440, height: 1000 });
   const hub = value(await evaluate(pageId, "() => ({title:document.title,url:location.href,readyState:document.readyState,viewport:{width:innerWidth,height:innerHeight},bodyText:(document.body?.innerText||'').slice(0,4000),cards:Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)}).map(e=>{const r=e.getBoundingClientRect();return {label:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,80),href:e.href,x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}}).slice(0,16)})"));
   if (!hub || typeof hub !== 'object' || !hub.bodyText || !hub.bodyText.trim()) throw new Error('Hub desktop did not render visible page content');
