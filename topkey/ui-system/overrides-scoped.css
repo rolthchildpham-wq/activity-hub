@@ -521,9 +521,6 @@ body.tk-bi-hub.tk-architect-ui .exec-kpi strong {
   color: #173653 !important;
 }
 @media (max-width: 1050px) {
-  body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar {
-    display: none !important;
-  }
   body.tk-bi-hub.tk-architect-ui header.top {
     margin-left: 0 !important;
   }
