@@ -93,6 +93,7 @@ assert(
 );
 assert(smoke.includes('screencast_start') && smoke.includes('screencast_stop') && smoke.includes('spawnSync') && smoke.includes('ffmpeg'), 'Chrome MCP must capture screenshots through screencast frames, not Page.captureScreenshot');
 assert(smoke.includes('filePath: videoPath') && smoke.includes('frames:v') && smoke.includes('60000'), 'Chrome MCP screencast must save MP4 and extract a real viewport frame');
+assert(workflow.includes('sudo apt-get install -y ffmpeg'), 'Chrome MCP screencast artifact extraction requires ffmpeg');
 assert(smoke.includes('click_at') && smoke.includes('list_console_messages') && smoke.includes('list_network_requests'), 'Chrome audit must click cards and inspect console/network through MCP tools');
 assert(smoke.includes('Not every visible Hub sport card was clicked') && smoke.includes('failedCardClicks'), 'Chrome audit must verify every visible Hub sport card navigation');
 assert(smoke.split('#topkey-sports a.sport').length - 1 === 2, 'Chrome audit must click the Hub directory cards, not duplicate sidebar routes');
