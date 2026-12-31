@@ -2,6 +2,7 @@
 (()=>{'use strict';
 const sport=document.documentElement.dataset.tkSport;
 const descriptions={
+ badminton:{name:'Cầu lông',icon:'🏸',title:'Nhà thi đấu cầu lông',description:'VĐV · Sân · Set đấu · Trọng tài · Kết quả'},
  football:{name:'Bóng đá',icon:'⚽',title:'Trung tâm điều hành bóng đá',description:'Đội bóng · Sân đấu · Bàn thắng · Bảng xếp hạng'},
  volleyball:{name:'Bóng chuyền',icon:'🏐',title:'Nhà thi đấu bóng chuyền',description:'Đội bóng · Set đấu · Trọng tài · Kết quả'},
  running:{name:'Chạy bộ',icon:'🏃',title:'Trung tâm điều hành đường chạy',description:'Vận động viên · Làn chạy · Thời gian · Thành tích'},
