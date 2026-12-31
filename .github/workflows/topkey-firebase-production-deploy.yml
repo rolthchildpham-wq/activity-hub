@@ -94,6 +94,7 @@ jobs:
           node --check topkey/collapsible-panels-h141.js
           node --check topkey/vn-clean-ui.js
           node --check topkey/sw.js
+          node --check topkey/sports/vnext/sport-identities-h132.js
           node --check topkey/tests/chrome-devtools-mcp-smoke.mjs
           node topkey/tests/hub-auth-flow-release-fallback.test.cjs
           node topkey/tests/hub-design-v12-tokens.test.cjs
@@ -219,6 +220,7 @@ jobs:
           node --check "$FINAL_PUBLIC/vn-clean-ui.js"
           node --check "$FINAL_PUBLIC/sw.js"
           node --check "$FINAL_PUBLIC/release-coordinator.js"
+          node --check "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"
           test -s "$FINAL_PUBLIC/index.html"
           test -s "$FINAL_PUBLIC/sports/vnext/index.html"
           echo "PASS: ZIP Hub/sport HTML and CSS preserved; runtime/auth scripts validated."
