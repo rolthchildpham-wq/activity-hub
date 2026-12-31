@@ -188,12 +188,19 @@ jobs:
           cp topkey/sports/vnext/sport-identities-h132.js "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"
           python - <<'PY'
           from pathlib import Path
+          import re
           p = Path("firebase-final-deploy/public/sports/vnext/index.html")
           html = p.read_text(encoding="utf-8")
-          html = html.replace("dark-theme-h204.css?v=h204-dark-20261230", "dark-theme-h204.css?v=h205-design-system-20261231")
-          html = html.replace("sport-identities-h132.js?v=h132-20261113", "sport-identities-h132.js?v=h205-outline-20261231")
-          if "sport-identities-h132.js" not in html:
-              html = html.replace("</body>", '<script defer src="./sport-identities-h132.js?v=h205-outline-20261231"></script></body>')
+          css = "dark-theme-h204.css?v=h205-design-system-20261231"
+          icons = "sport-identities-h132.js?v=h205-outline-20261231"
+          if "dark-theme-h204.css" in html:
+              html = re.sub(r'dark-theme-h204[.]css(?:[?][^" ]*)?', css, html)
+          else:
+              html = html.replace("</head>", f'<link rel="stylesheet" href="./{css}"></head>')
+          if "sport-identities-h132.js" in html:
+              html = re.sub(r'sport-identities-h132[.]js(?:[?][^" ]*)?', icons, html)
+          else:
+              html = html.replace("</body>", f'<script defer src="./{icons}"></script></body>')
           p.write_text(html, encoding="utf-8")
           PY
           grep -Fq 'dark-theme-h204.css?v=h205-design-system-20261231' "$FINAL_PUBLIC/sports/vnext/index.html"
