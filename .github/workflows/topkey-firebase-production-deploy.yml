@@ -25,6 +25,9 @@ on:
       - "topkey/hub-layout94.js"
       - "topkey/sports-hub-bi.css"
       - "topkey/executive-dashboard.js"
+      - "topkey/executive-sport-insights.js"
+      - "topkey/collapsible-panels-h141.js"
+      - "topkey/vn-clean-ui.js"
   workflow_dispatch:
 
 permissions:
@@ -77,12 +80,25 @@ jobs:
             exit 1
           fi
 
-      - name: Preserve ZIP UI and overlay only current runtime/auth scripts
+      - name: Deploy current Hub shell while preserving ZIP sport workspaces
         shell: bash
         run: |
           set -euo pipefail
-          # The approved ZIP remains the HTML and sport-workspace baseline.
-          # Overlay runtime/auth scripts plus the reviewed, scoped Hub-only UI layer.
+          # Keep the approved ZIP as the sport-workspace and data baseline.
+          # Deploy the reviewed main-branch Hub shell so production cannot remain on stale ZIP HTML.
+          test -s topkey/index.html
+          cp topkey/index.html "$FINAL_PUBLIC/index.html"
+          for asset in hub-design-v12.css hub-clean-light-h139.css; do
+            test -s "topkey/$asset"
+            cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
+          done
+          mkdir -p "$FINAL_PUBLIC/ui-system"
+          test -s topkey/ui-system/overrides-scoped.css
+          cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"
+          for asset in executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js; do
+            test -s "topkey/$asset"
+            cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
+          done
           for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json; do
             test -s "topkey/$asset"
             cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
@@ -116,6 +132,9 @@ jobs:
           node --check "$FINAL_PUBLIC/hub-compact-h130.js"
           node --check "$FINAL_PUBLIC/hub-layout94.js"
           node --check "$FINAL_PUBLIC/executive-dashboard.js"
+          node --check "$FINAL_PUBLIC/executive-sport-insights.js"
+          node --check "$FINAL_PUBLIC/collapsible-panels-h141.js"
+          node --check "$FINAL_PUBLIC/vn-clean-ui.js"
           node --check "$FINAL_PUBLIC/release-coordinator.js"
           test -s "$FINAL_PUBLIC/index.html"
           test -s "$FINAL_PUBLIC/sports/vnext/index.html"
@@ -196,14 +215,15 @@ jobs:
             -o "$RUNNER_TEMP/live-vnext-index.html"
           test -s "$RUNNER_TEMP/live-vnext-index.html"
           echo "PASS: production Hub and VNext entrypoints return non-empty HTML."
-          for asset in upgrade53.js hub-compact-h130.js hub-layout94.js; do
+          for asset in index.html hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js; do
+            mkdir -p "$RUNNER_TEMP/live-assets/$(dirname "$asset")"
             curl --fail --silent --show-error --location --max-time 45 \
               -H "Cache-Control: no-cache" \
               "https://topkey-activity-management.web.app/$asset?release=$GITHUB_SHA" \
-              -o "$RUNNER_TEMP/live-$asset"
-            cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-$asset"
+              -o "$RUNNER_TEMP/live-assets/$asset"
+            cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-assets/$asset"
           done
-          echo "PASS: production runtime/status/header scripts match the staged release byte-for-byte."
+          echo "PASS: production Hub shell, scoped UI assets and runtime scripts match the staged release byte-for-byte."
           echo "Release commit: $GITHUB_SHA"
 
       - name: Remove temporary Firebase credentials
