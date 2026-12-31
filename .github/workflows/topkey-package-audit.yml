@@ -100,6 +100,26 @@ jobs:
           assert "document.getElementById(el.id)!==el" in nav, 'generated IDs must avoid collisions with existing IDs'
           print('Clean v3 entrypoints, all linked local assets, release theme files and admin role gates: PASS')
           PY
+      - name: Validate TOPKEY Hub UI and production deployment contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check topkey/hub-layout94.js
+          node --check topkey/hub-compact-h130.js
+          node --check topkey/hub-auth-flow.js
+          node --check topkey/upgrade53.js
+          node --check topkey/release-runtime.js
+          node --check topkey/release-coordinator.js
+          node --check topkey/executive-dashboard.js
+          node --check topkey/executive-sport-insights.js
+          node --check topkey/collapsible-panels-h141.js
+          node --check topkey/vn-clean-ui.js
+          node --check topkey/sw.js
+          node topkey/tests/hub-auth-flow-release-fallback.test.cjs
+          node topkey/tests/hub-design-v12-tokens.test.cjs
+          node topkey/tests/hub-design-v12-deploy-contract.test.cjs
+          node topkey/tests/sport-branding-contrast.test.cjs
+          node topkey/tests/ui-ux-pro-max-hub.test.cjs
       - name: Build production ZIP
         run: |
           mkdir -p dist
