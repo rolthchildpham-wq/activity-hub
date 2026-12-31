@@ -17,6 +17,8 @@ const required = [
   'repository: ChromeDevTools/chrome-devtools-mcp',
   'ref: c8b74b6ef217e6471ead2cb8eeb490b365ad89ae',
   'DEVTOOLS_FRONTEND_COMMIT: 67f4107830e60aeac665a5779d9bf80951502142',
+  'CHROME_FOR_TESTING_VERSION: 160.0.8195.19',
+  'npx puppeteer browsers install "chrome@$CHROME_FOR_TESTING_VERSION"',
   'protocolTimeout: 300_000,',
   'node --check topkey/tests/chrome-devtools-mcp-smoke.mjs',
   'node topkey/tests/chrome-devtools-mcp-smoke.mjs',
