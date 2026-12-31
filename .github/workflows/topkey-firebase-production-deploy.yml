@@ -305,8 +305,10 @@ jobs:
             "https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&release=$GITHUB_SHA" \
             -o "$RUNNER_TEMP/live-vnext-index.html"
           test -s "$RUNNER_TEMP/live-vnext-index.html"
-          echo "PASS: production Hub and VNext entrypoints return non-empty HTML."
-          for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js; do
+          grep -Fq 'dark-theme-h204.css?v=h205-design-system-20261231' "$RUNNER_TEMP/live-vnext-index.html"
+          grep -Fq 'sport-identities-h132.js?v=h205-outline-20261231' "$RUNNER_TEMP/live-vnext-index.html"
+          echo "PASS: production Hub and VNext entrypoints return non-empty HTML with H205 assets."
+          for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js sports/vnext/dark-theme-h204.css sports/vnext/sport-identities-h132.js; do
             mkdir -p "$RUNNER_TEMP/live-assets/$(dirname "$asset")"
             curl --fail --silent --show-error --location --max-time 45 \
               -H "Cache-Control: no-cache" \
