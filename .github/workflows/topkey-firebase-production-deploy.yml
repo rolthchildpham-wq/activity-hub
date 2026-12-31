@@ -418,16 +418,16 @@ jobs:
           source = pattern.sub(
               lambda match: (
                   f"{match.group('indent')}defaultViewport: null,\n"
-                  f"{match.group('indent')}protocolTimeout: 300_000,"
+                  f"{match.group('indent')}protocolTimeout: 900_000,"
               ),
               source,
           )
-          if source.count("protocolTimeout: 300_000,") != 2:
+          if source.count("protocolTimeout: 900_000,") != 2:
               raise SystemExit("CI protocol timeout patch was not applied exactly twice")
           path.write_text(source)
           PY
           git -C external/devtools-frontend diff --check -- for_agents/src/BrowserManager.ts
-          grep -Fq 'protocolTimeout: 300_000,' external/devtools-frontend/for_agents/src/BrowserManager.ts
+          grep -Fq 'protocolTimeout: 900_000,' external/devtools-frontend/for_agents/src/BrowserManager.ts
       - name: Install MCP dependencies and build server from pinned source
         shell: bash
         run: |
