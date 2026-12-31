@@ -15,7 +15,11 @@ on:
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/ui-system/overrides-scoped.css"
       - "topkey/sports/vnext/dark-theme-h204.css"
+      - "topkey/sports/vnext/sport-identities-h132.js"
       - "topkey/tests/sport-branding-contrast.test.cjs"
+      - "topkey/sports/vnext/index.html"
+      - "topkey/sports/vnext/dark-theme-h204.css"
+      - "topkey/sports/vnext/sport-identities-h132.js"
       - "topkey/tests/ui-ux-pro-max-hub.test.cjs"
       - "topkey/hub-design-v12.css"
       - "topkey/hub-clean-light-h139.css"
@@ -176,14 +180,26 @@ jobs:
           test -s "$FINAL_PUBLIC/ui-system/overrides-scoped.css"
           cp topkey/sports/vnext/build.json "$FINAL_PUBLIC/sports/vnext/build.json"
           cp topkey/sports/badminton/build.json "$FINAL_PUBLIC/sports/badminton/build.json"
-          # Intentional presentation-only theme layer shared by all VNext sport modes.
+          # H205 is a narrowly scoped presentation overlay. Keep ZIP HTML, sport engines,
+          # Firebase/auth/rules and all business data as the release baseline.
           test -s topkey/sports/vnext/dark-theme-h204.css
+          test -s topkey/sports/vnext/sport-identities-h132.js
           cp topkey/sports/vnext/dark-theme-h204.css "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"
-          if ! grep -q 'dark-theme-h204.css' "$FINAL_PUBLIC/sports/vnext/index.html"; then
-            sed -i 's#</head>#<link rel="stylesheet" href="./dark-theme-h204.css?v=h204-dark-20261230"></head>#' "$FINAL_PUBLIC/sports/vnext/index.html"
-          fi
-          grep -Fq 'dark-theme-h204.css?v=h204-dark-20261230' "$FINAL_PUBLIC/sports/vnext/index.html"
+          cp topkey/sports/vnext/sport-identities-h132.js "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("firebase-final-deploy/public/sports/vnext/index.html")
+          html = p.read_text(encoding="utf-8")
+          html = html.replace("dark-theme-h204.css?v=h204-dark-20261230", "dark-theme-h204.css?v=h205-design-system-20261231")
+          html = html.replace("sport-identities-h132.js?v=h132-20261113", "sport-identities-h132.js?v=h205-outline-20261231")
+          if "sport-identities-h132.js" not in html:
+              html = html.replace("</body>", '<script defer src="./sport-identities-h132.js?v=h205-outline-20261231"></script></body>')
+          p.write_text(html, encoding="utf-8")
+          PY
+          grep -Fq 'dark-theme-h204.css?v=h205-design-system-20261231' "$FINAL_PUBLIC/sports/vnext/index.html"
+          grep -Fq 'sport-identities-h132.js?v=h205-outline-20261231' "$FINAL_PUBLIC/sports/vnext/index.html"
           test -s "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"
+          test -s "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"
           node --check "$FINAL_PUBLIC/hub-auth-flow.js"
           node --check "$FINAL_PUBLIC/upgrade53.js"
           node --check "$FINAL_PUBLIC/hub-compact-h130.js"
