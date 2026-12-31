@@ -2,12 +2,31 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const workflow = fs.readFileSync(
   path.resolve(__dirname, '../../.github/workflows/topkey-firebase-production-deploy.yml'),
   'utf8'
 );
+const smoke = fs.readFileSync(path.resolve(__dirname, 'chrome-devtools-mcp-smoke.mjs'), 'utf8');
+const smokeSyntax = spawnSync(process.execPath, ['--check', path.resolve(__dirname, 'chrome-devtools-mcp-smoke.mjs')], { encoding: 'utf8' });
+assert.equal(smokeSyntax.status, 0, 'Chrome MCP smoke script syntax error: ' + (smokeSyntax.stderr || 'unknown error'));
 const required = [
+  'topkey/tests/chrome-devtools-mcp-smoke.mjs',
+  'chrome-mcp-audit:',
+  'needs: deploy',
+  'repository: ChromeDevTools/chrome-devtools-mcp',
+  'ref: c8b74b6ef217e6471ead2cb8eeb490b365ad89ae',
+  'DEVTOOLS_FRONTEND_COMMIT: 67f4107830e60aeac665a5779d9bf80951502142',
+  'CHROME_FOR_TESTING_VERSION: 160.0.8195.19',
+  'npx puppeteer browsers install "chrome@$CHROME_FOR_TESTING_VERSION"',
+  'protocolTimeout: 300_000,',
+  'node --check topkey/tests/chrome-devtools-mcp-smoke.mjs',
+  'node topkey/tests/chrome-devtools-mcp-smoke.mjs',
+  'actions/upload-artifact@v4',
   'pull_request:',
+  "format('pr-{0}', github.event.pull_request.number)",
+  "'production-main'",
+  "cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
   '- "topkey/club-planning.js"',
   '- "topkey/topkey-dynamic-i18n.js"',
   'name: Verify current Hub shell without deploying',
@@ -72,4 +91,9 @@ assert(
   !/CLEAN_V12_PUBLIC|CLEAN_V12/.test(workflow),
   'Obsolete V12 deployment variables must not remain in the FINAL workflow'
 );
+assert(smoke.includes('uidFromSnapshot') && smoke.includes('take_screenshot'), 'Chrome MCP screenshots must use snapshot element UIDs');
+assert(smoke.includes('quality: 60') && smoke.includes('360000'), 'Chrome MCP screenshot capture must use the CI timeout/quality settings');
+assert(smoke.includes('click_at') && smoke.includes('list_console_messages') && smoke.includes('list_network_requests'), 'Chrome audit must click cards and inspect console/network through MCP tools');
+assert(smoke.includes('Not every visible Hub sport card was clicked') && smoke.includes('failedCardClicks'), 'Chrome audit must verify every visible Hub sport card navigation');
+assert(smoke.includes('Hub mobile has horizontal overflow') && smoke.includes('VNext mobile has horizontal overflow'), 'Chrome audit must reject mobile horizontal overflow');
 console.log('PASS TOPKEY Hub deployment contract: current main Hub shell + scoped UI assets are deployed, ZIP sport workspaces/data remain intact, Hosting-only.');
