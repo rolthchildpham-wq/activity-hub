@@ -7,6 +7,16 @@ const workflow = fs.readFileSync(
   'utf8'
 );
 const required = [
+  'topkey/tests/chrome-devtools-mcp-smoke.mjs',
+  'chrome-mcp-audit:',
+  'needs: deploy',
+  'repository: ChromeDevTools/chrome-devtools-mcp',
+  'ref: c8b74b6ef217e6471ead2cb8eeb490b365ad89ae',
+  'DEVTOOLS_FRONTEND_COMMIT: 67f4107830e60aeac665a5779d9bf80951502142',
+  'protocolTimeout: 300_000,',
+  'node --check topkey/tests/chrome-devtools-mcp-smoke.mjs',
+  'node topkey/tests/chrome-devtools-mcp-smoke.mjs',
+  'actions/upload-artifact@v4',
   'pull_request:',
   '- "topkey/club-planning.js"',
   '- "topkey/topkey-dynamic-i18n.js"',
