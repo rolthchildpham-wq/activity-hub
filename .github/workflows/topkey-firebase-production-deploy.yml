@@ -29,6 +29,27 @@ on:
       - "topkey/collapsible-panels-h141.js"
       - "topkey/vn-clean-ui.js"
       - "topkey/sw.js"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/topkey-firebase-production-deploy.yml"
+      - "topkey/index.html"
+      - "topkey/hub-design-v12.css"
+      - "topkey/hub-clean-light-h139.css"
+      - "topkey/ui-system/overrides-scoped.css"
+      - "topkey/hub-layout94.js"
+      - "topkey/hub-compact-h130.js"
+      - "topkey/upgrade53.js"
+      - "topkey/executive-dashboard.js"
+      - "topkey/executive-sport-insights.js"
+      - "topkey/collapsible-panels-h141.js"
+      - "topkey/vn-clean-ui.js"
+      - "topkey/sw.js"
+      - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
+      - "topkey/tests/hub-design-v12-deploy-contract.test.cjs"
+      - "topkey/tests/hub-design-v12-tokens.test.cjs"
+      - "topkey/tests/sport-branding-contrast.test.cjs"
+      - "topkey/tests/ui-ux-pro-max-hub.test.cjs"
   workflow_dispatch:
 
 permissions:
@@ -39,7 +60,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  preflight:
+    name: Verify current Hub shell without deploying
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+      - name: Run scoped Hub tests and deploy contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check topkey/hub-layout94.js
+          node --check topkey/hub-compact-h130.js
+          node --check topkey/hub-auth-flow.js
+          node --check topkey/executive-dashboard.js
+          node --check topkey/executive-sport-insights.js
+          node --check topkey/collapsible-panels-h141.js
+          node --check topkey/vn-clean-ui.js
+          node --check topkey/sw.js
+          node topkey/tests/hub-auth-flow-release-fallback.test.cjs
+          node topkey/tests/hub-design-v12-tokens.test.cjs
+          node topkey/tests/hub-design-v12-deploy-contract.test.cjs
+          node topkey/tests/sport-branding-contrast.test.cjs
+          node topkey/tests/ui-ux-pro-max-hub.test.cjs
+
   deploy:
+    if: github.event_name != 'pull_request'
     name: Deploy complete FINAL ZIP to Firebase Hosting
     runs-on: ubuntu-latest
     timeout-minutes: 30
