@@ -306,6 +306,7 @@ jobs:
     env:
       MCP_REPOSITORY_COMMIT: c8b74b6ef217e6471ead2cb8eeb490b365ad89ae
       DEVTOOLS_FRONTEND_COMMIT: 67f4107830e60aeac665a5779d9bf80951502142
+      CHROME_FOR_TESTING_VERSION: 160.0.8195.19
       TOPKEY_BASE_URL: https://topkey-activity-management.web.app/#topkey-home
       CHROME_MCP_ARTIFACT_DIR: artifacts/chrome-devtools-mcp
     steps:
@@ -420,7 +421,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libnss3 libatk1.0-0 libatk-bridge2.0-0 libx11-xcb1 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpangocairo-1.0-0 libpango-1.0-0 libcups2 libdrm2 libxshmfence1 fonts-liberation
           cd external/devtools-frontend/for_agents
-          npx puppeteer browsers install chrome
+          npx puppeteer browsers install "chrome@$CHROME_FOR_TESTING_VERSION"
       - name: Connect MCP client and test production through MCP tools only
         shell: bash
         run: |
