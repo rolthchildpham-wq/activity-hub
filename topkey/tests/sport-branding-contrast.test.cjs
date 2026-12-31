@@ -23,7 +23,7 @@ assert(hubCss.includes(':focus-visible'));
 assert(hubCss.includes('prefers-reduced-motion: reduce'));
 
 assert(vnext.includes('ui-clean-h138.css?v=h138-clean-ui-20261228'));
-assert(vnext.includes('ui-system/overrides-scoped.css?v=h204-compact-light-20261231-r1'));
+assert(vnext.includes('ui-system/overrides-scoped.css?v=contrast-20261230-r1'));
 assert(vnext.includes('dark-theme-h204.css?v=h204-dark-20261230'));
 assert(vnext.indexOf('dark-theme-h204.css?v=h204-dark-20261230') > vnext.indexOf('ui-system/overrides-scoped.css'));
 assert(darkTheme.includes('--bg:#071321'));
