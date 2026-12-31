@@ -8,6 +8,8 @@ const workflow = fs.readFileSync(
 );
 const required = [
   'pull_request:',
+  '- "topkey/club-planning.js"',
+  '- "topkey/topkey-dynamic-i18n.js"',
   'name: Verify current Hub shell without deploying',
   "if: github.event_name == 'pull_request'",
   "if: github.event_name != 'pull_request'",
