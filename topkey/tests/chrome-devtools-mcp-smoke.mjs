@@ -132,7 +132,7 @@ try {
   const initialHubSnapshot = textOf(await call('take_snapshot', { pageId }));
   const languageButton = value(await evaluate(pageId, "()=>{const e=Array.from(document.querySelectorAll('button')).find(e=>(e.innerText||e.getAttribute('aria-label')||'').includes('Tiếng Việt'));if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),visible:r.width>0&&r.height>0}}"));
   if (languageButton?.visible) {
-    await call('click_at', { pageId, x: languageButton.x, y: languageButton.y, button: 'left' }, 45000);
+    await call('click_at', { pageId, x: languageButton.x, y: languageButton.y }, 45000);
     await call('wait_for', { pageId, text: 'Bộ môn', timeout: 15000, visible: true }, 20000);
     await new Promise(resolve => setTimeout(resolve, 2000));
   }
@@ -152,7 +152,7 @@ try {
     const pos = value(await evaluate(pageId, "()=>{const a=Array.from(document.querySelectorAll('main a.sport,main a[href*=\"/sports/\"],main a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)});const e=a[" + i + "];if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),href:e.href,label:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80)}}"));
     if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) continue;
     try {
-      await call('click_at', { pageId, x: pos.x, y: pos.y, button: 'left' }, 45000);
+      await call('click_at', { pageId, x: pos.x, y: pos.y }, 45000);
       await new Promise(resolve => setTimeout(resolve, 1600));
       const landed = value(await evaluate(pageId, "()=>({url:location.href,title:document.title,readyState:document.readyState,text:(document.body?.innerText||'').slice(0,900)})", 45000));
       report.cardClicks.push({ label: pos.label, href: pos.href, landed });
