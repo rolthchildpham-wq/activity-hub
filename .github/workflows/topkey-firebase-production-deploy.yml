@@ -28,6 +28,7 @@ on:
       - "topkey/executive-sport-insights.js"
       - "topkey/collapsible-panels-h141.js"
       - "topkey/vn-clean-ui.js"
+      - "topkey/sw.js"
   workflow_dispatch:
 
 permissions:
@@ -96,7 +97,7 @@ jobs:
             test -s "topkey/$asset"
             cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
           done
-          for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json; do
+          for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sw.js; do
             test -s "topkey/$asset"
             cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
           done
@@ -132,6 +133,7 @@ jobs:
           node --check "$FINAL_PUBLIC/executive-sport-insights.js"
           node --check "$FINAL_PUBLIC/collapsible-panels-h141.js"
           node --check "$FINAL_PUBLIC/vn-clean-ui.js"
+          node --check "$FINAL_PUBLIC/sw.js"
           node --check "$FINAL_PUBLIC/release-coordinator.js"
           test -s "$FINAL_PUBLIC/index.html"
           test -s "$FINAL_PUBLIC/sports/vnext/index.html"
@@ -217,7 +219,7 @@ jobs:
             -o "$RUNNER_TEMP/live-vnext-index.html"
           test -s "$RUNNER_TEMP/live-vnext-index.html"
           echo "PASS: production Hub and VNext entrypoints return non-empty HTML."
-          for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js; do
+          for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js; do
             mkdir -p "$RUNNER_TEMP/live-assets/$(dirname "$asset")"
             curl --fail --silent --show-error --location --max-time 45 \
               -H "Cache-Control: no-cache" \
