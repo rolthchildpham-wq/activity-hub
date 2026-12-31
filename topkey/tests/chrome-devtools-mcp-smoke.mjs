@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { mkdir, writeFile, access, copyFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -58,10 +59,18 @@ async function evaluate(pageId, fn, timeout = 60000) {
 async function screenshot(pageId, name) {
   const tempDir = path.join(tmpdir(), 'topkey-chrome-mcp');
   await mkdir(tempDir, { recursive: true });
-  const tempName = name.replace(/\.png$/i, '.jpg');
-  const tempPath = path.join(tempDir, tempName);
-  const artifactPath = path.resolve(outDir, tempName);
-  await call('take_screenshot', { pageId, filePath: tempPath, format: 'jpeg', quality: 50, fullPage: false }, 360000);
+  const baseName = name.replace(/\\.png$/i, '');
+  const videoPath = path.join(tempDir, baseName + '.mp4');
+  const artifactVideoPath = path.resolve(outDir, baseName + '.mp4');
+  const tempPath = path.join(tempDir, baseName + '.jpg');
+  const artifactPath = path.resolve(outDir, baseName + '.jpg');
+  await call('screencast_start', { pageId, filePath: videoPath }, 60000);
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  await call('screencast_stop', { pageId }, 60000);
+  await access(videoPath);
+  await copyFile(videoPath, artifactVideoPath);
+  const frame = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', videoPath, '-frames:v', '1', '-q:v', '3', tempPath], { encoding: 'utf8' });
+  if (frame.status !== 0) throw new Error('Unable to extract a screenshot frame from Chrome MCP screencast: ' + (frame.stderr || 'unknown ffmpeg error'));
   await access(tempPath);
   await copyFile(tempPath, artifactPath);
   return artifactPath;
@@ -72,7 +81,7 @@ try {
   report.server = client.getServerVersion?.() || {};
   const { tools = [] } = await client.listTools();
   const names = tools.map(x => x.name);
-  const required = ['new_page', 'navigate_page', 'resize_page', 'evaluate_script', 'take_snapshot', 'take_screenshot', 'list_console_messages', 'list_network_requests', 'click_at'];
+  const required = ['new_page', 'navigate_page', 'resize_page', 'evaluate_script', 'take_snapshot', 'screencast_start', 'screencast_stop', 'list_console_messages', 'list_network_requests', 'click_at'];
   const missing = required.filter(x => !names.includes(x));
   if (missing.length) throw new Error('Missing MCP tools: ' + missing.join(', '));
   report.server.tools = names;
