@@ -54,10 +54,12 @@ for (const token of [
   'cp topkey/sports/vnext/dark-theme-h204.css "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"',
   'dark-theme-h204.css?v=h204-dark-20261230',
   'test -s "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"',
-  'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sw.js; do',
+  'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sw.js club-planning.js topkey-dynamic-i18n.js; do',
   'cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"',
   'node topkey/tests/sport-branding-contrast.test.cjs',
   'node --check "$FINAL_PUBLIC/sw.js"',
+  'node --check "$FINAL_PUBLIC/club-planning.js"',
+  'node --check "$FINAL_PUBLIC/topkey-dynamic-i18n.js"',
   '"https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&release=$GITHUB_SHA"',
   'firebase deploy --only hosting --project topkey-activity-management'
 ]) assert(workflow.includes(token), 'Deploy workflow missing: ' + token);
