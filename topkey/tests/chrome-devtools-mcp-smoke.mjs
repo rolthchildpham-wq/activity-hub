@@ -39,7 +39,9 @@ function uidFromSnapshot(snapshot, preferredText) {
       if (uid) return uid;
     }
   }
-  for (const pattern of [/\b(region|main|group|banner|navigation)\b/i, /\bheading\b/i, /.*/]) {
+  // Prefer a compact visible heading over the page's main landmark. Capturing a
+  // full application root can stall Chromium's screenshot pipeline on CI.
+  for (const pattern of [/\bheading\b/i, /\b(region|main|group|banner|navigation)\b/i, /.*/]) {
     for (const line of lines) {
       if (!pattern.test(line)) continue;
       const uid = readUid(line);
