@@ -50,6 +50,8 @@ assert.equal((js.match(/String\.fromCodePoint\(/g) || []).length, 8, 'All 8 spor
 assert(!/innerHTML/.test(js), 'Icon replacement must not introduce HTML injection');
 assert(!/[\u{1F300}-\u{1FAFF}]/u.test(js), 'Runtime source must not contain literal emoji icons');
 assert(html.includes('id="topkey-sports"'), 'Hub sport directory must remain present');
+assert(css.includes('#executive-dashboard:not(:target)'), 'Executive dashboard must stay collapsed on Hub overview');
+assert(html.includes('href="#executive-dashboard"'), 'Executive dashboard must remain reachable from Hub navigation');
 const sportDirectory = html.match(/<section class="cards" id="topkey-sports">([\s\S]*?)<\/section>/);
 assert(sportDirectory, 'Hub sport directory section must remain present');
 assert.equal((sportDirectory[1].match(/<a class="sport(?: badminton)?"/g) || []).length, 8, 'Keep all 8 Hub sport/competition entries; exclude sidebar sport links');

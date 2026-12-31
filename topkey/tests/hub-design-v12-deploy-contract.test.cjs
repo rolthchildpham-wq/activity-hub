@@ -44,11 +44,11 @@ const required = [
   'for asset in hub-design-v12.css hub-clean-light-h139.css; do',
   'cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"',
   'if grep -Fq \'ui-system/overrides-scoped.css\' "$FINAL_PUBLIC/index.html"; then',
-  'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r3',
+  'ui-system/overrides-scoped.css?v=uipro-sports-20261231-r1',
   'sed -i -E',
   'else',
-  './ui-system/overrides-scoped.css?v=uipro-sports-20261230-r3',
-  "grep -Fq 'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r3' \"$FINAL_PUBLIC/index.html\"",
+  './ui-system/overrides-scoped.css?v=uipro-sports-20261231-r1',
+  "grep -Fq 'ui-system/overrides-scoped.css?v=uipro-sports-20261231-r1' \"$FINAL_PUBLIC/index.html\"",
   'for asset in executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js; do',
   'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sw.js club-planning.js topkey-dynamic-i18n.js; do',
   'node --check "$FINAL_PUBLIC/hub-auth-flow.js"',
@@ -70,7 +70,7 @@ const required = [
   'grep -Fq \'tk-architect-sidebar\' "$RUNNER_TEMP/live-final-index.html"',
   'grep -Fq \'hub-design-v12.css\' "$RUNNER_TEMP/live-final-index.html"',
   'grep -Fq \'hub-clean-light-h139.css\' "$RUNNER_TEMP/live-final-index.html"',
-  'grep -Fq \'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r3\' "$RUNNER_TEMP/live-final-index.html"',
+  'grep -Fq \'ui-system/overrides-scoped.css?v=uipro-sports-20261231-r1\' "$RUNNER_TEMP/live-final-index.html"',
   'for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js; do',
   'cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-assets/$asset"'
 ];
@@ -91,9 +91,12 @@ assert(
   !/CLEAN_V12_PUBLIC|CLEAN_V12/.test(workflow),
   'Obsolete V12 deployment variables must not remain in the FINAL workflow'
 );
-assert(smoke.includes('uidFromSnapshot') && smoke.includes('take_screenshot'), 'Chrome MCP screenshots must use snapshot element UIDs');
-assert(smoke.includes('quality: 60') && smoke.includes('360000'), 'Chrome MCP screenshot capture must use the CI timeout/quality settings');
+assert(smoke.includes('screencast_start') && smoke.includes('screencast_stop') && smoke.includes('spawnSync') && smoke.includes('ffmpeg'), 'Chrome MCP must capture screenshots through screencast frames, not Page.captureScreenshot');
+assert(smoke.includes('filePath: videoPath') && smoke.includes('frames:v') && smoke.includes('60000'), 'Chrome MCP screencast must save MP4 and extract a real viewport frame');
+assert(smoke.includes("button: 'left' }, 15000") && smoke.includes("type: 'back', timeout: 15000 }, 20000"), 'Chrome MCP card navigation must have bounded click and back timeouts');
+assert(workflow.includes('sudo apt-get install -y ffmpeg'), 'Chrome MCP screencast artifact extraction requires ffmpeg');
 assert(smoke.includes('click_at') && smoke.includes('list_console_messages') && smoke.includes('list_network_requests'), 'Chrome audit must click cards and inspect console/network through MCP tools');
 assert(smoke.includes('Not every visible Hub sport card was clicked') && smoke.includes('failedCardClicks'), 'Chrome audit must verify every visible Hub sport card navigation');
+assert(smoke.split('#topkey-sports a.sport').length - 1 === 2, 'Chrome audit must click the Hub directory cards, not duplicate sidebar routes');
 assert(smoke.includes('Hub mobile has horizontal overflow') && smoke.includes('VNext mobile has horizontal overflow'), 'Chrome audit must reject mobile horizontal overflow');
 console.log('PASS TOPKEY Hub deployment contract: current main Hub shell + scoped UI assets are deployed, ZIP sport workspaces/data remain intact, Hosting-only.');

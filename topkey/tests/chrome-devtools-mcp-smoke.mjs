@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { mkdir, writeFile, access, copyFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -25,28 +26,6 @@ const report = { startedAt: new Date().toISOString(), baseUrl, pages: [], cardCl
 
 function textOf(result) {
   return (result?.content || []).filter(x => x.type === 'text').map(x => x.text).join('\n');
-}
-function uidFromSnapshot(snapshot, preferredText) {
-  const lines = String(snapshot || '').split(/\r?\n/);
-  const readUid = line => {
-    const match = line.match(/\[uid=([^\]]+)\]/i) || line.match(/\buid\s*[:=]\s*["']?([A-Za-z0-9._:-]+)/i);
-    return match ? match[1].replace(/^["']|["']$/g, '') : null;
-  };
-  if (preferredText) {
-    const preferred = lines.filter(line => line.toLowerCase().includes(preferredText.toLowerCase()));
-    for (const line of [...preferred.filter(line => /\b(region|main|group|banner|navigation)\b/i.test(line)), ...preferred]) {
-      const uid = readUid(line);
-      if (uid) return uid;
-    }
-  }
-  for (const pattern of [/\b(region|main|group|banner|navigation)\b/i, /\bheading\b/i, /.*/]) {
-    for (const line of lines) {
-      if (!pattern.test(line)) continue;
-      const uid = readUid(line);
-      if (uid) return uid;
-    }
-  }
-  return null;
 }
 function pageIdFrom(result) {
   const structured = result?.structuredContent;
@@ -77,16 +56,21 @@ async function call(name, args = {}, timeout = 60000) {
 async function evaluate(pageId, fn, timeout = 60000) {
   return call('evaluate_script', { pageId, function: fn, waitForStableDom: false }, timeout);
 }
-async function screenshot(pageId, name, snapshotText, preferredText) {
-  const uid = uidFromSnapshot(snapshotText, preferredText);
-  if (!uid) throw new Error('No accessible snapshot UID available for screenshot: ' + name);
+async function screenshot(pageId, name) {
   const tempDir = path.join(tmpdir(), 'topkey-chrome-mcp');
   await mkdir(tempDir, { recursive: true });
-  const tempName = name.replace(/\.png$/i, '.jpg');
-  const tempPath = path.join(tempDir, tempName);
-  const artifactPath = path.resolve(outDir, tempName);
-  await new Promise(resolve => setTimeout(resolve, 4000));
-  await call('take_screenshot', { pageId, uid, filePath: tempPath, format: 'jpeg', quality: 60, fullPage: false }, 360000);
+  const baseName = name.replace(/\.png$/i, '');
+  const videoPath = path.join(tempDir, baseName + '.mp4');
+  const artifactVideoPath = path.resolve(outDir, baseName + '.mp4');
+  const tempPath = path.join(tempDir, baseName + '.jpg');
+  const artifactPath = path.resolve(outDir, baseName + '.jpg');
+  await call('screencast_start', { pageId, filePath: videoPath }, 60000);
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  await call('screencast_stop', { pageId }, 60000);
+  await access(videoPath);
+  await copyFile(videoPath, artifactVideoPath);
+  const frame = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', videoPath, '-frames:v', '1', '-q:v', '3', tempPath], { encoding: 'utf8' });
+  if (frame.status !== 0) throw new Error('Unable to extract a screenshot frame from Chrome MCP screencast: ' + (frame.stderr || 'unknown ffmpeg error'));
   await access(tempPath);
   await copyFile(tempPath, artifactPath);
   return artifactPath;
@@ -97,7 +81,7 @@ try {
   report.server = client.getServerVersion?.() || {};
   const { tools = [] } = await client.listTools();
   const names = tools.map(x => x.name);
-  const required = ['new_page', 'navigate_page', 'resize_page', 'evaluate_script', 'take_snapshot', 'take_screenshot', 'list_console_messages', 'list_network_requests', 'click_at'];
+  const required = ['new_page', 'navigate_page', 'resize_page', 'evaluate_script', 'take_snapshot', 'screencast_start', 'screencast_stop', 'list_console_messages', 'list_network_requests', 'click_at'];
   const missing = required.filter(x => !names.includes(x));
   if (missing.length) throw new Error('Missing MCP tools: ' + missing.join(', '));
   report.server.tools = names;
@@ -120,28 +104,28 @@ try {
   await call('navigate_page', { pageId, url: baseUrl, timeout: 60000 }, 75000);
   await call('wait_for', { pageId, text: ['Bộ môn & giải đấu', 'Bóng đá'], timeout: 45000, visible: true }, 60000);
   await call('resize_page', { pageId, width: 1440, height: 1000 });
-  const hub = value(await evaluate(pageId, "() => ({title:document.title,url:location.href,readyState:document.readyState,viewport:{width:innerWidth,height:innerHeight},bodyText:(document.body?.innerText||'').slice(0,4000),cards:Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)}).map(e=>{const r=e.getBoundingClientRect();return {label:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,80),href:e.href,x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}}).slice(0,16)})"));
+  const hub = value(await evaluate(pageId, "() => ({title:document.title,url:location.href,readyState:document.readyState,viewport:{width:innerWidth,height:innerHeight},bodyText:(document.body?.innerText||'').slice(0,4000),cards:Array.from(document.querySelectorAll('#topkey-sports a.sport')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)}).map(e=>{const r=e.getBoundingClientRect();return {label:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,80),href:e.href,x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})})"));
   if (!hub || typeof hub !== 'object' || !hub.bodyText || !hub.bodyText.trim()) throw new Error('Hub desktop did not render visible page content');
   if (!Array.isArray(hub.cards) || hub.cards.length === 0) throw new Error('No Hub sport cards were found for MCP click testing');
   report.pages.push({ name: 'hub-desktop', result: hub });
   report.hubSnapshot = textOf(await call('take_snapshot', { pageId }));
   report.hubConsole = textOf(await call('list_console_messages', { pageId }));
   report.hubNetwork = textOf(await call('list_network_requests', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'hub-desktop.png', report.hubSnapshot, 'Bộ môn & giải đấu'));
+  report.screenshots.push(await screenshot(pageId, 'hub-desktop.png'));
 
   for (let i = 0; i < (hub.cards || []).length; i++) {
-    const pos = value(await evaluate(pageId, "()=>{const a=Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)});const e=a[" + i + "];if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),href:e.href,label:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80)}}"));
+    const pos = value(await evaluate(pageId, "()=>{const a=Array.from(document.querySelectorAll('#topkey-sports a.sport')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)});const e=a[" + i + "];if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),href:e.href,label:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80)}}"));
     if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) continue;
     try {
-      await call('click_at', { pageId, x: pos.x, y: pos.y, button: 'left' }, 45000);
-      await new Promise(resolve => setTimeout(resolve, 1600));
-      const landed = value(await evaluate(pageId, "()=>({url:location.href,title:document.title,readyState:document.readyState,text:(document.body?.innerText||'').slice(0,900)})", 45000));
+      await call('click_at', { pageId, x: pos.x, y: pos.y, button: 'left' }, 15000);
+      await new Promise(resolve => setTimeout(resolve, 900));
+      const landed = value(await evaluate(pageId, "()=>({url:location.href,title:document.title,readyState:document.readyState,text:(document.body?.innerText||'').slice(0,900)})", 15000));
       report.cardClicks.push({ label: pos.label, href: pos.href, landed });
-      await call('navigate_page', { pageId, type: 'back', timeout: 45000 }, 50000);
+      await call('navigate_page', { pageId, type: 'back', timeout: 15000 }, 20000);
       await new Promise(resolve => setTimeout(resolve, 700));
     } catch (error) {
       report.cardClicks.push({ label: pos.label, href: pos.href, error: String(error) });
-      try { await call('navigate_page', { pageId, url: baseUrl, timeout: 45000 }, 50000); } catch {}
+      try { await call('navigate_page', { pageId, url: baseUrl, timeout: 15000 }, 20000); } catch {}
     }
   }
   if (report.cardClicks.length !== hub.cards.length) {
@@ -157,7 +141,7 @@ try {
   if (hubMobile?.horizontalOverflow) throw new Error('Hub mobile has horizontal overflow');
   report.pages.push({ name: 'hub-mobile', result: hubMobile });
   report.hubMobileSnapshot = textOf(await call('take_snapshot', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'hub-mobile.png', report.hubMobileSnapshot, 'Bộ môn'));
+  report.screenshots.push(await screenshot(pageId, 'hub-mobile.png'));
 
   const vnextUrl = new URL('sports/vnext/index.html?sport=badminton', baseUrl).href;
   await call('navigate_page', { pageId, url: vnextUrl, timeout: 60000 }, 65000);
@@ -167,7 +151,7 @@ try {
   const vnextDesktop = report.pages[report.pages.length - 1].result;
   if (!vnextDesktop || typeof vnextDesktop !== 'object' || !vnextDesktop.text || !vnextDesktop.text.trim()) throw new Error('VNext desktop did not render visible page content');
   report.vnextSnapshot = textOf(await call('take_snapshot', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'vnext-desktop.png', report.vnextSnapshot, 'main'));
+  report.screenshots.push(await screenshot(pageId, 'vnext-desktop.png'));
 
   report.tabClicks = value(await evaluate(pageId, "async()=>{const visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};const tabs=Array.from(document.querySelectorAll('[role=\"tab\"],[data-tab],.tab-button')).filter(visible).slice(0,30);const out=[];for(const e of tabs){const label=(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80);try{e.click();await new Promise(r=>setTimeout(r,250));out.push({label,selected:e.getAttribute('aria-selected'),active:e.classList.contains('active')||e.classList.contains('selected')})}catch(err){out.push({label,error:String(err)})}}return out}", 60000));
   await call('resize_page', { pageId, width: 390, height: 844 });
@@ -175,7 +159,7 @@ try {
   if (vnextMobile?.horizontalOverflow) throw new Error('VNext mobile has horizontal overflow');
   report.pages.push({ name: 'vnext-mobile', result: vnextMobile });
   report.vnextMobileSnapshot = textOf(await call('take_snapshot', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'vnext-mobile.png', report.vnextMobileSnapshot, 'main'));
+  report.screenshots.push(await screenshot(pageId, 'vnext-mobile.png'));
 
   report.console = textOf(await call('list_console_messages', { pageId }));
   report.network = textOf(await call('list_network_requests', { pageId }));
