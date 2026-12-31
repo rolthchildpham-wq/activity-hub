@@ -13,8 +13,8 @@ const darkTheme = read('sports/vnext/dark-theme-h204.css');
 const workflow = fs.readFileSync(path.resolve(root, '../.github/workflows/topkey-firebase-production-deploy.yml'), 'utf8');
 
 assert(hub.includes('hub-clean-light-h139.css?v=h139-20261229'));
-assert(hub.includes('ui-system/overrides-scoped.css?v=contrast-20261230-r1'));
-assert(hub.indexOf('ui-system/overrides-scoped.css?v=contrast-20261230-r1') > hub.indexOf('hub-clean-light-h139.css'));
+assert(hub.includes('ui-system/overrides-scoped.css?v=h204-compact-light-20261231-r1'));
+assert(hub.indexOf('ui-system/overrides-scoped.css?v=h204-compact-light-20261231-r1') > hub.indexOf('hub-clean-light-h139.css'));
 assert(hubCss.includes('--tk-uipro-text: #17212f;'));
 assert(hubCss.includes('--tk-uipro-muted: #475569;'));
 assert(hubCss.includes('grid-template-columns: repeat(4, minmax(0, 1fr)) !important;'));

@@ -54,4 +54,12 @@ const sportDirectory = html.match(/<section class="cards" id="topkey-sports">([\
 assert(sportDirectory, 'Hub sport directory section must remain present');
 assert.equal((sportDirectory[1].match(/<a class="sport(?: badminton)?"/g) || []).length, 8, 'Keep all 8 Hub sport/competition entries; exclude sidebar sport links');
 
+const finalLayer = css.slice(css.lastIndexOf('/* H204 — final visual correction'));
+assert(finalLayer.includes('header.top') && finalLayer.includes('background: #ffffff !important'), 'Final Hub header must use the light surface');
+assert(finalLayer.includes('.tk-architect-sidebar') && finalLayer.includes('background: #ffffff !important'), 'Final Hub sidebar must use the light surface');
+assert(finalLayer.includes('.tk-bi-hero') && finalLayer.includes('display: none !important'), 'Long decorative hero must stay hidden');
+assert(finalLayer.includes('font-size: 25px !important'), 'Sport glyphs must remain visible');
+assert(finalLayer.includes('grid-template-columns: repeat(4, minmax(0, 1fr))'), 'Final desktop grid must remain four columns');
+assert(finalLayer.includes('grid-template-columns: repeat(3, minmax(0, 1fr))'), 'Final tablet grid must remain three columns');
+assert(finalLayer.includes('grid-template-columns: repeat(2, minmax(0, 1fr))'), 'Final mobile grid must remain two columns');
 console.log('PASS UI/UX Pro Max Hub audit: palette, density, breakpoints, contrast, focus, reduced motion and 8 SVG icons');
