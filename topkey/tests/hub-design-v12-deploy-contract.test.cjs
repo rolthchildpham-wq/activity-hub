@@ -91,8 +91,8 @@ assert(
   !/CLEAN_V12_PUBLIC|CLEAN_V12/.test(workflow),
   'Obsolete V12 deployment variables must not remain in the FINAL workflow'
 );
-assert(smoke.includes('uidFromSnapshot') && smoke.includes('take_screenshot'), 'Chrome MCP screenshots must use snapshot element UIDs');
-assert(smoke.includes('quality: 60') && smoke.includes('360000'), 'Chrome MCP screenshot capture must use the CI timeout/quality settings');
+assert(smoke.includes('take_screenshot') && smoke.includes("filePath: tempPath, format: 'jpeg', quality: 50, fullPage: false") && !smoke.includes('uidFromSnapshot'), 'Chrome MCP must capture the viewport, not a giant main-element clip');
+assert(smoke.includes('quality: 50') && smoke.includes('360000'), 'Chrome MCP viewport screenshot capture must use the CI timeout/quality settings');
 assert(smoke.includes('click_at') && smoke.includes('list_console_messages') && smoke.includes('list_network_requests'), 'Chrome audit must click cards and inspect console/network through MCP tools');
 assert(smoke.includes('Not every visible Hub sport card was clicked') && smoke.includes('failedCardClicks'), 'Chrome audit must verify every visible Hub sport card navigation');
 assert(smoke.includes('Hub mobile has horizontal overflow') && smoke.includes('VNext mobile has horizontal overflow'), 'Chrome audit must reject mobile horizontal overflow');
