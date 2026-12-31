@@ -31,7 +31,7 @@ assert(darkTheme.includes('--txt:#f3f7fc'));
 assert(darkTheme.includes('color-scheme:dark'));
 assert(darkTheme.includes('body table{background:#101f31!important;color:#f3f7fc!important}'));
 assert(darkTheme.includes('body :is(input,select,textarea'));
-assert(vnext.indexOf('ui-system/overrides-scoped.css?v=h204-compact-light-20261231-r1') > vnext.indexOf('ui-clean-h138.css'));
+assert(vnext.indexOf('ui-system/overrides-scoped.css?v=contrast-20261230-r1') > vnext.indexOf('ui-clean-h138.css'));
 assert(vnext.includes("get('sport')||'football'"));
 for (const key of ['badminton','football','volleyball','running','handmade','shuttle','cooking']) {
   assert(vnext.includes(key + ":{label:"), 'Missing sport brand mapping: ' + key);
