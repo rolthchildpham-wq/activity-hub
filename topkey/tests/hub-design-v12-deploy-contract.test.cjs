@@ -24,12 +24,13 @@ const required = [
   './ui-system/overrides-scoped.css?v=uipro-sports-20261230-r3',
   "grep -Fq 'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r3' \"$FINAL_PUBLIC/index.html\"",
   'for asset in executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js; do',
-  'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json; do',
+  'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sw.js; do',
   'node --check "$FINAL_PUBLIC/hub-auth-flow.js"',
   'node --check "$FINAL_PUBLIC/release-coordinator.js"',
   'node --check "$FINAL_PUBLIC/executive-sport-insights.js"',
   'node --check "$FINAL_PUBLIC/collapsible-panels-h141.js"',
   'node --check "$FINAL_PUBLIC/vn-clean-ui.js"',
+  'node --check "$FINAL_PUBLIC/sw.js"',
   'node topkey/tests/hub-auth-flow-release-fallback.test.cjs',
   'node topkey/tests/hub-design-v12-tokens.test.cjs',
   'node topkey/tests/sport-branding-contrast.test.cjs',
@@ -42,7 +43,7 @@ const required = [
   'grep -Fq \'hub-design-v12.css\' "$RUNNER_TEMP/live-final-index.html"',
   'grep -Fq \'hub-clean-light-h139.css\' "$RUNNER_TEMP/live-final-index.html"',
   'grep -Fq \'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r3\' "$RUNNER_TEMP/live-final-index.html"',
-  'for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js; do',
+  'for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js; do',
   'cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-assets/$asset"'
 ];
 for (const token of required) {
