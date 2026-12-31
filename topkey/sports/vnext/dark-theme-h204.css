@@ -45,3 +45,14 @@ html[data-tk-sport] body .tk-outline-icon{display:inline-block;flex:0 0 24px;wid
 html[data-tk-sport] body .tk-h132-hero{display:none!important}
 @media(max-width:700px){:root{--screen-gutter:16px;--type-title:22px;--type-headline:17px}html[data-tk-sport] body :is(.card,.panel,.section-card,.form-card){padding:12px!important}html[data-tk-sport] body .nav{margin:0 calc(-1 * var(--screen-gutter))!important;padding:8px var(--screen-gutter)!important;border-radius:0!important}html[data-tk-sport] body .nav button{font-size:12px!important;padding:8px!important}html[data-tk-sport] body :is(.grid,.form-grid,.scheduler-grid,.split,.action-bar){gap:8px!important}html[data-tk-sport] body .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(prefers-reduced-motion:reduce){html[data-tk-sport] body *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* H205 typography and spacing enforcement */
+html[data-tk-sport] body{font-weight:400!important}
+html[data-tk-sport] body :is(h1,h2,h3,h4,strong,b,th,.btn,.nav button,label){font-weight:600!important}
+html[data-tk-sport] body .type-title{font-size:var(--type-title)!important;line-height:1.25!important;font-weight:600!important}
+html[data-tk-sport] body .type-headline{font-size:var(--type-headline)!important;line-height:1.3!important;font-weight:600!important}
+html[data-tk-sport] body .type-body{font-size:var(--type-body)!important;line-height:1.45!important;font-weight:400!important}
+html[data-tk-sport] body .type-caption{font-size:var(--type-caption)!important;line-height:1.4!important;font-weight:400!important;color:var(--text-secondary)!important}
+html[data-tk-sport] body [style*="margin-top:14px"],html[data-tk-sport] body [style*="margin-bottom:14px"]{margin-top:16px!important;margin-bottom:16px!important}
+html[data-tk-sport] body [style*="padding:13px"]{padding:16px!important}
+html[data-tk-sport] body [style*="gap:5px"],html[data-tk-sport] body [style*="gap:6px"]{gap:8px!important}
