@@ -390,3 +390,10 @@ body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a[href="#topkey-sports"] {
     animation: none !important;
   }
 }
+/* Keep the operational dashboard out of the Hub landing flow; its sidebar link deep-links to it. */
+body.tk-bi-hub.tk-architect-ui #executive-dashboard:not(:target) {
+  display: none !important;
+}
+body.tk-bi-hub.tk-architect-ui #executive-dashboard:target {
+  scroll-margin-top: 76px;
+}
