@@ -32,19 +32,25 @@ function uidFromSnapshot(snapshot, preferredText) {
     const match = line.match(/\[uid=([^\]]+)\]/i) || line.match(/\buid\s*[:=]\s*["']?([A-Za-z0-9._:-]+)/i);
     return match ? match[1].replace(/^["']|["']$/g, '') : null;
   };
+  const pick = candidates => {
+    for (const line of candidates) {
+      const uid = readUid(line);
+      if (uid) return uid;
+    }
+    return null;
+  };
   if (preferredText) {
     const preferred = lines.filter(line => line.toLowerCase().includes(preferredText.toLowerCase()));
-    for (const line of [...preferred.filter(line => /\b(region|main|group|banner|navigation)\b/i.test(line)), ...preferred]) {
-      const uid = readUid(line);
-      if (uid) return uid;
-    }
+    const uid = pick([
+      ...preferred.filter(line => /\bheading\b/i.test(line)),
+      ...preferred.filter(line => /\b(link|button|tab|region|group)\b/i.test(line)),
+      ...preferred
+    ]);
+    if (uid) return uid;
   }
-  for (const pattern of [/\b(region|main|group|banner|navigation)\b/i, /\bheading\b/i, /.*/]) {
-    for (const line of lines) {
-      if (!pattern.test(line)) continue;
-      const uid = readUid(line);
-      if (uid) return uid;
-    }
+  for (const pattern of [/\bheading\b/i, /\b(link|button|tab)\b/i, /\b(region|group|banner|navigation)\b/i, /\bmain\b/i, /.*/]) {
+    const uid = pick(lines.filter(line => pattern.test(line)));
+    if (uid) return uid;
   }
   return null;
 }
@@ -80,6 +86,9 @@ async function evaluate(pageId, fn, timeout = 60000) {
 async function screenshot(pageId, name, snapshotText, preferredText) {
   const uid = uidFromSnapshot(snapshotText, preferredText);
   if (!uid) throw new Error('No accessible snapshot UID available for screenshot: ' + name);
+  const targetLine = String(snapshotText || '').split(/\r?\n/).find(line => line.includes('[uid=' + uid + ']')) || '';
+  report.screenshotTargets ||= [];
+  report.screenshotTargets.push({ name, uid, targetLine });
   const tempDir = path.join(tmpdir(), 'topkey-chrome-mcp');
   await mkdir(tempDir, { recursive: true });
   const tempName = name.replace(/\.png$/i, '.jpg');
@@ -97,7 +106,7 @@ try {
   report.server = client.getServerVersion?.() || {};
   const { tools = [] } = await client.listTools();
   const names = tools.map(x => x.name);
-  const required = ['new_page', 'navigate_page', 'resize_page', 'evaluate_script', 'take_snapshot', 'take_screenshot', 'list_console_messages', 'list_network_requests', 'click_at'];
+  const required = ['new_page', 'navigate_page', 'resize_page', 'evaluate_script', 'take_snapshot', 'take_screenshot', 'list_console_messages', 'list_network_requests', 'click', 'click_at'];
   const missing = required.filter(x => !names.includes(x));
   if (missing.length) throw new Error('Missing MCP tools: ' + missing.join(', '));
   report.server.tools = names;
@@ -118,19 +127,29 @@ try {
   report.server.pageId = pageId;
   await call('select_page', { pageId });
   await call('navigate_page', { pageId, url: baseUrl, timeout: 60000 }, 75000);
-  await call('wait_for', { pageId, text: ['Bộ môn & giải đấu', 'Bóng đá'], timeout: 45000, visible: true }, 60000);
-  await call('resize_page', { pageId, width: 1440, height: 1000 });
-  const hub = value(await evaluate(pageId, "() => ({title:document.title,url:location.href,readyState:document.readyState,viewport:{width:innerWidth,height:innerHeight},bodyText:(document.body?.innerText||'').slice(0,4000),cards:Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)}).map(e=>{const r=e.getBoundingClientRect();return {label:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,80),href:e.href,x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}}).slice(0,16)})"));
+  await call('wait_for', { pageId, text: ['Bộ môn', 'Bóng đá'], timeout: 45000, visible: true }, 60000);
+  await call('resize_page', { pageId, width: 1365, height: 900 });
+  const initialHubSnapshot = textOf(await call('take_snapshot', { pageId }));
+  const languageUid = uidFromSnapshot(initialHubSnapshot, 'Tiếng Việt');
+  if (languageUid) {
+    await call('click', { pageId, uid: languageUid });
+    await call('wait_for', { pageId, text: 'Bộ môn', timeout: 15000, visible: true }, 20000);
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  }
+  report.languageModalDismissed = Boolean(languageUid);
+  const languageDialogVisible = value(await evaluate(pageId, "()=>Array.from(document.querySelectorAll('[role=dialog],dialog')).some(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0})"));
+  if (languageDialogVisible) throw new Error('Language selection dialog remained open after selecting Tiếng Việt');
+  const hub = value(await evaluate(pageId, "() => ({title:document.title,url:location.href,readyState:document.readyState,viewport:{width:innerWidth,height:innerHeight},bodyText:(document.body?.innerText||'').slice(0,4000),cards:Array.from(document.querySelectorAll('main a.sport,main a[href*=\"/sports/\"],main a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)}).map(e=>{const r=e.getBoundingClientRect();return {label:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,80),href:e.href,x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}}).slice(0,16)})"));
   if (!hub || typeof hub !== 'object' || !hub.bodyText || !hub.bodyText.trim()) throw new Error('Hub desktop did not render visible page content');
   if (!Array.isArray(hub.cards) || hub.cards.length === 0) throw new Error('No Hub sport cards were found for MCP click testing');
   report.pages.push({ name: 'hub-desktop', result: hub });
   report.hubSnapshot = textOf(await call('take_snapshot', { pageId }));
   report.hubConsole = textOf(await call('list_console_messages', { pageId }));
   report.hubNetwork = textOf(await call('list_network_requests', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'hub-desktop.png', report.hubSnapshot, 'Bộ môn & giải đấu'));
+  report.screenshots.push(await screenshot(pageId, 'hub-desktop.png', report.hubSnapshot, 'Bóng đá Mở'));
 
   for (let i = 0; i < (hub.cards || []).length; i++) {
-    const pos = value(await evaluate(pageId, "()=>{const a=Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)});const e=a[" + i + "];if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),href:e.href,label:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80)}}"));
+    const pos = value(await evaluate(pageId, "()=>{const a=Array.from(document.querySelectorAll('main a.sport,main a[href*=\"/sports/\"],main a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)});const e=a[" + i + "];if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),href:e.href,label:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80)}}"));
     if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) continue;
     try {
       await call('click_at', { pageId, x: pos.x, y: pos.y, button: 'left' }, 45000);
@@ -157,17 +176,17 @@ try {
   if (hubMobile?.horizontalOverflow) throw new Error('Hub mobile has horizontal overflow');
   report.pages.push({ name: 'hub-mobile', result: hubMobile });
   report.hubMobileSnapshot = textOf(await call('take_snapshot', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'hub-mobile.png', report.hubMobileSnapshot, 'Bộ môn'));
+  report.screenshots.push(await screenshot(pageId, 'hub-mobile.png', report.hubMobileSnapshot, 'Bóng đá Mở'));
 
   const vnextUrl = new URL('sports/vnext/index.html?sport=badminton', baseUrl).href;
   await call('navigate_page', { pageId, url: vnextUrl, timeout: 60000 }, 65000);
   await new Promise(resolve => setTimeout(resolve, 2500));
-  await call('resize_page', { pageId, width: 1440, height: 1000 });
+  await call('resize_page', { pageId, width: 1365, height: 900 });
   report.pages.push({ name: 'vnext-desktop', result: value(await evaluate(pageId, "()=>({title:document.title,url:location.href,readyState:document.readyState,text:(document.body?.innerText||'').slice(0,3500),tabs:Array.from(document.querySelectorAll('[role=\"tab\"],[data-tab],.tab-button,nav a')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0}).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(Boolean).slice(0,30)})")) });
   const vnextDesktop = report.pages[report.pages.length - 1].result;
   if (!vnextDesktop || typeof vnextDesktop !== 'object' || !vnextDesktop.text || !vnextDesktop.text.trim()) throw new Error('VNext desktop did not render visible page content');
   report.vnextSnapshot = textOf(await call('take_snapshot', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'vnext-desktop.png', report.vnextSnapshot, 'main'));
+  report.screenshots.push(await screenshot(pageId, 'vnext-desktop.png', report.vnextSnapshot, 'Cầu lông'));
 
   report.tabClicks = value(await evaluate(pageId, "async()=>{const visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};const tabs=Array.from(document.querySelectorAll('[role=\"tab\"],[data-tab],.tab-button')).filter(visible).slice(0,30);const out=[];for(const e of tabs){const label=(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80);try{e.click();await new Promise(r=>setTimeout(r,250));out.push({label,selected:e.getAttribute('aria-selected'),active:e.classList.contains('active')||e.classList.contains('selected')})}catch(err){out.push({label,error:String(err)})}}return out}", 60000));
   await call('resize_page', { pageId, width: 390, height: 844 });
@@ -175,7 +194,7 @@ try {
   if (vnextMobile?.horizontalOverflow) throw new Error('VNext mobile has horizontal overflow');
   report.pages.push({ name: 'vnext-mobile', result: vnextMobile });
   report.vnextMobileSnapshot = textOf(await call('take_snapshot', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'vnext-mobile.png', report.vnextMobileSnapshot, 'main'));
+  report.screenshots.push(await screenshot(pageId, 'vnext-mobile.png', report.vnextMobileSnapshot, 'Cầu lông'));
 
   report.console = textOf(await call('list_console_messages', { pageId }));
   report.network = textOf(await call('list_network_requests', { pageId }));
