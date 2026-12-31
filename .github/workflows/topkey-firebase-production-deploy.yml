@@ -25,6 +25,8 @@ on:
       - "topkey/hub-layout94.js"
       - "topkey/sports-hub-bi.css"
       - "topkey/executive-dashboard.js"
+      - "topkey/club-planning.js"
+      - "topkey/topkey-dynamic-i18n.js"
       - "topkey/executive-sport-insights.js"
       - "topkey/collapsible-panels-h141.js"
       - "topkey/vn-clean-ui.js"
@@ -41,6 +43,8 @@ on:
       - "topkey/hub-compact-h130.js"
       - "topkey/upgrade53.js"
       - "topkey/executive-dashboard.js"
+      - "topkey/club-planning.js"
+      - "topkey/topkey-dynamic-i18n.js"
       - "topkey/executive-sport-insights.js"
       - "topkey/collapsible-panels-h141.js"
       - "topkey/vn-clean-ui.js"
@@ -147,7 +151,7 @@ jobs:
             test -s "topkey/$asset"
             cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
           done
-          for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sw.js; do
+          for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sw.js club-planning.js topkey-dynamic-i18n.js; do
             test -s "topkey/$asset"
             cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
           done
@@ -180,6 +184,8 @@ jobs:
           node --check "$FINAL_PUBLIC/hub-compact-h130.js"
           node --check "$FINAL_PUBLIC/hub-layout94.js"
           node --check "$FINAL_PUBLIC/executive-dashboard.js"
+          node --check "$FINAL_PUBLIC/club-planning.js"
+          node --check "$FINAL_PUBLIC/topkey-dynamic-i18n.js"
           node --check "$FINAL_PUBLIC/executive-sport-insights.js"
           node --check "$FINAL_PUBLIC/collapsible-panels-h141.js"
           node --check "$FINAL_PUBLIC/vn-clean-ui.js"
@@ -269,7 +275,7 @@ jobs:
             -o "$RUNNER_TEMP/live-vnext-index.html"
           test -s "$RUNNER_TEMP/live-vnext-index.html"
           echo "PASS: production Hub and VNext entrypoints return non-empty HTML."
-          for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js; do
+          for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js; do
             mkdir -p "$RUNNER_TEMP/live-assets/$(dirname "$asset")"
             curl --fail --silent --show-error --location --max-time 45 \
               -H "Cache-Control: no-cache" \
