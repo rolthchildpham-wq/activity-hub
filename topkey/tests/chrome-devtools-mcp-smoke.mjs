@@ -86,7 +86,7 @@ async function evaluate(pageId, fn, timeout = 60000) {
 async function screenshot(pageId, name, snapshotText, preferredText) {
   const uid = uidFromSnapshot(snapshotText, preferredText);
   if (!uid) throw new Error('No accessible snapshot UID available for screenshot: ' + name);
-  const targetLine = String(snapshotText || '').split(/\r?\n/).find(line => line.includes('[uid=' + uid + ']')) || '';
+  const targetLine = String(snapshotText || '').split(/\r?\n/).find(line => line.includes('uid=' + uid)) || '';
   report.screenshotTargets ||= [];
   report.screenshotTargets.push({ name, uid, targetLine });
   const tempDir = path.join(tmpdir(), 'topkey-chrome-mcp');
