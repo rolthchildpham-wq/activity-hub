@@ -131,12 +131,12 @@ try {
   await call('resize_page', { pageId, width: 1365, height: 900 });
   const initialHubSnapshot = textOf(await call('take_snapshot', { pageId }));
   report.initialHubSnapshot = initialHubSnapshot;
-  const languageSelection = value(await evaluate(pageId, "()=>{const dialog=document.querySelector('[role=dialog],dialog');const button=Array.from(dialog?.querySelectorAll('button')||[]).find(e=>(e.innerText||'').includes('Tiếng Việt'));if(!button)return {found:false,dialogVisible:Boolean(dialog)};button.click();return {found:true,dialogVisible:Boolean(document.querySelector('[role=dialog],dialog')),lang:document.documentElement.lang||''}}"));
+  const languageSelection = value(await evaluate(pageId, "()=>{const modal=document.getElementById('tk28-language-modal');const button=modal?.querySelector('[data-lang=\"vi\"]');if(!button)return {found:false,modalClass:modal?.className||'',lang:document.documentElement.lang||''};button.click();return {found:true,modalClass:modal.className,lang:document.documentElement.lang||''}}"));
   report.languageSelection = languageSelection;
   await new Promise(resolve => setTimeout(resolve, 1000));
-  const languageDialogVisible = value(await evaluate(pageId, "()=>Array.from(document.querySelectorAll('[role=dialog],dialog')).some(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0})"));
-  report.languageModalDismissed = !languageDialogVisible;
-  if (languageDialogVisible) throw new Error('Language selection dialog remained open after selecting Tiếng Việt');
+  const languageModalDismissed = value(await evaluate(pageId, "()=>{const modal=document.getElementById('tk28-language-modal');return !modal||modal.classList.contains('tk28-hidden')||getComputedStyle(modal).display==='none'||getComputedStyle(modal).visibility==='hidden'}"));
+  report.languageModalDismissed = Boolean(languageModalDismissed);
+  if (!languageModalDismissed) throw new Error('Language selection dialog remained open after selecting Tiếng Việt');
   const hub = value(await evaluate(pageId, "() => ({title:document.title,url:location.href,readyState:document.readyState,viewport:{width:innerWidth,height:innerHeight},bodyText:(document.body?.innerText||'').slice(0,4000),cards:Array.from(document.querySelectorAll('main a.sport,main a[href*=\"/sports/\"],main a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)}).map(e=>{const r=e.getBoundingClientRect();return {label:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,80),href:e.href,x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}}).slice(0,16)})"));
   if (!hub || typeof hub !== 'object' || !hub.bodyText || !hub.bodyText.trim()) throw new Error('Hub desktop did not render visible page content');
   if (!Array.isArray(hub.cards) || hub.cards.length === 0) throw new Error('No Hub sport cards were found for MCP click testing');
