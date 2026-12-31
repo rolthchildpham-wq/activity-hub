@@ -7,13 +7,22 @@ const workflow = fs.readFileSync(
   'utf8'
 );
 const required = [
+  'pull_request:',
+  '- "topkey/club-planning.js"',
+  '- "topkey/topkey-dynamic-i18n.js"',
+  'name: Verify current Hub shell without deploying',
+  "if: github.event_name == 'pull_request'",
+  "if: github.event_name != 'pull_request'",
+  'node topkey/tests/hub-design-v12-deploy-contract.test.cjs',
   '- "TOPKEY-VNext-Clean-UI-DARK-FINAL.zip"',
   'archive="TOPKEY-VNext-Clean-UI-DARK-FINAL.zip"',
   "find firebase-final-deploy/extracted -type f -path '*/topkey/index.html'",
   'cp -a "$source_root/." firebase-final-deploy/public/',
   'echo "FINAL_PUBLIC=$GITHUB_WORKSPACE/firebase-final-deploy/public" >> "$GITHUB_ENV"',
-  '# The approved ZIP remains the HTML and sport-workspace baseline.',
-  'mkdir -p "$FINAL_PUBLIC/ui-system"',
+  '# Keep the approved ZIP as the sport-workspace and data baseline.',
+  '# Deploy the reviewed main-branch Hub shell so production cannot remain on stale ZIP HTML.',
+  'cp topkey/index.html "$FINAL_PUBLIC/index.html"',
+  'for asset in hub-design-v12.css hub-clean-light-h139.css; do',
   'cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"',
   'if grep -Fq \'ui-system/overrides-scoped.css\' "$FINAL_PUBLIC/index.html"; then',
   'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r3',
@@ -21,27 +30,39 @@ const required = [
   'else',
   './ui-system/overrides-scoped.css?v=uipro-sports-20261230-r3',
   "grep -Fq 'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r3' \"$FINAL_PUBLIC/index.html\"",
-  'node topkey/tests/ui-ux-pro-max-hub.test.cjs',
-  'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json; do',
-  'cp "topkey/$asset" "$FINAL_PUBLIC/$asset"',
+  'for asset in executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js; do',
+  'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sw.js club-planning.js topkey-dynamic-i18n.js; do',
   'node --check "$FINAL_PUBLIC/hub-auth-flow.js"',
   'node --check "$FINAL_PUBLIC/release-coordinator.js"',
+  'node --check "$FINAL_PUBLIC/executive-sport-insights.js"',
+  'node --check "$FINAL_PUBLIC/collapsible-panels-h141.js"',
+  'node --check "$FINAL_PUBLIC/vn-clean-ui.js"',
+  'node --check "$FINAL_PUBLIC/sw.js"',
+  'node --check "$FINAL_PUBLIC/club-planning.js"',
+  'node --check "$FINAL_PUBLIC/topkey-dynamic-i18n.js"',
+  'node topkey/tests/hub-auth-flow-release-fallback.test.cjs',
   'node topkey/tests/hub-design-v12-tokens.test.cjs',
+  'node topkey/tests/sport-branding-contrast.test.cjs',
+  'node topkey/tests/ui-ux-pro-max-hub.test.cjs',
   'firebase deploy --only hosting --project topkey-activity-management',
   '"https://topkey-activity-management.web.app/?release=$GITHUB_SHA"',
   '"https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&release=$GITHUB_SHA"',
-  'cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-$asset"'
+  'grep -Fq \'class="tk-bi-hub tk-architect-ui"\' "$RUNNER_TEMP/live-final-index.html"',
+  'grep -Fq \'tk-architect-sidebar\' "$RUNNER_TEMP/live-final-index.html"',
+  'grep -Fq \'hub-design-v12.css\' "$RUNNER_TEMP/live-final-index.html"',
+  'grep -Fq \'hub-clean-light-h139.css\' "$RUNNER_TEMP/live-final-index.html"',
+  'grep -Fq \'ui-system/overrides-scoped.css?v=uipro-sports-20261230-r3\' "$RUNNER_TEMP/live-final-index.html"',
+  'for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js; do',
+  'cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-assets/$asset"'
 ];
 for (const token of required) {
-  assert(workflow.includes(token), 'Production ZIP deploy contract missing: ' + token);
+  assert(workflow.includes(token), 'Production Hub deploy contract missing: ' + token);
 }
 for (const token of [
-  'cp topkey/index.html "$FINAL_PUBLIC/index.html"',
-  'cp topkey/hub-design-v12.css "$FINAL_PUBLIC/hub-design-v12.css"',
-  'cp topkey/hub-clean-light-h139.css "$FINAL_PUBLIC/hub-clean-light-h139.css"',
   'cp topkey/sports/vnext/index.html "$FINAL_PUBLIC/sports/vnext/index.html"',
+  'cp -a topkey/sports/. "$FINAL_PUBLIC/sports/"'
 ]) {
-  assert(!workflow.includes(token), 'Production deploy must not overwrite approved ZIP UI: ' + token);
+  assert(!workflow.includes(token), 'Production deploy must preserve ZIP sport workspace: ' + token);
 }
 assert(
   !/firebase deploy --only (database|firestore|storage)/.test(workflow),
@@ -51,4 +72,4 @@ assert(
   !/CLEAN_V12_PUBLIC|CLEAN_V12/.test(workflow),
   'Obsolete V12 deployment variables must not remain in the FINAL workflow'
 );
-console.log('PASS TOPKEY FINAL ZIP deployment contract: ZIP HTML/CSS preserved, runtime/auth scripts validated, live Hub and sport entrypoints checked, Hosting-only');
+console.log('PASS TOPKEY Hub deployment contract: current main Hub shell + scoped UI assets are deployed, ZIP sport workspaces/data remain intact, Hosting-only.');
