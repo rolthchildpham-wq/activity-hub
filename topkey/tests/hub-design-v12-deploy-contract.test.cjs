@@ -89,5 +89,6 @@ assert(
 assert(smoke.includes('uidFromSnapshot') && smoke.includes('take_screenshot'), 'Chrome MCP screenshots must use snapshot element UIDs');
 assert(smoke.includes('quality: 60') && smoke.includes('360000'), 'Chrome MCP screenshot capture must use the CI timeout/quality settings');
 assert(smoke.includes('click_at') && smoke.includes('list_console_messages') && smoke.includes('list_network_requests'), 'Chrome audit must click cards and inspect console/network through MCP tools');
+assert(smoke.includes('Not every visible Hub sport card was clicked') && smoke.includes('failedCardClicks'), 'Chrome audit must verify every visible Hub sport card navigation');
 assert(smoke.includes('Hub mobile has horizontal overflow') && smoke.includes('VNext mobile has horizontal overflow'), 'Chrome audit must reject mobile horizontal overflow');
 console.log('PASS TOPKEY Hub deployment contract: current main Hub shell + scoped UI assets are deployed, ZIP sport workspaces/data remain intact, Hosting-only.');
