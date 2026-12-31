@@ -2,11 +2,14 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const workflow = fs.readFileSync(
   path.resolve(__dirname, '../../.github/workflows/topkey-firebase-production-deploy.yml'),
   'utf8'
 );
 const smoke = fs.readFileSync(path.resolve(__dirname, 'chrome-devtools-mcp-smoke.mjs'), 'utf8');
+const smokeSyntax = spawnSync(process.execPath, ['--check', path.resolve(__dirname, 'chrome-devtools-mcp-smoke.mjs')], { encoding: 'utf8' });
+assert.equal(smokeSyntax.status, 0, 'Chrome MCP smoke script syntax error: ' + (smokeSyntax.stderr || 'unknown error'));
 const required = [
   'topkey/tests/chrome-devtools-mcp-smoke.mjs',
   'chrome-mcp-audit:',
