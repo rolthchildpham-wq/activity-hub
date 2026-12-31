@@ -82,6 +82,8 @@ jobs:
           node --check topkey/hub-compact-h130.js
           node --check topkey/hub-auth-flow.js
           node --check topkey/executive-dashboard.js
+          node --check topkey/club-planning.js
+          node --check topkey/topkey-dynamic-i18n.js
           node --check topkey/executive-sport-insights.js
           node --check topkey/collapsible-panels-h141.js
           node --check topkey/vn-clean-ui.js
