@@ -84,6 +84,9 @@ body.tk-bi-hub.tk-architect-ui header.top .brand-title {
   padding-left: 12px !important;
   border-left: 1px solid #435466 !important;
 }
+body.tk-bi-hub.tk-architect-ui header.top .brand {
+  min-height: 44px !important;
+}
 body.tk-bi-hub.tk-architect-ui header.top .brand-title h1 {
   margin: 0 !important;
   color: #ffffff !important;
@@ -399,7 +402,7 @@ body.tk-bi-hub.tk-architect-ui {
   --tk-uipro-navy: #173653;
   --tk-uipro-red: #c9343b;
   --tk-uipro-red-ink: #a9252d;
-  --tk-uipro-canvas: #f4f7fa;
+  --tk-uipro-canvas: #f4f7fb;
   --tk-uipro-surface: #ffffff;
   --tk-uipro-text: #17263c;
   --tk-uipro-muted: #536277;
@@ -408,7 +411,9 @@ body.tk-bi-hub.tk-architect-ui {
   color: var(--tk-uipro-text) !important;
 }
 body.tk-bi-hub.tk-architect-ui header.top {
+  min-height: 56px !important;
   margin-left: 248px !important;
+  padding: 6px 18px !important;
   background: #ffffff !important;
   border-bottom: 1px solid var(--tk-uipro-line) !important;
   box-shadow: 0 1px 5px rgba(23,38,60,.04) !important;
