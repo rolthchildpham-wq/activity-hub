@@ -1,6 +1,6 @@
 name: TOPKEY FINAL full ZIP Firebase Hosting deploy
 
-# Deployment contract: CSS cache tag is uipro-sports-20261230-r3; JS cache tags remain r2.
+# Deployment contract: H205 sport presentation assets are overlaid without replacing ZIP-owned app HTML or data.
 
 on:
   push:
