@@ -129,7 +129,7 @@ try {
   report.hubSnapshot = textOf(await call('take_snapshot', { pageId }));
   report.hubConsole = textOf(await call('list_console_messages', { pageId }));
   report.hubNetwork = textOf(await call('list_network_requests', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'hub-desktop.png', report.hubSnapshot, 'Bộ môn & giải đấu'));
+  report.screenshots.push(await screenshot(pageId, 'hub-desktop.png', report.hubSnapshot, 'Bộ môn'));
 
   for (let i = 0; i < (hub.cards || []).length; i++) {
     const pos = value(await evaluate(pageId, "()=>{const a=Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)});const e=a[" + i + "];if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),href:e.href,label:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80)}}"));
