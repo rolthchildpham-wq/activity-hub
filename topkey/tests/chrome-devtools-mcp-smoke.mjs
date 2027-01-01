@@ -34,7 +34,7 @@ function uidFromSnapshot(snapshot, preferredText) {
   };
   if (preferredText) {
     const preferred = lines.filter(line => line.toLowerCase().includes(preferredText.toLowerCase()));
-    for (const line of [...preferred.filter(line => /\b(region|main|group|banner|navigation)\b/i.test(line)), ...preferred]) {
+    for (const line of [...preferred.filter(line => /\bheading\b/i.test(line)), ...preferred.filter(line => /\b(region|main|group|banner|navigation)\b/i.test(line)), ...preferred]) {
       const uid = readUid(line);
       if (uid) return uid;
     }
