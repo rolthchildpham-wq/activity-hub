@@ -119,11 +119,6 @@ try {
   if (selectedPage?.pageId !== undefined) pageId = selectedPage.pageId;
   else if (selectedPage?.id !== undefined) pageId = selectedPage.id;
   else if (pageId === null) pageId = 1;
-  pageId = Number(pageId);'), 'i'));
-    if (match) pageId = Number(match[1]);
-  }
-  if (pageId === null) pageId = 1;
-  pageId = Number(pageId);
   report.server.pageId = pageId;
   await call('select_page', { pageId });
   await call('navigate_page', { pageId, url: baseUrl, timeout: 60000 }, 75000);
