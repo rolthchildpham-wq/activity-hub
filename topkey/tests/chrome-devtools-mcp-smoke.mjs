@@ -109,6 +109,21 @@ try {
   const opened = value(openedResult);
   report.newPageResult = textOf(openedResult);
   let pageId = opened?.pageId ?? opened?.id ?? pageIdFrom(openedResult);
+  const pagesResult = await call('list_pages');
+  const pages = value(pagesResult);
+  report.initialPages = pages;
+  const pageList = Array.isArray(pages) ? pages : (pages?.pages || pages?.tabs || []);
+  const host = new URL(baseUrl).host;
+  const targetPage = pageList.find(p => String(p.url || p.href || '').includes(host) && String(p.url || p.href || '').includes('#topkey-home'));
+  const selectedPage = targetPage || pageList[pageList.length - 1];
+  if (selectedPage?.pageId !== undefined) pageId = selectedPage.pageId;
+  else if (selectedPage?.id !== undefined) pageId = selectedPage.id;
+  else {
+    const listing = textOf(pagesResult);
+    const match = listing.match(new RegExp('(?:^|\\n)\\s*(\\d+):[^\\n]*' + host.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\  const openedResult = await call('new_page', { url: baseUrl, timeout: 60000 }, 70000);
+  const opened = value(openedResult);
+  report.newPageResult = textOf(openedResult);
+  let pageId = opened?.pageId ?? opened?.id ?? pageIdFrom(openedResult);
   const pages = value(await call('list_pages'));
   report.initialPages = pages;
   const pageList = Array.isArray(pages) ? pages : (pages?.pages || pages?.tabs || []);
@@ -116,6 +131,10 @@ try {
   const selectedPage = targetPage || pageList[pageList.length - 1];
   if (selectedPage?.pageId !== undefined) pageId = selectedPage.pageId;
   else if (selectedPage?.id !== undefined) pageId = selectedPage.id;
+  if (pageId === null) pageId = 1;
+  pageId = Number(pageId);'), 'i'));
+    if (match) pageId = Number(match[1]);
+  }
   if (pageId === null) pageId = 1;
   pageId = Number(pageId);
   report.server.pageId = pageId;
