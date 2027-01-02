@@ -434,3 +434,80 @@ body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a[href="#topkey-sports"] {
 body.tk-bi-hub.tk-architect-ui #executive-dashboard .exec-footer-note > span:last-child {
   display: none !important;
 }
+
+/* H207 TOPKEY Dark Sports System — 60/30/10. Scoped to the Hub shell only. */
+body.tk-bi-hub.tk-architect-ui {
+  color-scheme: dark !important;
+  --tk-uipro-navy: #0B132B;
+  --tk-uipro-navy-2: #1C2541;
+  --tk-uipro-navy-3: #243253;
+  --tk-uipro-accent: #39FF14;
+  --tk-uipro-text: #FFFFFF;
+  --tk-uipro-muted: #CBD5E1;
+  --tk-uipro-line: #34415f;
+  background: var(--tk-uipro-navy) !important;
+  color: var(--tk-uipro-text) !important;
+}
+body.tk-bi-hub.tk-architect-ui :is(header.top, .tk-architect-sidebar) {
+  background: var(--tk-uipro-navy) !important;
+  color: var(--tk-uipro-text) !important;
+  border-color: var(--tk-uipro-line) !important;
+}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a { color: var(--tk-uipro-muted) !important; }
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a:hover,
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a.active,
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a[aria-current="page"] {
+  background: var(--tk-uipro-navy-2) !important;
+  color: #FFFFFF !important;
+  border-left-color: var(--tk-uipro-accent) !important;
+}
+body.tk-bi-hub.tk-architect-ui :is(main.wrap, .tk-bi-section-heading, .exec-dashboard) {
+  color: var(--tk-uipro-text) !important;
+}
+body.tk-bi-hub.tk-architect-ui :is(.tk-bi-hero, #topkey-sports .sport, .panel, .feature,
+.exec-card, .exec-kpi, .testlab-panel, .hub-launch-panel) {
+  background: var(--tk-uipro-navy-2) !important;
+  color: var(--tk-uipro-text) !important;
+  border: 1px solid var(--tk-uipro-line) !important;
+  box-shadow: none !important;
+}
+body.tk-bi-hub.tk-architect-ui :is(h1,h2,h3,h4,h5,h6,.brand-title,.tk-bi-section-heading,
+#topkey-sports .sport h3,.panel b,.panel strong,.exec-card h3) { color: #FFFFFF !important; }
+body.tk-bi-hub.tk-architect-ui :is(p,small,.muted,.description,.testlab-last,.hub-panel-description,
+#topkey-sports .sport p,.exec-source,.exec-head .muted) { color: var(--tk-uipro-muted) !important; }
+body.tk-bi-hub.tk-architect-ui :is(a,.link,#topkey-sports .sport .open,.testlab-plan-link) {
+  color: var(--tk-uipro-accent) !important;
+}
+body.tk-bi-hub.tk-architect-ui :is(button,.btn,.hub-panel-action,#testlab-run,.tk-bi-link.primary) {
+  background: var(--tk-uipro-accent) !important;
+  color: var(--tk-uipro-navy) !important;
+  border: 1px solid var(--tk-uipro-accent) !important;
+  font-weight: 700 !important;
+}
+body.tk-bi-hub.tk-architect-ui :is(button,.btn,.hub-panel-action,#testlab-run):hover {
+  filter: brightness(.92);
+}
+body.tk-bi-hub.tk-architect-ui :is(input,select,textarea,#testlab-sport) {
+  background: #111c38 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #526080 !important;
+}
+body.tk-bi-hub.tk-architect-ui :is(input,select,textarea)::placeholder { color: #CBD5E1 !important; opacity: .85; }
+body.tk-bi-hub.tk-architect-ui :is(table,thead,tbody,tr,th,td) {
+  color: #FFFFFF !important;
+  border-color: var(--tk-uipro-line) !important;
+}
+body.tk-bi-hub.tk-architect-ui thead th { background: #243253 !important; color: #FFFFFF !important; }
+body.tk-bi-hub.tk-architect-ui tbody tr:nth-child(odd) { background: #1C2541 !important; }
+body.tk-bi-hub.tk-architect-ui tbody tr:nth-child(even) { background: #17213b !important; }
+body.tk-bi-hub.tk-architect-ui :is(.badge,.chip,.tag,.status,.pill) {
+  background: #243253 !important; color: #FFFFFF !important; border-color: #526080 !important;
+}
+body.tk-bi-hub.tk-architect-ui :is(button,a,input,select,textarea):focus-visible {
+  outline: 3px solid var(--tk-uipro-accent) !important; outline-offset: 2px !important;
+}
+body.tk-bi-hub.tk-architect-ui .exec-alert.bad { background:#4a1f2a !important; color:#fff !important; }
+@media (prefers-reduced-motion: reduce) {
+  body.tk-bi-hub.tk-architect-ui *, body.tk-bi-hub.tk-architect-ui *::before,
+  body.tk-bi-hub.tk-architect-ui *::after { animation:none !important; transition:none !important; }
+}
