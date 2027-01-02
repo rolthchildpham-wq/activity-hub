@@ -56,3 +56,67 @@ html[data-tk-sport] body .type-caption{font-size:var(--type-caption)!important;l
 html[data-tk-sport] body [style*="margin-top:14px"],html[data-tk-sport] body [style*="margin-bottom:14px"]{margin-top:16px!important;margin-bottom:16px!important}
 html[data-tk-sport] body [style*="padding:13px"]{padding:16px!important}
 html[data-tk-sport] body [style*="gap:5px"],html[data-tk-sport] body [style*="gap:6px"]{gap:8px!important}
+
+
+/* H207 TOPKEY VNext dark sport system — no changes to app logic or data. */
+:root {
+ color-scheme: dark;
+ --surface:#0B132B; --surface-raised:#1C2541; --surface-soft:#243253;
+ --text-primary:#FFFFFF; --text-secondary:#CBD5E1; --text-tertiary:#AAB8CC;
+ --border:#34415F; --border-strong:#526080; --accent:#39FF14;
+ --accent-hover:#27D80B; --accent-soft:#1C3A2A;
+ --success:#39D98A; --warning:#FFC857; --danger:#FF6B6B;
+}
+html[data-tk-sport],html[data-tk-sport] body {
+ color-scheme:dark!important; background:#0B132B!important; color:#FFFFFF!important;
+}
+html[data-tk-sport] body :is(.topbar,.nav,.toolbar,.action-bar,.table-wrap,.filter-bar,.search-row,
+.modal-box,.drawer,.popover,.tabs,.tab-bar) {
+ background:#0B132B!important; color:#FFFFFF!important;
+ border:1px solid #34415F!important; box-shadow:none!important;
+}
+html[data-tk-sport] body :is(.card,.panel,.section-card,.summary-card,.stat-card,.metric-card,
+.match-card,.team-card,.fixture-card,.schedule-card,.form-card,.dashboard-card,.admin-card,
+.settings-card,.report-card,.list-card,.empty-state,.public-register,.public-judge,.viewer-card,
+.score-card,.tournament-card,.login .card) {
+ background:#1C2541!important; color:#FFFFFF!important; border:1px solid #34415F!important;
+ box-shadow:none!important;
+}
+html[data-tk-sport] body :is(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,b,li,dt,dd,th,td,
+caption,legend,summary,.title,.subtitle,.description,.muted,.hint,.help-text) { color:inherit; }
+html[data-tk-sport] body :is(small,.muted,.hint,.help-text,.subtitle,.description,.text-muted,.note) {
+ color:#CBD5E1!important;
+}
+html[data-tk-sport] body :is(a,.link) { color:#39FF14!important; }
+html[data-tk-sport] body :is(input,select,textarea,.form-control,.input,.select) {
+ background:#111C38!important; color:#FFFFFF!important; border:1px solid #526080!important;
+}
+html[data-tk-sport] body :is(input,select,textarea)::placeholder { color:#CBD5E1!important; opacity:.85; }
+html[data-tk-sport] body select option { background:#1C2541!important; color:#FFFFFF!important; }
+html[data-tk-sport] body :is(button,.btn,[role="button"],.tab,.nav-link) {
+ background:#243253!important; color:#FFFFFF!important; border:1px solid #526080!important;
+}
+html[data-tk-sport] body :is(button.primary,.btn.primary,.btn-primary,.nav button.active,[aria-current="page"]) {
+ background:#39FF14!important; color:#0B132B!important; border-color:#39FF14!important; font-weight:700!important;
+}
+html[data-tk-sport] body :is(button.ok,.btn.ok,.success) { background:#16734A!important;color:#FFFFFF!important; }
+html[data-tk-sport] body :is(button.danger,.btn.danger,.danger) { background:#9F3038!important;color:#FFFFFF!important; }
+html[data-tk-sport] body :is(button.warn,.btn.warn,.warning) { background:#6A4A17!important;color:#FFFFFF!important; }
+html[data-tk-sport] body table { background:transparent!important;color:#FFFFFF!important; }
+html[data-tk-sport] body thead th { background:#243253!important;color:#FFFFFF!important; }
+html[data-tk-sport] body tbody tr:nth-child(even) { background:#17213B!important; }
+html[data-tk-sport] body tbody tr:nth-child(odd) { background:#1C2541!important; }
+html[data-tk-sport] body :is(th,td,.border,.border-bottom,.border-top,.divider,hr) { border-color:#34415F!important; }
+html[data-tk-sport] body :is(.badge,.chip,.tag,.status,.pill) {
+ background:#243253!important;color:#FFFFFF!important;border:1px solid #526080!important;
+}
+html[data-tk-sport] body :is(.toast,.toast-box,.notification,.alert) {
+ color:#FFFFFF!important;border:1px solid #526080!important;background:#1C2541!important;
+}
+html[data-tk-sport] body :is(button,a,input,select,textarea):focus-visible {
+ outline:3px solid #39FF14!important;outline-offset:2px!important;
+}
+@media(max-width:700px) {
+ :root { --screen-gutter:16px;--type-title:22px;--type-headline:17px; }
+ html[data-tk-sport] body :is(.card,.panel,.section-card,.form-card) { padding:12px!important; }
+}
