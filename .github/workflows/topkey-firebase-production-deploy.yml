@@ -15,7 +15,7 @@ on:
       - "topkey/ui-system/overrides-scoped.css"
       - "topkey/sports/vnext/index.html"
       - "topkey/sports/vnext/ui-system/overrides-scoped.css"
-      - "topkey/sports/vnext/dark-theme-h204.css"
+      - "topkey/sports/vnext/topkey-vnext-design-system.css"
       - "topkey/sports/vnext/sport-identities-h132.js"
       - "topkey/tests/sport-branding-contrast.test.cjs"
       - "topkey/tests/ui-ux-pro-max-hub.test.cjs"
@@ -58,7 +58,7 @@ on:
       - "topkey/tests/hub-design-v12-tokens.test.cjs"
       - "topkey/tests/sport-branding-contrast.test.cjs"
       - "topkey/sports/vnext/sport-identities-h132.js"
-      - "topkey/sports/vnext/dark-theme-h204.css"
+      - "topkey/sports/vnext/topkey-vnext-design-system.css"
       - "topkey/sports/vnext/index.html"
       - "topkey/tests/ui-ux-pro-max-hub.test.cjs"
       - "topkey/tests/chrome-devtools-mcp-smoke.mjs"
@@ -169,16 +169,24 @@ jobs:
           cp topkey/sports/badminton/build.json "$FINAL_PUBLIC/sports/badminton/build.json"
           # H205 is a narrowly scoped presentation overlay. Keep ZIP HTML, sport engines,
           # Firebase/auth/rules and all business data as the release baseline.
-          test -s topkey/sports/vnext/dark-theme-h204.css
+          test -s topkey/sports/vnext/topkey-vnext-design-system.css
           test -s topkey/sports/vnext/sport-identities-h132.js
-          cp topkey/sports/vnext/dark-theme-h204.css "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"
+          cp topkey/sports/vnext/topkey-vnext-design-system.css "$FINAL_PUBLIC/sports/vnext/topkey-vnext-design-system.css"
+          cp topkey/sports/vnext/sport-identities-h132.js "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"
           cp topkey/sports/vnext/sport-identities-h132.js "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"
           python - <<'PY'
           from pathlib import Path
           import re
           p = Path("firebase-final-deploy/public/sports/vnext/index.html")
           html = p.read_text(encoding="utf-8")
-          css = "dark-theme-h204.css?v=h207-dark-sports-20270102"
+          css = "topkey-vnext-design-system.css?v=20270102-r1"
+          icons = "sport-identities-h132.js?v=h205-outline-20261231"
+          for legacy in ("ui-clean-h138.css", "ui-system/overrides-scoped.css", "dark-theme-h204.css"):
+              html = re.sub(r'<link\\b(?=[^>]*href=["\\'][^"\\']*' + re.escape(legacy) + r'(?:[?][^"\\']*)?["\\'])[^>]*>', '', html, flags=re.I)
+          if "topkey-vnext-design-system.css" in html:
+              html = re.sub(r'topkey-vnext-design-system[.]css(?:[?][^" ]*)?', css, html)
+          else:
+              html = html.replace("</head>", f'<link rel="stylesheet" href="./{css}"></head>')
           icons = "sport-identities-h132.js?v=h205-outline-20261231"
           if "dark-theme-h204.css" in html:
               html = re.sub(r'dark-theme-h204[.]css(?:[?][^" ]*)?', css, html)
@@ -190,9 +198,10 @@ jobs:
               html = html.replace("</body>", f'<script defer src="./{icons}"></script></body>')
           p.write_text(html, encoding="utf-8")
           PY
-          grep -Fq 'dark-theme-h204.css?v=h207-dark-sports-20270102' "$FINAL_PUBLIC/sports/vnext/index.html"
+          grep -Fq 'topkey-vnext-design-system.css?v=20270102-r1' "$FINAL_PUBLIC/sports/vnext/index.html"
+          ! grep -Eq 'ui-clean-h138.css|ui-system/overrides-scoped.css|dark-theme-h204.css' "$FINAL_PUBLIC/sports/vnext/index.html"
           grep -Fq 'sport-identities-h132.js?v=h205-outline-20261231' "$FINAL_PUBLIC/sports/vnext/index.html"
-          test -s "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"
+          test -s "$FINAL_PUBLIC/sports/vnext/topkey-vnext-design-system.css"
           test -s "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"
           node --check "$FINAL_PUBLIC/hub-auth-flow.js"
           node --check "$FINAL_PUBLIC/upgrade53.js"
@@ -293,7 +302,7 @@ jobs:
           grep -Fq 'dark-theme-h204.css?v=h207-dark-sports-20270102' "$RUNNER_TEMP/live-vnext-index.html"
           grep -Fq 'sport-identities-h132.js?v=h205-outline-20261231' "$RUNNER_TEMP/live-vnext-index.html"
           echo "PASS: production Hub and VNext entrypoints return non-empty HTML with H205 assets."
-          for asset in ui-system/topkey-design-system.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js sports/vnext/dark-theme-h204.css sports/vnext/sport-identities-h132.js; do
+          for asset in ui-system/topkey-design-system.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js sports/vnext/topkey-vnext-design-system.css sports/vnext/sport-identities-h132.js; do
             mkdir -p "$RUNNER_TEMP/live-assets/$(dirname "$asset")"
             curl --fail --silent --show-error --location --max-time 45 \
               -H "Cache-Control: no-cache" \
