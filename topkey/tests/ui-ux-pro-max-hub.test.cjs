@@ -12,9 +12,9 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 new vm.Script(js, { filename: 'hub-layout94.js' });
 
 assert(css.includes('body.tk-bi-hub.tk-architect-ui'), 'All final styles must be scoped to the Hub');
-assert(css.includes('--tk-uipro-navy: #101a25'), 'Keep TOPKEY navy identity');
-assert(css.includes('--tk-uipro-red: #dc2626'), 'Use the Sports Team/Club red palette');
-assert(css.includes('--tk-uipro-surface: #ffffff'), 'Use clear white work surfaces');
+assert(css.includes('--tk-uipro-navy: #0B132B'), 'Use the requested deep navy base');
+assert(css.includes('--tk-uipro-accent: #39FF14'), 'Use the requested sports neon CTA accent');
+assert(css.includes('--tk-uipro-navy-2: #1C2541'), 'Use a distinct navy content surface');
 assert(css.includes('grid-template-columns: repeat(4, minmax(0, 1fr))'), 'Desktop sport grid must use four columns');
 assert(css.includes('grid-template-columns: repeat(3, minmax(0, 1fr))'), 'Tablet sport grid must use three columns');
 assert(css.includes('grid-template-columns: repeat(2, minmax(0, 1fr))'), 'Mobile sport grid must use two columns');
@@ -25,7 +25,7 @@ assert(css.includes(':focus-visible'), 'Keyboard focus must remain visible');
 assert(css.includes('prefers-reduced-motion'), 'Reduced-motion preference must be respected');
 assert(!/(linear|radial)-gradient/i.test(css), 'Hub UI must not use decorative gradients');
 assert(!/border-radius:\\s*(?:7|9|10|12)px/.test(css), 'Use one consistent 8px radius family');
-assert(css.includes('outline: 3px solid #dc2626'), 'Focus must use the single TOPKEY accent');
+assert(css.includes('outline: 3px solid var(--tk-uipro-accent)'), 'Focus must use the neon accent');
 assert(!/transition\s*:\s*all/i.test(css), 'Transitions must be property-specific');
 assert(!/font-size:\s*(?:10|11|12)px/.test(css), 'Visible labels must be at least 13px');
 
@@ -38,10 +38,10 @@ function contrast(a, b) {
   const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
-assert(contrast('#17212f', '#ffffff') >= 4.5, 'Primary text must meet WCAG AA');
-assert(contrast('#475569', '#ffffff') >= 4.5, 'Secondary text must meet WCAG AA');
-assert(contrast('#b91c1c', '#fef2f2') >= 4.5, 'Red action text must meet WCAG AA');
-assert(contrast('#dbe4ee', '#101a25') >= 4.5, 'Sidebar text must meet WCAG AA');
+assert(contrast('#ffffff', '#0B132B') >= 4.5, 'Primary text must meet WCAG AA on navy');
+assert(contrast('#CBD5E1', '#0B132B') >= 4.5, 'Secondary text must meet WCAG AA on navy');
+assert(contrast('#0B132B', '#39FF14') >= 4.5, 'Navy CTA text must meet WCAG AA on neon');
+assert(contrast('#CBD5E1', '#1C2541') >= 4.5, 'Card text must meet WCAG AA on navy cards');
 
 assert(js.includes('function normalizeSportIcons()'), 'Hub sport icons must be normalized');
 assert(js.includes('document.createElementNS'), 'Sport icons must be inline SVG elements');
