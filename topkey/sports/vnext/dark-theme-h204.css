@@ -1,105 +1,122 @@
-/* TOPKEY H204 — unified dark theme for every VNext sport workspace.
-   Presentation only. Keeps sport routing, auth, Firebase and business logic untouched. */
-:root{
-  color-scheme:dark;
-  --bg:#071321;
-  --panel:#101f31;
-  --panel2:#172a40;
-  --line:#2b4058;
-  --txt:#f3f7fc;
-  --muted:#c0ccda;
-  --green:#39d3a3;
-  --red:#ff727d;
-  --amber:#ffd071;
-  --blue:#82b8ff;
-  --cyan:#74e2ed;
-  --tk-ink:#f3f7fc;
-  --tk-shadow:0 8px 26px rgba(0,0,0,.24);
+/* H205: semantic light system, 8pt rhythm, restrained Liquid Glass */
+:root{color-scheme:light;--surface:#f4f6f8;--surface-raised:#fff;--surface-soft:#edf1f4;--text-primary:#172533;--text-secondary:#5b6875;--text-tertiary:#74818c;--border:#d9e0e6;--border-strong:#bfcbd5;--accent:#a32632;--accent-hover:#871e29;--accent-soft:#f8e9eb;--success:#18745e;--warning:#8a5a12;--danger:#a32632;--space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;--space-5:48px;--screen-gutter:24px;--radius:12px;--radius-control:8px;--font-family:Inter,"Segoe UI",Arial,sans-serif;--type-title:28px;--type-headline:18px;--type-body:14px;--type-caption:12px}
+html[data-tk-sport],html[data-tk-sport] body{color-scheme:light!important;background:var(--surface)!important;color:var(--text-primary)!important;font-family:var(--font-family)!important;font-size:var(--type-body)!important;line-height:1.45!important}
+html[data-tk-sport] body *{font-family:var(--font-family)!important}
+html[data-tk-sport] body :is(h1,.page-title){font-size:var(--type-title)!important;line-height:1.25!important;font-weight:600!important;letter-spacing:-.025em!important;color:var(--text-primary)!important}
+html[data-tk-sport] body :is(h2,h3,.section-title){font-size:var(--type-headline)!important;line-height:1.3!important;font-weight:600!important;color:var(--text-primary)!important}
+html[data-tk-sport] body :is(p,label,input,select,textarea,button,td,th,li,strong,b){font-size:var(--type-body)}
+html[data-tk-sport] body :is(small,.muted,.hint,.help-text,.subtitle,.description,.note,.caption){font-size:var(--type-caption)!important;line-height:1.4!important;color:var(--text-secondary)!important}
+html[data-tk-sport] body :is(p,.muted,.note,.description){line-height:1.45!important}
+html[data-tk-sport] body :is(.topbar,.nav,.toolbar,.action-bar,.table-wrap,.filter-bar,.search-row,.modal-box,.drawer,.popover,.tabs,.tab-bar){background:rgba(255,255,255,.84)!important;-webkit-backdrop-filter:blur(12px) saturate(125%);backdrop-filter:blur(12px) saturate(125%);border:1px solid rgba(217,224,230,.82)!important;border-radius:var(--radius)!important;box-shadow:none!important}
+html[data-tk-sport] body :is(.card,.panel,.section-card,.summary-card,.stat-card,.metric-card,.match-card,.team-card,.fixture-card,.schedule-card,.form-card,.dashboard-card,.admin-card,.settings-card,.report-card,.list-card,.empty-state,.public-register,.public-judge,.viewer-card,.score-card,.tournament-card,.login .card){background:var(--surface-raised)!important;color:var(--text-primary)!important;border:1px solid var(--border)!important;border-radius:var(--radius)!important;box-shadow:none!important}
+html[data-tk-sport] body :is(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,b,li,dt,dd,th,td,caption,legend,summary,.title,.subtitle,.description,.muted,.hint,.help-text){color:inherit}
+html[data-tk-sport] body :is(.muted,small,.hint,.help-text,.subtitle,.description,.text-muted,.note){color:var(--text-secondary)!important}
+html[data-tk-sport] body :is(a,.link){color:var(--accent)!important}
+html[data-tk-sport] body :is(input,select,textarea,.form-control,.input,.select){min-height:44px!important;padding:8px 12px!important;background:rgba(255,255,255,.9)!important;color:var(--text-primary)!important;border:1px solid var(--border-strong)!important;border-radius:var(--radius-control)!important;caret-color:var(--text-primary)!important}
+html[data-tk-sport] body textarea{min-height:88px!important}
+html[data-tk-sport] body :is(input,select,textarea)::placeholder{color:var(--text-tertiary)!important;opacity:1}
+html[data-tk-sport] body select option{background:#fff!important;color:var(--text-primary)!important}
+html[data-tk-sport] body :is(button,.btn,[role="button"],.tab,.nav-link){min-height:44px!important;padding:8px 12px!important;border:1px solid var(--border)!important;border-radius:var(--radius-control)!important;color:var(--text-primary)!important;background:rgba(255,255,255,.82)!important;box-shadow:none!important;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+html[data-tk-sport] body :is(button.primary,.btn.primary,.btn-primary,.nav button.active,[aria-current="page"]){background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+html[data-tk-sport] body :is(button.ok,.btn.ok,.success){background:var(--success)!important;color:#fff!important;border-color:var(--success)!important}
+html[data-tk-sport] body :is(button.danger,.btn.danger,.danger){background:var(--danger)!important;color:#fff!important;border-color:var(--danger)!important}
+html[data-tk-sport] body :is(button.warn,.btn.warn,.warning){background:#f6eddc!important;color:#69450f!important;border-color:#e6d5b3!important}
+html[data-tk-sport] body :is(button,.btn,.nav a):focus-visible,html[data-tk-sport] body :is(input,select,textarea):focus-visible{outline:3px solid rgba(163,38,50,.3)!important;outline-offset:2px!important}
+html[data-tk-sport] body :is(.nav,.tabs,.tab-bar){gap:8px!important}
+html[data-tk-sport] body .nav{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:8px!important}
+html[data-tk-sport] body .nav button{white-space:nowrap;flex:0 0 auto}
+html[data-tk-sport] body :is(.grid,.form-grid,.scheduler-grid,.split,.action-bar){gap:16px!important}
+html[data-tk-sport] body :is(.card,.panel,.section-card,.form-card){padding:16px!important}
+html[data-tk-sport] body :is(.page,.shell){padding-left:var(--screen-gutter)!important;padding-right:var(--screen-gutter)!important}
+html[data-tk-sport] body :is(.table-wrap,.modal-box,.drawer){overflow:auto;border-radius:12px!important}
+html[data-tk-sport] body table{background:transparent!important;color:var(--text-primary)!important;border-collapse:separate;border-spacing:0;width:100%}
+html[data-tk-sport] body thead th{background:rgba(237,241,244,.9)!important;color:var(--text-secondary)!important;font-weight:600!important}
+html[data-tk-sport] body :is(th,td){padding:8px 12px!important;border-color:var(--border)!important}
+html[data-tk-sport] body tbody tr:nth-child(even){background:rgba(244,246,248,.7)!important}
+html[data-tk-sport] body tbody tr:nth-child(odd){background:rgba(255,255,255,.75)!important}
+html[data-tk-sport] body :is(.badge,.chip,.tag,.status,.pill){border:1px solid var(--border)!important;background:var(--surface-soft)!important;color:var(--text-secondary)!important;border-radius:999px!important}
+html[data-tk-sport] body :is(.toast,.toast-box,.notification,.alert){color:var(--text-primary)!important;border:1px solid var(--border)!important;background:#fff!important;box-shadow:none!important}
+html[data-tk-sport] body :is(.modal-backdrop,.overlay){background:rgba(23,37,51,.28)!important;backdrop-filter:blur(4px)}
+html[data-tk-sport] body #tk152-panel{background:#fff!important;color:var(--text-primary)!important;border:1px solid var(--border)!important;box-shadow:none!important}
+html[data-tk-sport] body #tk152-panel *{color:var(--text-primary)!important}
+html[data-tk-sport] body #tk152-panel :is(input,select,textarea){background:#fff!important;color:var(--text-primary)!important}
+html[data-tk-sport] body :is(.border,.border-bottom,.border-top,.divider,hr){border-color:var(--border)!important}
+html[data-tk-sport] body .tk-outline-icon{display:inline-block;flex:0 0 24px;width:24px;height:24px;vertical-align:-.22em;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+html[data-tk-sport] body .tk-h132-hero{display:none!important}
+@media(max-width:700px){:root{--screen-gutter:16px;--type-title:22px;--type-headline:17px}html[data-tk-sport] body :is(.card,.panel,.section-card,.form-card){padding:12px!important}html[data-tk-sport] body .nav{margin:0 calc(-1 * var(--screen-gutter))!important;padding:8px var(--screen-gutter)!important;border-radius:0!important}html[data-tk-sport] body .nav button{font-size:12px!important;padding:8px!important}html[data-tk-sport] body :is(.grid,.form-grid,.scheduler-grid,.split,.action-bar){gap:8px!important}html[data-tk-sport] body .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(prefers-reduced-motion:reduce){html[data-tk-sport] body *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* H205 typography and spacing enforcement */
+html[data-tk-sport] body{font-weight:400!important}
+html[data-tk-sport] body :is(h1,h2,h3,h4,strong,b,th,.btn,.nav button,label){font-weight:600!important}
+html[data-tk-sport] body .type-title{font-size:var(--type-title)!important;line-height:1.25!important;font-weight:600!important}
+html[data-tk-sport] body .type-headline{font-size:var(--type-headline)!important;line-height:1.3!important;font-weight:600!important}
+html[data-tk-sport] body .type-body{font-size:var(--type-body)!important;line-height:1.45!important;font-weight:400!important}
+html[data-tk-sport] body .type-caption{font-size:var(--type-caption)!important;line-height:1.4!important;font-weight:400!important;color:var(--text-secondary)!important}
+html[data-tk-sport] body [style*="margin-top:14px"],html[data-tk-sport] body [style*="margin-bottom:14px"]{margin-top:16px!important;margin-bottom:16px!important}
+html[data-tk-sport] body [style*="padding:13px"]{padding:16px!important}
+html[data-tk-sport] body [style*="gap:5px"],html[data-tk-sport] body [style*="gap:6px"]{gap:8px!important}
+
+
+/* H207 TOPKEY VNext dark sport system — no changes to app logic or data. */
+:root {
+ color-scheme: dark;
+ --surface:#0B132B; --surface-raised:#1C2541; --surface-soft:#243253;
+ --text-primary:#FFFFFF; --text-secondary:#CBD5E1; --text-tertiary:#AAB8CC;
+ --border:#34415F; --border-strong:#526080; --accent:#39FF14;
+ --accent-hover:#27D80B; --accent-soft:#1C3A2A;
+ --success:#39D98A; --warning:#FFC857; --danger:#FF6B6B;
 }
-html,body{
-  background:#071321!important;
-  color:#f3f7fc!important;
-  color-scheme:dark;
+html[data-tk-sport],html[data-tk-sport] body {
+ color-scheme:dark!important; background:#0B132B!important; color:#FFFFFF!important;
 }
-body{
-  background:radial-gradient(ellipse at 50% -20%,#17304b 0%,#0b1a2b 48%,#071321 100%)!important;
+html[data-tk-sport] body :is(.topbar,.nav,.toolbar,.action-bar,.table-wrap,.filter-bar,.search-row,
+.modal-box,.drawer,.popover,.tabs,.tab-bar) {
+ background:#0B132B!important; color:#FFFFFF!important;
+ border:1px solid #34415F!important; box-shadow:none!important;
 }
-body :is(.topbar,.nav,.login,.card,.panel,.section-card,.summary-card,.stat-card,
-.metric-card,.match-card,.team-card,.fixture-card,.schedule-card,.table-wrap,
-.form-card,.modal,.dialog,.drawer,.sidebar,.tab-content,.content-section,
-.dashboard-card,.admin-card,.settings-card,.report-card,.list-card,.empty-state,
-.public-register,.public-judge,.viewer-card,.score-card,.tournament-card){
-  background-color:#101f31!important;
-  color:#f3f7fc!important;
-  border-color:#2b4058!important;
-  box-shadow:var(--tk-shadow);
+html[data-tk-sport] body :is(.card,.panel,.section-card,.summary-card,.stat-card,.metric-card,
+.match-card,.team-card,.fixture-card,.schedule-card,.form-card,.dashboard-card,.admin-card,
+.settings-card,.report-card,.list-card,.empty-state,.public-register,.public-judge,.viewer-card,
+.score-card,.tournament-card,.login .card) {
+ background:#1C2541!important; color:#FFFFFF!important; border:1px solid #34415F!important;
+ box-shadow:none!important;
 }
-body :is(.topbar,.nav,.brand,.toolbar,.tabs,.tab-bar,.subnav){
-  background-color:#0b1929!important;
-  color:#f3f7fc!important;
-  border-color:#2b4058!important;
+html[data-tk-sport] body :is(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,b,li,dt,dd,th,td,
+caption,legend,summary,.title,.subtitle,.description,.muted,.hint,.help-text) { color:inherit; }
+html[data-tk-sport] body :is(small,.muted,.hint,.help-text,.subtitle,.description,.text-muted,.note) {
+ color:#CBD5E1!important;
 }
-body :is(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,b,li,dt,dd,
-th,td,caption,legend,summary,.title,.subtitle,.description,.muted,.hint,.help-text){
-  color:#f3f7fc!important;
+html[data-tk-sport] body :is(a,.link) { color:#39FF14!important; }
+html[data-tk-sport] body :is(input,select,textarea,.form-control,.input,.select) {
+ background:#111C38!important; color:#FFFFFF!important; border:1px solid #526080!important;
 }
-body :is(small,.muted,.hint,.help-text,.subtitle,.description,.text-muted){
-  color:#c0ccda!important;
+html[data-tk-sport] body :is(input,select,textarea)::placeholder { color:#CBD5E1!important; opacity:.85; }
+html[data-tk-sport] body select option { background:#1C2541!important; color:#FFFFFF!important; }
+html[data-tk-sport] body :is(button,.btn,[role="button"],.tab,.nav-link) {
+ background:#243253!important; color:#FFFFFF!important; border:1px solid #526080!important;
 }
-body :is(a,.link){color:#9bc8ff}
-body :is(a,.link):hover{color:#d0e5ff}
-body :is(input,select,textarea,.form-control,.input,.select){
-  background:#0a1929!important;
-  color:#f7fbff!important;
-  border:1px solid #49627e!important;
-  caret-color:#fff;
+html[data-tk-sport] body :is(button.primary,.btn.primary,.btn-primary,.nav button.active,[aria-current="page"]) {
+ background:#39FF14!important; color:#0B132B!important; border-color:#39FF14!important; font-weight:700!important;
 }
-body :is(input,select,textarea)::placeholder{color:#aebed0!important;opacity:1}
-body select option{background:#101f31!important;color:#f3f7fc!important}
-body :is(button,.btn,[role="button"],.tab,.nav-link){
-  color:#f7fbff;
-  border-color:#49627e;
+html[data-tk-sport] body :is(button.ok,.btn.ok,.success) { background:#16734A!important;color:#FFFFFF!important; }
+html[data-tk-sport] body :is(button.danger,.btn.danger,.danger) { background:#9F3038!important;color:#FFFFFF!important; }
+html[data-tk-sport] body :is(button.warn,.btn.warn,.warning) { background:#6A4A17!important;color:#FFFFFF!important; }
+html[data-tk-sport] body table { background:transparent!important;color:#FFFFFF!important; }
+html[data-tk-sport] body thead th { background:#243253!important;color:#FFFFFF!important; }
+html[data-tk-sport] body tbody tr:nth-child(even) { background:#17213B!important; }
+html[data-tk-sport] body tbody tr:nth-child(odd) { background:#1C2541!important; }
+html[data-tk-sport] body :is(th,td,.border,.border-bottom,.border-top,.divider,hr) { border-color:#34415F!important; }
+html[data-tk-sport] body :is(.badge,.chip,.tag,.status,.pill) {
+ background:#243253!important;color:#FFFFFF!important;border:1px solid #526080!important;
 }
-body :is(button,.btn):not(.btn-primary):not(.primary):not(.success):not(.danger){
-  background-color:#20364e;
+html[data-tk-sport] body :is(.toast,.toast-box,.notification,.alert) {
+ color:#FFFFFF!important;border:1px solid #526080!important;background:#1C2541!important;
 }
-body :is(button,.btn-primary,.primary,.success,.danger,.warning,.info){
-  color:#fff!important;
+html[data-tk-sport] body :is(button,a,input,select,textarea):focus-visible {
+ outline:3px solid #39FF14!important;outline-offset:2px!important;
 }
-body :is(table,thead,tbody,tfoot,tr,th,td){
-  border-color:#344b65!important;
-}
-body table{background:#101f31!important;color:#f3f7fc!important}
-body thead th{background:#1b3048!important;color:#f7fbff!important}
-body tbody tr:nth-child(even){background:#14263a!important}
-body tbody tr:nth-child(odd){background:#0f1e2f!important}
-body tbody tr:hover{background:#203a55!important}
-body :is(.badge,.chip,.tag,.status,.pill){
-  border-color:#49627e;
-}
-body :is(.hidden,[hidden]){display:none!important}
-body :is(.toast,.toast-box,.notification,.alert){
-  color:#f7fbff!important;
-  border-color:#49627e!important;
-}
-body :is(.modal-backdrop,.overlay){background:rgba(0,0,0,.72)!important}
-body :is(.login .card,#login-screen .card){
-  background:#101f31!important;
-  border:1px solid #344b65!important;
-}
-body :is(.login input,#login-screen input){background:#091827!important;color:#fff!important}
-body :is(.tk9-card,.tk9-podium,.dark-card,.tk-dark-card,[data-theme="dark-card"]),
-body :is(.tk9-card,.tk9-podium,.dark-card,.tk-dark-card,[data-theme="dark-card"]) *{
-  color:#f8fafc!important;
-}
-body #tk152-panel,body #tk152-panel *{color:#f8fafc!important}
-body #tk152-panel :is(input,select,textarea){background:#102f49!important;color:#f8fafc!important}
-body :is(.text-dark,.text-black,.text-body,.text-secondary){color:#f3f7fc!important}
-body :is(.bg-white,.bg-light,.surface-light,.light-card){background:#172a40!important;color:#f3f7fc!important}
-body :is(.bg-white,.bg-light,.surface-light,.light-card) *{color:inherit}
-body :is(.border,.border-bottom,.border-top,.divider,hr){border-color:#344b65!important}
-@media(max-width:700px){
-  body :is(.card,.panel,.section-card,.summary-card,.stat-card,.metric-card,.match-card,.team-card,.fixture-card,.schedule-card,.form-card){
-    box-shadow:0 4px 16px rgba(0,0,0,.2);
-  }
+@media(max-width:700px) {
+ :root { --screen-gutter:16px;--type-title:22px;--type-headline:17px; }
+ html[data-tk-sport] body :is(.card,.panel,.section-card,.form-card) { padding:12px!important; }
 }

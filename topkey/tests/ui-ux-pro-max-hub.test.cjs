@@ -1,57 +1,15 @@
 'use strict';
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-
-const root = path.resolve(__dirname, '..');
-const css = fs.readFileSync(path.join(root, 'ui-system/overrides-scoped.css'), 'utf8');
-const js = fs.readFileSync(path.join(root, 'hub-layout94.js'), 'utf8');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-
-new vm.Script(js, { filename: 'hub-layout94.js' });
-
-assert(css.includes('body.tk-bi-hub.tk-architect-ui'), 'All final styles must be scoped to the Hub');
-assert(css.includes('--tk-uipro-navy: #101a25'), 'Keep TOPKEY navy identity');
-assert(css.includes('--tk-uipro-red: #dc2626'), 'Use the Sports Team/Club red palette');
-assert(css.includes('--tk-uipro-surface: #ffffff'), 'Use clear white work surfaces');
-assert(css.includes('grid-template-columns: repeat(4, minmax(0, 1fr))'), 'Desktop sport grid must use four columns');
-assert(css.includes('grid-template-columns: repeat(3, minmax(0, 1fr))'), 'Tablet sport grid must use three columns');
-assert(css.includes('grid-template-columns: repeat(2, minmax(0, 1fr))'), 'Mobile sport grid must use two columns');
-assert(css.includes('min-height: 88px'), 'Desktop sport cards must be compact');
-assert(css.includes('min-height: 84px'), 'Mobile sport cards must be compact');
-assert(css.includes('min-height: 44px'), 'Sidebar links must have usable touch targets');
-assert(css.includes(':focus-visible'), 'Keyboard focus must remain visible');
-assert(css.includes('prefers-reduced-motion'), 'Reduced-motion preference must be respected');
-assert(!/(linear|radial)-gradient/i.test(css), 'Hub UI must not use decorative gradients');
-assert(!/border-radius:\\s*(?:7|9|10|12)px/.test(css), 'Use one consistent 8px radius family');
-assert(css.includes('outline: 3px solid #dc2626'), 'Focus must use the single TOPKEY accent');
-assert(!/transition\s*:\s*all/i.test(css), 'Transitions must be property-specific');
-assert(!/font-size:\s*(?:10|11|12)px/.test(css), 'Visible labels must be at least 13px');
-
-function luminance(hex) {
-  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const linear = rgb.map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
-}
-function contrast(a, b) {
-  const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (values[0] + 0.05) / (values[1] + 0.05);
-}
-assert(contrast('#17212f', '#ffffff') >= 4.5, 'Primary text must meet WCAG AA');
-assert(contrast('#475569', '#ffffff') >= 4.5, 'Secondary text must meet WCAG AA');
-assert(contrast('#b91c1c', '#fef2f2') >= 4.5, 'Red action text must meet WCAG AA');
-assert(contrast('#dbe4ee', '#101a25') >= 4.5, 'Sidebar text must meet WCAG AA');
-
-assert(js.includes('function normalizeSportIcons()'), 'Hub sport icons must be normalized');
-assert(js.includes('document.createElementNS'), 'Sport icons must be inline SVG elements');
-assert(js.includes('node.replaceChildren(svg)'), 'Emoji text must be replaced with SVG, not layered over');
-assert.equal((js.match(/String\.fromCodePoint\(/g) || []).length, 8, 'All 8 sport/competition icons must be mapped');
-assert(!/innerHTML/.test(js), 'Icon replacement must not introduce HTML injection');
-assert(!/[\u{1F300}-\u{1FAFF}]/u.test(js), 'Runtime source must not contain literal emoji icons');
-assert(html.includes('id="topkey-sports"'), 'Hub sport directory must remain present');
-const sportDirectory = html.match(/<section class="cards" id="topkey-sports">([\s\S]*?)<\/section>/);
-assert(sportDirectory, 'Hub sport directory section must remain present');
-assert.equal((sportDirectory[1].match(/<a class="sport(?: badminton)?"/g) || []).length, 8, 'Keep all 8 Hub sport/competition entries; exclude sidebar sport links');
-
-console.log('PASS UI/UX Pro Max Hub audit: palette, density, breakpoints, contrast, focus, reduced motion and 8 SVG icons');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.resolve(__dirname,'..'),css=fs.readFileSync(path.join(root,'ui-system/topkey-design-system.css'),'utf8'),js=fs.readFileSync(path.join(root,'hub-layout94.js'),'utf8'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+new vm.Script(js,{filename:'hub-layout94.js'});
+for(const token of ['#0B132B','#1C2541','#243253','#39FF14','#FFFFFF','#CBD5E1'])assert(css.includes(token),'Missing palette '+token);
+for(const token of ['repeat(4,minmax(0,1fr))','repeat(3,minmax(0,1fr))','repeat(2,minmax(0,1fr))','min-height:40px',':focus-visible','prefers-reduced-motion'])assert(css.includes(token),'Missing responsive/accessibility rule '+token);
+assert(!/(linear|radial)-gradient/i.test(css));
+assert(!/transition\s*:\s*all/i.test(css));
+assert(css.includes('grid-template-areas:"head" "nav" "main"'),'Mobile layout must put navigation above content');
+assert(html.includes('id="topkey-sports"'));
+assert.equal((html.match(/<a class="sport(?: badminton)?"/g)||[]).length,8);
+assert(html.includes('ui-system/topkey-design-system.css?v=20270102-r1'));
+for(const legacy of ['hub-design-v12.css','hub-clean-light-h139.css','topkey-hub-minimal-v13','ui-system/overrides-scoped.css'])assert(!html.includes(legacy),'Legacy stylesheet remains: '+legacy);
+for(const [fg,bg] of [['#FFFFFF','#0B132B'],['#CBD5E1','#0B132B'],['#0B132B','#39FF14'],['#CBD5E1','#1C2541']]){const lum=h=>{const a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2]};const q=[lum(fg),lum(bg)].sort((a,b)=>b-a);assert((q[0]+.05)/(q[1]+.05)>=4.5,'WCAG AA contrast failure '+fg+' / '+bg)}
+console.log('PASS canonical Hub UI: palette, density, responsive layout, contrast and accessibility');

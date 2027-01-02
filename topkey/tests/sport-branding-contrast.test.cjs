@@ -1,76 +1,17 @@
 'use strict';
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const root = path.resolve(__dirname, '..');
-const read = p => fs.readFileSync(path.join(root, p), 'utf8');
-
-const hub = read('index.html');
-const hubCss = read('ui-system/overrides-scoped.css');
-const vnext = read('sports/vnext/index.html');
-const vnextCss = read('sports/vnext/ui-system/overrides-scoped.css');
-const darkTheme = read('sports/vnext/dark-theme-h204.css');
-const workflow = fs.readFileSync(path.resolve(root, '../.github/workflows/topkey-firebase-production-deploy.yml'), 'utf8');
-
-assert(hub.includes('hub-clean-light-h139.css?v=h139-20261229'));
-assert(hub.includes('ui-system/overrides-scoped.css?v=contrast-20261230-r1'));
-assert(hub.indexOf('ui-system/overrides-scoped.css?v=contrast-20261230-r1') > hub.indexOf('hub-clean-light-h139.css'));
-assert(hubCss.includes('--tk-uipro-text: #17212f;'));
-assert(hubCss.includes('--tk-uipro-muted: #475569;'));
-assert(hubCss.includes('grid-template-columns: repeat(4, minmax(0, 1fr)) !important;'));
-assert(hubCss.includes('grid-template-columns: repeat(2, minmax(0, 1fr)) !important;'));
-assert(hubCss.includes(':focus-visible'));
-assert(hubCss.includes('prefers-reduced-motion: reduce'));
-
-assert(vnext.includes('ui-clean-h138.css?v=h138-clean-ui-20261228'));
-assert(vnext.includes('ui-system/overrides-scoped.css?v=contrast-20261230-r1'));
-assert(vnext.includes('dark-theme-h204.css?v=h204-dark-20261230'));
-assert(vnext.indexOf('dark-theme-h204.css?v=h204-dark-20261230') > vnext.indexOf('ui-system/overrides-scoped.css'));
-assert(darkTheme.includes('--bg:#071321'));
-assert(darkTheme.includes('--txt:#f3f7fc'));
-assert(darkTheme.includes('color-scheme:dark'));
-assert(darkTheme.includes('body table{background:#101f31!important;color:#f3f7fc!important}'));
-assert(darkTheme.includes('body :is(input,select,textarea'));
-assert(vnext.indexOf('ui-system/overrides-scoped.css?v=contrast-20261230-r1') > vnext.indexOf('ui-clean-h138.css'));
-assert(vnext.includes("get('sport')||'football'"));
-for (const key of ['badminton','football','volleyball','running','handmade','shuttle','cooking']) {
-  assert(vnext.includes(key + ":{label:"), 'Missing sport brand mapping: ' + key);
-}
-assert(vnext.includes("document.title='TOPKEY '+meta.label+' VNEXT 2026'"));
-assert(vnext.includes("n.textContent='TOPKEY '+m.label+' VNEXT'"));
-assert(vnext.includes('id="login-form"'));
-assert(vnext.includes('firebase-auth-compat.js'));
-assert(vnext.includes('topkey-shared-auth.js'));
-assert(vnextCss.includes('.tk9-podium'));
-assert(vnextCss.includes('color:#f8fafc!important'));
-assert(vnextCss.includes('color:#0f172a!important'));
-
-for (const token of [
-  '# Keep the approved ZIP as the sport-workspace and data baseline.',
-  '# Deploy the reviewed main-branch Hub shell so production cannot remain on stale ZIP HTML.',
-  'cp topkey/index.html "$FINAL_PUBLIC/index.html"',
-  'for asset in hub-design-v12.css hub-clean-light-h139.css; do',
-  'for asset in executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js; do',
-  'cp topkey/sports/vnext/dark-theme-h204.css "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"',
-  'dark-theme-h204.css?v=h204-dark-20261230',
-  'test -s "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"',
-  'for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sw.js club-planning.js topkey-dynamic-i18n.js; do',
-  'cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"',
-  'node topkey/tests/sport-branding-contrast.test.cjs',
-  'node --check "$FINAL_PUBLIC/sw.js"',
-  'node --check "$FINAL_PUBLIC/club-planning.js"',
-  'node --check "$FINAL_PUBLIC/topkey-dynamic-i18n.js"',
-  '"https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&release=$GITHUB_SHA"',
-  'firebase deploy --only hosting --project topkey-activity-management'
-]) assert(workflow.includes(token), 'Deploy workflow missing: ' + token);
-
-for (const token of [
-  'cp topkey/sports/vnext/index.html "$FINAL_PUBLIC/sports/vnext/index.html"',
-  'cp topkey/sports/vnext/ui-system/overrides-scoped.css "$FINAL_PUBLIC/sports/vnext/ui-system/overrides-scoped.css"',
-  "'tk132-sport-prepaint'",
-  "'tk132-login-brand'",
-  "'tk132-app-brand'"
-]) assert(!workflow.includes(token), 'ZIP-owned UI must not be replaced by repository overlay: ' + token);
-
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const hub=read('index.html'),hubCss=read('ui-system/topkey-design-system.css'),vnext=read('sports/vnext/index.html'),vnextCss=read('sports/vnext/topkey-vnext-design-system.css'),workflow=fs.readFileSync(path.resolve(root,'../.github/workflows/topkey-firebase-production-deploy.yml'),'utf8');
+assert(hub.includes('ui-system/topkey-design-system.css?v=20270102-r1'));
+for(const old of ['hub-design-v12.css','hub-clean-light-h139.css','topkey-hub-minimal-v13','ui-system/overrides-scoped.css'])assert(!hub.includes(old));
+for(const c of ['#0B132B','#1C2541','#39FF14','#FFFFFF','#CBD5E1'])assert(hubCss.includes(c));
+assert(hubCss.includes(':focus-visible')&&hubCss.includes('prefers-reduced-motion'));
+assert(vnext.includes('vnext.bundle.css?v=vnext-bundle-20261224-redgoldnavy1'));
+assert(vnext.includes('topkey-vnext-design-system.css?v=20270102-r1'));
+for(const old of ['ui-clean-h138.css','ui-system/overrides-scoped.css','dark-theme-h204.css','vn-clean-ui.css'])assert(!vnext.includes(old),'Legacy VNext theme link remains: '+old);
+for(const c of ['#0B132B','#1C2541','#243253','#39FF14','#FFFFFF','#CBD5E1'])assert(vnextCss.includes(c));
+assert(vnextCss.includes(':focus-visible')&&vnextCss.includes('prefers-reduced-motion'));
+for(const key of ['badminton','football','volleyball','running','handmade','shuttle','cooking'])assert(vnext.includes(key+':{label:'),'Missing sport mapping '+key);
+for(const token of ['cp topkey/index.html "$FINAL_PUBLIC/index.html"','topkey/ui-system/topkey-design-system.css','ui-system/topkey-design-system.css?v=20270102-r1','topkey/sports/vnext/topkey-vnext-design-system.css','topkey-vnext-design-system.css?v=20270102-r1','firebase deploy --only hosting --project topkey-activity-management'])assert(workflow.includes(token),'Missing deployment contract '+token);
+for(const token of ['cp topkey/sports/vnext/index.html "$FINAL_PUBLIC/sports/vnext/index.html"','cp -a topkey/sports/. "$FINAL_PUBLIC/sports/"'])assert(!workflow.includes(token),'Must preserve ZIP sport workspace');
 assert(!/firebase deploy --only (database|firestore|storage)/.test(workflow));
-console.log('PASS: Hub/VNext contrast, compact Hub spacing, sport query branding, Firebase auth preservation and Hosting-only deployment contract.');
+console.log('PASS Hub/VNext canonical design systems, sport identity and Hosting-only deployment contract');

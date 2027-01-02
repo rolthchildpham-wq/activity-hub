@@ -16,7 +16,7 @@ const { Client } = await import(pathToFileURL(requireFromMcp.resolve('@modelcont
 const { StdioClientTransport } = await import(pathToFileURL(requireFromMcp.resolve('@modelcontextprotocol/client/stdio')).href);
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [serverPath, '--headless', '--no-usage-statistics', '--no-performance-crux', '--experimentalVision=true'],
+  args: [serverPath, '--headless', '--no-usage-statistics', '--no-performance-crux', '--experimentalVision=true', '--screenshotMaxWidth=1024', '--screenshotMaxHeight=768'],
   env: { ...process.env, CI: '1', CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS: '1' },
   cwd: process.env.CHROME_DEVTOOLS_MCP_WORKDIR
 });
@@ -34,12 +34,14 @@ function uidFromSnapshot(snapshot, preferredText) {
   };
   if (preferredText) {
     const preferred = lines.filter(line => line.toLowerCase().includes(preferredText.toLowerCase()));
-    for (const line of [...preferred.filter(line => /\b(region|main|group|banner|navigation)\b/i.test(line)), ...preferred]) {
+    for (const line of [...preferred.filter(line => /\bheading\b/i.test(line)), ...preferred.filter(line => /\b(region|main|group|banner|navigation)\b/i.test(line)), ...preferred]) {
       const uid = readUid(line);
       if (uid) return uid;
     }
   }
-  for (const pattern of [/\b(region|main|group|banner|navigation)\b/i, /\bheading\b/i, /.*/]) {
+  // Prefer a compact visible heading over the page's main landmark. Capturing a
+  // full application root can stall Chromium's screenshot pipeline on CI.
+  for (const pattern of [/\bheading\b/i, /\b(region|main|group|banner|navigation)\b/i, /.*/]) {
     for (const line of lines) {
       if (!pattern.test(line)) continue;
       const uid = readUid(line);
@@ -77,16 +79,20 @@ async function call(name, args = {}, timeout = 60000) {
 async function evaluate(pageId, fn, timeout = 60000) {
   return call('evaluate_script', { pageId, function: fn, waitForStableDom: false }, timeout);
 }
-async function screenshot(pageId, name, snapshotText, preferredText) {
-  const uid = uidFromSnapshot(snapshotText, preferredText);
-  if (!uid) throw new Error('No accessible snapshot UID available for screenshot: ' + name);
+async function screenshot(pageId, name, snapshot) {
   const tempDir = path.join(tmpdir(), 'topkey-chrome-mcp');
   await mkdir(tempDir, { recursive: true });
   const tempName = name.replace(/\.png$/i, '.jpg');
   const tempPath = path.join(tempDir, tempName);
   const artifactPath = path.resolve(outDir, tempName);
-  await new Promise(resolve => setTimeout(resolve, 4000));
-  await call('take_screenshot', { pageId, uid, filePath: tempPath, format: 'jpeg', quality: 60, fullPage: false }, 360000);
+  await new Promise(resolve => setTimeout(resolve, 1200));
+  // Freeze motion and cap the encoded image dimensions before asking Chromium
+  // to composite the production page. The previous 1440x1000/quality-45 capture
+  // stalled Page.captureScreenshot for 15 minutes on the live Hub.
+  await evaluate(pageId, "() => { let style=document.getElementById('topkey-mcp-capture-stability'); if(!style){style=document.createElement('style');style.id='topkey-mcp-capture-stability';style.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';document.head.appendChild(style)} window.scrollTo(0,0); return {width:innerWidth,height:innerHeight,animationsDisabled:true}; }");
+  const uid = uidFromSnapshot(snapshot, 'main');
+  if (!uid) throw new Error('No main landmark UID found in MCP snapshot for screenshot: ' + name);
+  await call('take_screenshot', { pageId, uid, filePath: tempPath, format: 'jpeg', quality: 25, fullPage: false }, 180000);
   await access(tempPath);
   await copyFile(tempPath, artifactPath);
   return artifactPath;
@@ -106,15 +112,16 @@ try {
   const opened = value(openedResult);
   report.newPageResult = textOf(openedResult);
   let pageId = opened?.pageId ?? opened?.id ?? pageIdFrom(openedResult);
-  const pages = value(await call('list_pages'));
+  const pagesResult = await call('list_pages');
+  const pages = value(pagesResult);
   report.initialPages = pages;
   const pageList = Array.isArray(pages) ? pages : (pages?.pages || pages?.tabs || []);
-  const targetPage = pageList.find(p => String(p.url || p.href || '').includes(new URL(baseUrl).host) && String(p.url || p.href || '').includes('#topkey-home'));
+  const host = new URL(baseUrl).host;
+  const targetPage = pageList.find(p => String(p.url || p.href || '').includes(host) && String(p.url || p.href || '').includes('#topkey-home'));
   const selectedPage = targetPage || pageList[pageList.length - 1];
   if (selectedPage?.pageId !== undefined) pageId = selectedPage.pageId;
   else if (selectedPage?.id !== undefined) pageId = selectedPage.id;
-  if (pageId === null) pageId = 1;
-  pageId = Number(pageId);
+  else if (pageId === null) pageId = 1;
   report.server.pageId = pageId;
   await call('select_page', { pageId });
   await call('navigate_page', { pageId, url: baseUrl, timeout: 60000 }, 75000);
@@ -127,7 +134,7 @@ try {
   report.hubSnapshot = textOf(await call('take_snapshot', { pageId }));
   report.hubConsole = textOf(await call('list_console_messages', { pageId }));
   report.hubNetwork = textOf(await call('list_network_requests', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'hub-desktop.png', report.hubSnapshot, 'Bộ môn & giải đấu'));
+  report.screenshots.push(await screenshot(pageId, 'hub-desktop.png', report.hubSnapshot));
 
   for (let i = 0; i < (hub.cards || []).length; i++) {
     const pos = value(await evaluate(pageId, "()=>{const a=Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)});const e=a[" + i + "];if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),href:e.href,label:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80)}}"));
@@ -157,7 +164,7 @@ try {
   if (hubMobile?.horizontalOverflow) throw new Error('Hub mobile has horizontal overflow');
   report.pages.push({ name: 'hub-mobile', result: hubMobile });
   report.hubMobileSnapshot = textOf(await call('take_snapshot', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'hub-mobile.png', report.hubMobileSnapshot, 'Bộ môn'));
+  report.screenshots.push(await screenshot(pageId, 'hub-mobile.png', report.hubMobileSnapshot));
 
   const vnextUrl = new URL('sports/vnext/index.html?sport=badminton', baseUrl).href;
   await call('navigate_page', { pageId, url: vnextUrl, timeout: 60000 }, 65000);
@@ -167,7 +174,7 @@ try {
   const vnextDesktop = report.pages[report.pages.length - 1].result;
   if (!vnextDesktop || typeof vnextDesktop !== 'object' || !vnextDesktop.text || !vnextDesktop.text.trim()) throw new Error('VNext desktop did not render visible page content');
   report.vnextSnapshot = textOf(await call('take_snapshot', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'vnext-desktop.png', report.vnextSnapshot, 'main'));
+  report.screenshots.push(await screenshot(pageId, 'vnext-desktop.png', report.vnextSnapshot));
 
   report.tabClicks = value(await evaluate(pageId, "async()=>{const visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};const tabs=Array.from(document.querySelectorAll('[role=\"tab\"],[data-tab],.tab-button')).filter(visible).slice(0,30);const out=[];for(const e of tabs){const label=(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80);try{e.click();await new Promise(r=>setTimeout(r,250));out.push({label,selected:e.getAttribute('aria-selected'),active:e.classList.contains('active')||e.classList.contains('selected')})}catch(err){out.push({label,error:String(err)})}}return out}", 60000));
   await call('resize_page', { pageId, width: 390, height: 844 });
@@ -175,7 +182,7 @@ try {
   if (vnextMobile?.horizontalOverflow) throw new Error('VNext mobile has horizontal overflow');
   report.pages.push({ name: 'vnext-mobile', result: vnextMobile });
   report.vnextMobileSnapshot = textOf(await call('take_snapshot', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'vnext-mobile.png', report.vnextMobileSnapshot, 'main'));
+  report.screenshots.push(await screenshot(pageId, 'vnext-mobile.png', report.vnextMobileSnapshot));
 
   report.console = textOf(await call('list_console_messages', { pageId }));
   report.network = textOf(await call('list_network_requests', { pageId }));
