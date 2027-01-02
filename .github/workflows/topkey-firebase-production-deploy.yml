@@ -156,32 +156,15 @@ jobs:
           # Deploy the reviewed main-branch Hub shell so production cannot remain on stale ZIP HTML.
           test -s topkey/index.html
           cp topkey/index.html "$FINAL_PUBLIC/index.html"
-          for asset in hub-design-v12.css hub-clean-light-h139.css; do
-            test -s "topkey/$asset"
-            cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
-          done
-          for asset in executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js; do
-            test -s "topkey/$asset"
-            cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
-          done
-          for asset in upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sw.js club-planning.js topkey-dynamic-i18n.js; do
-            test -s "topkey/$asset"
-            cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
-          done
-          for asset in sports-hub-bi.css executive-dashboard.js; do
-            test -s "topkey/$asset"
-            cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
-          done
           mkdir -p "$FINAL_PUBLIC/ui-system"
-          test -s topkey/ui-system/overrides-scoped.css
-          cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"
-          if grep -Fq 'ui-system/overrides-scoped.css' "$FINAL_PUBLIC/index.html"; then
-            sed -i -E 's#(ui-system/overrides-scoped[.]css)([?][^" ]*)?#\1?v=uipro-sports-20270102-r5#' "$FINAL_PUBLIC/index.html"
-          else
-            sed -i 's#</head>#<link rel="stylesheet" href="./ui-system/overrides-scoped.css?v=uipro-sports-20270102-r5"></head>#' "$FINAL_PUBLIC/index.html"
-          fi
-          grep -Fq 'ui-system/overrides-scoped.css?v=uipro-sports-20270102-r5' "$FINAL_PUBLIC/index.html"
-          test -s "$FINAL_PUBLIC/ui-system/overrides-scoped.css"
+          test -s topkey/ui-system/topkey-design-system.css
+          cp topkey/ui-system/topkey-design-system.css "$FINAL_PUBLIC/ui-system/topkey-design-system.css"
+          grep -Fq 'ui-system/topkey-design-system.css?v=20270102-r1' "$FINAL_PUBLIC/index.html"
+          test -s "$FINAL_PUBLIC/ui-system/topkey-design-system.css"
+          for asset in executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js hub-auth-flow.js release-runtime.js release-coordinator.js release.json sw.js club-planning.js topkey-dynamic-i18n.js sports-hub-bi.css executive-dashboard.js; do
+            test -s "topkey/$asset"
+            cp "topkey/$asset" "$FINAL_PUBLIC/$asset"
+          done
           cp topkey/sports/vnext/build.json "$FINAL_PUBLIC/sports/vnext/build.json"
           cp topkey/sports/badminton/build.json "$FINAL_PUBLIC/sports/badminton/build.json"
           # H205 is a narrowly scoped presentation overlay. Keep ZIP HTML, sport engines,
