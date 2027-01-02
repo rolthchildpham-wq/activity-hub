@@ -1,0 +1,52 @@
+/* TOPKEY Hub canonical design system — one source of truth; business logic remains in JS. */
+:root{color-scheme:dark;--tk-bg:#0B132B;--tk-surface:#1C2541;--tk-surface-2:#243253;--tk-line:#34415F;--tk-muted:#CBD5E1;--tk-accent:#39FF14;--tk-text:#fff}
+html,body.tk-bi-hub.tk-architect-ui{min-height:100%;background:var(--tk-bg);color:var(--tk-text)}
+body.tk-bi-hub.tk-architect-ui{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template:64px auto/224px minmax(0,1fr);grid-template-areas:"nav head" "nav main"}
+body.tk-bi-hub.tk-architect-ui *{box-sizing:border-box}
+body.tk-bi-hub.tk-architect-ui :is(a,button,input,select,textarea):focus-visible{outline:3px solid var(--tk-accent);outline-offset:3px}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar{grid-area:nav;position:sticky;top:0;height:100dvh;overflow:auto;padding:16px 12px;background:var(--tk-bg);border-right:1px solid var(--tk-line);display:flex;flex-direction:column;gap:5px}
+body.tk-bi-hub.tk-architect-ui .tk-side-caption{margin:14px 10px 4px;color:#91A2BD;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a{min-height:40px;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;color:var(--tk-muted);text-decoration:none;font-size:13px;font-weight:600}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a:hover,body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a.active,body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a[aria-current=page]{background:var(--tk-surface);color:#fff}
+body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a.active,body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a[aria-current=page]{box-shadow:inset 3px 0 var(--tk-accent)}
+body.tk-bi-hub.tk-architect-ui .tk-side-icon{width:20px;height:20px;flex:0 0 20px;display:inline-flex}
+body.tk-bi-hub.tk-architect-ui .tk-side-icon svg,body.tk-bi-hub.tk-architect-ui .hub-panel-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.tk-bi-hub.tk-architect-ui header.top{grid-area:head;position:sticky;top:0;z-index:10;min-height:64px;padding:9px 24px;background:var(--tk-bg);border-bottom:1px solid var(--tk-line);display:flex;align-items:center}
+body.tk-bi-hub.tk-architect-ui header.top .brand,body.tk-bi-hub.tk-architect-ui header.top .brand-main{display:flex;align-items:center;gap:12px}
+body.tk-bi-hub.tk-architect-ui .brand-logo-wrap{width:90px;height:38px;display:flex;align-items:center}
+body.tk-bi-hub.tk-architect-ui .brand-logo{max-width:100%;max-height:100%;object-fit:contain}
+body.tk-bi-hub.tk-architect-ui .brand-title{padding-left:12px;border-left:1px solid var(--tk-line)}
+body.tk-bi-hub.tk-architect-ui .brand-title h1{margin:0;color:#fff;font-size:17px;line-height:1.2;font-weight:750}
+body.tk-bi-hub.tk-architect-ui header.top .status,body.tk-bi-hub.tk-architect-ui .eyebrow{display:none}
+body.tk-bi-hub.tk-architect-ui main.wrap{grid-area:main;width:100%;max-width:1500px;margin:0 auto;padding:22px clamp(14px,2vw,32px) 36px;min-width:0}
+body.tk-bi-hub.tk-architect-ui .tk-bi-hero{display:none}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading{display:flex;margin:0 0 14px}
+body.tk-bi-hub.tk-architect-ui .tk-bi-section-heading h2{margin:0;color:#fff;font-size:20px;font-weight:750}
+body.tk-bi-hub.tk-architect-ui #topkey-sports.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 20px;padding:0;background:none;border:0}
+body.tk-bi-hub.tk-architect-ui #topkey-sports>.sport{min-width:0;min-height:120px;padding:15px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;background:var(--tk-surface);border:1px solid var(--tk-line);border-radius:13px;color:#fff;text-decoration:none;box-shadow:none;transition:transform .15s,border-color .15s}
+body.tk-bi-hub.tk-architect-ui #topkey-sports>.sport:hover{transform:translateY(-2px);border-color:var(--tk-accent)}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .badge,body.tk-bi-hub.tk-architect-ui #topkey-sports .sport p{display:none}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji{display:block;margin:0;font-size:24px;line-height:1}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3{margin:0;color:#fff;font-size:15px;line-height:1.3;font-weight:700}
+body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .open{margin:0;color:var(--tk-accent);font-size:12px;font-weight:750}
+body.tk-bi-hub.tk-architect-ui :is(.panel,.feature,.exec-card,.exec-kpi,.testlab-panel,.hub-launch-panel){background:var(--tk-surface);color:#fff;border:1px solid var(--tk-line);border-radius:13px;box-shadow:none}
+body.tk-bi-hub.tk-architect-ui .panel{padding:16px}
+body.tk-bi-hub.tk-architect-ui :is(.panel h2,.panel h3,.feature b,.exec-head h2,.exec-card h3,.hub-panel-content h2){color:#fff}
+body.tk-bi-hub.tk-architect-ui :is(.panel p,.muted,.description,.hub-panel-description,.testlab-last,.exec-head .muted){color:var(--tk-muted)}
+body.tk-bi-hub.tk-architect-ui .feature{padding:12px;background:var(--tk-surface-2)}
+body.tk-bi-hub.tk-architect-ui .feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+body.tk-bi-hub.tk-architect-ui :is(button,.btn,.testlab-run,.hub-panel-action,.tk-bi-link.primary){min-height:40px;padding:9px 14px;border:1px solid var(--tk-accent);border-radius:9px;background:var(--tk-accent);color:var(--tk-bg);font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+body.tk-bi-hub.tk-architect-ui :is(input,select,textarea){min-height:40px;padding:8px 10px;border:1px solid #526080;border-radius:8px;background:#111C38;color:#fff;font:inherit}
+body.tk-bi-hub.tk-architect-ui .hub-launch-panel{margin-top:12px;padding:13px 16px}
+body.tk-bi-hub.tk-architect-ui .hub-panel-content{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body.tk-bi-hub.tk-architect-ui .hub-panel-content h2{display:flex;align-items:center;gap:8px;margin:0;font-size:15px}
+body.tk-bi-hub.tk-architect-ui .hub-panel-description{display:none}
+body.tk-bi-hub.tk-architect-ui .hub-panel-action{display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+body.tk-bi-hub.tk-architect-ui .hub-admin-only{display:none}
+body.tk-bi-hub.tk-architect-ui table{width:100%;border-collapse:collapse;color:#fff}
+body.tk-bi-hub.tk-architect-ui :is(th,td){padding:9px;border-bottom:1px solid var(--tk-line);text-align:left}
+body.tk-bi-hub.tk-architect-ui thead th{background:var(--tk-surface-2)}
+@media(max-width:1100px){body.tk-bi-hub.tk-architect-ui #topkey-sports.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){body.tk-bi-hub.tk-architect-ui{grid-template:54px auto 1fr/1fr;grid-template-areas:"head" "nav" "main"}body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar{position:relative;height:auto;overflow:visible;padding:8px 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;border-right:0;border-bottom:1px solid var(--tk-line)}body.tk-bi-hub.tk-architect-ui .tk-side-caption{display:none}body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar a{min-width:0;min-height:38px;padding:6px 7px;gap:6px;font-size:12px;overflow-wrap:anywhere}body.tk-bi-hub.tk-architect-ui header.top{min-height:54px;padding:7px 12px}body.tk-bi-hub.tk-architect-ui .brand-logo-wrap{width:66px;height:30px}body.tk-bi-hub.tk-architect-ui .brand-title{padding-left:8px}body.tk-bi-hub.tk-architect-ui .brand-title h1{font-size:14px}body.tk-bi-hub.tk-architect-ui main.wrap{padding:13px 10px 24px}body.tk-bi-hub.tk-architect-ui #topkey-sports.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}body.tk-bi-hub.tk-architect-ui #topkey-sports>.sport{min-height:96px;padding:11px;gap:7px}body.tk-bi-hub.tk-architect-ui #topkey-sports .sport .emoji{font-size:21px}body.tk-bi-hub.tk-architect-ui #topkey-sports .sport h3{font-size:14px}body.tk-bi-hub.tk-architect-ui .feature-grid{grid-template-columns:1fr}body.tk-bi-hub.tk-architect-ui .panel{padding:12px}}
+@media(max-width:390px){body.tk-bi-hub.tk-architect-ui .tk-architect-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){body.tk-bi-hub.tk-architect-ui *,body.tk-bi-hub.tk-architect-ui *:before,body.tk-bi-hub.tk-architect-ui *:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
