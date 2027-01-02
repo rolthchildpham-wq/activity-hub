@@ -68,11 +68,12 @@ const required = [
   'grep -Fq \'tk-architect-sidebar\' "$RUNNER_TEMP/live-final-index.html"',
   '! grep -Eq \'hub-design-v12.css|hub-clean-light-h139.css|ui-system/overrides-scoped.css|topkey-hub-minimal-v13\' "$RUNNER_TEMP/live-final-index.html"',
   'grep -Fq \'ui-system/topkey-design-system.css?v=20270102-r1\' "$RUNNER_TEMP/live-final-index.html"',
-  'for asset in ui-system/topkey-design-system.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js sports/vnext/dark-theme-h204.css sports/vnext/sport-identities-h132.js; do',
-  'grep -Fq \'dark-theme-h204.css?v=h207-dark-sports-20270102\' "$RUNNER_TEMP/live-vnext-index.html"',
+  'for asset in ui-system/topkey-design-system.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js sports/vnext/topkey-vnext-design-system.css sports/vnext/sport-identities-h132.js; do',
+  'grep -Fq \'topkey-vnext-design-system.css?v=20270102-r1\' "$RUNNER_TEMP/live-vnext-index.html"',
+  '! grep -Eq \'ui-clean-h138.css|ui-system/overrides-scoped.css|dark-theme-h204.css\' "$RUNNER_TEMP/live-vnext-index.html"',
   'grep -Fq \'sport-identities-h132.js?v=h205-outline-20261231\' "$RUNNER_TEMP/live-vnext-index.html"',
   'node --check "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"',
-  'cp topkey/sports/vnext/dark-theme-h204.css "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"',
+  'cp topkey/sports/vnext/topkey-vnext-design-system.css "$FINAL_PUBLIC/sports/vnext/topkey-vnext-design-system.css"',
   'cp topkey/sports/vnext/sport-identities-h132.js "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"',
   'cmp "$FINAL_PUBLIC/$asset" "$RUNNER_TEMP/live-assets/$asset"'
 ];
