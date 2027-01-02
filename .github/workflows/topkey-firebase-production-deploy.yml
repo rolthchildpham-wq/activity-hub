@@ -173,11 +173,11 @@ jobs:
           test -s topkey/ui-system/overrides-scoped.css
           cp topkey/ui-system/overrides-scoped.css "$FINAL_PUBLIC/ui-system/overrides-scoped.css"
           if grep -Fq 'ui-system/overrides-scoped.css' "$FINAL_PUBLIC/index.html"; then
-            sed -i -E 's#(ui-system/overrides-scoped[.]css)([?][^" ]*)?#\1?v=uipro-sports-20270102-r4#' "$FINAL_PUBLIC/index.html"
+            sed -i -E 's#(ui-system/overrides-scoped[.]css)([?][^" ]*)?#\1?v=uipro-sports-20270102-r5#' "$FINAL_PUBLIC/index.html"
           else
-            sed -i 's#</head>#<link rel="stylesheet" href="./ui-system/overrides-scoped.css?v=uipro-sports-20270102-r4"></head>#' "$FINAL_PUBLIC/index.html"
+            sed -i 's#</head>#<link rel="stylesheet" href="./ui-system/overrides-scoped.css?v=uipro-sports-20270102-r5"></head>#' "$FINAL_PUBLIC/index.html"
           fi
-          grep -Fq 'ui-system/overrides-scoped.css?v=uipro-sports-20270102-r4' "$FINAL_PUBLIC/index.html"
+          grep -Fq 'ui-system/overrides-scoped.css?v=uipro-sports-20270102-r5' "$FINAL_PUBLIC/index.html"
           test -s "$FINAL_PUBLIC/ui-system/overrides-scoped.css"
           cp topkey/sports/vnext/build.json "$FINAL_PUBLIC/sports/vnext/build.json"
           cp topkey/sports/badminton/build.json "$FINAL_PUBLIC/sports/badminton/build.json"
@@ -192,7 +192,7 @@ jobs:
           import re
           p = Path("firebase-final-deploy/public/sports/vnext/index.html")
           html = p.read_text(encoding="utf-8")
-          css = "dark-theme-h204.css?v=h205-design-system-20261231"
+          css = "dark-theme-h204.css?v=h207-dark-sports-20270102"
           icons = "sport-identities-h132.js?v=h205-outline-20261231"
           if "dark-theme-h204.css" in html:
               html = re.sub(r'dark-theme-h204[.]css(?:[?][^" ]*)?', css, html)
@@ -204,7 +204,7 @@ jobs:
               html = html.replace("</body>", f'<script defer src="./{icons}"></script></body>')
           p.write_text(html, encoding="utf-8")
           PY
-          grep -Fq 'dark-theme-h204.css?v=h205-design-system-20261231' "$FINAL_PUBLIC/sports/vnext/index.html"
+          grep -Fq 'dark-theme-h204.css?v=h207-dark-sports-20270102' "$FINAL_PUBLIC/sports/vnext/index.html"
           grep -Fq 'sport-identities-h132.js?v=h205-outline-20261231' "$FINAL_PUBLIC/sports/vnext/index.html"
           test -s "$FINAL_PUBLIC/sports/vnext/dark-theme-h204.css"
           test -s "$FINAL_PUBLIC/sports/vnext/sport-identities-h132.js"
@@ -299,13 +299,13 @@ jobs:
           grep -Fq 'tk-architect-sidebar' "$RUNNER_TEMP/live-final-index.html"
           grep -Fq 'hub-design-v12.css' "$RUNNER_TEMP/live-final-index.html"
           grep -Fq 'hub-clean-light-h139.css' "$RUNNER_TEMP/live-final-index.html"
-          grep -Fq 'ui-system/overrides-scoped.css?v=uipro-sports-20270102-r4' "$RUNNER_TEMP/live-final-index.html"
+          grep -Fq 'ui-system/overrides-scoped.css?v=uipro-sports-20270102-r5' "$RUNNER_TEMP/live-final-index.html"
           curl --fail --silent --show-error --location --max-time 45 \
             -H "Cache-Control: no-cache" \
             "https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&release=$GITHUB_SHA" \
             -o "$RUNNER_TEMP/live-vnext-index.html"
           test -s "$RUNNER_TEMP/live-vnext-index.html"
-          grep -Fq 'dark-theme-h204.css?v=h205-design-system-20261231' "$RUNNER_TEMP/live-vnext-index.html"
+          grep -Fq 'dark-theme-h204.css?v=h207-dark-sports-20270102' "$RUNNER_TEMP/live-vnext-index.html"
           grep -Fq 'sport-identities-h132.js?v=h205-outline-20261231' "$RUNNER_TEMP/live-vnext-index.html"
           echo "PASS: production Hub and VNext entrypoints return non-empty HTML with H205 assets."
           for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js sports/vnext/dark-theme-h204.css sports/vnext/sport-identities-h132.js; do
