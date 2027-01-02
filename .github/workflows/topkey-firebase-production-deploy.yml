@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - "TOPKEY-VNext-Clean-UI-DARK-FINAL.zip"
+      - "DESIGN.md"
       - ".github/workflows/topkey-firebase-production-deploy.yml"
       - "topkey/tests/hub-auth-flow-release-fallback.test.cjs"
       - "topkey/tests/hub-design-v12-deploy-contract.test.cjs"
@@ -37,6 +38,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/topkey-firebase-production-deploy.yml"
+      - "DESIGN.md"
       - "topkey/index.html"
       - "topkey/hub-design-v12.css"
       - "topkey/hub-clean-light-h139.css"
@@ -96,6 +98,7 @@ jobs:
           node --check topkey/sw.js
           node --check topkey/sports/vnext/sport-identities-h132.js
           node --check topkey/tests/chrome-devtools-mcp-smoke.mjs
+          npx --yes @google/design.md lint DESIGN.md
           node topkey/tests/hub-auth-flow-release-fallback.test.cjs
           node topkey/tests/hub-design-v12-tokens.test.cjs
           node topkey/tests/hub-design-v12-deploy-contract.test.cjs
