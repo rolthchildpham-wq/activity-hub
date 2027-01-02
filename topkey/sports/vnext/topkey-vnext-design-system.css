@@ -1,4 +1,4 @@
-/* TOPKEY VNext — canonical dark sports system. Structural layout stays in vnext.bundle.css. */
+/* TOPKEY VNext — canonical dark sports system. Semantic white #FFFFFF. Structural layout stays in vnext.bundle.css. */
 :root{color-scheme:dark;--tk-bg:#0B132B;--tk-surface:#1C2541;--tk-surface-2:#243253;--tk-line:#34415F;--tk-line-strong:#526080;--tk-text:#FFFFFF;--tk-muted:#CBD5E1;--tk-accent:#39FF14;--tk-radius:13px;--tk-gap:12px;--tk-font:Inter,"Segoe UI",Arial,sans-serif}
 html[data-tk-sport],html[data-tk-sport] body{color-scheme:dark!important;background:var(--tk-bg)!important;color:var(--tk-text)!important;font-family:var(--tk-font)!important;font-size:14px!important;line-height:1.45!important}
 html[data-tk-sport] body *{font-family:var(--tk-font)!important;box-sizing:border-box}
