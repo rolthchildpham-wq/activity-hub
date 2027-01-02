@@ -59,6 +59,7 @@ const required = [
   'node --check "$FINAL_PUBLIC/sw.js"',
   'node --check "$FINAL_PUBLIC/club-planning.js"',
   'node --check "$FINAL_PUBLIC/topkey-dynamic-i18n.js"',
+  'npx --yes @google/design.md lint DESIGN.md',
   'node topkey/tests/hub-auth-flow-release-fallback.test.cjs',
   'node topkey/tests/hub-design-v12-tokens.test.cjs',
   'node topkey/tests/sport-branding-contrast.test.cjs',
