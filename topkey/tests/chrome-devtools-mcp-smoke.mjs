@@ -16,7 +16,7 @@ const { Client } = await import(pathToFileURL(requireFromMcp.resolve('@modelcont
 const { StdioClientTransport } = await import(pathToFileURL(requireFromMcp.resolve('@modelcontextprotocol/client/stdio')).href);
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [serverPath, '--headless', '--no-usage-statistics', '--no-performance-crux', '--experimentalVision=true', '--screenshotMaxWidth=1440', '--screenshotMaxHeight=1000'],
+  args: [serverPath, '--headless', '--no-usage-statistics', '--no-performance-crux', '--experimentalVision=true', '--screenshotMaxWidth=1024', '--screenshotMaxHeight=768'],
   env: { ...process.env, CI: '1', CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS: '1' },
   cwd: process.env.CHROME_DEVTOOLS_MCP_WORKDIR
 });
@@ -85,11 +85,12 @@ async function screenshot(pageId, name) {
   const tempName = name.replace(/\.png$/i, '.jpg');
   const tempPath = path.join(tempDir, tempName);
   const artifactPath = path.resolve(outDir, tempName);
-  await new Promise(resolve => setTimeout(resolve, 1500));
-  // Capture the bounded viewport, not an individual DOM node. A page-level
-  // screenshot avoids Chromium's element-crop path, which timed out on the
-  // live Hub even for a compact heading UID.
-  await call('take_screenshot', { pageId, filePath: tempPath, format: 'jpeg', quality: 45, fullPage: false }, 900000);
+  await new Promise(resolve => setTimeout(resolve, 1200));
+  // Freeze motion and cap the encoded image dimensions before asking Chromium
+  // to composite the production page. The previous 1440x1000/quality-45 capture
+  // stalled Page.captureScreenshot for 15 minutes on the live Hub.
+  await evaluate(pageId, "() => { let style=document.getElementById('topkey-mcp-capture-stability'); if(!style){style=document.createElement('style');style.id='topkey-mcp-capture-stability';style.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';document.head.appendChild(style)} window.scrollTo(0,0); return {width:innerWidth,height:innerHeight,animationsDisabled:true}; }");
+  await call('take_screenshot', { pageId, filePath: tempPath, format: 'jpeg', quality: 25, fullPage: false }, 180000);
   await access(tempPath);
   await copyFile(tempPath, artifactPath);
   return artifactPath;
