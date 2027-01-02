@@ -283,9 +283,8 @@ jobs:
           test -s "$RUNNER_TEMP/live-final-index.html"
           grep -Fq 'class="tk-bi-hub tk-architect-ui"' "$RUNNER_TEMP/live-final-index.html"
           grep -Fq 'tk-architect-sidebar' "$RUNNER_TEMP/live-final-index.html"
-          grep -Fq 'hub-design-v12.css' "$RUNNER_TEMP/live-final-index.html"
-          grep -Fq 'hub-clean-light-h139.css' "$RUNNER_TEMP/live-final-index.html"
-          grep -Fq 'ui-system/overrides-scoped.css?v=uipro-sports-20270102-r5' "$RUNNER_TEMP/live-final-index.html"
+          grep -Fq 'ui-system/topkey-design-system.css?v=20270102-r1' "$RUNNER_TEMP/live-final-index.html"
+          ! grep -Eq 'hub-design-v12.css|hub-clean-light-h139.css|ui-system/overrides-scoped.css|topkey-hub-minimal-v13' "$RUNNER_TEMP/live-final-index.html"
           curl --fail --silent --show-error --location --max-time 45 \
             -H "Cache-Control: no-cache" \
             "https://topkey-activity-management.web.app/sports/vnext/index.html?sport=badminton&release=$GITHUB_SHA" \
@@ -294,7 +293,7 @@ jobs:
           grep -Fq 'dark-theme-h204.css?v=h207-dark-sports-20270102' "$RUNNER_TEMP/live-vnext-index.html"
           grep -Fq 'sport-identities-h132.js?v=h205-outline-20261231' "$RUNNER_TEMP/live-vnext-index.html"
           echo "PASS: production Hub and VNext entrypoints return non-empty HTML with H205 assets."
-          for asset in hub-design-v12.css hub-clean-light-h139.css ui-system/overrides-scoped.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js sports/vnext/dark-theme-h204.css sports/vnext/sport-identities-h132.js; do
+          for asset in ui-system/topkey-design-system.css executive-sport-insights.js collapsible-panels-h141.js vn-clean-ui.js upgrade53.js hub-compact-h130.js hub-layout94.js sw.js club-planning.js topkey-dynamic-i18n.js sports/vnext/dark-theme-h204.css sports/vnext/sport-identities-h132.js; do
             mkdir -p "$RUNNER_TEMP/live-assets/$(dirname "$asset")"
             curl --fail --silent --show-error --location --max-time 45 \
               -H "Cache-Control: no-cache" \
