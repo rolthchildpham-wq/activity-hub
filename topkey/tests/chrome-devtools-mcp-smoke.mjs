@@ -16,7 +16,7 @@ const { Client } = await import(pathToFileURL(requireFromMcp.resolve('@modelcont
 const { StdioClientTransport } = await import(pathToFileURL(requireFromMcp.resolve('@modelcontextprotocol/client/stdio')).href);
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [serverPath, '--headless', '--no-usage-statistics', '--no-performance-crux', '--experimentalVision=true'],
+  args: [serverPath, '--headless', '--no-usage-statistics', '--no-performance-crux', '--experimentalVision=true', '--screenshotMaxWidth=1440', '--screenshotMaxHeight=1000'],
   env: { ...process.env, CI: '1', CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS: '1' },
   cwd: process.env.CHROME_DEVTOOLS_MCP_WORKDIR
 });
@@ -79,16 +79,17 @@ async function call(name, args = {}, timeout = 60000) {
 async function evaluate(pageId, fn, timeout = 60000) {
   return call('evaluate_script', { pageId, function: fn, waitForStableDom: false }, timeout);
 }
-async function screenshot(pageId, name, snapshotText, preferredText) {
-  const uid = uidFromSnapshot(snapshotText, preferredText);
-  if (!uid) throw new Error('No accessible snapshot UID available for screenshot: ' + name);
+async function screenshot(pageId, name) {
   const tempDir = path.join(tmpdir(), 'topkey-chrome-mcp');
   await mkdir(tempDir, { recursive: true });
   const tempName = name.replace(/\.png$/i, '.jpg');
   const tempPath = path.join(tempDir, tempName);
   const artifactPath = path.resolve(outDir, tempName);
-  await new Promise(resolve => setTimeout(resolve, 4000));
-  await call('take_screenshot', { pageId, uid, filePath: tempPath, format: 'jpeg', quality: 45, fullPage: false }, 900000);
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  // Capture the bounded viewport, not an individual DOM node. A page-level
+  // screenshot avoids Chromium's element-crop path, which timed out on the
+  // live Hub even for a compact heading UID.
+  await call('take_screenshot', { pageId, filePath: tempPath, format: 'jpeg', quality: 45, fullPage: false }, 900000);
   await access(tempPath);
   await copyFile(tempPath, artifactPath);
   return artifactPath;
@@ -129,7 +130,7 @@ try {
   report.hubSnapshot = textOf(await call('take_snapshot', { pageId }));
   report.hubConsole = textOf(await call('list_console_messages', { pageId }));
   report.hubNetwork = textOf(await call('list_network_requests', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'hub-desktop.png', report.hubSnapshot, 'Bộ môn'));
+  report.screenshots.push(await screenshot(pageId, 'hub-desktop.png'));
 
   for (let i = 0; i < (hub.cards || []).length; i++) {
     const pos = value(await evaluate(pageId, "()=>{const a=Array.from(document.querySelectorAll('a.sport,a[href*=\"/sports/\"],a[href*=\"sport=\"]')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.href.startsWith(location.origin)});const e=a[" + i + "];if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2),href:e.href,label:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80)}}"));
@@ -159,7 +160,7 @@ try {
   if (hubMobile?.horizontalOverflow) throw new Error('Hub mobile has horizontal overflow');
   report.pages.push({ name: 'hub-mobile', result: hubMobile });
   report.hubMobileSnapshot = textOf(await call('take_snapshot', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'hub-mobile.png', report.hubMobileSnapshot, 'Bộ môn'));
+  report.screenshots.push(await screenshot(pageId, 'hub-mobile.png'));
 
   const vnextUrl = new URL('sports/vnext/index.html?sport=badminton', baseUrl).href;
   await call('navigate_page', { pageId, url: vnextUrl, timeout: 60000 }, 65000);
@@ -169,7 +170,7 @@ try {
   const vnextDesktop = report.pages[report.pages.length - 1].result;
   if (!vnextDesktop || typeof vnextDesktop !== 'object' || !vnextDesktop.text || !vnextDesktop.text.trim()) throw new Error('VNext desktop did not render visible page content');
   report.vnextSnapshot = textOf(await call('take_snapshot', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'vnext-desktop.png', report.vnextSnapshot, 'main'));
+  report.screenshots.push(await screenshot(pageId, 'vnext-desktop.png'));
 
   report.tabClicks = value(await evaluate(pageId, "async()=>{const visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};const tabs=Array.from(document.querySelectorAll('[role=\"tab\"],[data-tab],.tab-button')).filter(visible).slice(0,30);const out=[];for(const e of tabs){const label=(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,80);try{e.click();await new Promise(r=>setTimeout(r,250));out.push({label,selected:e.getAttribute('aria-selected'),active:e.classList.contains('active')||e.classList.contains('selected')})}catch(err){out.push({label,error:String(err)})}}return out}", 60000));
   await call('resize_page', { pageId, width: 390, height: 844 });
@@ -177,7 +178,7 @@ try {
   if (vnextMobile?.horizontalOverflow) throw new Error('VNext mobile has horizontal overflow');
   report.pages.push({ name: 'vnext-mobile', result: vnextMobile });
   report.vnextMobileSnapshot = textOf(await call('take_snapshot', { pageId }));
-  report.screenshots.push(await screenshot(pageId, 'vnext-mobile.png', report.vnextMobileSnapshot, 'main'));
+  report.screenshots.push(await screenshot(pageId, 'vnext-mobile.png'));
 
   report.console = textOf(await call('list_console_messages', { pageId }));
   report.network = textOf(await call('list_network_requests', { pageId }));
